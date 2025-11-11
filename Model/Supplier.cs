@@ -1,9 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using OpenSale.DTO;
 
 namespace OpenSale.Model
 {
     public class Supplier
     {
+        [Key]
         public int Id { get; set; }
         public required string Documento { get; set; }
         public required string InscricaoEstadual { get; set; }

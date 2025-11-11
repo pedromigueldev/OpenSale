@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
@@ -8,6 +9,7 @@ public enum Situacao
 }
 public class Client
 {
+    [Key]
     public int Id { get; set; }
     public required string Documento { get; set; }
     public required string InscricaoEstadual { get; set; }
