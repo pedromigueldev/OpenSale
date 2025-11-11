@@ -1,0 +1,9 @@
+obj/
+bin/
+
+*.Development.json
+/node_modules
+*.env
+Certs/
+
+Output/
