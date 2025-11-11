@@ -1,0 +1,15 @@
+.MidNav {
+  background-color: #bcdbff;
+  border-radius: 15px;
+  margin: 10px 0px 10px 10px;
+  padding: 5px;
+}
+
+::deep * > .positioning-region {
+  --neutral-fill-stealth-rest: rgba(0, 0, 0, 0);
+  --neutral-fill-secondary-rest: rgba(129, 129, 129, 0.479);
+}
+
+::deep #main-menu {
+  transition: all 180ms cubic-bezier(0.68, 0, 0.08, 1.04) ;
+}

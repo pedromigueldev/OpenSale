@@ -1,17 +1,52 @@
 ﻿@rendermode InteractiveServer
 
-<div class="navmenu">
+<div class="navmenu MidNav">
     <input type="checkbox" title="Menu expand/collapse toggle" id="navmenu-toggle" class="navmenu-icon" />
-    <label for="navmenu-toggle" class="navmenu-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" /></label>
+    <label for="navmenu-toggle" class="navmenu-icon">
+        <FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" />
+    </label>
     <nav class="sitenav" aria-labelledby="main-menu">
-        <FluentNavMenu Id="main-menu" Collapsible="true" Width="250" Title="Navigation menu" @bind-Expanded="expanded" CustomToggle="true">
-            <FluentNavLink Href="/" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Home</FluentNavLink>
-            <FluentNavLink Href="counter" Icon="@(new Icons.Regular.Size20.NumberSymbolSquare())" IconColor="Color.Accent">Counter</FluentNavLink>
-            <FluentNavLink Href="weather" Icon="@(new Icons.Regular.Size20.WeatherPartlyCloudyDay())" IconColor="Color.Accent">Weather</FluentNavLink>
+        <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Width="250" Title="Navigation menu">
+            @if (Expanded)
+            {
+                <FluentPersona Style="padding: 8px" Name="Bill Gates" Status="PresenceStatus.Available"
+                    StatusSize="PresenceBadgeSize.Small" StatusTitle="He is available" ImageSize="40px">
+                    <FluentLabel Typo="Typography.PaneHeader">OpenSale</FluentLabel>
+                </FluentPersona>
+            }
+            else
+            {
+                <FluentPersona Style="padding: 4px" Initials="BG" Status="PresenceStatus.Available"
+                    StatusSize="PresenceBadgeSize.Small" StatusTitle="He is available" ImageSize="30px" DismissTitle="true">
+                </FluentPersona>
+            }
+            <FluentNavLink class="fluent-nav" Href="/" Match="NavLinkMatch.All"
+                Icon="@(new Icons.Regular.Size20.Home())" Style="background-color: transparent">Home</FluentNavLink>
+            <FluentNavLink Href="counter" Icon="@(new Icons.Regular.Size20.NumberSymbolSquare())">Counter
+            </FluentNavLink>
+            <FluentNavLink Href="weather" Icon="@(new Icons.Regular.Size20.WeatherPartlyCloudyDay())">Weather
+            </FluentNavLink>
+            <FluentNavGroup Title="Item 3" Tooltip="Item 3 tooltip" Icon="@(new Icons.Regular.Size24.EarthLeaf())">
+                <FluentNavLink Icon="@(new Icons.Regular.Size24.LeafOne())" Tooltip="Item 3.1 tooltip">Item 3.1
+                </FluentNavLink>
+                <FluentNavLink Icon="@(new Icons.Regular.Size24.LeafTwo())" Disabled="true" Tooltip="Item 3.2 tooltip">
+                    Item 3.2</FluentNavLink>
+                <FluentNavGroup Title="Item 3.3" Tooltip="Item 3.3 tooltip"
+                    Icon="@(new Icons.Regular.Size24.LeafThree())">
+                    <FluentNavLink Icon="@(new Icons.Regular.Size24.Earth())" Href="https://microsoft.com"
+                        Tooltip="Item 3.3.1 tooltip">https://microsoft.com</FluentNavLink>
+                </FluentNavGroup>
+                <FluentNavGroup Title="Item 3.4" Tooltip="Item 3.4 tooltip"
+                    Icon="@(new Icons.Regular.Size24.TreeDeciduous())" Disabled="true">
+                    <FluentNavLink Icon="@(new Icons.Regular.Size24.Earth())" Href="https://microsoft.com"
+                        Tooltip="Item 3.4.1 tooltip">https://microsoft.com</FluentNavLink>
+                </FluentNavGroup>
+            </FluentNavGroup>
         </FluentNavMenu>
     </nav>
 </div>
 
-@code {
-    private bool expanded = true;
+@code
+{
+    bool Expanded = true;
 }

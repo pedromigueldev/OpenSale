@@ -1,12 +1,17 @@
 using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.Context;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("ApiContext");
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
+
+builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 
