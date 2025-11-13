@@ -6,29 +6,7 @@ namespace OpenSale.Model;
 
 public class Subgroup
 {
-    [Key]
-    public int Id { get; set; }
-    public required string Nome { get; set; }
-    [ForeignKey("GroupId")]
-    public int GroupId { get; set; }
-
-    public static Subgroup ToModel(SubgroupDTO dto)
-    {
-        return new Subgroup
-        {
-            Id = dto.Id,
-            Nome = dto.Nome,
-            GroupId = dto.GroupId
-        };
-    }
-
-    public static SubgroupDTO FromModel(Subgroup model)
-    {
-        return new SubgroupDTO
-        {
-            Id = model.Id,
-            Nome = model.Nome,
-            GroupId = model.GroupId
-        };
-    }
+    public Guid GroupId { get; set; }
+    public Group Group { get; set; } = null!;
+    public string Description { get; set; } = string.Empty;
 }
