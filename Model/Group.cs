@@ -22,7 +22,7 @@ public class Group
             Id = dto.Id,
             Nome = dto.Nome,
             SectionId = dto.SectionId,
-            Subgroups = dto.Subgroups?.ConvertAll(SubgroupDTO.ToModel)
+            Subgroups = dto.Subgroups?.ConvertAll(Subgroup.ToModel)
         };
     }
 
@@ -33,7 +33,7 @@ public class Group
             Id = model.Id,
             Nome = model.Nome,
             SectionId = model.SectionId,
-            Subgroups = model.Subgroups?.ConvertAll(SubgroupDTO.FromModel)
+            Subgroups = model.Subgroups?.ConvertAll(Subgroup.FromModel)
         };
     }
 }

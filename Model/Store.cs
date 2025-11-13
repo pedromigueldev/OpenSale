@@ -4,8 +4,20 @@ using OpenSale.DTO;
 namespace OpenSale.Model;
 public enum SituacaoLoja
 {
-    ATIVO,
-    INATIVO
+    [Display(Name = "ATIVO")]
+    Active = 1,
+    [Display(Name = "INATIVO")]
+    Inactive = 2
+}
+
+public enum CRTType
+{
+    [Display(Name = "1 - Simples Nacional")]
+    SimplesNacional = 1,
+    [Display(Name = "2 - Simples Nacional, excesso de sublimite de receita bruta")]
+    SimplesNacionalExcess = 2,
+    [Display(Name = "3 - Regime Normal")]
+    RegimeNormal = 3
 }
 
 public class Store
@@ -38,7 +50,7 @@ public class Store
 
     public string? WhatsApp { get; set; }
     public string? Email { get; set; }
- 
+
     public static Store FromDTO(StoreDTO dto)
     {
         return new Store
@@ -55,14 +67,13 @@ public class Store
             Bairro = dto.Bairro,
             Cidade = dto.Cidade,
             Telefone = dto.Telefone,
-            Situacao = dto.Situacao == "ATIVO" ? SituacaoLoja.ATIVO : SituacaoLoja.INATIVO,
+            Situacao = dto.Situacao == "ATIVO" ? SituacaoLoja.Active : SituacaoLoja.Inactive,
             CRT = dto.CRT,
             WhatsApp = dto.WhatsApp,
             Email = dto.Email
         };
     }
 
-    // Converte Model para DTO
     public static StoreDTO ToDTO(Store model)
     {
         return new StoreDTO

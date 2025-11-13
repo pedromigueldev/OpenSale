@@ -32,7 +32,6 @@ public class NcmDTO
 
     [Required(ErrorMessage = "O campo 'Vigência Início' é obrigatório.")]
     public DateTime VigenciaInicio { get; set; }
-
     public DateTime? VigenciaFim { get; set; }
 
     [Required(ErrorMessage = "O campo 'Chave' é obrigatório.")]
