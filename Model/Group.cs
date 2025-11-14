@@ -5,7 +5,7 @@ using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class Group
+public class Group : BaseModel
 {
     public Guid SectionId { get; set; }
     public Section Section { get; set; } = null!;

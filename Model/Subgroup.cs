@@ -4,7 +4,7 @@ using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class Subgroup
+public class Subgroup : BaseModel
 {
     public Guid GroupId { get; set; }
     public Group Group { get; set; } = null!;

@@ -66,16 +66,5 @@ namespace OpenSale.DTO
 
         [EmailAddress(ErrorMessage = "O campo 'E-mail' deve conter um endereço de e-mail válido.")]
         public string? Email { get; set; }
-
-        // Métodos de conversão estáticos
-        public static Store ToModel(StoreDTO dto)
-        {
-            return Store.FromDTO(dto);
-        }
-
-        public static StoreDTO FromModel(Store model)
-        {
-            return Store.ToDTO(model);
-        }
     }
 }

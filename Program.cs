@@ -2,9 +2,12 @@ using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
 using Microsoft.EntityFrameworkCore;
+using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("ApiContext");
+// var connectionString = builder.Configuration.GetConnectionString("ApiContext");
+var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
+Console.WriteLine(connectionString);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()

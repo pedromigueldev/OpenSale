@@ -67,12 +67,4 @@ public class ClienteDTO
     [EmailAddress(ErrorMessage = "O campo 'E-mail' deve conter um endereço de e-mail válido.")]
     public string? Email { get; set; }
 
-    public static Client ToModel(ClienteDTO dto)
-    {
-        return Client.FromDTO(dto);
-    }
-    public static ClienteDTO FromModel(Client model)
-    {
-        return Client.ToDTO(model);
-    }
 }

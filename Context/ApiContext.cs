@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
 
 namespace OpenSale.Context;
+
 public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
 {
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -22,12 +23,21 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
         }
         return base.SaveChanges();
     }
-    
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<BaseModel>()
-                .Property(e => e.Id)
-                .HasDefaultValueSql("uuidv7()");
-    }
+
+    public DbSet<Brand> Brand { get; set; } = null!;
+    public DbSet<Cest> Cest { get; set; } = null!;
+    public DbSet<Client> Client { get; set; } = null!;
+    public DbSet<CST> CST { get; set; } = null!;
+    public DbSet<EAN> EAN { get; set; } = null!;
+    public DbSet<Group> Group { get; set; } = null!;
+    public DbSet<NCM> NCM { get; set; } = null!;
+    public DbSet<NCMCest> NCMCest { get; set; } = null!;
+    public DbSet<Product> Product { get; set; } = null!;
+    public DbSet<ProductPrice> ProductPrice { get; set; } = null!;
+    public DbSet<ProductSupplier> ProductSupplier { get; set; } = null!;
+    public DbSet<Section> Section { get; set; } = null!;
+    public DbSet<Store> Store { get; set; } = null!;
+    public DbSet<Subgroup> Subgroup { get; set; } = null!;
+    public DbSet<Supplier> Supplier { get; set; } = null!;
+    public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
 }
