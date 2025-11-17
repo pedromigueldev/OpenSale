@@ -6,11 +6,19 @@ namespace OpenSale.Context;
 
 public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
 {
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    protected override void OnModelCreating (ModelBuilder modelBuilder)
     {
-        optionsBuilder.UseNpgsql("Connection String", o => o.SetPostgresVersion(18, 0));
-    }
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
+        });
+        modelBuilder.Entity<PersonBaseModel>(entity =>
+        {
+            entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
+        });
 
+        base.OnModelCreating(modelBuilder);
+    }
     public override int SaveChanges()
     {
         var entries = ChangeTracker.Entries<BaseModel>();

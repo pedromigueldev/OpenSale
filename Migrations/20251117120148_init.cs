@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -40,39 +41,6 @@ namespace OpenSale.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Cest", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Client",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ContactName = table.Column<string>(type: "text", nullable: false),
-                    CreditLimit = table.Column<decimal>(type: "numeric", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    ShortId = table.Column<int>(type: "integer", nullable: false),
-                    PersonType = table.Column<int>(type: "integer", nullable: false),
-                    Document = table.Column<string>(type: "text", nullable: false),
-                    IERG = table.Column<string>(type: "text", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    ShortName = table.Column<string>(type: "text", nullable: false),
-                    ZipCode = table.Column<string>(type: "text", nullable: false),
-                    StreetName = table.Column<string>(type: "text", nullable: false),
-                    Number = table.Column<int>(type: "integer", nullable: false),
-                    Neighborhood = table.Column<string>(type: "text", nullable: false),
-                    State = table.Column<string>(type: "text", nullable: false),
-                    City = table.Column<string>(type: "text", nullable: false),
-                    Country = table.Column<string>(type: "text", nullable: false),
-                    IbgeId = table.Column<string>(type: "text", nullable: false),
-                    Phone = table.Column<string>(type: "text", nullable: false),
-                    Whatsapp = table.Column<string>(type: "text", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Client", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -133,6 +101,45 @@ namespace OpenSale.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PersonBaseModel",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PersonType = table.Column<int>(type: "integer", nullable: false),
+                    Document = table.Column<string>(type: "text", nullable: false),
+                    IERG = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    ShortName = table.Column<string>(type: "text", nullable: false),
+                    ZipCode = table.Column<string>(type: "text", nullable: false),
+                    StreetName = table.Column<string>(type: "text", nullable: false),
+                    Number = table.Column<int>(type: "integer", nullable: false),
+                    Neighborhood = table.Column<string>(type: "text", nullable: false),
+                    State = table.Column<string>(type: "text", nullable: false),
+                    City = table.Column<string>(type: "text", nullable: false),
+                    Country = table.Column<string>(type: "text", nullable: false),
+                    IbgeId = table.Column<string>(type: "text", nullable: false),
+                    Phone = table.Column<string>(type: "text", nullable: false),
+                    Whatsapp = table.Column<string>(type: "text", nullable: false),
+                    Email = table.Column<string>(type: "text", nullable: false),
+                    Discriminator = table.Column<string>(type: "character varying(21)", maxLength: 21, nullable: false),
+                    ContactName = table.Column<string>(type: "text", nullable: true),
+                    CreditLimit = table.Column<decimal>(type: "numeric", nullable: true),
+                    TaxType = table.Column<int>(type: "integer", nullable: true),
+                    IsSimplesNacional = table.Column<bool>(type: "boolean", nullable: true),
+                    IsTransportCompany = table.Column<bool>(type: "boolean", nullable: true),
+                    Supplier_TaxType = table.Column<int>(type: "integer", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PersonBaseModel", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Section",
                 columns: table => new
                 {
@@ -145,72 +152,6 @@ namespace OpenSale.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Section", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Store",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TaxType = table.Column<int>(type: "integer", nullable: false),
-                    IsSimplesNacional = table.Column<bool>(type: "boolean", nullable: false),
-                    IsTransportCompany = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    ShortId = table.Column<int>(type: "integer", nullable: false),
-                    PersonType = table.Column<int>(type: "integer", nullable: false),
-                    Document = table.Column<string>(type: "text", nullable: false),
-                    IERG = table.Column<string>(type: "text", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    ShortName = table.Column<string>(type: "text", nullable: false),
-                    ZipCode = table.Column<string>(type: "text", nullable: false),
-                    StreetName = table.Column<string>(type: "text", nullable: false),
-                    Number = table.Column<int>(type: "integer", nullable: false),
-                    Neighborhood = table.Column<string>(type: "text", nullable: false),
-                    State = table.Column<string>(type: "text", nullable: false),
-                    City = table.Column<string>(type: "text", nullable: false),
-                    Country = table.Column<string>(type: "text", nullable: false),
-                    IbgeId = table.Column<string>(type: "text", nullable: false),
-                    Phone = table.Column<string>(type: "text", nullable: false),
-                    Whatsapp = table.Column<string>(type: "text", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Store", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Supplier",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TaxType = table.Column<int>(type: "integer", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    ShortId = table.Column<int>(type: "integer", nullable: false),
-                    PersonType = table.Column<int>(type: "integer", nullable: false),
-                    Document = table.Column<string>(type: "text", nullable: false),
-                    IERG = table.Column<string>(type: "text", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    ShortName = table.Column<string>(type: "text", nullable: false),
-                    ZipCode = table.Column<string>(type: "text", nullable: false),
-                    StreetName = table.Column<string>(type: "text", nullable: false),
-                    Number = table.Column<int>(type: "integer", nullable: false),
-                    Neighborhood = table.Column<string>(type: "text", nullable: false),
-                    State = table.Column<string>(type: "text", nullable: false),
-                    City = table.Column<string>(type: "text", nullable: false),
-                    Country = table.Column<string>(type: "text", nullable: false),
-                    IbgeId = table.Column<string>(type: "text", nullable: false),
-                    Phone = table.Column<string>(type: "text", nullable: false),
-                    Whatsapp = table.Column<string>(type: "text", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Supplier", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -286,7 +227,8 @@ namespace OpenSale.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ShortId = table.Column<int>(type: "integer", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Description = table.Column<string>(type: "text", nullable: false),
                     DescriptionReduced = table.Column<string>(type: "text", nullable: false),
                     BrandId = table.Column<Guid>(type: "uuid", nullable: false),
@@ -420,15 +362,15 @@ namespace OpenSale.Migrations
                 {
                     table.PrimaryKey("PK_ProductPrice", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ProductPrice_Product_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Product",
+                        name: "FK_ProductPrice_PersonBaseModel_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "PersonBaseModel",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ProductPrice_Store_StoreId",
-                        column: x => x.StoreId,
-                        principalTable: "Store",
+                        name: "FK_ProductPrice_Product_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Product",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -450,15 +392,15 @@ namespace OpenSale.Migrations
                 {
                     table.PrimaryKey("PK_ProductSupplier", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ProductSupplier_Product_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Product",
+                        name: "FK_ProductSupplier_PersonBaseModel_SupplierId",
+                        column: x => x.SupplierId,
+                        principalTable: "PersonBaseModel",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_ProductSupplier_Supplier_SupplierId",
-                        column: x => x.SupplierId,
-                        principalTable: "Supplier",
+                        name: "FK_ProductSupplier_Product_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Product",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -471,11 +413,6 @@ namespace OpenSale.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Cest_CreatedAt",
                 table: "Cest",
-                column: "CreatedAt");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Client_CreatedAt",
-                table: "Client",
                 column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
@@ -511,6 +448,11 @@ namespace OpenSale.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_NCMCest_CreatedAt",
                 table: "NCMCest",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PersonBaseModel_CreatedAt",
+                table: "PersonBaseModel",
                 column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
@@ -594,11 +536,6 @@ namespace OpenSale.Migrations
                 column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Store_CreatedAt",
-                table: "Store",
-                column: "CreatedAt");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Subgroup_CreatedAt",
                 table: "Subgroup",
                 column: "CreatedAt");
@@ -607,11 +544,6 @@ namespace OpenSale.Migrations
                 name: "IX_Subgroup_GroupId",
                 table: "Subgroup",
                 column: "GroupId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Supplier_CreatedAt",
-                table: "Supplier",
-                column: "CreatedAt");
 
             migrationBuilder.CreateIndex(
                 name: "IX_TaxClassification_CreatedAt",
@@ -628,9 +560,6 @@ namespace OpenSale.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Client");
-
-            migrationBuilder.DropTable(
                 name: "EAN");
 
             migrationBuilder.DropTable(
@@ -643,13 +572,10 @@ namespace OpenSale.Migrations
                 name: "ProductSupplier");
 
             migrationBuilder.DropTable(
-                name: "Store");
+                name: "PersonBaseModel");
 
             migrationBuilder.DropTable(
                 name: "Product");
-
-            migrationBuilder.DropTable(
-                name: "Supplier");
 
             migrationBuilder.DropTable(
                 name: "Brand");

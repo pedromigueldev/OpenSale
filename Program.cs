@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using System.Data.Common;
 
 var builder = WebApplication.CreateBuilder(args);
-// var connectionString = builder.Configuration.GetConnectionString("ApiContext");
-var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
+var connectionString = builder.Configuration.GetConnectionString("ApiContext");
+// var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
 Console.WriteLine(connectionString);
 
 // Add services to the container.
@@ -14,7 +14,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();
 
