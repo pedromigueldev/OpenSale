@@ -1,6 +1,13 @@
 
 namespace OpenSale.Model;
 
+public enum PersonType
+{
+    NaturalPerson,
+    LegalPerson
+
+}
+
 public abstract class PersonBaseModel : BaseModel
 {
     public int ShortId { get; set; }
