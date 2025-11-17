@@ -1,0 +1,52 @@
+@typeparam TActionContext
+
+<div class="header-bar">
+    <div class="header-main">
+        <div class="header-title">
+            @if (TitleTemplate is not null)
+            {
+                @TitleTemplate
+            }
+            else
+            {
+                <h1>@Title</h1>
+            }
+        </div>
+
+        <div class="header-actions">
+            @if (Actions is not null)
+            {
+                @Actions
+            }
+        </div>
+    </div>
+
+    @if (BottomContent is not null)
+    {
+        <div class="header-bottom">
+            @BottomContent
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Plain title text (if TitleTemplate is not used)
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>
+    /// Template for the title: allows for custom markup
+    /// </summary>
+    [Parameter] public RenderFragment? TitleTemplate { get; set; }
+
+    /// <summary>
+    /// Actions to render in the header (e.g. buttons)
+    /// </summary>
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    /// <summary>
+    /// Auxiliary content at the bottom of the header
+    /// </summary>
+    [Parameter] public RenderFragment? BottomContent { get; set; }
+}

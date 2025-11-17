@@ -1,0 +1,32 @@
+.header-bar {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.header-title h1 {
+    margin: 0;
+    padding: 0;
+}
+
+.header-actions {
+    justify-content: center;
+    align-items: center;
+}
+.header-actions > * + * {
+    margin-left: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.header-bottom {
+    margin-top: 0.5rem;
+    margin-left: 5px;
+    font-size: 0.9rem;
+    color: #666;
+}

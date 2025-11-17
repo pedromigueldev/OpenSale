@@ -6,7 +6,7 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
 {
-    public async Task<List<ClientDTO>> GetAllAsync()
+    public async Task<IEnumerable<ClientDTO>> GetAllAsync()
     {
         try
         {

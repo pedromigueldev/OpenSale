@@ -1,0 +1,47 @@
+@page "/client"
+@attribute [StreamRendering]
+
+@using OpenSale.DTO
+@using OpenSale.ViewModel
+@inject IClientViewModel viewModel
+
+<PageTitle>Clientes</PageTitle>
+
+<HeaderBar Title="Clientes" TActionContext="object">
+    <Actions>
+        <FluentButton Appearance="Appearance.Accent"  @onclick="OnNewClient">Novo Cliente</FluentButton>
+    </Actions>
+    <BottomContent> 
+        <p>Listando clientes ativos e inativos</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid 
+    Id="weathergrid" Items="@viewModel.Clients" 
+    GridTemplateColumns="1fr 1fr 3fr 1fr" 
+    Loading="@(viewModel.Clients == null)" 
+    Style="height:204px;" 
+    TGridItem="ClientDTO"
+    EmptyContent="emptyLabel"
+    >
+    <PropertyColumn Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start"/>
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Center"/>
+    <PropertyColumn Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Center"/>
+    <PropertyColumn Title="Status" Property="@(c => c!.State)" Align="Align.End"/>
+</FluentDataGrid>
+
+@code {
+    private RenderFragment emptyLabel = @<h5>Não há clientes cadastrados...</h5>;
+
+    protected override async Task OnInitializedAsync() {
+        await viewModel.LoadClients();
+    }       
+
+    private void OnNewClient()
+    {
+    }
+
+    private void OnRefresh()
+    {
+    }
+}

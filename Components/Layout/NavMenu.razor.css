@@ -1,8 +1,18 @@
 .MidNav {
   background-color: #bcdbff;
   border-radius: 15px;
-  margin: 10px 0px 10px 10px;
+  margin: 10px 10px 10px 10px;
   padding: 5px;
+}
+
+@media (max-width: 600px) {
+  .MidNav { 
+    background-color: #bcdbff;
+    border-radius: 15px;
+    margin: 10px 10px 10px 10px;
+    padding: 20px;
+    width: unset;
+  }
 }
 
 ::deep * > .positioning-region {

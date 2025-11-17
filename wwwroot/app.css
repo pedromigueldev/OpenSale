@@ -25,9 +25,16 @@ body {
 }
 
 .content {
-    padding: 0.5rem 1.5rem;
+    padding: 1.5rem;
+    padding-bottom: 0;
     align-self: stretch !important;
     width: 100%;
+}
+
+@media (max-width: 600px) {
+    .content {
+        padding-top: 0;
+    }
 }
 
 .manage {
