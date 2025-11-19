@@ -6,10 +6,10 @@ using OpenSale.Services;
 namespace OpenSale.Controller
 {
     [ApiController]
-    [Route("v1/[controller]")]
-    public class ClienteController(ILogger<ClienteController> logger, IService<ClientDTO> clientService) : ControllerBase
+    [Route("api/v1/[controller]")]
+    public class ClientController(ILogger<ClientController> logger, IService<ClientDTO> clientService) : ControllerBase
     {
-        private readonly ILogger<ClienteController> _logger = logger;
+        private readonly ILogger<ClientController> _logger = logger;
         private readonly IService<ClientDTO> _clientService = clientService;
 
         [HttpGet]
@@ -34,7 +34,7 @@ namespace OpenSale.Controller
         }
 
         [HttpPost]
-        public async Task<ActionResult<ClientDTO>> CreateClient([FromBody] ClientDTO clientCreateDTO)
+        public async Task<ActionResult<ClientDTO>> CreateClient(ClientDTO clientCreateDTO)
         {
             var result = await _clientService.CreateAsync(clientCreateDTO);
 

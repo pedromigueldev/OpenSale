@@ -1,5 +1,7 @@
 @typeparam TActionContext
 
+<PageTitle>@Title</PageTitle>
+
 <div class="header-bar">
     <div class="header-main">
         <div class="header-title">
@@ -9,7 +11,7 @@
             }
             else
             {
-                <h1>@Title</h1>
+                <FluentLabel Typo="Typography.H1">@Title</FluentLabel>
             }
         </div>
 
@@ -33,7 +35,7 @@
     /// <summary>
     /// Plain title text (if TitleTemplate is not used)
     /// </summary>
-    [Parameter] public string? Title { get; set; }
+    [Parameter] public string Title { get; set; } = string.Empty;
 
     /// <summary>
     /// Template for the title: allows for custom markup

@@ -1,11 +1,14 @@
 
+using System.ComponentModel;
+
 namespace OpenSale.Model;
 
 public enum PersonType
 {
+    [Description("Pessoa física")]
     NaturalPerson,
+    [Description("Pessoa jurídica")]
     LegalPerson
-
 }
 
 public abstract class PersonBaseModel : BaseModel
@@ -25,6 +28,6 @@ public abstract class PersonBaseModel : BaseModel
     public string Country { get; set; } = string.Empty;
     public string IbgeId { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
-    public string Whatsapp { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
+    public string? Whatsapp { get; set; }
+    public string? Email { get; set; }
 }

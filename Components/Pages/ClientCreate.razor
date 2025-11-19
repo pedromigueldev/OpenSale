@@ -1,0 +1,205 @@
+@page "/client/create"
+
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.DTO
+@using OpenSale.Model
+@using OpenSale.ViewModel
+@inject IClientViewModel viewModel
+@rendermode InteractiveServer
+
+
+
+<EditForm Model="viewModel.NewClient" OnValidSubmit="@HandleValidSubmit" OnInvalidSubmit="@HandleInvalidSubmit" id="ClientID">
+    <HeaderBar Title="Clientes → Criar" TActionContext="object">
+        <Actions>
+            <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Cancelar</FluentButton>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" FormId="ClientID">Criar novo cliente</FluentButton>
+        </Actions>
+        <BottomContent>
+            <p>Criando clientes</p>
+        </BottomContent>
+    </HeaderBar>
+    <DataAnnotationsValidator />
+    <div class="container-fluid mt-4 ">
+        <!-- Personal Information Section -->
+        <div class="row g-3 mb-3">
+            <!-- Person Type -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2"> 
+                <FluentSelect TOption="PersonType" 
+                    @bind-SelectedOption="@viewModel.NewClient.PersonType"
+                    Items="@(Enum.GetValues<PersonType>())" 
+                    OptionValue="@(t => t.ToString())"
+                    OptionText="@(t => t.GetDescription())" Label="Tipo de Pessoa" Placeholder="Tipo de pessoa"/>
+                <ValidationMessage For="@(() => viewModel.NewClient.PersonType)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+            <!-- Document -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                @* <MaskedTextField Mask="@(viewModel.NewClient.PersonType == PersonType.Individual ? "000.000.000-00" : "00.000.000/0000-00")" /> *@
+                @* <FluentTextField Label="Documento" @bind-Value="viewModel.NewClient.Document"
+                    Placeholder="Documento (CPF/CNPJ)" style="width: 100%;" /> *@
+
+                @if (viewModel.NewClient.PersonType == PersonType.NaturalPerson) { 
+                    <InputMask Label="CPF" @bind-Value="viewModel.NewClient.Document" data-mask="000.000.000-00" style="width: 100%;" />
+                }
+
+                @if (viewModel.NewClient.PersonType == PersonType.LegalPerson) {
+                    <InputMask Label="CNPJ" @bind-Value="viewModel.NewClient.Document" data-mask="00.000.000/0000-00" style="width: 100%;" />
+                }
+
+                <ValidationMessage For="@(() => viewModel.NewClient.Document)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-8">
+                <FluentTextField Label="Razão Social" @bind-Value="viewModel.NewClient.Name" Placeholder="Razão Social"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
+            </div>
+ 
+            <!-- Short Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Fantasia"
+                    Label="Nome Fantasia" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Credit Limit -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <FluentNumberField @bind-Value="viewModel.NewClient.CreditLimit" Placeholder="Limite de Crédito"
+                    Label="Limite de Crédito" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.CreditLimit)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- IERG -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                <FluentTextField Label="IERG" @bind-Value="viewModel.NewClient.IERG" Placeholder="Inscrição Estadual"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.IERG)" class="text-danger small d-block mt-1" />
+            </div>
+        </div>
+
+        <!-- Address Information Section -->
+        <div class="row g-3 mb-3">
+            <!-- Zip Code -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <InputMask Placeholder="CEP" Label="CEP" @bind-Value="viewModel.NewClient.ZipCode" data-mask="00000-000" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.ZipCode)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- State -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentTextField @bind-Value="viewModel.NewClient.State" Placeholder="Estado"
+                    Label="Estado (ex: SP)" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.State)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Street Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                <FluentTextField @bind-Value="viewModel.NewClient.StreetName" Placeholder="Logradouro"
+                    Label="Logradouro" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.StreetName)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Number -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentNumberField @bind-Value="viewModel.NewClient.Number" Placeholder="Número" Label="Número"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.Number)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Neighborhood -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <FluentTextField @bind-Value="viewModel.NewClient.Neighborhood" Placeholder="Bairro" Label="Bairro"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.Neighborhood)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- City -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <FluentTextField @bind-Value="viewModel.NewClient.City" Placeholder="Cidade" Label="Cidade"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.City)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Country -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentTextField @bind-Value="viewModel.NewClient.Country" Placeholder="País" Label="País"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.Country)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Contact Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <FluentTextField @bind-Value="viewModel.NewClient.ContactName" Placeholder="Responsável"
+                    Label="Responsável" style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.ContactName)"
+                    class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Phone -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="viewModel.NewClient.Phone" data-mask="(00) 00000-0000" style="width: 100%;" /> 
+                <ValidationMessage For="@(() => viewModel.NewClient.Phone)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <InputMask Placeholder="WhatsApp" Label="WhatsApp" @bind-Value="viewModel.NewClient.Whatsapp" data-mask="(00) 00000-0000" style="width: 100%;" /> 
+                <ValidationMessage For="@(() => viewModel.NewClient.Whatsapp)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Email -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <FluentTextField @bind-Value="viewModel.NewClient.Email" Placeholder="Email" Label="Email"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => viewModel.NewClient.Email)" class="text-danger small d-block mt-1" />
+            </div>
+        </div>
+        <ValidationSummary class="alert alert-danger mt-4" />
+    </div>
+</EditForm>
+
+@code {
+    private string personTypeString = "";
+
+    protected override void OnInitialized()
+    {
+        // Set default values in the ViewModel's NewClient
+        viewModel.NewClient.CreditLimit = 0;
+        viewModel.NewClient.Country = "Brasil";
+        viewModel.NewClient.State = "SP";
+
+        // Set initial person type
+        personTypeString = viewModel.NewClient.PersonType.ToString();
+    }
+
+    private void HandlePersonTypeChange(ChangeEventArgs e)
+    {
+        personTypeString = e.Value?.ToString() ?? "";
+        if (Enum.TryParse<PersonType>(personTypeString, out var personType))
+        {
+            viewModel.NewClient.PersonType = personType;
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        Console.WriteLine("Saving");
+        await viewModel.CreateClientsAsync(viewModel.NewClient);
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        Console.WriteLine("Form validation failed!");
+    }
+
+    private void OnPersonTypeChanged() {
+        Console.WriteLine("Vishe");
+        StateHasChanged();
+    }
+}

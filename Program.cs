@@ -6,6 +6,7 @@ using OpenSale.Services;
 using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("ApiContext");
@@ -14,6 +15,13 @@ Console.WriteLine(connectionString);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(opt =>
+{
+    opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "MyAPI", Version = "v1" });
+});
+
 
 builder.Services.AddControllers();
 builder.Logging.ClearProviders();
@@ -24,7 +32,13 @@ builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(co
 
 var app = builder.Build();
 
-// --- Application Warm-up ---
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 Console.WriteLine("Application is starting, beginning warm-up...");
 
 using (var scope = app.Services.CreateScope())
@@ -60,4 +74,5 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapControllers();
 app.Run();

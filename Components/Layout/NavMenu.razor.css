@@ -5,6 +5,12 @@
   padding: 5px;
 }
 
+@supports(border-radius: superellipse) {
+  .MidNav {
+    border-radius: superellipse(1.7); 
+  }
+}
+
 @media (max-width: 600px) {
   .MidNav { 
     background-color: #bcdbff;

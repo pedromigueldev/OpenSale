@@ -284,7 +284,6 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("IERG")
@@ -338,7 +337,6 @@ namespace OpenSale.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("ZipCode")

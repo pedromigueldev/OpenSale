@@ -5,6 +5,7 @@ namespace OpenSale.DTO;
 
 public class ClientDTO : PersonBaseModelDTO
 {
+    [Required(ErrorMessage = "O campo 'Limite de Crédito' é obrigatório.")]
     [StringLength(100, ErrorMessage = "O campo 'Responsável' deve ter no máximo 100 caracteres.")]
     public string ContactName { get; set; } = string.Empty;
 

@@ -5,29 +5,39 @@
 @using OpenSale.ViewModel
 @inject IClientViewModel viewModel
 
-<PageTitle>Clientes</PageTitle>
-
 <HeaderBar Title="Clientes" TActionContext="object">
     <Actions>
-        <FluentButton Appearance="Appearance.Accent"  @onclick="OnNewClient">Novo Cliente</FluentButton>
+        <NavLink Href="client/create">
+            <FluentButton Appearance="Appearance.Accent" >Novo Cliente</FluentButton>
+        </NavLink>
     </Actions>
     <BottomContent> 
         <p>Listando clientes ativos e inativos</p>
     </BottomContent>
 </HeaderBar>
-
+ 
 <FluentDataGrid 
+    RowSize="@DataGridRowSize.Medium"
     Id="weathergrid" Items="@viewModel.Clients" 
     GridTemplateColumns="1fr 1fr 3fr 1fr" 
     Loading="@(viewModel.Clients == null)" 
-    Style="height:204px;" 
     TGridItem="ClientDTO"
-    EmptyContent="emptyLabel"
+    EmptyContent="emptyLabel" 
     >
     <PropertyColumn Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start"/>
-    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Center"/>
-    <PropertyColumn Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Center"/>
-    <PropertyColumn Title="Status" Property="@(c => c!.State)" Align="Align.End"/>
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start"/>
+    <PropertyColumn Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start"/>
+    @* <PropertyColumn Title="Status" Property="@(c => c!.Status)" Align="Align.End"/> *@
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentButton>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start"/>
+            Editar
+        </FluentButton>
+        <FluentButton >
+            <FluentIcon   Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
 </FluentDataGrid>
 
 @code {
