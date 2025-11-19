@@ -15,8 +15,8 @@ public abstract class PersonBaseModelDTO : BaseDTO
     public string Document { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Inscrição Estadual' é obrigatório.")]
-    [StringLength(20, MinimumLength = 9, 
-    ErrorMessage = "O campo 'Inscrição Estadual' deve ter entre 9 e no máximo 20 caracteres.")]
+    [StringLength(20, MinimumLength = 6, 
+    ErrorMessage = "O campo 'Inscrição Estadual' deve ter entre 6 e no máximo 20 caracteres.")]
     public string IERG { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Razão Social' é obrigatório.")]
@@ -36,8 +36,8 @@ public abstract class PersonBaseModelDTO : BaseDTO
     public string StreetName { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Número' é obrigatório.")]
-    [Range(1, long.MaxValue, ErrorMessage = "O campo 'Número' deve ser maior que zero.")]
-    public int Number { get; set; }
+    [StringLength(8, MinimumLength = 1, ErrorMessage = "O campo 'Número' deve ter entre 1 e 8 caracteres.")]
+    public string Number { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Bairro' é obrigatório.")]
     [StringLength(100, ErrorMessage = "O campo 'Bairro' deve ter no máximo 100 caracteres.")]

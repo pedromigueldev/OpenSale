@@ -5,14 +5,13 @@
 @using OpenSale.Model
 @using OpenSale.ViewModel
 @inject IClientViewModel viewModel
+@inject IToastService ToastService
 @rendermode InteractiveServer
 
-
-
-<EditForm Model="viewModel.NewClient" OnValidSubmit="@HandleValidSubmit" OnInvalidSubmit="@HandleInvalidSubmit" id="ClientID">
+<EditForm Model="viewModel.NewClient" OnValidSubmit="@OnValidSubmit" id="ClientID">
     <HeaderBar Title="Clientes → Criar" TActionContext="object">
         <Actions>
-            <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Cancelar</FluentButton>
+            <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar</FluentButton>
             <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" FormId="ClientID">Criar novo cliente</FluentButton>
         </Actions>
         <BottomContent>
@@ -50,20 +49,39 @@
                 <ValidationMessage For="@(() => viewModel.NewClient.Document)" class="text-danger small d-block mt-1" />
             </div>
 
-            <!-- Name -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-8">
-                <FluentTextField Label="Razão Social" @bind-Value="viewModel.NewClient.Name" Placeholder="Razão Social"
-                    style="width: 100%;" />
-                <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
-            </div>
- 
-            <!-- Short Name -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Fantasia"
-                    Label="Nome Fantasia" style="width: 100%;" />
-                <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
-                    class="text-danger small d-block mt-1" />
-            </div>
+            @if (viewModel.NewClient.PersonType == PersonType.NaturalPerson) { 
+                <!-- Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-8">
+                    <FluentTextField Label="Nome Completo" @bind-Value="viewModel.NewClient.Name" Placeholder="Nome Completo"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
+                </div>
+    
+                <!-- Short Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                    <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Apelido"
+                        Label="Nome Apelido" style="width: 100%;" />
+                    <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
+                        class="text-danger small d-block mt-1" />
+                </div>
+            }
+
+            @if (viewModel.NewClient.PersonType == PersonType.LegalPerson) {
+                <!-- Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-8">
+                    <FluentTextField Label="Razão Social" @bind-Value="viewModel.NewClient.Name" Placeholder="Razão Social"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
+                </div>
+    
+                <!-- Short Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                    <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Fantasia"
+                        Label="Nome Fantasia" style="width: 100%;" />
+                    <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
+                        class="text-danger small d-block mt-1" />
+                </div>
+            }
 
             <!-- Credit Limit -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
@@ -74,10 +92,16 @@
             </div>
 
             <!-- IERG -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                 <FluentTextField Label="IERG" @bind-Value="viewModel.NewClient.IERG" Placeholder="Inscrição Estadual"
-                    style="width: 100%;" />
+                    TextFieldType="@(!IsExempt ? TextFieldType.Number : TextFieldType.Text)" InputMode="InputMode.Numeric"
+                    style="width: 100%;" Disabled=@IsExempt />
                 <ValidationMessage For="@(() => viewModel.NewClient.IERG)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- ISENTO -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1" style="display: flex; align-content: center">
+                <FluentCheckbox Label="Isento" ValueChanged=@HandleIsentoCheckbox />
             </div>
         </div>
 
@@ -106,7 +130,8 @@
 
             <!-- Number -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentNumberField @bind-Value="viewModel.NewClient.Number" Placeholder="Número" Label="Número"
+                <FluentTextField @bind-Value="viewModel.NewClient.Number" Placeholder="Número" Label="Número"
+                    TextFieldType="TextFieldType.Number" InputMode="InputMode.Numeric"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.Number)" class="text-danger small d-block mt-1" />
             </div>
@@ -165,41 +190,46 @@
 </EditForm>
 
 @code {
-    private string personTypeString = "";
+
+    private bool IsExempt {get;set;} = false;
 
     protected override void OnInitialized()
     {
-        // Set default values in the ViewModel's NewClient
         viewModel.NewClient.CreditLimit = 0;
         viewModel.NewClient.Country = "Brasil";
-        viewModel.NewClient.State = "SP";
-
-        // Set initial person type
-        personTypeString = viewModel.NewClient.PersonType.ToString();
+        viewModel.NewClient.PersonType = PersonType.LegalPerson;
     }
 
-    private void HandlePersonTypeChange(ChangeEventArgs e)
-    {
-        personTypeString = e.Value?.ToString() ?? "";
-        if (Enum.TryParse<PersonType>(personTypeString, out var personType))
-        {
-            viewModel.NewClient.PersonType = personType;
+    private void HandleIsentoCheckbox(bool Exempt) {
+        IsExempt = Exempt;
+        if(Exempt) {
+            viewModel.NewClient.IERG = "ISENTO";
+        } else {
+            viewModel.NewClient.IERG = "0";
         }
     }
 
-    private async Task HandleValidSubmit()
+    private async Task OnValidSubmit() 
     {
-        Console.WriteLine("Saving");
-        await viewModel.CreateClientsAsync(viewModel.NewClient);
-    }
-
-    private void HandleInvalidSubmit()
-    {
-        Console.WriteLine("Form validation failed!");
+        if (await viewModel.CreateClientsAsync()) 
+        {
+            ToastService.ShowToast(ToastIntent.Success, "Cliente criado com sucesso.");
+        }
+        else
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Erro ao criar cliente.");
+        }
+        StateHasChanged();
     }
 
     private void OnPersonTypeChanged() {
-        Console.WriteLine("Vishe");
         StateHasChanged();
     }
 }
+
+<style>'
+    /* Target the internal input of FluentTextField */'
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
+</style>

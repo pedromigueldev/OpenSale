@@ -8,6 +8,6 @@ public interface IClientViewModel
     ClientDTO NewClient { get; set; }
     IQueryable<ClientDTO>? Clients { get; set; }
     Task LoadClients ();
-    Task<bool> CreateClientsAsync (ClientDTO client);
+    Task<bool> CreateClientsAsync ();
     void HandlePersonTypeChange(ChangeEventArgs changeEventArgs);
 }

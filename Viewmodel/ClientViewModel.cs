@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Components;
+using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
@@ -9,12 +10,12 @@ namespace OpenSale.ViewModel;
 public class ClientViewModel (IService<ClientDTO> clientService) : IClientViewModel
 {
     private readonly IService<ClientDTO> _clientService = clientService;
-    public IQueryable<ClientDTO>? Clients { get; set; }
     public ClientDTO NewClient { get; set; } = new ClientDTO();
-
-    public async Task<bool> CreateClientsAsync(ClientDTO client)
+    public IQueryable<ClientDTO>? Clients { get; set; }
+    public async Task<bool> CreateClientsAsync()
     {
-        return await _clientService.CreateAsync(client) is not null;
+        var res = await _clientService.CreateAsync(NewClient);
+        return res is not null;
     }
 
     public async Task LoadClients()
