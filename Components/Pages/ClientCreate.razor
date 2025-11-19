@@ -8,7 +8,7 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<EditForm Model="viewModel.NewClient" OnValidSubmit="@OnValidSubmit" id="ClientID">
+<EditForm Model="viewModel.NewClient" OnValidSubmit="viewModel.CreateClientsAsync" OnInvalidSubmit="OnInvalidSubmit" id="ClientID">
     <HeaderBar Title="Clientes → Criar" TActionContext="object">
         <Actions>
             <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar</FluentButton>
@@ -189,6 +189,8 @@
     </div>
 </EditForm>
 
+<FluentToastProvider />
+
 @code {
 
     private bool IsExempt {get;set;} = false;
@@ -209,17 +211,8 @@
         }
     }
 
-    private async Task OnValidSubmit() 
-    {
-        if (await viewModel.CreateClientsAsync()) 
-        {
-            ToastService.ShowToast(ToastIntent.Success, "Cliente criado com sucesso.");
-        }
-        else
-        {
-            ToastService.ShowToast(ToastIntent.Error, "Erro ao criar cliente.");
-        }
-        StateHasChanged();
+    private async Task OnInvalidSubmit() {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
     }
 
     private void OnPersonTypeChanged() {
