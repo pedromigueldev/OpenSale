@@ -1,13 +1,18 @@
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 
 namespace OpenSale.ViewModel;
 public interface IClientViewModel
 {
+    public FluentDataGrid<ClientDTO> DataGrid {get;set;}
+    string SearchString { get; set; }
+    PaginationState Pagination { get; set; }
     ClientDTO NewClient { get; set; }
     IQueryable<ClientDTO>? Clients { get; set; }
-    Task LoadClients ();
+    // Task LoadClients ();
+    ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request);
     Task<bool> CreateClientsAsync ();
     void HandlePersonTypeChange(ChangeEventArgs changeEventArgs);
 }

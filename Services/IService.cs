@@ -1,9 +1,12 @@
 using OpenSale.DTO;
+using OpenSale.Model;
 
 namespace OpenSale.Services;
 public interface IService<T> where T : BaseDTO
 {
-    Task<IEnumerable<T>> GetAllAsync();
+    Task<IEnumerable<T>> GetAllAsync(QueryFilter filter);
+    Task<IQueryable<T>> GetQuerableAsync();
+    Task<IQueryable<T>> GetFilteredQuerableAsync(QueryFilter filter);
     Task<T?> GetByIdAsync(int id);
     Task<T?> CreateAsync(T dto);
     Task<T?> UpdateAsync(int id, T dto);

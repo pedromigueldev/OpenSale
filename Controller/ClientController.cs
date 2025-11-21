@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Mvc;
 using OpenSale.DTO;
+using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.Controller
@@ -13,9 +14,9 @@ namespace OpenSale.Controller
         private readonly IService<ClientDTO> _clientService = clientService;
 
         [HttpGet]
-        public async Task<ActionResult<List<ClientDTO>>> GetClients()
+        public async Task<ActionResult<List<ClientDTO>>> GetClients(QueryFilter filter)
         {
-            var clients = await _clientService.GetAllAsync();
+            var clients = await _clientService.GetAllAsync(filter);
             return Ok(clients);
         }
 
