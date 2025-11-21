@@ -14,5 +14,4 @@ public interface IClientViewModel
     // Task LoadClients ();
     ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request);
     Task<bool> CreateClientsAsync ();
-    void HandlePersonTypeChange(ChangeEventArgs changeEventArgs);
 }
