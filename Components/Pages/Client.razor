@@ -43,12 +43,14 @@
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription())" Align="Align.Start"/>
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start"/>
     <TemplateColumn Title="Ações" Align="Align.Center">
+        <NavLink Href="@($"/client/edit/{context.ShortId}")">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start"/>
+                Editar
+            </FluentButton>
+        </NavLink>
         <FluentButton>
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start"/>
-            Editar
-        </FluentButton>
-        <FluentButton >
-            <FluentIcon   Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
             Excluir
         </FluentButton>
     </TemplateColumn>

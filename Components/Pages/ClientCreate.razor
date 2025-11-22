@@ -11,7 +11,9 @@
 <EditForm Model="viewModel.NewClient" OnValidSubmit="viewModel.CreateClientsAsync" OnInvalidSubmit="OnInvalidSubmit" id="ClientID">
     <HeaderBar Title="Clientes → Criar" TActionContext="object">
         <Actions>
-            <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar</FluentButton>
+            <NavLink class="text-decoration-none" href="/client">
+                <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar</FluentButton>
+            </NavLink>
             <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" FormId="ClientID">Criar novo cliente</FluentButton>
         </Actions>
         <BottomContent>
