@@ -4,6 +4,7 @@
 @using OpenSale.DTO
 @using OpenSale.Model
 @using OpenSale.ViewModel
+@using System.Reflection.Metadata
 @inject IClientViewModel viewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
@@ -27,6 +28,7 @@
             <!-- Person Type -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2"> 
                 <FluentSelect TOption="PersonType" 
+                    Width="100%"
                     @bind-SelectedOption="@viewModel.NewClient.PersonType"
                     Items="@(Enum.GetValues<PersonType>())" 
                     OptionValue="@(t => t.ToString())"
@@ -111,14 +113,23 @@
         <div class="row g-3 mb-3">
             <!-- Zip Code -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <InputMask Placeholder="CEP" Label="CEP" @bind-Value="viewModel.NewClient.ZipCode" data-mask="00000-000" style="width: 100%;" />
+                <InputMask 
+                    Placeholder="CEP" 
+                    Label="CEP" 
+                    @bind-Value="viewModel.NewClient.ZipCode" 
+                    data-mask="00000-000" 
+                    style="width: 100%;"
+                    OnKeyUp="HandleZipCodeKeyDown"
+                    OnBlur="HandleZipCodeBlur"
+                />
                 <ValidationMessage For="@(() => viewModel.NewClient.ZipCode)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- State -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
                 <FluentTextField @bind-Value="viewModel.NewClient.State" Placeholder="Estado"
-                    Label="Estado (ex: SP)" style="width: 100%;" />
+                    Label="Estado" style="width: 100%;"
+                    />
                 <ValidationMessage For="@(() => viewModel.NewClient.State)" class="text-danger small d-block mt-1" />
             </div>
 
@@ -194,9 +205,7 @@
 <FluentToastProvider />
 
 @code {
-
     private bool IsExempt {get;set;} = false;
-
     protected override void OnInitialized()
     {
         viewModel.NewClient.CreditLimit = 0;
@@ -219,6 +228,24 @@
 
     private void OnPersonTypeChanged() {
         StateHasChanged();
+    }
+
+    private async Task FetchAddressByZipCodeAsync()
+    {
+        await viewModel.FetchAddressByZipCodeAsync();
+        StateHasChanged();
+    }
+
+    private async Task HandleZipCodeKeyDown(KeyboardEventArgs e)
+    {
+        if ( e.Key == "Enter") 
+            await FetchAddressByZipCodeAsync();
+
+    }
+
+    private async Task HandleZipCodeBlur()
+    {
+        await FetchAddressByZipCodeAsync();
     }
 }
 

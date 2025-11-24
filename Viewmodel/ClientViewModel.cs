@@ -53,4 +53,28 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
 
         return res is not null;
     }
+
+    public async Task FetchAddressByZipCodeAsync()
+    {
+        var http = new HttpClient();
+
+        var cep = NewClient.ZipCode.ToString();  
+        var url = $"https://brasilapi.com.br/api/cep/v1/{cep}";
+
+        var res =  await http.GetAsync(url);
+        if (!res.IsSuccessStatusCode)
+            return;
+
+        var result = await res.Content.ReadFromJsonAsync<CepResponse>();;
+        if (result != null)
+        {
+            Console.WriteLine($"City: {result.City}");
+            Console.WriteLine($"Street: {result.Street}");
+
+            NewClient.City = result.City;
+            NewClient.State = result.State;
+            NewClient.Neighborhood = result.Neighborhood;
+            NewClient.StreetName = result.Street;
+        }
+    }
 }

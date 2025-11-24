@@ -4,6 +4,7 @@
 @using OpenSale.DTO
 @using OpenSale.ViewModel
 @inject IClientViewModel viewModel
+@inject IClientEditViewModel editViewModel
 @rendermode InteractiveServer
 
 <HeaderBar Title="Clientes" TActionContext="object">
@@ -43,7 +44,7 @@
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription())" Align="Align.Start"/>
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start"/>
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <NavLink Href="@($"/client/edit/{context.ShortId}")">
+        <NavLink Href="@($"/client/edit/{context.ShortId}")" class="text-decoration-none" onclick="@(() => RegisterEditClient(context))">
             <FluentButton>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start"/>
                 Editar
@@ -60,4 +61,12 @@
 
 @code {
     private RenderFragment emptyLabel = @<h5>Não há clientes cadastrados...</h5>;
+
+    private void RegisterEditClient(ClientDTO? viewModel)
+    {
+        if (viewModel == null)
+            return;
+
+        editViewModel.NewClient = viewModel;
+    }
 }

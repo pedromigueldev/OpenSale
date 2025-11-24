@@ -1,8 +1,24 @@
 @inject IJSRuntime JSRuntime
 @inherits InputBase<string>
-<FluentTextField id="@guid.ToString()"  @attributes="AdditionalAttributes" class="@CssClass" value="@CurrentValue" @oninput="EventCallback.Factory.CreateBinder<string>(this, __value => CurrentValueAsString = __value, CurrentValueAsString ?? string.Empty)" /> 
+
+<FluentTextField 
+    id="@guid.ToString()"  
+    @attributes="AdditionalAttributes" 
+    class="@CssClass" 
+    value="@CurrentValue" 
+    @oninput="EventCallback.Factory.CreateBinder<string>(this, __value => CurrentValueAsString = __value, CurrentValueAsString ?? string.Empty)" 
+    @onkeyup="OnKeyUp"
+    @onfocusout="OnBlur"
+/> 
+
 @code {
     Guid guid { get; set; }
+
+    [Parameter] 
+    public EventCallback<KeyboardEventArgs> OnKeyUp { get; set; }
+    [Parameter] 
+    public EventCallback OnBlur { get; set; }
+
     protected override void OnInitialized()
     {
         guid = Guid.NewGuid();
