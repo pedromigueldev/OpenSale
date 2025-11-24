@@ -125,14 +125,6 @@
                 <ValidationMessage For="@(() => viewModel.NewClient.ZipCode)" class="text-danger small d-block mt-1" />
             </div>
 
-            <!-- State -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField @bind-Value="viewModel.NewClient.State" Placeholder="Estado"
-                    Label="Estado" style="width: 100%;"
-                    />
-                <ValidationMessage For="@(() => viewModel.NewClient.State)" class="text-danger small d-block mt-1" />
-            </div>
-
             <!-- Street Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
                 <FluentTextField @bind-Value="viewModel.NewClient.StreetName" Placeholder="Logradouro"
@@ -162,6 +154,14 @@
                 <FluentTextField @bind-Value="viewModel.NewClient.City" Placeholder="Cidade" Label="Cidade"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.City)" class="text-danger small d-block mt-1" />
+            </div>
+
+             <!-- State -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentTextField @bind-Value="viewModel.NewClient.State" Placeholder="Estado"
+                    Label="Estado" style="width: 100%;"
+                    />
+                <ValidationMessage For="@(() => viewModel.NewClient.State)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Country -->

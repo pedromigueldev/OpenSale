@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.DTO;
@@ -12,6 +13,7 @@ public abstract class PersonBaseModelDTO : BaseDTO
 
     [StringLength(20, MinimumLength = 11, 
     ErrorMessage = "O campo 'Documento' deve ter entre 11 e 20 caracteres.")]
+    [DocumentValidator]
     public string Document { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Inscrição Estadual' é obrigatório.")]
