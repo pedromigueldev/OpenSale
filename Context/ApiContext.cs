@@ -1,12 +1,16 @@
 
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
+using CsvHelper;
+using System.Globalization;
+using CsvHelper.Configuration;
 
 namespace OpenSale.Context;
 
 public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
 {
-    protected override void OnModelCreating (ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(entity =>
         {
@@ -48,4 +52,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     public DbSet<Subgroup> Subgroup { get; set; } = null!;
     public DbSet<Supplier> Supplier { get; set; } = null!;
     public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
+    public DbSet<City> City { get; set; } = null!;
+    public DbSet<State> State { get; set; } = null!;
 }

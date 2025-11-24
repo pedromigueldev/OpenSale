@@ -52,6 +52,10 @@ using (var scope = app.Services.CreateScope())
         var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
         await using var dbContext = await dbContextFactory.CreateDbContextAsync();
         await dbContext.Database.CanConnectAsync();
+
+        await Seed.InitializeCityFromCsvAsync(dbContext);
+        await Seed.InitializeStateFromCsvAsync(dbContext);
+        
         timer.Stop();
         Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
     }

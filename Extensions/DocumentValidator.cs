@@ -93,7 +93,7 @@ public class DocumentValidatorAttribute : ValidationAttribute
     protected override ValidationResult IsValid(object? value, ValidationContext validationContext)
     {
         if (value is null)
-            return ValidationResult.Success;
+            return ValidationResult.Success!;
 
         if (value is not string document)
             return new ValidationResult("Documento inválido.");
@@ -121,6 +121,6 @@ public class DocumentValidatorAttribute : ValidationAttribute
             return new ValidationResult("Documento deve ser CPF ou CNPJ válido.");
         }
 
-        return ValidationResult.Success;
+        return ValidationResult.Success!;
     }
 }
