@@ -151,7 +151,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return null;
         }
     }
-    public async Task<ClientDTO?> UpdateAsync(int id, ClientDTO dto)
+    public async Task<ClientDTO?> UpdateAsync(object id, ClientDTO dto)
     {
         try
         {
