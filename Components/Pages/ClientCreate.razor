@@ -63,28 +63,6 @@
     private async Task OnInvalidSubmit() {
         ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
     }
-
-    private void OnPersonTypeChanged() {
-        StateHasChanged();
-    }
-
-    private async Task FetchAddressByZipCodeAsync()
-    {
-        await viewModel.FetchAddressByZipCodeAsync();
-        StateHasChanged();
-    }
-
-    private async Task HandleZipCodeKeyDown(KeyboardEventArgs e)
-    {
-        if ( e.Key == "Enter") 
-            await FetchAddressByZipCodeAsync();
-
-    }
-
-    private async Task HandleZipCodeBlur()
-    {
-        await FetchAddressByZipCodeAsync();
-    }
 }
 
 <style>'

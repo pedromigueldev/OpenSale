@@ -1,5 +1,4 @@
 @page "/client"
-@attribute [StreamRendering]
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject IClientViewModel viewModel
 @inject IClientEditViewModel editViewModel
@@ -8,10 +7,12 @@
 <HeaderBar Title="Clientes" TActionContext="object">
     <Actions>
         <FluentSearch 
-                     @bind-Value="viewModel.SearchString"
-                     AutoComplete="off" 
-                     Placeholder="Pesquisar clientes..."
-                     />
+            @bind-Value="viewModel.SearchString"
+            AutoComplete="off" 
+            Placeholder="Pesquisar clientes..."
+
+            @onkeyup="SearchKeyDown"
+            />
         <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
             Appearance="Appearance.Accent"
             OnClick="() => viewModel.DataGrid.RefreshDataAsync()">
@@ -66,5 +67,11 @@
             return;
 
         editViewModel.NewClient = viewModel;
+    }
+
+    private async Task SearchKeyDown (KeyboardEventArgs key) {
+        if (key.Key == "Enter") {
+             await viewModel.DataGrid.RefreshDataAsync();
+        }
     }
 }
