@@ -25,14 +25,12 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     }
     public override int SaveChanges()
     {
-        var entries = ChangeTracker.Entries<BaseModel>();
-        foreach (var entry in entries)
-        {
-            if (entry.State == EntityState.Added)
-                entry.Entity.CreatedAt = DateTime.UtcNow;
+        var entries = ChangeTracker.Entries()
+            .Where(e => e.Entity is BaseModel && e.State == EntityState.Added);
 
-            entry.Entity.UpdatedAt = DateTime.UtcNow;
-        }
+        foreach (var entityEntry in entries)
+            ((BaseModel)entityEntry.Entity).CreatedAt = DateTime.UtcNow; // Use UtcNow for consistency
+
         return base.SaveChanges();
     }
 
