@@ -1,11 +1,15 @@
 @page "/client/create"
 
+@using Microsoft.EntityFrameworkCore
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components
+@using OpenSale.Context
 @using OpenSale.DTO
 @using OpenSale.Model
 @using OpenSale.ViewModel
 @using System.Reflection.Metadata
 @inject IClientViewModel viewModel
+@inject IDbContextFactory<ApiContext> ContextFactory
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -38,16 +42,13 @@
             </div>
             <!-- Document -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                @* <MaskedTextField Mask="@(viewModel.NewClient.PersonType == PersonType.Individual ? "000.000.000-00" : "00.000.000/0000-00")" /> *@
-                @* <FluentTextField Label="Documento" @bind-Value="viewModel.NewClient.Document"
-                    Placeholder="Documento (CPF/CNPJ)" style="width: 100%;" /> *@
 
                 @if (viewModel.NewClient.PersonType == PersonType.NaturalPerson) { 
-                    <InputMask Label="CPF" @bind-Value="viewModel.NewClient.Document" data-mask="000.000.000-00" style="width: 100%;" />
+                    <InputMask required Label="CPF" @bind-Value="viewModel.NewClient.Document" data-mask="000.000.000-00" placeholder="000.000.000-00" style="width: 100%;" />
                 }
 
                 @if (viewModel.NewClient.PersonType == PersonType.LegalPerson) {
-                    <InputMask Label="CNPJ" @bind-Value="viewModel.NewClient.Document" data-mask="00.000.000/0000-00" style="width: 100%;" />
+                    <InputMask required Label="CNPJ" @bind-Value="viewModel.NewClient.Document" data-mask="00.000.000/0000-00" placeholder="00.000.000/0000-00" style="width: 100%;" />
                 }
 
                 <ValidationMessage For="@(() => viewModel.NewClient.Document)" class="text-danger small d-block mt-1" />
@@ -56,14 +57,14 @@
             @if (viewModel.NewClient.PersonType == PersonType.NaturalPerson) { 
                 <!-- Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-8">
-                    <FluentTextField Label="Nome Completo" @bind-Value="viewModel.NewClient.Name" Placeholder="Nome Completo"
+                    <FluentTextField required Label="Nome Completo" @bind-Value="viewModel.NewClient.Name" Placeholder="Nome Completo"
                         style="width: 100%;" />
                     <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
                 </div>
     
                 <!-- Short Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                    <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Apelido"
+                    <FluentTextField required @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Apelido"
                         Label="Nome Apelido" style="width: 100%;" />
                     <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
                         class="text-danger small d-block mt-1" />
@@ -73,14 +74,14 @@
             @if (viewModel.NewClient.PersonType == PersonType.LegalPerson) {
                 <!-- Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-8">
-                    <FluentTextField Label="Razão Social" @bind-Value="viewModel.NewClient.Name" Placeholder="Razão Social"
+                    <FluentTextField required Label="Razão Social" @bind-Value="viewModel.NewClient.Name" Placeholder="Razão Social"
                         style="width: 100%;" />
                     <ValidationMessage For="@(() => viewModel.NewClient.Name)" class="text-danger small d-block mt-1" />
                 </div>
     
                 <!-- Short Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                    <FluentTextField @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Fantasia"
+                    <FluentTextField required @bind-Value="viewModel.NewClient.ShortName" Placeholder="Nome Fantasia"
                         Label="Nome Fantasia" style="width: 100%;" />
                     <ValidationMessage For="@(() => viewModel.NewClient.ShortName)"
                         class="text-danger small d-block mt-1" />
@@ -97,7 +98,7 @@
 
             <!-- IERG -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <FluentTextField Label="IERG" @bind-Value="viewModel.NewClient.IERG" Placeholder="Inscrição Estadual"
+                <FluentTextField required Label="IERG" @bind-Value="viewModel.NewClient.IERG" Placeholder="Inscrição Estadual"
                     TextFieldType="@(!IsExempt ? TextFieldType.Number : TextFieldType.Text)" InputMode="InputMode.Numeric"
                     style="width: 100%;" Disabled=@IsExempt />
                 <ValidationMessage For="@(() => viewModel.NewClient.IERG)" class="text-danger small d-block mt-1" />
@@ -114,6 +115,7 @@
             <!-- Zip Code -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
                 <InputMask 
+                    required
                     Placeholder="CEP" 
                     Label="CEP" 
                     @bind-Value="viewModel.NewClient.ZipCode" 
@@ -127,7 +129,7 @@
 
             <!-- Street Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                <FluentTextField @bind-Value="viewModel.NewClient.StreetName" Placeholder="Logradouro"
+                <FluentTextField required @bind-Value="viewModel.NewClient.StreetName" Placeholder="Logradouro"
                     Label="Logradouro" style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.StreetName)"
                     class="text-danger small d-block mt-1" />
@@ -135,7 +137,7 @@
 
             <!-- Number -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField @bind-Value="viewModel.NewClient.Number" Placeholder="Número" Label="Número"
+                <FluentTextField required @bind-Value="viewModel.NewClient.Number" Placeholder="Número" Label="Número"
                     TextFieldType="TextFieldType.Number" InputMode="InputMode.Numeric"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.Number)" class="text-danger small d-block mt-1" />
@@ -143,7 +145,7 @@
 
             <!-- Neighborhood -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <FluentTextField @bind-Value="viewModel.NewClient.Neighborhood" Placeholder="Bairro" Label="Bairro"
+                <FluentTextField required @bind-Value="viewModel.NewClient.Neighborhood" Placeholder="Bairro" Label="Bairro"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.Neighborhood)"
                     class="text-danger small d-block mt-1" />
@@ -151,24 +153,28 @@
 
             <!-- City -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentTextField @bind-Value="viewModel.NewClient.City" Placeholder="Cidade" Label="Cidade"
+                <FluentTextField required @bind-Value="viewModel.NewClient.City" Placeholder="Cidade" Label="Cidade"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.City)" class="text-danger small d-block mt-1" />
             </div>
 
              <!-- State -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField @bind-Value="viewModel.NewClient.State" Placeholder="Estado"
-                    Label="Estado" style="width: 100%;"
-                    />
+                <StateSelect required SelectedValue="@viewModel.NewClient.State" />
                 <ValidationMessage For="@(() => viewModel.NewClient.State)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Country -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField @bind-Value="viewModel.NewClient.Country" Placeholder="País" Label="País"
+                <FluentTextField required @bind-Value="viewModel.NewClient.Country" Placeholder="País" Label="País"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => viewModel.NewClient.Country)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Phone -->
+            <div class="col-12 col-sm-6 col-md-3">
+                <InputMask required Placeholder="Telefone" Label="Telefone" @bind-Value="viewModel.NewClient.Phone" data-mask="(00) 00000-0000" style="width: 100%;" /> 
+                <ValidationMessage For="@(() => viewModel.NewClient.Phone)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Contact Name -->
@@ -179,11 +185,6 @@
                     class="text-danger small d-block mt-1" />
             </div>
 
-            <!-- Phone -->
-            <div class="col-12 col-sm-6 col-md-3">
-                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="viewModel.NewClient.Phone" data-mask="(00) 00000-0000" style="width: 100%;" /> 
-                <ValidationMessage For="@(() => viewModel.NewClient.Phone)" class="text-danger small d-block mt-1" />
-            </div>
 
             <!-- WhatsApp -->
             <div class="col-12 col-sm-6 col-md-3">
@@ -205,7 +206,7 @@
 <FluentToastProvider />
 
 @code {
-    private bool IsExempt {get;set;} = false;
+    private bool IsExempt { get; set; } = false;
     protected override void OnInitialized()
     {
         viewModel.NewClient.CreditLimit = 0;

@@ -1,0 +1,40 @@
+@using System.Runtime.CompilerServices
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.EntityFrameworkCore
+@using OpenSale.Context
+@using OpenSale.Model
+@inject IDbContextFactory<ApiContext> ContextFactory
+@rendermode InteractiveServer
+@inherits ListComponentBase<State>
+
+<FluentSelect TOption="State" 
+            @attributes="AdditionalAttributes" 
+            Width="100%"
+            Height="250px"
+            Items="@states" 
+            OptionValue="@(t => t.UnityShortName)"
+            OptionText="@(t => t.UnityShortName)" 
+            Label="Estado" 
+            Placeholder="Selecione um estado"
+            @bind-Value="@SelectedValue"
+            SelectedValueChanged="@SelectedValueChanged"
+            />
+@code {
+    [Parameter]
+    [Required]
+    public required string SelectedValue { get; set; }
+
+    [Parameter]
+    public EventCallback<string> SelectedValueChanged { get; set; }
+
+    private List<State> states = new List<State>();
+
+    protected override async void OnInitialized()
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+        if (_context is not null) {
+            states = await _context.State.ToListAsync();
+            StateHasChanged();
+        }
+    }
+}

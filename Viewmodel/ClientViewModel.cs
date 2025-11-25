@@ -68,9 +68,6 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
         var result = await res.Content.ReadFromJsonAsync<CepResponse>();;
         if (result != null)
         {
-            Console.WriteLine($"City: {result.City}");
-            Console.WriteLine($"Street: {result.Street}");
-
             NewClient.City = result.City;
             NewClient.State = result.State;
             NewClient.Neighborhood = result.Neighborhood;
