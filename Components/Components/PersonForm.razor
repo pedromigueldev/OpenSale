@@ -2,7 +2,7 @@
 @using OpenSale.Model
 @using System.ComponentModel.DataAnnotations
 
-<EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit" id="@guid.ToString()">
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     @if (Top is not null)
     {
         @Top
@@ -23,13 +23,13 @@
 
                 @if (Model.PersonType == PersonType.NaturalPerson)
                 {
-                    <InputMask required Label="CPF" @bind-Value="Model.Document" data-mask="000.000.000-00"
+                    <InputMask Label="CPF" @bind-Value="Model.Document" data-mask="000.000.000-00"
                         placeholder="000.000.000-00" style="width: 100%;" />
                 }
 
                 @if (Model.PersonType == PersonType.LegalPerson)
                 {
-                    <InputMask required Label="CNPJ" @bind-Value="Model.Document" data-mask="00.000.000/0000-00"
+                    <InputMask Label="CNPJ" @bind-Value="Model.Document" data-mask="00.000.000/0000-00"
                         placeholder="00.000.000/0000-00" style="width: 100%;" />
                 }
 
@@ -40,14 +40,14 @@
             {
                 <!-- Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-8">
-                    <FluentTextField required Label="Nome Completo" @bind-Value="Model.Name" Placeholder="Nome Completo"
+                    <FluentTextField Label="Nome Completo" @bind-Value="Model.Name" Placeholder="Nome Completo"
                         style="width: 100%;" />
                     <ValidationMessage For="@(() => Model.Name)" class="text-danger small d-block mt-1" />
                 </div>
 
                 <!-- Short Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                    <FluentTextField required @bind-Value="Model.ShortName" Placeholder="Nome Apelido" Label="Nome Apelido"
+                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Apelido" Label="Nome Apelido"
                         style="width: 100%;" />
                     <ValidationMessage For="@(() => Model.ShortName)" class="text-danger small d-block mt-1" />
                 </div>
@@ -57,14 +57,14 @@
             {
                 <!-- Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-8">
-                    <FluentTextField required Label="Razão Social" @bind-Value="Model.Name" Placeholder="Razão Social"
+                    <FluentTextField Label="Razão Social" @bind-Value="Model.Name" Placeholder="Razão Social"
                         style="width: 100%;" />
                     <ValidationMessage For="@(() => Model.Name)" class="text-danger small d-block mt-1" />
                 </div>
 
                 <!-- Short Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                    <FluentTextField required @bind-Value="Model.ShortName" Placeholder="Nome Fantasia"
+                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Fantasia"
                         Label="Nome Fantasia" style="width: 100%;" />
                     <ValidationMessage For="@(() => Model.ShortName)" class="text-danger small d-block mt-1" />
                 </div>
@@ -72,7 +72,7 @@
 
             <!-- IERG -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-5">
-                <FluentTextField required Label="IERG" @bind-Value="Model.IERG" Placeholder="Inscrição Estadual"
+                <FluentTextField Label="IERG" @bind-Value="Model.IERG" Placeholder="Inscrição Estadual"
                     TextFieldType="@(!IsExempt ? TextFieldType.Number : TextFieldType.Text)"
                     InputMode="InputMode.Numeric" style="width: 100%;" Disabled=@IsExempt />
                 <ValidationMessage For="@(() => Model.IERG)" class="text-danger small d-block mt-1" />
@@ -88,28 +88,28 @@
         <div class="row g-3 mb-3">
             <!-- Zip Code -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <InputMask required Placeholder="CEP" Label="CEP" @bind-Value="Model.ZipCode" data-mask="00000-000"
+                <InputMask Placeholder="CEP" Label="CEP" @bind-Value="Model.ZipCode" data-mask="00000-000"
                     style="width: 100%;" OnKeyUp="HandleZipCodeKeyDown" OnBlur="HandleZipCodeBlur" />
                 <ValidationMessage For="@(() => Model.ZipCode)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Street Name -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-4">
-                <FluentTextField required @bind-Value="Model.StreetName" Placeholder="Logradouro" Label="Logradouro"
+                <FluentTextField @bind-Value="Model.StreetName" Placeholder="Logradouro" Label="Logradouro"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.StreetName)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Number -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField required @bind-Value="Model.Number" Placeholder="Número" Label="Número"
+                <FluentTextField @bind-Value="Model.Number" Placeholder="Número" Label="Número"
                     TextFieldType="TextFieldType.Number" InputMode="InputMode.Numeric" style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Number)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Neighborhood -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <FluentTextField required @bind-Value="Model.Neighborhood" Placeholder="Bairro" Label="Bairro"
+                <FluentTextField @bind-Value="Model.Neighborhood" Placeholder="Bairro" Label="Bairro"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Neighborhood)" class="text-danger small d-block mt-1" />
             </div>
@@ -127,14 +127,14 @@
 
             <!-- Country -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField required @bind-Value="Model.Country" Placeholder="País" Label="País"
+                <FluentTextField @bind-Value="Model.Country" Placeholder="País" Label="País"
                     style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Country)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Phone -->
             <div class="col-12 col-sm-6 col-md-2">
-                <InputMask required Placeholder="Telefone" Label="Telefone" @bind-Value="Model.Phone"
+                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="Model.Phone"
                     data-mask="(00) 00000-0000" style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Phone)" class="text-danger small d-block mt-1" />
             </div>
@@ -163,14 +163,13 @@
 </EditForm>
 
 @code {
-    Guid guid { get; set; }
     private bool IsExempt { get; set; } = false;
 
     [Required][Parameter] public required PersonBaseModelDTO Model { get; set; }
 
-    [Required][Parameter] public required EventCallback<EditContext> OnValidSubmit { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
 
-    [Required][Parameter] public required EventCallback<EditContext> OnInvalidSubmit { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
 
     [Parameter] public RenderFragment? ExtraValidation { get; set; }
 
