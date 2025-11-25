@@ -1,0 +1,90 @@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApiContext> ContextFactory
+@rendermode InteractiveServer
+
+<!-- State -->
+<div class="col-12 col-sm-6 col-md-4 col-lg-1">
+    <FluentSelect TOption="Model.State"
+        Width="100%"
+        Height="250px"
+        Items="@States"
+        OptionValue="@(t => t.UnityShortName)"
+        OptionText="@(t => t.UnityShortName)" 
+        Label="Estado" 
+        Placeholder="Selecione um estado"
+        @bind-Value="@SelectedState"
+    />
+    @if (StateValidation is not null)
+    {
+        @StateValidation
+    }
+</div>
+
+<!-- City -->
+<div class="col-12 col-sm-6 col-md-4 col-lg-2">
+    <FluentSelect TOption="string"
+        @ref="citySelect"
+        Width="100%"
+        Height="250px"
+        Label="Cidade" 
+        Placeholder="Selecione uma cidade"
+        Disabled="Cities.Count() == 0"
+        @bind-Value="SelectedCity"
+    >
+        @foreach(var city in Cities) {
+            <FluentOption 
+                Value="@city.CityName" 
+                Selected="@(city.CityName == SelectedCity)">
+                @city.CityName
+            </FluentOption>
+        }
+    </FluentSelect>
+    @if (CityValidation is not null)
+    {
+        @CityValidation
+    }
+</div>
+
+@code {
+    private FluentSelect<string> citySelect { get; set; } = default!;
+    [Parameter][Required] public required string SelectedCity { get; set; }
+    [Parameter][Required] public required string SelectedState { get; set {
+        field = value;
+        LoadCities(value);
+    }}
+    [Parameter] public RenderFragment? CityValidation { get; set; }
+    [Parameter] public RenderFragment? StateValidation { get; set; }
+    [Parameter] public EventCallback<string> SelectedStateChanged { get; set; }
+    [Parameter] public EventCallback<string> SelectedCityChanged { get; set; }
+    private List<Model.City> Cities = new List<Model.City>();
+    private List<Model.State> States = new List<Model.State>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadStates();
+    }
+
+    private async Task LoadStates()
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+        States = await _context.State.ToListAsync();
+        StateHasChanged();
+    }
+
+    private async void LoadCities(string? state = null)
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+
+        var UnityName = _context.State
+            .Where(s => s.UnityShortName == (state ?? SelectedState))
+            .Select(s => s.UnityName)
+            .FirstOrDefault();
+
+        Cities = await _context.City
+            .Where(c => c.UnityName == UnityName)
+            .ToListAsync();
+
+        StateHasChanged();
+    }
+}

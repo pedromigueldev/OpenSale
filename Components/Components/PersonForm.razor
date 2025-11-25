@@ -114,18 +114,16 @@
                 <ValidationMessage For="@(() => Model.Neighborhood)" class="text-danger small d-block mt-1" />
             </div>
 
-            <!-- City -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentTextField required @bind-Value="Model.City" Placeholder="Cidade" Label="Cidade"
-                    style="width: 100%;" />
-                <ValidationMessage For="@(() => Model.City)" class="text-danger small d-block mt-1" />
-            </div>
-
-            <!-- State -->
-            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <StateSelect required SelectedValue="@Model.State" />
-                <ValidationMessage For="@(() => Model.State)" class="text-danger small d-block mt-1" />
-            </div>
+            <CityStateSelection
+                @bind-SelectedState="Model.State" 
+                @bind-SelectedCity="Model.City">
+                <CityValidation>
+                    <ValidationMessage For="@(() => Model.City)" class="text-danger small d-block mt-1" />
+                </CityValidation>
+                <StateValidation>
+                    <ValidationMessage For="@(() => Model.State)" class="text-danger small d-block mt-1" />
+                </StateValidation>
+            </CityStateSelection>
 
             <!-- Country -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
@@ -192,7 +190,7 @@
         var result = await res.Content.ReadFromJsonAsync<CepResponse>(); ;
         if (result != null)
         {
-            Model.City = result.City;
+            Model.City = result.City.ToUpper();
             Model.State = result.State;
             Model.Neighborhood = result.Neighborhood;
             Model.StreetName = result.Street;
