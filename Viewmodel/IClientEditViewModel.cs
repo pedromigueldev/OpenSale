@@ -6,6 +6,6 @@ namespace OpenSale.ViewModel;
 public interface IClientEditViewModel : INotifyPropertyChanged
 {
     ClientDTO NewClient { get; set; }
-    Task EditClientAsync(int id);
     Task LoadClientAsync(int id);
+    Task<bool> EditClientAsync(int id);
 }

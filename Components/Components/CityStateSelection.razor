@@ -48,13 +48,12 @@
     }
 </div>
 
+// try with CascadingValue
+
 @code {
     private FluentSelect<string> citySelect { get; set; } = default!;
     [Parameter][Required] public required string SelectedCity { get; set; }
-    [Parameter][Required] public required string SelectedState { get; set {
-        @* LoadCities(value); *@
-        field = value;
-    }}
+    [Parameter][Required] public required string SelectedState { get; set; }
     [Parameter] public RenderFragment? CityValidation { get; set; }
     [Parameter] public RenderFragment? StateValidation { get; set; }
     [Parameter] public EventCallback<string> SelectedStateChanged { get; set; }
@@ -65,7 +64,7 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadStates();
-        if (Cities.Count() == 0) {
+        if (Cities.Count() == 0 || string.IsNullOrWhiteSpace(SelectedState)) {
             SelectedState = "SP";
         }
     }
