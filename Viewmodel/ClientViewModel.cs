@@ -100,6 +100,11 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
         return res is not null;
     }
 
+    public async Task<bool> DeleteClientAsync(ClientDTO dto)
+    {
+        return await _clientService.DeleteAsync(dto.ShortId);
+    }
+
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

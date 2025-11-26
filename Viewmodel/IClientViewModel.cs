@@ -17,4 +17,5 @@ public interface IClientViewModel : INotifyPropertyChanged
     // Task LoadClients ();
     ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request);
     Task<bool> CreateClientsAsync ();
+    Task<bool> DeleteClientAsync(ClientDTO dto);
 }
