@@ -1,0 +1,64 @@
+@page "/client"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.ComponentModel
+@rendermode InteractiveServer
+
+<PageTitle>Clientes</PageTitle>
+
+<HeaderBar Title="Clientes" TActionContext="object">
+    <Actions>
+        <FluentSearch 
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="SearchKeyDown" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar clientes..."
+            />
+        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
+            Appearance="Appearance.Accent"
+            OnClick="RefreshData">
+            Procurar
+        </FluentButton>
+        <NavLink Href="client/create">
+            <FluentButton Appearance="Appearance.Accent">Novo Cliente</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent> 
+        <p>Listando clientes ativos e inativos</p>
+    </BottomContent>
+</HeaderBar>
+
+<CascadingValue Value=@ViewModel>
+    <DataGridComponent />
+</CascadingValue>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    [Inject]
+    public IClientViewModel ViewModel { get; set; } = default!;
+    protected override void OnInitialized()
+    {
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+    public void Dispose()
+    {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
+    private async Task RefreshData()
+    {
+        await ViewModel.DataGrid.RefreshDataAsync();
+    }
+
+    private async Task SearchKeyDown(KeyboardEventArgs key)
+    {
+        if (key.Key == "Enter")
+        {
+            await RefreshData();
+        }
+    }
+}

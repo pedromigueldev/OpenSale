@@ -1,0 +1,28 @@
+@page "/client/edit/{ClientId:int}"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components
+@using OpenSale.Model
+@attribute [StreamRendering]
+@inject IClientEditViewModel ViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<PageTitle>Editar Cliente</PageTitle>
+
+<ClientEditForm />
+
+@code {
+    [Parameter]
+    public required int ClientId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ViewModel.PropertyChanged += (s, e) => StateHasChanged();
+        await ViewModel.LoadClientAsync(ClientId);
+    }
+
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}

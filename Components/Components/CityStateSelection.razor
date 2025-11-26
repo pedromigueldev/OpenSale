@@ -1,5 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.EntityFrameworkCore
+@using OpenSale.Model
 @inject IDbContextFactory<ApiContext> ContextFactory
 @rendermode InteractiveServer
 
@@ -14,6 +15,7 @@
         Label="Estado" 
         Placeholder="Selecione um estado"
         @bind-Value="@SelectedState"
+        SelectedOptionChanged="@OnChange"
     />
     @if (StateValidation is not null)
     {
@@ -50,8 +52,8 @@
     private FluentSelect<string> citySelect { get; set; } = default!;
     [Parameter][Required] public required string SelectedCity { get; set; }
     [Parameter][Required] public required string SelectedState { get; set {
+        @* LoadCities(value); *@
         field = value;
-        LoadCities(value);
     }}
     [Parameter] public RenderFragment? CityValidation { get; set; }
     [Parameter] public RenderFragment? StateValidation { get; set; }
@@ -63,26 +65,29 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadStates();
+        if (Cities.Count() == 0) {
+            SelectedState = "SP";
+        }
+    }
+
+    private async Task OnChange (State state) {
+        Console.WriteLine(state.UnityName);
+        await LoadCities(state);
     }
 
     private async Task LoadStates()
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
-        States = await _context.State.ToListAsync();
+        States = await _context.State.OrderBy(E => E.UnityShortName).ToListAsync();
         StateHasChanged();
     }
 
-    private async void LoadCities(string? state = null)
+    private async Task LoadCities(State state)
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
 
-        var UnityName = _context.State
-            .Where(s => s.UnityShortName == (state ?? SelectedState))
-            .Select(s => s.UnityName)
-            .FirstOrDefault();
-
         Cities = await _context.City
-            .Where(c => c.UnityName == UnityName)
+            .Where(c => c.UnityName == state.UnityName)
             .ToListAsync();
 
         StateHasChanged();

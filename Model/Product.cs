@@ -46,7 +46,6 @@ public class Product : BaseModel
     public decimal GrossWeight { get; set; }
     public byte[] Image { get; set; } = [];
 
-
     //Lazy load ---------------------------------
     public Brand Brand { get; set; } = null!;
     public Section Section { get; set; } = null!;

@@ -1,30 +1,59 @@
-using Microsoft.AspNetCore.Components;
+using System.ComponentModel;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ClientEditViewModel(IService<ClientDTO> ClientService, IToastService ToastService, NavigationManager Navigation) : IClientEditViewModel
+public class ClientEditViewModel(IService<ClientDTO> clientService, IToastService toastService) : IClientEditViewModel
 {
-    public ClientDTO NewClient { get; set; } = new ClientDTO();
+    private readonly IService<ClientDTO> _clientService = clientService;
+    private readonly IToastService _toastService = toastService;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private ClientDTO _newClient = new ClientDTO();
+    public ClientDTO NewClient
+    {
+        get => _newClient;
+        set
+        {
+            _newClient = value;
+            OnPropertyChanged(nameof(NewClient));
+        }
+    }
     public async Task EditClientAsync(int id)
     {
-        if (NewClient.ShortId != id)
+        if (NewClient.ShortId == id)
         {
-            ToastService.ShowToast(ToastIntent.Error, "Erro ao editar cliente.");
+            _toastService.ShowToast(ToastIntent.Error, "Erro ao editar cliente.");
             return;
         }
 
-        var res = await ClientService.UpdateAsync(NewClient.Id, NewClient);;
+        var res = await _clientService.UpdateAsync(NewClient.Id, NewClient);
         if (res is not null)
         {
-            ToastService.ShowToast(
+            _toastService.ShowToast(
                 ToastIntent.Success,
                 "Cliente atualizado.",
                 5000
             );
-        } else
-            ToastService.ShowToast(ToastIntent.Error, "Erro ao editar cliente.");
+        }
+        else
+        {
+            _toastService.ShowToast(ToastIntent.Error, "Erro ao editar cliente.");
+        }
+    }
+
+    public async Task LoadClientAsync(int id)
+    {
+        var client = await _clientService.GetByIdAsync(id);
+        if (client != null)
+        {
+            NewClient = client;
+        }
+    }
+    
+    protected virtual void OnPropertyChanged(string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

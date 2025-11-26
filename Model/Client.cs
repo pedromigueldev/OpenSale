@@ -58,7 +58,6 @@ public class Client : PersonBaseModel
             UpdatedAt = client.UpdatedAt,
         };
     }
-
     public static Client ToModel (ClientDTO dto)
     {
         return new Client ()

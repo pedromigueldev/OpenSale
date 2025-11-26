@@ -16,10 +16,13 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
         });
+
         modelBuilder.Entity<PersonBaseModel>(entity =>
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
         });
+
+        modelBuilder.Entity<PersonBaseModel>().UseTpcMappingStrategy();
 
         base.OnModelCreating(modelBuilder);
     }

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20251124174853_CityState")]
-    partial class CityState
+    [Migration("20251126130048_INit")]
+    partial class INit
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -61,6 +61,10 @@ namespace OpenSale.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ShortId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -313,11 +317,6 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)");
-
                     b.Property<string>("Document")
                         .IsRequired()
                         .HasColumnType("text");
@@ -352,11 +351,10 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ShortId")
+                    b.Property<string>("ShortId")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+                        .HasColumnType("text");
 
                     b.Property<string>("ShortName")
                         .IsRequired()
@@ -387,11 +385,9 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CreatedAt");
 
-                    b.ToTable("PersonBaseModel");
+                    b.ToTable((string)null);
 
-                    b.HasDiscriminator().HasValue("PersonBaseModel");
-
-                    b.UseTphMappingStrategy();
+                    b.UseTpcMappingStrategy();
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
@@ -765,7 +761,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("CreditLimit")
                         .HasColumnType("numeric");
 
-                    b.HasDiscriminator().HasValue("Client");
+                    b.ToTable("Client");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -781,7 +777,7 @@ namespace OpenSale.Migrations
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
 
-                    b.HasDiscriminator().HasValue("Store");
+                    b.ToTable("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
@@ -791,13 +787,7 @@ namespace OpenSale.Migrations
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
 
-                    b.ToTable("PersonBaseModel", t =>
-                        {
-                            t.Property("TaxType")
-                                .HasColumnName("Supplier_TaxType");
-                        });
-
-                    b.HasDiscriminator().HasValue("Supplier");
+                    b.ToTable("Supplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>

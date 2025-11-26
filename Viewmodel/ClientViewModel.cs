@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -9,10 +10,34 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ClientViewModel(IService<ClientDTO> ClientService, IToastService ToastService, NavigationManager Navigation) : IClientViewModel
+public class ClientViewModel(IService<ClientDTO> clientService, IToastService toastService, NavigationManager navigation) : IClientViewModel
 {
-    public PersonType? DocumentFilter {get;set;} = null;
-    public string SearchString {get; set;} = string.Empty;
+    private readonly IService<ClientDTO> _clientService = clientService;
+    private readonly IToastService _toastService = toastService;
+    private readonly NavigationManager _navigation = navigation;    
+    private string _searchString = string.Empty;
+    private PersonType? _documentFilter = null;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public PersonType? DocumentFilter
+    {
+        get => _documentFilter;
+        set
+        {
+            _documentFilter = value;
+            OnPropertyChanged(nameof(DocumentFilter));
+        }
+    }
+
+    public string SearchString
+    {
+        get => _searchString;
+        set
+        {
+            _searchString = value;
+            OnPropertyChanged(nameof(SearchString));
+        }
+    }
+
     public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;
     public ClientDTO NewClient { get; set; } = new ClientDTO();
     public IQueryable<ClientDTO>? Clients { get; set; }
@@ -20,7 +45,7 @@ public class ClientViewModel(IService<ClientDTO> ClientService, IToastService To
 
     public async ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request)
     {
-        var baseQuery = await ClientService.GetFilteredQuerableAsync(
+        var baseQuery = await _clientService.GetFilteredQuerableAsync(
             new QueryFilter() { Search = SearchString }
         );
 
@@ -40,22 +65,27 @@ public class ClientViewModel(IService<ClientDTO> ClientService, IToastService To
 
     public async Task<bool> CreateClientsAsync()
     {
-        var res = await ClientService.CreateAsync(NewClient);
+        var res = await _clientService.CreateAsync(NewClient);
 
         if (res is not null)
         {
-            ToastService.ShowToast(
+            _toastService.ShowToast(
                 ToastIntent.Success,
                 "Cliente criado.",
                 5000
             );
-            Navigation.NavigateTo("/client");
+            _navigation.NavigateTo("/client");
         }
         else
         {
-            ToastService.ShowToast(ToastIntent.Error, "Erro ao criar cliente.");
+            _toastService.ShowToast(ToastIntent.Error, "Erro ao criar cliente.");
         }
 
         return res is not null;
+    }
+
+    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

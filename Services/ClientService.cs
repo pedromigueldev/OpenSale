@@ -87,7 +87,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.FindAsync(id);
+            var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (client is null)
                 return null;
@@ -168,7 +168,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.FindAsync(id);
+            var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
             if (client == null)
                 return false;
 
