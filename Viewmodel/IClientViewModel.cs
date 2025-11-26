@@ -2,11 +2,13 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
+using OpenSale.Model;
 
 namespace OpenSale.ViewModel;
 public interface IClientViewModel
 {
-    public FluentDataGrid<ClientDTO> DataGrid {get;set;}
+    PersonType? DocumentFilter {get;set;}
+    FluentDataGrid<ClientDTO> DataGrid {get;set;}
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
     ClientDTO NewClient { get; set; }

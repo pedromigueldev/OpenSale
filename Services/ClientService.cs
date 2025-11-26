@@ -1,7 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Interfaces;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -65,7 +67,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
     public async Task<IQueryable<ClientDTO>> GetFilteredQuerableAsync(QueryFilter filter)
     {
         var _context = await ContextFactory.CreateDbContextAsync();
-        var query = _context.Client.AsQueryable();
+        var query = _context.Client.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
@@ -75,21 +77,6 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
                 (c.ShortName != null && c.ShortName.Contains(filter.Search)) ||
                 (c.Name != null && c.Name.Contains(filter.Search))
             );
-        }
-
-        if (!string.IsNullOrWhiteSpace(filter.SortBy))
-        {
-            var param = Expression.Parameter(typeof(Client), "x");
-            var property = Expression.PropertyOrField(param, filter.SortBy);
-            var selector = Expression.Lambda(property, param);
-
-            string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
-
-            var method = typeof(Queryable).GetMethods()
-                .First(m => m.Name == methodName && m.GetParameters().Length == 2)
-                .MakeGenericMethod(typeof(Client), property.Type);
-
-            query = (IQueryable<Client>)method.Invoke(null, [query, selector])!;
         }
 
         return query.Select(c => Client.ToDTO(c));

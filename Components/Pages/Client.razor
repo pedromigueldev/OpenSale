@@ -10,7 +10,6 @@
             @bind-Value="viewModel.SearchString"
             AutoComplete="off" 
             Placeholder="Pesquisar clientes..."
-
             @onkeyup="SearchKeyDown"
             />
         <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
@@ -26,8 +25,6 @@
         <p>Listando clientes ativos e inativos</p>
     </BottomContent>
 </HeaderBar>
- 
-
 <FluentDataGrid 
     @ref="viewModel.DataGrid"
     RowSize="@DataGridRowSize.Medium"
@@ -38,10 +35,21 @@
     EmptyContent="emptyLabel" 
     Pagination="@viewModel.Pagination"
     >
-    <PropertyColumn Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start"/>
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start"/>
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription())" Align="Align.Start"/>
-    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start"/>
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start">
+        @* <ColumnOptions>
+            <FluentSelect TOption="string">
+                <FluentOption 
+                    Value="CPF" >CPF
+                </FluentOption>
+                <FluentOption 
+                    Value="CNPJ" >CPF
+                </FluentOption>
+            </FluentSelect>    
+        </ColumnOptions> *@
+    </PropertyColumn>
     <TemplateColumn Title="Ações" Align="Align.Center">
         <NavLink Href="@($"/client/edit/{context.ShortId}")" class="text-decoration-none" onclick="@(() => RegisterEditClient(context))">
             <FluentButton>

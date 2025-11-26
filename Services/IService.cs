@@ -1,8 +1,10 @@
 using OpenSale.DTO;
+using OpenSale.Interfaces;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
-public interface IService<T> where T : BaseDTO
+
+public interface IService<T> where T : BaseDTO 
 {
     Task<IEnumerable<T>> GetAllAsync(QueryFilter filter);
     Task<IQueryable<T>> GetQuerableAsync();

@@ -11,24 +11,31 @@ namespace OpenSale.ViewModel;
 
 public class ClientViewModel(IService<ClientDTO> ClientService, IToastService ToastService, NavigationManager Navigation) : IClientViewModel
 {
+    public PersonType? DocumentFilter {get;set;} = null;
     public string SearchString {get; set;} = string.Empty;
     public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;
     public ClientDTO NewClient { get; set; } = new ClientDTO();
     public IQueryable<ClientDTO>? Clients { get; set; }
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
+
     public async ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request)
     {
         var baseQuery = await ClientService.GetFilteredQuerableAsync(
-            new QueryFilter() { Search = SearchString }  
+            new QueryFilter() { Search = SearchString }
         );
 
-        var totalCount = await baseQuery.CountAsync();
-        var clients = await baseQuery
+        var totalCount = baseQuery.Count();
+        var clients = await baseQuery.ToListAsync();
+
+        if (DocumentFilter is not null)
+            clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
+
+        var cli = request.ApplySorting(clients.AsQueryable())
             .Skip(request.StartIndex)
             .Take(request.Count ?? Pagination.ItemsPerPage)
-            .ToListAsync();
+            .ToList();
 
-        return GridItemsProviderResult.From<ClientDTO>(clients, totalCount);
+        return GridItemsProviderResult.From<ClientDTO>(cli, totalCount);
     }
 
     public async Task<bool> CreateClientsAsync()
