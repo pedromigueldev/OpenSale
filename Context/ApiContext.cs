@@ -25,16 +25,55 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
         modelBuilder.Entity<PersonBaseModel>().UseTpcMappingStrategy();
 
         base.OnModelCreating(modelBuilder);
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes() .Where(t => t.BaseType == null && typeof(BaseModel).IsAssignableFrom(t.ClrType)))
+        {
+            var method = typeof(ApiContext)
+                .GetMethod(nameof(SetGlobalQueryFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .MakeGenericMethod(entityType.ClrType);
+
+            method.Invoke(null, new object[] { modelBuilder });
+        }
+    }
+
+    private static void SetGlobalQueryFilter<TEntity>(ModelBuilder builder) where TEntity : BaseModel
+    {
+        builder.Entity<TEntity>().HasQueryFilter(e => e.Status == Status.ACTIVE);
     }
     public override int SaveChanges()
     {
-        var entries = ChangeTracker.Entries()
-            .Where(e => e.Entity is BaseModel && e.State == EntityState.Added);
-
-        foreach (var entityEntry in entries)
-            ((BaseModel)entityEntry.Entity).CreatedAt = DateTime.UtcNow; // Use UtcNow for consistency
-
+        ApplyRules();
         return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyRules();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void ApplyRules()
+    {
+        foreach (var entry in ChangeTracker.Entries<BaseModel>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedAt = DateTime.UtcNow;
+                entry.Entity.Status = Status.ACTIVE;
+            }
+
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = DateTime.UtcNow;
+            }
+
+            if (entry.State == EntityState.Deleted)
+            {
+                entry.State = EntityState.Modified;
+                entry.Entity.UpdatedAt = DateTime.UtcNow;
+                entry.Entity.Status = Status.INACTIVE;
+            }
+        }
     }
 
     public DbSet<Brand> Brand { get; set; } = null!;

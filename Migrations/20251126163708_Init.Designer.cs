@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20251126130048_INit")]
-    partial class INit
+    [Migration("20251126163708_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,8 @@ namespace OpenSale.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.HasSequence("PersonBaseModelSequence");
 
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
@@ -351,10 +353,12 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ShortId")
-                        .IsRequired()
+                    b.Property<int>("ShortId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("integer")
+                        .HasDefaultValueSql("nextval('\"PersonBaseModelSequence\"')");
+
+                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
 
                     b.Property<string>("ShortName")
                         .IsRequired()

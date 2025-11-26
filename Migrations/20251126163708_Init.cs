@@ -7,11 +7,14 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     /// <inheritdoc />
-    public partial class INit : Migration
+    public partial class Init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateSequence(
+                name: "PersonBaseModelSequence");
+
             migrationBuilder.CreateTable(
                 name: "Brand",
                 columns: table => new
@@ -66,7 +69,7 @@ namespace OpenSale.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ShortId = table.Column<string>(type: "text", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false, defaultValueSql: "nextval('\"PersonBaseModelSequence\"')"),
                     PersonType = table.Column<int>(type: "integer", nullable: false),
                     Document = table.Column<string>(type: "text", nullable: false),
                     IERG = table.Column<string>(type: "text", nullable: false),
@@ -189,7 +192,7 @@ namespace OpenSale.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ShortId = table.Column<string>(type: "text", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false, defaultValueSql: "nextval('\"PersonBaseModelSequence\"')"),
                     PersonType = table.Column<int>(type: "integer", nullable: false),
                     Document = table.Column<string>(type: "text", nullable: false),
                     IERG = table.Column<string>(type: "text", nullable: false),
@@ -223,7 +226,7 @@ namespace OpenSale.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ShortId = table.Column<string>(type: "text", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false, defaultValueSql: "nextval('\"PersonBaseModelSequence\"')"),
                     PersonType = table.Column<int>(type: "integer", nullable: false),
                     Document = table.Column<string>(type: "text", nullable: false),
                     IERG = table.Column<string>(type: "text", nullable: false),
@@ -728,6 +731,9 @@ namespace OpenSale.Migrations
 
             migrationBuilder.DropTable(
                 name: "Section");
+
+            migrationBuilder.DropSequence(
+                name: "PersonBaseModelSequence");
         }
     }
 }

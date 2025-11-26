@@ -15,11 +15,17 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var products = _context.Client.AsQueryable();
+            var clients = _context.Client.AsNoTracking().AsQueryable();
 
-            if (!string.IsNullOrEmpty(filter.Search))
-                products = products.Where(p => p.Name == filter.Search);
-
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                clients = clients.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Document != null && c.Document.Contains(filter.Search)) ||
+                    (c.ShortName != null && c.ShortName.Contains(filter.Search)) ||
+                    (c.Name != null && c.Name.Contains(filter.Search))
+                );
+            }
             
             // Apply sorting
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
@@ -34,10 +40,10 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
                     .First(m => m.Name == methodName && m.GetParameters().Length == 2)
                     .MakeGenericMethod(typeof(Client), property.Type);
 
-                products = (IQueryable<Client>)method.Invoke(null, [products, selector])!;
+                clients = (IQueryable<Client>)method.Invoke(null, [clients, selector])!;
             }
 
-            var res =  await products
+            var res =  await clients
                 .Select(c => Client.ToDTO(c))
                 .Skip(filter.Page)
                 .Take(filter.PageSize)
@@ -104,22 +110,11 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
     {
         try
         {
-            // if (dto is null)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.NullValue);
-
-            // if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.ReducedName))
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.Prices is null)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.Inventory < 0)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.MaxDiscountPercentage < 0 || dto.MaxDiscountPercentage > 100)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
             await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
+                return null;
+
             var client = Client.ToModel(dto);
 
             _context.Client.Add(client);
@@ -172,7 +167,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             if (client == null)
                 return false;
 
-            client.Status = Status.INACTIVE;
+            _context.Client.Remove(client);
             await _context.SaveChangesAsync();
             return true;
         }

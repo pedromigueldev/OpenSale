@@ -22,6 +22,8 @@ namespace OpenSale.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("PersonBaseModelSequence");
+
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
                     b.Property<Guid>("Id")
@@ -348,10 +350,12 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ShortId")
-                        .IsRequired()
+                    b.Property<int>("ShortId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text");
+                        .HasColumnType("integer")
+                        .HasDefaultValueSql("nextval('\"PersonBaseModelSequence\"')");
+
+                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
 
                     b.Property<string>("ShortName")
                         .IsRequired()

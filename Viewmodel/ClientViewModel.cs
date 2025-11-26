@@ -4,17 +4,19 @@ using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.Components.Pages.Client.Create;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ClientViewModel(IService<ClientDTO> clientService, IToastService toastService, NavigationManager navigation) : IClientViewModel
+public class ClientViewModel(IService<ClientDTO> clientService, IToastService toastService, IDialogService DialogService, NavigationManager navigation) : IClientViewModel
 {
+    private readonly IDialogService DialogService = DialogService;
     private readonly IService<ClientDTO> _clientService = clientService;
     private readonly IToastService _toastService = toastService;
-    private readonly NavigationManager _navigation = navigation;    
+    private readonly NavigationManager _navigation = navigation;
     private string _searchString = string.Empty;
     private PersonType? _documentFilter = null;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -78,7 +80,21 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
         }
         else
         {
-            _toastService.ShowToast(ToastIntent.Error, "Erro ao criar cliente.");
+            DialogParameters parameters = new()
+            {
+                Title = $"Erro ao salvar.",
+                TitleTypo = Typography.H2,
+                PrimaryAction = "Entendi",
+                PrimaryActionEnabled = true,
+                SecondaryAction = null,
+                SecondaryActionEnabled = false,
+                Width = "500px",
+                TrapFocus = true,
+                Modal = true,
+                PreventScroll = true
+            };
+
+            IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(parameters);
         }
 
         return res is not null;
