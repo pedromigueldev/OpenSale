@@ -2,6 +2,7 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Model
 @using System.ComponentModel.DataAnnotations
+@using System.Runtime.InteropServices
 @inject IDbContextFactory<ApiContext> ContextFactory
 
 <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
@@ -66,8 +67,8 @@
 
                 <!-- Short Name -->
                 <div class="col-12 col-sm-6 col-md-4 col-lg-6">
-                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Fantasia"
-                        Label="Nome Fantasia" style="width: 100%;" />
+                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Fantasia" Label="Nome Fantasia"
+                        style="width: 100%;" />
                     <ValidationMessage For="@(() => Model.ShortName)" class="text-danger small d-block mt-1" />
                 </div>
             }
@@ -82,7 +83,7 @@
 
             <!-- ISENTO -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1" style="display: flex; align-content: center">
-                <FluentCheckbox Label="Isento" ValueChanged=@HandleIsentoCheckbox />
+                <FluentCheckbox Label="Isento" Value=@IsExempt ValueChanged=@HandleIsentoCheckbox />
             </div>
         </div>
 
@@ -118,47 +119,32 @@
 
             <!-- State -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentSelect TOption="Model.State"
-                    Width="100%"
-                    Height="250px"
-                    Items="@States"
-                    OptionValue="@(t => t.UnityShortName)"
-                    OptionText="@(t => t.UnityShortName)" 
-                    Label="Estado"
-                    Placeholder="Selecione um estado"
-                    @bind-Value="SelectedState"
-                    SelectedOptionChanged="LoadCities"
-                />
-                    <ValidationMessage For="@(() => Model.State)" class="text-danger small d-block mt-1" />
+                <FluentSelect TOption="Model.State" Width="100%" Height="250px" Items="@States"
+                    OptionValue="@(t => t.UnityShortName)" OptionText="@(t => t.UnityShortName)" Label="Estado"
+                    Placeholder="Selecione um estado" @bind-Value="SelectedState"
+                    SelectedOptionChanged="OnSelectedStateChanged" />
+                <ValidationMessage For="@(() => Model.State)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- City -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentSelect TOption="Model.City"
-                    @ref="citySelect"
-                    Width="100%"
-                    Height="250px"
-                    Items="@Cities"
-                    OptionValue="@(t => t.CityName)"
-                    OptionText="@(t => t.CityName)" 
-                    Label="Cidade"
-                    Placeholder="Selecione uma cidade"
-                    Disabled="Cities.Count == 0"
-                />
-                    <ValidationMessage For="@(() => Model.City)" class="text-danger small d-block mt-1" />
+                <FluentSelect TOption="Model.City" @ref="citySelect" Width="100%" Height="250px" Items="@Cities"
+                    OptionValue="@(t => t.CityName)" OptionText="@(t => t.CityName)" Label="Cidade"
+                    Placeholder="Selecione uma cidade" @bind-Value="SelectedCity"
+                    SelectedOptionChanged="OnSelectedCityChanged" Disabled="Cities.Count == 0" />
+                <ValidationMessage For="@(() => Model.City)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Country -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentTextField @bind-Value="Model.Country" Placeholder="País" Label="País"
-                    style="width: 100%;" />
+                <FluentTextField @bind-Value="Model.Country" Placeholder="País" Label="País" style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Country)" class="text-danger small d-block mt-1" />
             </div>
 
             <!-- Phone -->
             <div class="col-12 col-sm-6 col-md-2">
-                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="Model.Phone"
-                    data-mask="(00) 00000-0000" style="width: 100%;" />
+                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000"
+                    style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Phone)" class="text-danger small d-block mt-1" />
             </div>
 
@@ -179,7 +165,7 @@
             {
                 @ExtraValidation
             }
-            
+
         </div>
         <ValidationSummary class="alert alert-danger mt-4" />
     </div>
@@ -199,9 +185,9 @@
 
     [Parameter] public RenderFragment? Top { get; set; }
 
-    public string? SelectedCity {get ; set; }
+    public string? SelectedCity { get; set; }
 
-    public string? SelectedState {get ; set; }
+    public string? SelectedState { get; set; }
 
     private List<Model.City> Cities = new List<Model.City>();
 
@@ -209,20 +195,39 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) {
+        if (firstRender)
+        {
             await LoadStates();
-        } 
+            this.SelectedState = Model.State?.UnityShortName;
+            if (this.SelectedState is not null)
+            {
+                var stateModel = States.FirstOrDefault(s => s.UnityShortName == this.SelectedState);
+                if (stateModel is null)
+                    return;
+                await LoadCities(stateModel);
+                this.SelectedCity = Model.City?.CityName;
+            }
+
+        }
     }
 
     private async Task LoadStates()
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
         States = await _context.State.AsNoTracking().OrderBy(E => E.UnityShortName).ToListAsync();
-        StateHasChanged();
 
-        if (SelectedState is not null) {
-            Console.WriteLine(SelectedState);
-        }
+        await InvokeAsync(() => StateHasChanged());
+    }
+
+    private async Task OnSelectedStateChanged(Model.State stateUf)
+    {
+        this.Model.State = stateUf;
+        await LoadCities(stateUf);
+    }
+
+    private async Task OnSelectedCityChanged(Model.City city)
+    {
+        this.Model.City = city;
     }
 
     private async Task LoadCities(Model.State stateUf)
@@ -230,14 +235,14 @@
         await using var _context = await ContextFactory.CreateDbContextAsync();
 
         Cities = await _context.City.AsNoTracking()
-            .Where(c => c.UnityName == stateUf.UnityName)
-            .OrderBy(c => c.CityName)
-            .ToListAsync();
+        .Where(c => c.UnityName == stateUf.UnityName)
+        .OrderBy(c => c.CityName)
+        .ToListAsync();
 
-        StateHasChanged();
-
-        if (SelectedCity is not null) {
-            citySelect.Value = SelectedCity;
+        await InvokeAsync(() => StateHasChanged());
+        if (SelectedCity is not null)
+        {
+            Console.WriteLine(SelectedCity);
         }
     }
 
@@ -274,6 +279,7 @@
     {
         await FetchAddressByZipCodeAsync();
     }
+
     private void HandleIsentoCheckbox(bool Exempt)
     {
         IsExempt = Exempt;
