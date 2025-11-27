@@ -11,7 +11,7 @@ public class Client : PersonBaseModel
     {
         Id = client.Id;
         ShortId = client.ShortId;
-        City = client.City;
+        City = client.City?.CityName ?? "";
         Country = client.Country;
         Document = client.Document;
         Email = client.Email;
@@ -27,7 +27,7 @@ public class Client : PersonBaseModel
         CreditLimit = client.CreditLimit;
         Number = client.Number;
         PersonType = client.PersonType;
-        State = client.State;
+        State = client.State?.UnityShortName ?? "";
         CreatedAt = client.CreatedAt;
         UpdatedAt = client.UpdatedAt;
     }
@@ -37,7 +37,10 @@ public class Client : PersonBaseModel
         {
             Id = client.Id,
             ShortId = client.ShortId,
-            City = client.City,
+            City = new Model.City ()
+            {
+                CityName = client.City
+            },
             Country = client.Country,
             Document = client.Document,
             Email = client.Email,
@@ -53,7 +56,10 @@ public class Client : PersonBaseModel
             CreditLimit = client.CreditLimit,
             Number = client.Number,
             PersonType = client.PersonType,
-            State = client.State,
+            State = new Model.State ()
+            {
+                UnityShortName = client.State
+            },
             CreatedAt = client.CreatedAt,
             UpdatedAt = client.UpdatedAt,
         };
@@ -64,7 +70,7 @@ public class Client : PersonBaseModel
         {
             Id = dto.Id,
             ShortId = dto.ShortId,
-            City = dto.City,
+            City = dto.City?.CityName ?? "",
             Country = dto.Country,
             Document = dto.Document,
             Email = dto.Email,
@@ -80,7 +86,7 @@ public class Client : PersonBaseModel
             CreditLimit = dto.CreditLimit,
             Number = dto.Number,
             PersonType = dto.PersonType,
-            State = dto.State,
+            State = dto.State?.UnityShortName ?? "",
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
         };

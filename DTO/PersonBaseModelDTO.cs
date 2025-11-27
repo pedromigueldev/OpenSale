@@ -45,13 +45,13 @@ public abstract class PersonBaseModelDTO : BaseDTO
     [StringLength(100, ErrorMessage = "O campo 'Bairro' deve ter no máximo 100 caracteres.")]
     public string Neighborhood { get; set; } = string.Empty;
 
+    // [StringLength(2, MinimumLength = 2, ErrorMessage = "O campo 'Estado' deve conter a sigla com 2 letras (ex: SP, RJ).")]
     [Required(ErrorMessage = "O campo 'Estado' é obrigatório.")]
-    [StringLength(2, MinimumLength = 2, ErrorMessage = "O campo 'Estado' deve conter a sigla com 2 letras (ex: SP, RJ).")]
-    public string State { get; set; } = string.Empty;
+    public State? State { get; set; }
 
+    // [StringLength(100, ErrorMessage = "O campo 'Cidade' deve ter no máximo 100 caracteres.")]
     [Required(ErrorMessage = "O campo 'Cidade' é obrigatório.")]
-    [StringLength(100, ErrorMessage = "O campo 'Cidade' deve ter no máximo 100 caracteres.")]
-    public string City { get; set; } = string.Empty;
+    public City? City { get; set; }
 
     [StringLength(100, ErrorMessage = "O campo 'País' deve ter no máximo 25 caracteres.")]
     public string Country { get; set; } = string.Empty;

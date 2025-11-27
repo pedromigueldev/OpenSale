@@ -48,7 +48,6 @@
     protected override void OnInitialized()
     {
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-
         ViewModel.NewClient.CreditLimit = 0;
         ViewModel.NewClient.Country = "Brasil";
         ViewModel.NewClient.PersonType = Model.PersonType.LegalPerson;
