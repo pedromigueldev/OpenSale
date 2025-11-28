@@ -7,7 +7,8 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.Reflection.Metadata
 @using System.ComponentModel
-@inject  IToastService ToastService
+@using OpenSale.Services
+@inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -62,18 +63,32 @@
         StateHasChanged();
     }
 
-    private async Task OnValidSubmit() {
-        Either<ClientDTO, string> res = await ViewModel.CreateClientsAsync();
+    private async Task OnValidSubmit()
+    {
+        var res = await ViewModel.CreateClientsAsync();
+
         res.Match(
-            _ => {
-                ToastService.ShowToast(
-                    ToastIntent.Success,
-                    "Cliente criado.",
-                    5000
-                );
-                Navigation.NavigateTo("/client");
-            },
-            async error => {
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, "Cliente criado.", 5000);
+            Navigation.NavigateTo("/client");
+        },
+        async error =>
+        {
+            if (error == Services.Error.DataBaseError)
+            {
+                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
+                return;
+            }
+
+            if (error == Services.Error.UnknownError)
+            {
+                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == ClientError.DocumentExists)
+            {
                 DialogParameters parameters = new()
                 {
                     Title = $"Erro ao salvar.",
@@ -87,10 +102,15 @@
                     Modal = true,
                     PreventScroll = true
                 };
-
-                IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error, parameters);
+                IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error.Description, parameters);
+                return;
             }
+            
+            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            return;
+        }
         );
+
     }
     private async Task OnInvalidSubmit()
     {
@@ -99,7 +119,7 @@
 }
 
 <style>
-fluent-text-field::part(control) {
-    text-transform: uppercase;
-}
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
 </style>

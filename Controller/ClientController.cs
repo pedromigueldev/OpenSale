@@ -38,11 +38,17 @@ namespace OpenSale.Controller
         [HttpPost]
         public async Task<ActionResult<ClientDTO>> CreateClient(ClientDTO clientCreateDTO)
         {
-            Either<ClientDTO, string> result = await _clientService.CreateAsync(clientCreateDTO);
+            Either<ClientDTO, Error> result = await _clientService.CreateAsync(clientCreateDTO);
 
-            return result.Match( 
+            return result.Match<ActionResult<ClientDTO>>(
                 client => CreatedAtAction(nameof(GetClientById), new { id = client.ShortId }, client),
-                error => StatusCode(500, $"Erro ao criar cliente: {error}")
+                error => error switch
+                {
+                    var e when e == Error.DataBaseError => StatusCode(503, e.Description),
+                    var e when e == Error.UnknownError => StatusCode(500, $"Erro ao criar cliente: {e.Description}"),
+                    var e when e == ClientError.DocumentExists => BadRequest(e.Description),
+                    _ => StatusCode(500)
+                }
             );
         }
     }

@@ -24,7 +24,7 @@ public class ClientCreateViewModel(IService<ClientDTO> clientService) : IClientC
         Country = "Brasil"
     };
     
-    public async Task<Either<ClientDTO, string>> CreateClientsAsync()
+    public async Task<Either<ClientDTO, Error>> CreateClientsAsync()
     {
         return await _clientService.CreateAsync(NewClient);
     }

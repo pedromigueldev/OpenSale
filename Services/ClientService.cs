@@ -9,6 +9,12 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
+public static class ClientError
+{
+    public static readonly Error DocumentExists = new Error(
+        "ClientError.SameUser", "Documento já existe em sistema");
+}
+
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
 {
     public async Task<IEnumerable<ClientDTO>> GetAllAsync(QueryFilter filter)
@@ -107,7 +113,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return null;
         }
     }
-    public async Task<Either<ClientDTO, string>> CreateAsync(ClientDTO dto)
+    public async Task<Either<ClientDTO, Error>> CreateAsync(ClientDTO dto)
     {
         try
         {
@@ -115,7 +121,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
 
             if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
             {
-                return "O documento já existe no sistema.";
+                return ClientError.DocumentExists;
             }
 
             var client = Client.ToModel(dto);
@@ -128,12 +134,12 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating client");
-            return "Erro ao criar cliente";
+            return Error.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating client: {dto}", dto);
-            return "Erro desconhecido ao criar cliente";
+            return Error.UnknownError;
         }
     }
     public async Task<ClientDTO?> UpdateAsync(object id, ClientDTO dto)
