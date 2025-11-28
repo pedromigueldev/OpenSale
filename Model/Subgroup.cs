@@ -7,6 +7,6 @@ namespace OpenSale.Model;
 public class Subgroup : BaseModel
 {
     public Guid GroupId { get; set; }
-    public Group Group { get; set; } = null!;
+    public virtual Group Group { get; set; } = null!;
     public string Description { get; set; } = string.Empty;
 }

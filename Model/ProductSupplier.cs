@@ -10,6 +10,6 @@ public class ProductSupplier : BaseModel
     public Guid ProductId {get;set;}
     public string SupplierSaleUnit {get;set;} = string.Empty;
     public decimal Multiplier {get;set;}
-    public Supplier Supplier {get;set;} = null!;
-    public Product Product {get;set;} = null!;
+    public virtual Supplier Supplier {get;set;} = null!;
+    public virtual Product Product {get;set;} = null!;
 }
