@@ -29,6 +29,7 @@ builder.Logging.AddConsole();
 builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
 builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
+builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();

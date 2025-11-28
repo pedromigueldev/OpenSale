@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using LanguageExt;
 using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -23,20 +24,9 @@ public class ClientCreateViewModel(IService<ClientDTO> clientService) : IClientC
         Country = "Brasil"
     };
     
-    public async Task<bool> CreateClientsAsync()
+    public async Task<Either<ClientDTO, string>> CreateClientsAsync()
     {
-        try
-        {
-            var res = await _clientService.CreateAsync(NewClient);
-            if (res is null)
-                return false;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = ex.Message;
-            return false;
-        }
+        return await _clientService.CreateAsync(NewClient);
     }
     
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)

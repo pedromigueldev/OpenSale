@@ -1,5 +1,6 @@
 
 using System.ComponentModel;
+using LanguageExt;
 using Microsoft.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
@@ -10,5 +11,5 @@ public interface IClientCreateViewModel : INotifyPropertyChanged
 {
     string? ErrorMessage { get; }
     ClientDTO NewClient { get; set; }
-    Task<bool> CreateClientsAsync ();
+    Task<Either<ClientDTO, string>> CreateClientsAsync();
 }

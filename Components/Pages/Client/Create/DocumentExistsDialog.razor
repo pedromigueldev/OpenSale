@@ -17,14 +17,15 @@
 @* Body *@
 <FluentDialogBody>
     <FluentLabel Typo="Typography.Body">
-        Esse numero de documento CPF ou CNPJ já existe no sistema.
+        @Content
     </FluentLabel>
 </FluentDialogBody>
 
 @code {
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
-
+    [Parameter]
+    public string Content { get; set; } = string.Empty;
     private async Task SaveAsync()
     {
         await Dialog.CloseAsync();

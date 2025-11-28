@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using LanguageExt;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
@@ -106,7 +107,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return null;
         }
     }
-    public async Task<ClientDTO?> CreateAsync(ClientDTO dto)
+    public async Task<Either<ClientDTO, string>> CreateAsync(ClientDTO dto)
     {
         try
         {
@@ -114,7 +115,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
 
             if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
             {
-                return null;
+                return "O documento já existe no sistema.";
             }
 
             var client = Client.ToModel(dto);
@@ -127,12 +128,12 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating client");
-            return null;
+            return "Erro ao criar cliente";
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating client: {dto}", dto);
-            return null;
+            return "Erro desconhecido ao criar cliente";
         }
     }
     public async Task<ClientDTO?> UpdateAsync(object id, ClientDTO dto)

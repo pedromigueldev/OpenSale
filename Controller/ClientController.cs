@@ -1,4 +1,5 @@
 
+using LanguageExt;
 using Microsoft.AspNetCore.Mvc;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -37,12 +38,12 @@ namespace OpenSale.Controller
         [HttpPost]
         public async Task<ActionResult<ClientDTO>> CreateClient(ClientDTO clientCreateDTO)
         {
-            var result = await _clientService.CreateAsync(clientCreateDTO);
+            Either<ClientDTO, string> result = await _clientService.CreateAsync(clientCreateDTO);
 
-            if (result is null)
-                return StatusCode(500, "Erro ao criar cliente.");
-
-            return CreatedAtAction(nameof(GetClientById), new { id = result.ShortId }, result);
+            return result.Match( 
+                client => CreatedAtAction(nameof(GetClientById), new { id = client.ShortId }, client),
+                error => StatusCode(500, $"Erro ao criar cliente: {error}")
+            );
         }
     }
 }
