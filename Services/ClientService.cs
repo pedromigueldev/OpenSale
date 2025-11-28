@@ -113,7 +113,9 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
+            {
                 return null;
+            }
 
             var client = Client.ToModel(dto);
 

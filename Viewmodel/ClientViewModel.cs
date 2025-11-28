@@ -11,12 +11,9 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ClientViewModel(IService<ClientDTO> clientService, IToastService toastService, IDialogService DialogService, NavigationManager navigation) : IClientViewModel
+public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewModel
 {
-    private readonly IDialogService DialogService = DialogService;
     private readonly IService<ClientDTO> _clientService = clientService;
-    private readonly IToastService _toastService = toastService;
-    private readonly NavigationManager _navigation = navigation;
     private string _searchString = string.Empty;
     private PersonType? _documentFilter = null;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -41,7 +38,6 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
     }
 
     public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;
-    public ClientDTO NewClient { get; set; } = new ClientDTO();
     public IQueryable<ClientDTO>? Clients { get; set; }
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
 
@@ -63,41 +59,6 @@ public class ClientViewModel(IService<ClientDTO> clientService, IToastService to
             .ToList();
 
         return GridItemsProviderResult.From<ClientDTO>(cli, totalCount);
-    }
-
-    public async Task<bool> CreateClientsAsync()
-    {
-        var res = await _clientService.CreateAsync(NewClient);
-
-        if (res is not null)
-        {
-            _toastService.ShowToast(
-                ToastIntent.Success,
-                "Cliente criado.",
-                5000
-            );
-            _navigation.NavigateTo("/client");
-        }
-        else
-        {
-            DialogParameters parameters = new()
-            {
-                Title = $"Erro ao salvar.",
-                TitleTypo = Typography.H2,
-                PrimaryAction = "Entendi",
-                PrimaryActionEnabled = true,
-                SecondaryAction = null,
-                SecondaryActionEnabled = false,
-                Width = "500px",
-                TrapFocus = true,
-                Modal = true,
-                PreventScroll = true
-            };
-
-            IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(parameters);
-        }
-
-        return res is not null;
     }
 
     public async Task<bool> DeleteClientAsync(ClientDTO dto)

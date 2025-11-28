@@ -12,10 +12,7 @@ public interface IClientViewModel : INotifyPropertyChanged
     FluentDataGrid<ClientDTO> DataGrid {get;set;}
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
-    ClientDTO NewClient { get; set; }
     IQueryable<ClientDTO>? Clients { get; set; }
-    // Task LoadClients ();
     ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request);
-    Task<bool> CreateClientsAsync ();
     Task<bool> DeleteClientAsync(ClientDTO dto);
 }

@@ -1,12 +1,16 @@
 @page "/client/create"
 
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.EntityFrameworkCore.Metadata
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.Reflection.Metadata
 @using System.ComponentModel
+@inject  IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PersonForm Model="ViewModel.NewClient" OnValidSubmit="ViewModel.CreateClientsAsync" OnInvalidSubmit="OnInvalidSubmit">
+<PersonForm Model="ViewModel.NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Clientes → Criar" TActionContext="object">
             <Actions>
@@ -41,16 +45,11 @@
 
 @code {
     [Inject]
-    public IToastService ToastService { get; set; } = default!;
-    [Inject]
-    public IClientViewModel ViewModel { get; set; } = default!;
-    private bool IsExempt { get; set; } = false;
+    public IClientCreateViewModel ViewModel { get; set; } = default!;
     protected override void OnInitialized()
     {
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        ViewModel.NewClient.CreditLimit = 0;
-        ViewModel.NewClient.Country = "Brasil";
-        ViewModel.NewClient.PersonType = Model.PersonType.LegalPerson;
+        StateHasChanged();
     }
     public void Dispose()
     {
@@ -60,16 +59,34 @@
     {
         StateHasChanged();
     }
-    private void HandleIsentoCheckbox(bool Exempt)
-    {
-        IsExempt = Exempt;
-        if (Exempt)
+
+    private async Task OnValidSubmit() {
+        if (await ViewModel.CreateClientsAsync())
         {
-            ViewModel.NewClient.IERG = "ISENTO";
+            ToastService.ShowToast(
+                ToastIntent.Success,
+                "Cliente criado.",
+                5000
+            );
+            Navigation.NavigateTo("/client");
         }
         else
         {
-            ViewModel.NewClient.IERG = "0";
+            DialogParameters parameters = new()
+            {
+                Title = $"Erro ao salvar.",
+                TitleTypo = Typography.H2,
+                PrimaryAction = "Entendi",
+                PrimaryActionEnabled = true,
+                SecondaryAction = null,
+                SecondaryActionEnabled = false,
+                Width = "500px",
+                TrapFocus = true,
+                Modal = true,
+                PreventScroll = true
+            };
+
+            IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(parameters);
         }
     }
     private async Task OnInvalidSubmit()
