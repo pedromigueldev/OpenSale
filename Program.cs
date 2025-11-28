@@ -1,3 +1,5 @@
+global using LanguageExt;
+global using static LanguageExt.Prelude;
 using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
@@ -7,6 +9,7 @@ using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
 using System.Reflection;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("ApiContext");
