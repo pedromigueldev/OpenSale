@@ -34,6 +34,11 @@ namespace OpenSale.Controller
 
             return Ok(client);
         }
+        private ActionResult<ClientDTO> DocumentAlreadyExists(ClientDTO dto, Error e)
+        {
+            ModelState.AddModelError(nameof(dto.Document), "Documento já cadastrado.");
+            return BadRequest(ModelState);
+        }
 
         [HttpPost]
         public async Task<ActionResult<ClientDTO>> CreateClient(ClientDTO clientCreateDTO)
@@ -44,9 +49,9 @@ namespace OpenSale.Controller
                 client => CreatedAtAction(nameof(GetClientById), new { id = client.ShortId }, client),
                 error => error switch
                 {
+                    var e when e == ClientError.DocumentExists => DocumentAlreadyExists(clientCreateDTO, e),
                     var e when e == Error.DataBaseError => StatusCode(503, e.Description),
                     var e when e == Error.UnknownError => StatusCode(500, $"Erro ao criar cliente: {e.Description}"),
-                    var e when e == ClientError.DocumentExists => BadRequest(e.Description),
                     _ => StatusCode(500)
                 }
             );
