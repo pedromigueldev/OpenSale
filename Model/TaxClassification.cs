@@ -6,7 +6,7 @@ public class TaxClassification : BaseModel
 {
     [ForeignKey("CST")]
     public Guid CSTId { get; set; }
-    public CST CST { get; set; } = null!;
+    public virtual CST CST { get; set; } = null!;
     public string Description = string.Empty;
     public decimal TaxBaseReduction { get; set; }
     public decimal TaxRateReduction { get; set; }

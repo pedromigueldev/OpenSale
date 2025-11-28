@@ -8,6 +8,6 @@ namespace OpenSale.Model;
 public class Group : BaseModel
 {
     public Guid SectionId { get; set; }
-    public Section Section { get; set; } = null!;
-    public string Description = String.Empty;
+    public virtual Section Section { get; set; } = null!;
+    public string Description { get; set; } = string.Empty;
 }

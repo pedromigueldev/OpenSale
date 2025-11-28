@@ -6,10 +6,10 @@ public class ProductPrice : BaseModel
 {
     [ForeignKey("Store")]
     public Guid StoreId { get; set; }
-    public Store Store { get; set; } = null!;
+    public virtual Store Store { get; set; } = null!;
     [ForeignKey("Product")]
     public Guid ProductId { get; set; }
-    public Product Product { get; set; } = null!;
+    public virtual Product Product { get; set; } = null!;
     public decimal Cost { get; set; }
     public decimal Markup { get; set; }
     public decimal OfferPrice { get; set; }

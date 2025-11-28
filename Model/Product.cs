@@ -44,16 +44,16 @@ public class Product : BaseModel
     public decimal MaxStock { get; set; }
     public decimal NetWeight { get; set; }
     public decimal GrossWeight { get; set; }
-    public byte[] Image { get; set; } = [];
+    public byte[] Image { get; set; } = []; // deixar fora do DTO para melhor performance ao selecionar tabela
 
 
     //Lazy load ---------------------------------
-    public Brand Brand { get; set; } = null!;
-    public Section Section { get; set; } = null!;
-    public Group Group { get; set; } = null!;
-    public Subgroup Subgroup { get; set; } = null!;
-    public CST CST { get; set; } = null!;
-    public TaxClassification TaxClassification { get; set; } = null!;
-    public NCM NCM { get; set; } = null!;
-    public Cest Cest { get; set; } = null!;
+    public virtual Brand Brand { get; set; } = null!;
+    public virtual Section Section { get; set; } = null!;
+    public virtual Group Group { get; set; } = null!;
+    public virtual Subgroup Subgroup { get; set; } = null!;
+    public virtual CST CST { get; set; } = null!;
+    public virtual TaxClassification TaxClassification { get; set; } = null!;
+    public virtual NCM NCM { get; set; } = null!;
+    public virtual Cest Cest { get; set; } = null!;
 }

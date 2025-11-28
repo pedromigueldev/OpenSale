@@ -6,7 +6,7 @@ using OpenSale.Interfaces;
 
 namespace OpenSale.Model;
 
-[Index(nameof(CreatedAt))]
+[Index(nameof(Status), nameof(CreatedAt))]
 public abstract class BaseModel : IEntity
 {
     [Key]
