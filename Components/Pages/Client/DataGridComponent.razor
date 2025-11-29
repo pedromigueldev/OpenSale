@@ -1,4 +1,5 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.ComponentModel.DataAnnotations
 @inject IDialogService DialogService
 @inject IToastService ToastService
 
@@ -26,6 +27,7 @@
 @code {
     [CascadingParameter]
     public IClientViewModel ViewModel { get; set; } = default!;
+    [Required][Parameter] public EventCallback RefreshData { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há clientes cadastrados...</h5>;
     private async Task ClientDelete(ClientDTO client)
     {
@@ -52,7 +54,7 @@
                         res ? "Cliente removido com sucesso!" : "Erro ao remover cliente.",
                         5000
                     );
-                    StateHasChanged();    
+                    RefreshData.InvokeAsync();
                 },
                 error =>
                     ToastService.ShowToast(

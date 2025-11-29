@@ -28,7 +28,7 @@
 </HeaderBar>
 
 <CascadingValue Value=@ViewModel>
-    <DataGridComponent />
+    <DataGridComponent RefreshData="RefreshData" />
 </CascadingValue>
 
 <FluentPaginator State="@ViewModel.Pagination" />
@@ -51,6 +51,7 @@
 
     private async Task RefreshData()
     {
+        Console.WriteLine("dsdadas");
         await ViewModel.DataGrid.RefreshDataAsync();
     }
 
