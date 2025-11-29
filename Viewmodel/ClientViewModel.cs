@@ -47,23 +47,35 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
             new QueryFilter() { Search = SearchString }
         );
 
-        var totalCount = baseQuery.Count();
-        var clients = await baseQuery.ToListAsync();
+        return baseQuery.Match(
+            iQueryable => 
+            {
+                var totalCount = baseQuery.Count();
+                var clients = iQueryable.ToList();
 
-        if (DocumentFilter is not null)
-            clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
+                if (DocumentFilter is not null)
+                    clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
 
-        var cli = request.ApplySorting(clients.AsQueryable())
-            .Skip(request.StartIndex)
-            .Take(request.Count ?? Pagination.ItemsPerPage)
-            .ToList();
+                var cli = request.ApplySorting(clients.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
 
-        return GridItemsProviderResult.From<ClientDTO>(cli, totalCount);
+                return GridItemsProviderResult.From(cli, totalCount);                
+            },
+            error => error switch
+            {
+                _ => GridItemsProviderResult.From<ClientDTO>([], 0)
+            }
+        );
     }
 
     public async Task<bool> DeleteClientAsync(ClientDTO dto)
     {
-        return await _clientService.DeleteAsync(dto.ShortId);
+        return (await _clientService.DeleteAsync(dto.ShortId)).Match( 
+            result => result,
+            error => false
+        );
     }
 
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)

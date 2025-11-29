@@ -28,17 +28,16 @@ public class ClientEditViewModel(IService<ClientDTO> clientService) : IClientEdi
 
         var result = await _clientService.UpdateAsync(NewClient.Id, NewClient);
 
-        if (result is not null)
-            return true;
-
-        return false;
+        return result.Match(cli => true, error => false); // TODO: HANDLE THE ERROR PROPERLY!!
     }
 
     public async Task LoadClientAsync(int id)
     {
         var client = await _clientService.GetByIdAsync(id);
-        if (client != null)
-            NewClient = client;
+
+        client.IfLeft(
+            cli => NewClient = cli
+        ); // TODO: HANDLE THE ERROR!
     }
 
     protected virtual void OnPropertyChanged(string? propertyName = null)
