@@ -4,6 +4,7 @@
 @using OpenSale.Model
 @using System.ComponentModel
 @inject IToastService ToastService
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 
 <PageTitle>Editar Cliente</PageTitle>
@@ -51,8 +52,21 @@
     protected override async Task OnInitializedAsync()
     {
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        await ViewModel.LoadClientAsync(ClientId);
+        (await ViewModel.LoadClientAsync(ClientId)).IfRight(error => {
+            if (error == Services.Error.DataBaseError)
+                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
+
+            if (error == Services.Error.UnknownError)
+                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+
+            if (error == Services.ClientError.NotFound) {
+                ToastService.ShowToast(ToastIntent.Success, "Cleinte não encontrado...", 5000);
+                Navigation.NavigateTo("/client");
+            }
+
+        });
     }
+    
     public void Dispose()
     {
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
@@ -64,11 +78,22 @@
 
     private async Task OnValidSubmit()
     {
-        bool updated = await ViewModel.EditClientAsync(ClientId);
-        if (updated)
-            ToastService.ShowToast(ToastIntent.Success, "Cliente atualizado com sucesso!", 5000);
-        else
-            ToastService.ShowToast(ToastIntent.Error, "Erro ao atualizar cliente.");
+        var updated = await ViewModel.EditClientAsync(ClientId);
+
+        updated.Match(
+            res =>
+                ToastService.ShowToast(
+                    res ? ToastIntent.Success : ToastIntent.Error,
+                    res ? "Cliente atualizado com sucesso!" : "Erro ao atualizar cliente.",
+                    5000
+                ),
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
     }
 
     private async Task OnInvalidSubmit()

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -43,11 +44,12 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
             new QueryFilter() { Search = SearchString }
         );
 
-        return baseQuery.Match(
-            iQueryable => 
+        return await baseQuery.Match(
+            async iQueryable =>
             {
-                var totalCount = baseQuery.Count();
-                var clients = iQueryable.ToList();
+                var totalCount = await iQueryable.CountAsync();
+
+                var clients = await iQueryable.ToListAsync();
 
                 if (DocumentFilter is not null)
                     clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
@@ -57,12 +59,11 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
                     .Take(request.Count ?? Pagination.ItemsPerPage)
                     .ToList();
 
-                return GridItemsProviderResult.From(cli, totalCount);                
+                return GridItemsProviderResult.From(cli, totalCount);
             },
-            error => error switch
-            {
-                _ => GridItemsProviderResult.From<ClientDTO>([], 0)
-            }
+            error => Task.FromResult(
+                GridItemsProviderResult.From<ClientDTO>([], 0)
+            )
         );
     }
 
