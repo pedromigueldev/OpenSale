@@ -1,11 +1,5 @@
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using LanguageExt;
-using Microsoft.AspNetCore.Components;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.Components.Pages.Client.Create;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
@@ -24,10 +18,7 @@ public class ClientCreateViewModel(IService<ClientDTO> clientService) : IClientC
         Country = "Brasil"
     };
     
-    public async Task<Either<ClientDTO, Error>> CreateClientsAsync()
-    {
-        return await _clientService.CreateAsync(NewClient);
-    }
+    public async Task<Either<ClientDTO, Error>> CreateClientsAsync() => await _clientService.CreateAsync(NewClient);
     
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {

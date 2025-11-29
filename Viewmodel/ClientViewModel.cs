@@ -1,10 +1,6 @@
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using Microsoft.AspNetCore.Components;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.Components.Pages.Client.Create;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
@@ -70,13 +66,7 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
         );
     }
 
-    public async Task<bool> DeleteClientAsync(ClientDTO dto)
-    {
-        return (await _clientService.DeleteAsync(dto.ShortId)).Match( 
-            result => result,
-            error => false
-        );
-    }
+    public async Task<Either<bool, Error>> DeleteClientAsync(ClientDTO dto) => await _clientService.DeleteAsync(dto.ShortId);
 
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
