@@ -1,79 +1,89 @@
-using System.ComponentModel.DataAnnotations;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
-public enum Situacao
-{
-    ATIVO,
-    INATIVO
-}
-public class Client
-{
-    [Key]
-    public int Id { get; set; }
-    public required string Documento { get; set; }
-    public required string InscricaoEstadual { get; set; }
-    public required string RazaoSocial { get; set; }
-    public required string NomeFantasia { get; set; }
-    public required string CEP { get; set; }
-    public required string Logradouro { get; set; }
-    public long Numero { get; set; }
-    public required string Estado { get; set; }
-    public required string Bairro { get; set; }
-    public required string Cidade { get; set; }
-    public decimal LimiteCredito { get; set; }
-    public required string Telefone { get; set; }
-    public Situacao Situacao { get; set; }
 
-    // Campos opcionais
-    public string? WhatsApp { get; set; }
-    public string? Responsavel { get; set; }
-    public string? Email { get; set; }
+public class Client : PersonBaseModel
+{
+    public string ContactName { get; set; } = string.Empty;
+    public decimal CreditLimit { get; set; }
 
-    public static Client FromDTO(ClienteDTO dto)
+    public void FromDTO (ClientDTO client)
     {
-        return new Client
+        Id = client.Id;
+        ShortId = client.ShortId;
+        City = client.City;
+        Country = client.Country;
+        Document = client.Document;
+        Email = client.Email;
+        IERG = client.IERG;
+        Name = client.Name;
+        Neighborhood = client.Neighborhood;
+        Phone = client.Phone;
+        ShortName = client.ShortName;
+        StreetName = client.StreetName;
+        Whatsapp = client.Whatsapp;
+        ZipCode = client.ZipCode;
+        ContactName = client.ContactName;
+        CreditLimit = client.CreditLimit;
+        Number = client.Number;
+        PersonType = client.PersonType;
+        State = client.State;
+        CreatedAt = client.CreatedAt;
+        UpdatedAt = client.UpdatedAt;
+    }
+    public static ClientDTO ToDTO (Client client)
+    {
+        return new ClientDTO ()
         {
-            Documento = dto.Documento,
-            InscricaoEstadual = dto.InscricaoEstadual,
-            RazaoSocial = dto.RazaoSocial,
-            NomeFantasia = dto.NomeFantasia,
-            CEP = dto.CEP,
-            Logradouro = dto.Logradouro,
-            Numero = dto.Numero,
-            Estado = dto.Estado,
-            Bairro = dto.Bairro,
-            Cidade = dto.Cidade,
-            LimiteCredito = dto.LimiteCredito,
-            Telefone = dto.Telefone,
-            Situacao = Enum.TryParse<Situacao>(dto.Situacao?.ToUpper(), out var sit)
-                ? sit : Situacao.INATIVO,
-            WhatsApp = dto.WhatsApp,
-            Responsavel = dto.Responsavel,
-            Email = dto.Email
+            Id = client.Id,
+            ShortId = client.ShortId,
+            City = client.City,
+            Country = client.Country,
+            Document = client.Document,
+            Email = client.Email,
+            IERG = client.IERG,
+            Name = client.Name,
+            Neighborhood = client.Neighborhood,
+            Phone = client.Phone,
+            ShortName = client.ShortName,
+            StreetName = client.StreetName,
+            Whatsapp = client.Whatsapp,
+            ZipCode = client.ZipCode,
+            ContactName = client.ContactName,
+            CreditLimit = client.CreditLimit,
+            Number = client.Number,
+            PersonType = client.PersonType,
+            State = client.State,
+            CreatedAt = client.CreatedAt,
+            UpdatedAt = client.UpdatedAt,
         };
     }
 
-    public static ClienteDTO ToDTO(Client model)
+    public static Client ToModel (ClientDTO dto)
     {
-        return new ClienteDTO
+        return new Client ()
         {
-            Documento = model.Documento,
-            InscricaoEstadual = model.InscricaoEstadual,
-            RazaoSocial = model.RazaoSocial,
-            NomeFantasia = model.NomeFantasia,
-            CEP = model.CEP,
-            Logradouro = model.Logradouro,
-            Numero = model.Numero,
-            Estado = model.Estado,
-            Bairro = model.Bairro,
-            Cidade = model.Cidade,
-            LimiteCredito = model.LimiteCredito,
-            Telefone = model.Telefone,
-            Situacao = model.Situacao.ToString(),
-            WhatsApp = model.WhatsApp,
-            Responsavel = model.Responsavel,
-            Email = model.Email
+            Id = dto.Id,
+            ShortId = dto.ShortId,
+            City = dto.City,
+            Country = dto.Country,
+            Document = dto.Document,
+            Email = dto.Email,
+            IERG = dto.IERG,
+            Name = dto.Name,
+            Neighborhood = dto.Neighborhood,
+            Phone = dto.Phone,
+            ShortName = dto.ShortName,
+            StreetName = dto.StreetName,
+            Whatsapp = dto.Whatsapp,
+            ZipCode = dto.ZipCode,
+            ContactName = dto.ContactName,
+            CreditLimit = dto.CreditLimit,
+            Number = dto.Number,
+            PersonType = dto.PersonType,
+            State = dto.State,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt,
         };
     }
 }

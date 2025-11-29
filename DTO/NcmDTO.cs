@@ -42,14 +42,4 @@ public class NcmDTO
 
     [Required(ErrorMessage = "O campo 'Fonte' é obrigatório.")]
     public required string Fonte { get; set; }
-
-    public static Ncm ToModel(NcmDTO dto)
-    {
-        return Ncm.FromDTO(dto);
-    }
-
-    public static NcmDTO FromModel(Ncm model)
-    {
-        return Ncm.ToDTO(model);
-    }
 }

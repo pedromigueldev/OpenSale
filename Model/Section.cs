@@ -5,19 +5,17 @@ using OpenSale.Model;
 
 namespace OpenSale.Model;
 
-public class Section
+public class Section : BaseModel
 {
-    [Key]
-    public int Id { get; set; }
-    public required string Nome { get; set; }
-    public List<Group>? Groups { get; set; }
+    public string Description { get; set; } = string.Empty;
     public static Section ToModel(SectionDTO dto)
     {
         return new Section
         {
             Id = dto.Id,
-            Nome = dto.Nome,
-            Groups = dto.Groups?.ConvertAll(Group.ToModel)
+            Description = dto.Description,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt
         };
     }
 
@@ -26,8 +24,9 @@ public class Section
         return new SectionDTO
         {
             Id = model.Id,
-            Nome = model.Nome,
-            Groups = model.Groups?.ConvertAll(Group.FromModel)
+            Description = model.Description,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt
         };
     }
 }

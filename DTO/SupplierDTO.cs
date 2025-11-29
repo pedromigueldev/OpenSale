@@ -73,12 +73,4 @@ public class SupplierDTO
     [EmailAddress(ErrorMessage = "O campo 'E-mail' deve conter um endereço de e-mail válido.")]
     public string? Email { get; set; }
 
-    public static Supplier ToModel(SupplierDTO dto)
-    {
-        return Supplier.FromDTO(dto);
-    }
-    public static SupplierDTO FromModel(Supplier model)
-    {
-        return Supplier.ToDTO(model);
-    }
 }
