@@ -12,7 +12,7 @@ namespace OpenSale.Services;
 public static class ClientError
 {
     public static readonly Error DocumentExists = new Error(
-        "ClientError.SameUser", "Documento já existe em sistema");
+        "ClientError.SameUser", "Documento já cadastrado.");
 }
 
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
