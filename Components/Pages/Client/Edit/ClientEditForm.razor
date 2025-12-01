@@ -1,0 +1,65 @@
+@using OpenSale.Components.Components
+@inject IToastService ToastService
+
+<PersonForm Model="ViewModel.NewClient" 
+            OnValidSubmit="@(() => ViewModel.EditClientAsync(ClientId))" 
+            OnInvalidSubmit="OnInvalidSubmit">
+    
+    <Top>
+        <HeaderBar Title="Clientes → Editar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/client">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">
+                    Editar cliente
+                </FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Editando cliente</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField @bind-Value="ViewModel.NewClient.CreditLimit" 
+                            Placeholder="Limite de Crédito"
+                            Label="Limite de Crédito" 
+                            style="width: 100%;" />
+            <ValidationMessage For="@(() => ViewModel.NewClient.CreditLimit)"
+                            class="text-danger small d-block mt-1" />
+        </div>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentTextField @bind-Value="ViewModel.NewClient.ContactName" 
+                            Placeholder="Responsável"
+                            Label="Responsável" 
+                            style="width: 100%;" />
+            <ValidationMessage For="@(() => ViewModel.NewClient.ContactName)"
+                            class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+</PersonForm>
+
+@code {
+    [Parameter]
+    public required int ClientId { get; set; }
+
+    [CascadingParameter]
+    public IClientEditViewModel ViewModel { get; set; } = default!;
+
+    private bool _isExempt = false;
+
+    private void HandleIsentoCheckbox(bool exempt)
+    {
+        _isExempt = exempt;
+        ViewModel.NewClient.IERG = exempt ? "ISENTO" : "0";
+    }
+
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}

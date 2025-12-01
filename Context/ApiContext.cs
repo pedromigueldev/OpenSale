@@ -1,35 +1,79 @@
 
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
+using CsvHelper;
+using System.Globalization;
+using CsvHelper.Configuration;
 
 namespace OpenSale.Context;
 
 public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
 {
-    protected override void OnModelCreating (ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(entity =>
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
         });
+
         modelBuilder.Entity<PersonBaseModel>(entity =>
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
         });
 
+        modelBuilder.Entity<PersonBaseModel>().UseTpcMappingStrategy();
+
         base.OnModelCreating(modelBuilder);
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes() .Where(t => t.BaseType == null && typeof(BaseModel).IsAssignableFrom(t.ClrType)))
+        {
+            var method = typeof(ApiContext)
+                .GetMethod(nameof(SetGlobalQueryFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .MakeGenericMethod(entityType.ClrType);
+
+            method.Invoke(null, new object[] { modelBuilder });
+        }
+    }
+
+    private static void SetGlobalQueryFilter<TEntity>(ModelBuilder builder) where TEntity : BaseModel
+    {
+        builder.Entity<TEntity>().HasQueryFilter(e => e.Status == Status.ACTIVE);
     }
     public override int SaveChanges()
     {
-        var entries = ChangeTracker.Entries<BaseModel>();
-        foreach (var entry in entries)
+        ApplyRules();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyRules();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void ApplyRules()
+    {
+        foreach (var entry in ChangeTracker.Entries<BaseModel>())
         {
             if (entry.State == EntityState.Added)
+            {
                 entry.Entity.CreatedAt = DateTime.UtcNow;
+                entry.Entity.Status = Status.ACTIVE;
+            }
 
-            entry.Entity.UpdatedAt = DateTime.UtcNow;
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = DateTime.UtcNow;
+            }
+
+            if (entry.State == EntityState.Deleted)
+            {
+                entry.State = EntityState.Modified;
+                entry.Entity.UpdatedAt = DateTime.UtcNow;
+                entry.Entity.Status = Status.INACTIVE;
+            }
         }
-        return base.SaveChanges();
     }
 
     public DbSet<Brand> Brand { get; set; } = null!;
@@ -48,4 +92,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     public DbSet<Subgroup> Subgroup { get; set; } = null!;
     public DbSet<Supplier> Supplier { get; set; } = null!;
     public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
+    public DbSet<City> City { get; set; } = null!;
+    public DbSet<State> State { get; set; } = null!;
 }

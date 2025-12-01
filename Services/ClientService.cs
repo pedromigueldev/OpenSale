@@ -1,18 +1,61 @@
+using System.Linq.Expressions;
+using LanguageExt;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Interfaces;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
+
+public static class ClientError
+{
+    public static readonly Error DocumentExists = new Error(
+        "ClientError.SameUser", "Documento já cadastrado.");
+}
+
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
 {
-    public async Task<List<ClientDTO>> GetAllAsync()
+    public async Task<IEnumerable<ClientDTO>> GetAllAsync(QueryFilter filter)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var products = await _context.Client.AsNoTracking().Select(C => Client.ToDTO(C)).ToListAsync();
-            return products;
+            var clients = _context.Client.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                clients = clients.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Document != null && c.Document.Contains(filter.Search)) ||
+                    (c.ShortName != null && c.ShortName.Contains(filter.Search)) ||
+                    (c.Name != null && c.Name.Contains(filter.Search))
+                );
+            }
+            
+            // Apply sorting
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                var param = Expression.Parameter(typeof(Client), "x");
+                var property = Expression.PropertyOrField(param, filter.SortBy);
+                var selector = Expression.Lambda(property, param);
+
+                string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
+
+                var method = typeof(Queryable).GetMethods()
+                    .First(m => m.Name == methodName && m.GetParameters().Length == 2)
+                    .MakeGenericMethod(typeof(Client), property.Type);
+
+                clients = (IQueryable<Client>)method.Invoke(null, [clients, selector])!;
+            }
+
+            var res =  await clients
+                .Select(c => Client.ToDTO(c))
+                .Skip(filter.Page)
+                .Take(filter.PageSize)
+                .ToListAsync();
+            return res;
         }
         catch (Exception ex)
         {
@@ -20,12 +63,44 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return [];
         }
     }
+    public async Task<IQueryable<ClientDTO>> GetQuerableAsync()
+    {
+        try
+        {
+            var _context = await ContextFactory.CreateDbContextAsync();
+            return _context.Client.AsNoTracking().Select(C => Client.ToDTO(C)).AsQueryable();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all clients");
+            return new List<ClientDTO>().AsQueryable();
+        }
+    }
+
+    public async Task<IQueryable<ClientDTO>> GetFilteredQuerableAsync(QueryFilter filter)
+    {
+        var _context = await ContextFactory.CreateDbContextAsync();
+        var query = _context.Client.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            query = query.Where(c =>
+                c.ShortId.ToString().Contains(filter.Search) ||
+                (c.Document != null && c.Document.Contains(filter.Search)) ||
+                (c.ShortName != null && c.ShortName.Contains(filter.Search)) ||
+                (c.Name != null && c.Name.Contains(filter.Search))
+            );
+        }
+
+        return query.Select(c => Client.ToDTO(c));
+    }
+
     public async Task<ClientDTO?> GetByIdAsync(int id)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.FindAsync(id);
+            var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (client is null)
                 return null;
@@ -38,26 +113,17 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return null;
         }
     }
-    public async Task<ClientDTO?> CreateAsync(ClientDTO dto)
+    public async Task<Either<ClientDTO, Error>> CreateAsync(ClientDTO dto)
     {
         try
         {
-            // if (dto is null)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.NullValue);
-
-            // if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.ReducedName))
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.Prices is null)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.Inventory < 0)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
-            // if (dto.MaxDiscountPercentage < 0 || dto.MaxDiscountPercentage > 100)
-            //     return Result.Failure<ProductsDTO>(ProductsServiceErrors.InputValidation);
-
             await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
+            {
+                return ClientError.DocumentExists;
+            }
+
             var client = Client.ToModel(dto);
 
             _context.Client.Add(client);
@@ -68,15 +134,15 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating client");
-            return null;
+            return Error.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating client: {dto}", dto);
-            return null;
+            return Error.UnknownError;
         }
     }
-    public async Task<ClientDTO?> UpdateAsync(int id, ClientDTO dto)
+    public async Task<ClientDTO?> UpdateAsync(object id, ClientDTO dto)
     {
         try
         {
@@ -106,11 +172,11 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.FindAsync(id);
+            var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
             if (client == null)
                 return false;
 
-            client.Status = Status.INACTIVE;
+            _context.Client.Remove(client);
             await _context.SaveChangesAsync();
             return true;
         }

@@ -1,0 +1,296 @@
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Model
+@using System.ComponentModel.DataAnnotations
+@using System.Runtime.InteropServices
+@inject IDbContextFactory<ApiContext> ContextFactory
+
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    @if (Top is not null)
+    {
+        @Top
+    }
+    <DataAnnotationsValidator />
+    <div class="container-fluid mt-4 ">
+        <!-- Personal Information Section -->
+        <div class="row g-3 mb-3">
+            <!-- Person Type -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <FluentSelect TOption="PersonType" Width="100%" @bind-SelectedOption="@Model.PersonType"
+                    Items="@(Enum.GetValues<PersonType>())" OptionValue="@(t => t.ToString())"
+                    OptionText="@(t => t.GetDescription())" Label="Tipo de Pessoa" Placeholder="Tipo de pessoa" />
+                <ValidationMessage For="@(() => Model.PersonType)" class="text-danger small d-block mt-1" />
+            </div>
+            <!-- Document -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+
+                @if (Model.PersonType == PersonType.NaturalPerson)
+                {
+                    <InputMask Label="CPF" @bind-Value="Model.Document" data-mask="000.000.000-00"
+                        placeholder="000.000.000-00" style="width: 100%;" />
+                }
+
+                @if (Model.PersonType == PersonType.LegalPerson)
+                {
+                    <InputMask Label="CNPJ" @bind-Value="Model.Document" data-mask="00.000.000/0000-00"
+                        placeholder="00.000.000/0000-00" style="width: 100%;" />
+                }
+
+                <ValidationMessage For="@(() => Model.Document)" class="text-danger small d-block mt-1" />
+            </div>
+
+            @if (Model.PersonType == PersonType.NaturalPerson)
+            {
+                <!-- Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-8">
+                    <FluentTextField Label="Nome Completo" @bind-Value="Model.Name" Placeholder="Nome Completo"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => Model.Name)" class="text-danger small d-block mt-1" />
+                </div>
+
+                <!-- Short Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Apelido" Label="Nome Apelido"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => Model.ShortName)" class="text-danger small d-block mt-1" />
+                </div>
+            }
+
+            @if (Model.PersonType == PersonType.LegalPerson)
+            {
+                <!-- Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-8">
+                    <FluentTextField Label="Razão Social" @bind-Value="Model.Name" Placeholder="Razão Social"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => Model.Name)" class="text-danger small d-block mt-1" />
+                </div>
+
+                <!-- Short Name -->
+                <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                    <FluentTextField @bind-Value="Model.ShortName" Placeholder="Nome Fantasia" Label="Nome Fantasia"
+                        style="width: 100%;" />
+                    <ValidationMessage For="@(() => Model.ShortName)" class="text-danger small d-block mt-1" />
+                </div>
+            }
+
+            <!-- IERG -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-5">
+                <FluentTextField Label="IERG" @bind-Value="Model.IERG" Placeholder="Inscrição Estadual"
+                    TextFieldType="@(!IsExempt ? TextFieldType.Number : TextFieldType.Text)"
+                    InputMode="InputMode.Numeric" style="width: 100%;" Disabled=@IsExempt />
+                <ValidationMessage For="@(() => Model.IERG)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- ISENTO -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1" style="display: flex; align-content: center">
+                <FluentCheckbox Label="Isento" Value=@IsExempt ValueChanged=@HandleIsentoCheckbox />
+            </div>
+        </div>
+
+        <!-- Address Information Section -->
+        <div class="row g-3 mb-3">
+            <!-- Zip Code -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <InputMask Placeholder="CEP" Label="CEP" @bind-Value="Model.ZipCode" data-mask="00000-000"
+                    style="width: 100%;" OnKeyUp="HandleZipCodeKeyDown" OnBlur="HandleZipCodeBlur" />
+                <ValidationMessage For="@(() => Model.ZipCode)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Street Name -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+                <FluentTextField @bind-Value="Model.StreetName" Placeholder="Logradouro" Label="Logradouro"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.StreetName)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Number -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentTextField @bind-Value="Model.Number" Placeholder="Número" Label="Número"
+                    TextFieldType="TextFieldType.Number" InputMode="InputMode.Numeric" style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Number)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Neighborhood -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <FluentTextField @bind-Value="Model.Neighborhood" Placeholder="Bairro" Label="Bairro"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Neighborhood)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- State -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentSelect TOption="Model.State" Width="100%" Height="250px" Items="@States"
+                    OptionValue="@(t => t.UnityShortName)" OptionText="@(t => t.UnityShortName)" Label="Estado"
+                    Placeholder="Selecione um estado" @bind-Value="SelectedState"
+                    SelectedOptionChanged="OnSelectedStateChanged" />
+                <ValidationMessage For="@(() => Model.State)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- City -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <FluentSelect TOption="Model.City" @ref="citySelect" Width="100%" Height="250px" Items="@Cities"
+                    OptionValue="@(t => t.CityName)" OptionText="@(t => t.CityName)" Label="Cidade"
+                    Placeholder="Selecione uma cidade" @bind-Value="SelectedCity"
+                    SelectedOptionChanged="OnSelectedCityChanged" Disabled="Cities.Count == 0" />
+                <ValidationMessage For="@(() => Model.City)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Country -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1">
+                <FluentTextField @bind-Value="Model.Country" Placeholder="País" Label="País" style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Country)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Phone -->
+            <div class="col-12 col-sm-6 col-md-2">
+                <InputMask Placeholder="Telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000"
+                    style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Phone)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="col-12 col-sm-6 col-md-2">
+                <InputMask Placeholder="WhatsApp" Label="WhatsApp" @bind-Value="Model.Whatsapp"
+                    data-mask="(00) 00000-0000" style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Whatsapp)" class="text-danger small d-block mt-1" />
+            </div>
+
+            <!-- Email -->
+            <div class="col-12 col-sm-6 col-md-2">
+                <FluentTextField @bind-Value="Model.Email" Placeholder="Email" Label="Email" style="width: 100%;" />
+                <ValidationMessage For="@(() => Model.Email)" class="text-danger small d-block mt-1" />
+            </div>
+
+            @if (ExtraValidation is not null)
+            {
+                @ExtraValidation
+            }
+
+        </div>
+        <ValidationSummary class="alert alert-danger mt-4" />
+    </div>
+</EditForm>
+
+@code {
+    private FluentSelect<Model.City> citySelect { get; set; } = default!;
+    private bool IsExempt { get; set; } = false;
+
+    [Required][Parameter] public required PersonBaseModelDTO Model { get; set; }
+
+    [Required][Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
+
+    [Required][Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+
+    [Parameter] public RenderFragment? ExtraValidation { get; set; }
+
+    [Parameter] public RenderFragment? Top { get; set; }
+
+    public string? SelectedCity { get; set; }
+
+    public string? SelectedState { get; set; }
+
+    private List<Model.City> Cities = new List<Model.City>();
+
+    private List<Model.State> States = new List<Model.State>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadStates();
+            this.SelectedState = Model.State?.UnityShortName;
+            if (this.SelectedState is not null)
+            {
+                var stateModel = States.FirstOrDefault(s => s.UnityShortName == this.SelectedState);
+                if (stateModel is null)
+                    return;
+                await LoadCities(stateModel);
+                this.SelectedCity = Model.City?.CityName;
+            }
+
+        }
+    }
+
+    private async Task LoadStates()
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+        States = await _context.State.AsNoTracking().OrderBy(E => E.UnityShortName).ToListAsync();
+
+        await InvokeAsync(() => StateHasChanged());
+    }
+
+    private async Task OnSelectedStateChanged(Model.State stateUf)
+    {
+        this.Model.State = stateUf;
+        await LoadCities(stateUf);
+    }
+
+    private async Task OnSelectedCityChanged(Model.City city)
+    {
+        this.Model.City = city;
+    }
+
+    private async Task LoadCities(Model.State stateUf)
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+
+        Cities = await _context.City.AsNoTracking()
+        .Where(c => c.UnityName == stateUf.UnityName)
+        .OrderBy(c => c.CityName)
+        .ToListAsync();
+
+        await InvokeAsync(() => StateHasChanged());
+        if (SelectedCity is not null)
+        {
+            Console.WriteLine(SelectedCity);
+        }
+    }
+
+    private async Task FetchAddressByZipCodeAsync()
+    {
+        var http = new HttpClient();
+
+        var cep = Model.ZipCode.ToString();
+        var url = $"https://brasilapi.com.br/api/cep/v1/{cep}";
+
+        var res = await http.GetAsync(url);
+        if (!res.IsSuccessStatusCode)
+            return;
+
+        var result = await res.Content.ReadFromJsonAsync<CepResponse>(); ;
+        if (result != null)
+        {
+            SelectedCity = result.City.ToUpper();
+            SelectedState = result.State;
+            Model.Neighborhood = result.Neighborhood;
+            Model.StreetName = result.Street;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task HandleZipCodeKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await FetchAddressByZipCodeAsync();
+    }
+
+    private async Task HandleZipCodeBlur()
+    {
+        await FetchAddressByZipCodeAsync();
+    }
+
+    private void HandleIsentoCheckbox(bool Exempt)
+    {
+        IsExempt = Exempt;
+        if (Exempt)
+        {
+            Model.IERG = "ISENTO";
+        }
+        else
+        {
+            Model.IERG = "0";
+        }
+        StateHasChanged();
+    }
+}

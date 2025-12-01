@@ -22,6 +22,8 @@ namespace OpenSale.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("PersonBaseModelSequence");
+
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
                     b.Property<Guid>("Id")
@@ -58,6 +60,10 @@ namespace OpenSale.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ShortId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -101,6 +107,42 @@ namespace OpenSale.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.ToTable("Cest");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.City", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CityCode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CityName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FederalUnityCode")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UnityName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("City");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
@@ -274,17 +316,11 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)");
-
                     b.Property<string>("Document")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("IERG")
@@ -303,8 +339,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Number")
-                        .HasColumnType("integer");
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("PersonType")
                         .HasColumnType("integer");
@@ -315,9 +352,10 @@ namespace OpenSale.Migrations
 
                     b.Property<int>("ShortId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasDefaultValueSql("nextval('\"PersonBaseModelSequence\"')");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
 
                     b.Property<string>("ShortName")
                         .IsRequired()
@@ -338,7 +376,6 @@ namespace OpenSale.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("ZipCode")
@@ -349,11 +386,9 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CreatedAt");
 
-                    b.ToTable("PersonBaseModel");
+                    b.ToTable((string)null);
 
-                    b.HasDiscriminator().HasValue("PersonBaseModel");
-
-                    b.UseTphMappingStrategy();
+                    b.UseTpcMappingStrategy();
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
@@ -613,6 +648,39 @@ namespace OpenSale.Migrations
                     b.ToTable("Section");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.State", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FederalUnityCode")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UnityName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UnityShortName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.ToTable("State");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
                     b.Property<Guid>("Id")
@@ -694,7 +762,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("CreditLimit")
                         .HasColumnType("numeric");
 
-                    b.HasDiscriminator().HasValue("Client");
+                    b.ToTable("Client");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -710,7 +778,7 @@ namespace OpenSale.Migrations
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
 
-                    b.HasDiscriminator().HasValue("Store");
+                    b.ToTable("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
@@ -720,13 +788,7 @@ namespace OpenSale.Migrations
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
 
-                    b.ToTable("PersonBaseModel", t =>
-                        {
-                            t.Property("TaxType")
-                                .HasColumnName("Supplier_TaxType");
-                        });
-
-                    b.HasDiscriminator().HasValue("Supplier");
+                    b.ToTable("Supplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>

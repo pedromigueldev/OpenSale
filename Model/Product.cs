@@ -46,7 +46,6 @@ public class Product : BaseModel
     public decimal GrossWeight { get; set; }
     public byte[] Image { get; set; } = []; // deixar fora do DTO para melhor performance ao selecionar tabela
 
-
     //Lazy load ---------------------------------
     public virtual Brand Brand { get; set; } = null!;
     public virtual Section Section { get; set; } = null!;

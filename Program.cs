@@ -2,27 +2,73 @@ using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
 using Microsoft.EntityFrameworkCore;
-using System.Data.Common;
+using OpenSale.Services;
+using OpenSale.DTO;
+using OpenSale.ViewModel;
+using System.Diagnostics;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("ApiContext");
-// var connectionString = builder.Configuration.GetConnectionString("ConnectionString");
 Console.WriteLine(connectionString);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(opt =>
+{
+    opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "MyAPI", Version = "v1" });
+});
+
+
+builder.Services.AddControllers();
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
+builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
+builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
+builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+Console.WriteLine("Application is starting, beginning warm-up...");
+
+using (var scope = app.Services.CreateScope())
+{
+    var timer = new Stopwatch();
+    timer.Start();
+    var services = scope.ServiceProvider;
+    try
+    {
+        var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
+        await using var dbContext = await dbContextFactory.CreateDbContextAsync();
+        await dbContext.Database.CanConnectAsync();
+
+        await Seed.InitializeCityFromCsvAsync(dbContext);
+        await Seed.InitializeStateFromCsvAsync(dbContext);
+        
+        timer.Stop();
+        Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"An error occurred while warming up the database context: {ex.Message}");
+    }
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
@@ -34,4 +80,5 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapControllers();
 app.Run();

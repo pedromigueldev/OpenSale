@@ -1,0 +1,78 @@
+@page "/client/edit/{ClientId:int}"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components
+@using OpenSale.Model
+@using System.ComponentModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<PageTitle>Editar Cliente</PageTitle>
+
+<PersonForm Model="ViewModel.NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Clientes → Editar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/client">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">
+                    Editar cliente
+                </FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Editando cliente</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField @bind-Value="ViewModel.NewClient.CreditLimit" Placeholder="Limite de Crédito"
+                Label="Limite de Crédito" style="width: 100%;" />
+            <ValidationMessage For="@(() => ViewModel.NewClient.CreditLimit)" class="text-danger small d-block mt-1" />
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentTextField @bind-Value="ViewModel.NewClient.ContactName" Placeholder="Responsável" Label="Responsável"
+                style="width: 100%;" />
+            <ValidationMessage For="@(() => ViewModel.NewClient.ContactName)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+
+</PersonForm>
+
+@code {
+    [Inject]
+    public IClientEditViewModel ViewModel { get; set; } = default!;
+    [Parameter]
+    public required int ClientId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        await ViewModel.LoadClientAsync(ClientId);
+    }
+    public void Dispose()
+    {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
+    private async Task OnValidSubmit()
+    {
+        bool updated = await ViewModel.EditClientAsync(ClientId);
+        if (updated)
+            ToastService.ShowToast(ToastIntent.Success, "Cliente atualizado com sucesso!", 5000);
+        else
+            ToastService.ShowToast(ToastIntent.Error, "Erro ao atualizar cliente.");
+    }
+
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}
