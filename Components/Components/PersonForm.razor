@@ -16,15 +16,10 @@
         <div class="row g-3 mb-3">
             <!-- Person Type -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentSelect 
-                TOption="PersonType"
-                Width="100%" 
-                Items="Enum.GetValues<PersonType>().ToList()" 
-                OptionValue="@(t => t.ToString())"
-                OptionText="@(t => t.GetDescription())" 
-                @bind-Value="@SelectedPersonType"
-                SelectedOptionChanged="SelectedPersonTypeChanged"
-                Label="Tipo de Pessoa" Placeholder="Tipo de pessoa" />
+                 <FluentSelectEnum
+                    TEnum="PersonType"
+                    @bind-EnumSelectedValue="@Model.PersonType" 
+                    Label="Tipo de Pessoa" Placeholder="Tipo de pessoa"/>
                 <ValidationMessage For="@(() => Model.PersonType)" class="text-danger small d-block mt-1" />
             </div>
             <!-- Document -->
@@ -129,9 +124,16 @@
 
             <!-- State -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-1">
-                <FluentSelect TOption="Model.State" Width="100%" Height="250px" Items="@States"
-                    OptionValue="@(t => t.UnityShortName)" OptionText="@(t => t.UnityShortName)" Label="Estado"
-                    Placeholder="Selecione um estado" @bind-Value="SelectedState"
+                <FluentSelect 
+                    TOption="Model.State" 
+                    Width="100%" 
+                    Height="250px" 
+                    Items="@States"
+                    OptionValue="@(t => t.UnityShortName)" 
+                    OptionText="@(t => t.UnityShortName)" 
+                    @bind-Value="SelectedState"
+                    Label="Estado"
+                    Placeholder="Selecione um estado" 
                     SelectedOptionChanged="OnSelectedStateChanged" />
                 <ValidationMessage For="@(() => Model.State)" class="tex
                 t-danger small d-block mt-1" />
@@ -199,8 +201,6 @@
 
     public string? SelectedState { get; set; }
 
-    public string? SelectedPersonType { get; set; }
-
     private List<Model.City> Cities = new List<Model.City>();
 
     private List<Model.State> States = new List<Model.State>();
@@ -221,16 +221,7 @@
             this.SelectedCity = Model.City?.CityName;
         }
 
-        SelectedPersonType = Model.PersonType.ToString();
         StateHasChanged();
-    }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            
-        }
-
     }
 
     private async Task LoadStates()
@@ -262,10 +253,6 @@
         .ToListAsync();
 
         await InvokeAsync(() => StateHasChanged());
-        if (SelectedCity is not null)
-        {
-            Console.WriteLine(SelectedCity);
-        }
     }
 
     private async Task FetchAddressByZipCodeAsync()
@@ -314,12 +301,5 @@
             Model.IERG = "0";
         }
         StateHasChanged();
-    }
-
-    private async Task SelectedPersonTypeChanged(PersonType personType)
-    {
-        SelectedPersonType = personType.ToString();
-        Model.PersonType = personType;
-        await InvokeAsync(() => StateHasChanged());
     }
 }
