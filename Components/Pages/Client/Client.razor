@@ -26,10 +26,7 @@
         <p>Listando clientes ativos e inativos</p>
     </BottomContent>
 </HeaderBar>
-
-<CascadingValue Value=@ViewModel>
-    <DataGridComponent RefreshData="RefreshData" />
-</CascadingValue>
+<DataGridComponent RefreshData="RefreshData" ViewModel="ViewModel" />
 
 <FluentPaginator State="@ViewModel.Pagination" />
 

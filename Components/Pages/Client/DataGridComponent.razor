@@ -25,8 +25,7 @@
 </FluentDataGrid>
 
 @code {
-    [CascadingParameter]
-    public IClientViewModel ViewModel { get; set; } = default!;
+    [Required][Parameter] public IClientViewModel ViewModel { get; set; } = default!;
     [Required][Parameter] public EventCallback RefreshData { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há clientes cadastrados...</h5>;
     private async Task ClientDelete(ClientDTO client)
