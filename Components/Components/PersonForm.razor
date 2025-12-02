@@ -70,7 +70,7 @@
 
             @if (Model.PersonType == PersonType.NaturalPerson) {
                 <!-- IERG -->
-                <div class="col-12 col-sm-6 col-md-4 col-lg-6">
+                <div class="col-12 col-sm-6 col-md-4 col-lg-5">
                     <FluentTextField Label="RG" @bind-Value="Model.IERG" Placeholder="Registro Geral"
                         TextFieldType="@(!IsExempt ? TextFieldType.Number : TextFieldType.Text)"
                         InputMode="InputMode.Numeric" style="width: 100%;" Disabled=@IsExempt />
@@ -84,12 +84,11 @@
                         InputMode="InputMode.Numeric" style="width: 100%;" Disabled=@IsExempt />
                     <ValidationMessage For="@(() => Model.IERG)" class="text-danger small d-block mt-1" />
                 </div>
-
-                <!-- ISENTO -->
-                <div class="col-12 col-sm-6 col-md-4 col-lg-1" style="display: flex; align-content: center">
-                    <FluentCheckbox Label="Isento" Value=@IsExempt ValueChanged=@HandleIsentoCheckbox />
-                </div>
             }
+            <!-- ISENTO -->
+            <div class="col-12 col-sm-6 col-md-4 col-lg-1" style="display: flex; align-content: center">
+                <FluentCheckbox Label="Isento" Value=@IsExempt ValueChanged=@HandleIsentoCheckbox />
+            </div>
         </div>
 
         <!-- Address Information Section -->
@@ -211,7 +210,11 @@
         this.SelectedState = Model.State?.UnityShortName;
         if(Model.IERG == "ISENTO")
             IsExempt = true;
+        @* StateHasChanged(); *@
+    }
 
+    protected override async Task OnParametersSetAsync()
+    {
         if (this.SelectedState is not null)
         {
             var stateModel = States.FirstOrDefault(s => s.UnityShortName == this.SelectedState);
@@ -220,8 +223,6 @@
             await LoadCities(stateModel);
             this.SelectedCity = Model.City?.CityName;
         }
-
-        StateHasChanged();
     }
 
     private async Task LoadStates()

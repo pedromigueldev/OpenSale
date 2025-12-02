@@ -39,6 +39,7 @@ builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
 builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
 builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
 builder.Services.AddScoped<ISupplierViewModel, SupplierViewModel>();
+builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
@@ -64,8 +65,8 @@ using (var scope = app.Services.CreateScope())
         await using var dbContext = await dbContextFactory.CreateDbContextAsync();
         await dbContext.Database.CanConnectAsync();
 
-        await Seed.InitializeCityFromCsvAsync(dbContext);
         await Seed.InitializeStateFromCsvAsync(dbContext);
+        await Seed.InitializeCityFromCsvAsync(dbContext);
         
         timer.Stop();
         Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
