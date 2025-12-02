@@ -60,11 +60,27 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
             {
                 entry.Entity.CreatedAt = DateTime.UtcNow;
                 entry.Entity.Status = Status.ACTIVE;
+
+                foreach (var prop in entry.Properties)
+                {
+                    if (prop.Metadata.ClrType == typeof(string) && prop.CurrentValue is string s)
+                    {
+                        prop.CurrentValue = s.ToUpper();
+                    }
+                }
             }
 
             if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedAt = DateTime.UtcNow;
+
+                foreach (var prop in entry.Properties)
+                {
+                    if (prop.Metadata.ClrType == typeof(string) && prop.CurrentValue is string s)
+                    {
+                        prop.CurrentValue = s.ToUpper();
+                    }
+                }
             }
 
             if (entry.State == EntityState.Deleted)
