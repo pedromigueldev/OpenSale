@@ -8,7 +8,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class SupplierViewModel(IService<SupplierDTO> ClientService) : ISupplierViewModel
+public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplierViewModel
 {
     public string SearchString
     {   get; set
@@ -22,7 +22,7 @@ public class SupplierViewModel(IService<SupplierDTO> ClientService) : ISupplierV
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
     public async ValueTask<GridItemsProviderResult<SupplierDTO>> GetDataAsync(GridItemsProviderRequest<SupplierDTO> request)
     {
-        var baseQuery = await ClientService.GetFilteredQuerableAsync(
+        var baseQuery = await supplierService.GetFilteredQuerableAsync(
             new QueryFilter() { Search = SearchString }
         );
 
@@ -48,7 +48,7 @@ public class SupplierViewModel(IService<SupplierDTO> ClientService) : ISupplierV
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteClientAsync(SupplierDTO dto) => await ClientService.DeleteAsync(dto.ShortId);
+    public async Task<Either<bool, Error>> DeleteClientAsync(SupplierDTO dto) => await supplierService.DeleteAsync(dto.ShortId);
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

@@ -130,12 +130,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Error retrieving client of id {id} due to DB.", id);
+            Logger.LogError(ex, "Error retrieving supplier of id {id} due to DB.", id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving client of id {id}", id);
+            Logger.LogError(ex, "Error retrieving supplier of id {id}", id);
             return Error.UnknownError;
         }
     }
@@ -181,12 +181,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating client with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error updating supplier with ID {ClientId}", id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating client with ID {ClientId}", id);
+            Logger.LogError(ex, "Error updating supplier with ID {ClientId}", id);
             return Error.UnknownError;
         }
     }
@@ -196,22 +196,22 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+            var entity = await _context.Supplier.Where(e => e.ShortId == id).FirstOrDefaultAsync();
             if (entity == null)
                 return SupplierError.NotFound;
 
-            _context.Client.Remove(entity);
+            _context.Supplier.Remove(entity);
             await _context.SaveChangesAsync();
             return true;
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting client with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error deleting supplier with ID {ClientId}", id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting client with ID {ClientId}", id);
+            Logger.LogError(ex, "Error deleting supplier with ID {ClientId}", id);
             return Error.UnknownError;
         }
     }

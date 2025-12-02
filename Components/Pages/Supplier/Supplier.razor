@@ -23,13 +23,14 @@
 </HeaderBar>
 
 <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="clientgrid"
-    GridTemplateColumns="1fr 3fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="SupplierDTO"
+    GridTemplateColumns="1fr 3fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="SupplierDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
 
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
-    <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription())" Align="Align.Start" />
+    <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+    <PropertyColumn Title="Optante de: " Property="@(c => c!.TaxType.GetDescription(false))" Align="Align.Start" />
 
     <TemplateColumn Title="Ações" Align="Align.Center">
         <NavLink Href="@($"supplier/edit/{context.ShortId}")" class="text-decoration-none">
