@@ -1,0 +1,113 @@
+@page "/supplier"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.ComponentModel
+@rendermode InteractiveServer
+@inject IDialogService DialogService
+@inject IToastService ToastService
+
+<HeaderBar Title="Fornecedores" TActionContext="object">
+    <Actions>
+        <FluentSearch @bind-Value="ViewModel.SearchString" @onkeyup="SearchKeyDown" AutoComplete="off"
+            Placeholder="Pesquisar fornecedores..." />
+        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())" Appearance="Appearance.Accent"
+            OnClick="RefreshData">
+            Procurar
+        </FluentButton>
+        <NavLink Href="supplier/create">
+            <FluentButton Appearance="Appearance.Accent">Novo Fornecedor</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent>
+        <p>Listando fornecedores ativos.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="clientgrid"
+    GridTemplateColumns="1fr 3fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="SupplierDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+    <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription())" Align="Align.Start" />
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <NavLink Href="@($"supplier/edit/{context.ShortId}")" class="text-decoration-none">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                Editar
+            </FluentButton>
+        </NavLink>
+        <FluentButton OnClick="(() => ClientDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    [Inject]
+    public ISupplierViewModel ViewModel { get; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
+    private FluentDataGrid<SupplierDTO> DataGrid { get; set; } = default!;
+    
+    protected override void OnInitialized() => ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+    public void Dispose() => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+    private async Task RefreshData()
+    {
+        await DataGrid.RefreshDataAsync();
+    }
+    private async Task SearchKeyDown(KeyboardEventArgs key)
+    {
+        if (key.Key == "Enter")
+        {
+            await RefreshData();
+        }
+    }
+    private async Task ClientDelete(SupplierDTO client)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandartMessageDialog>($"Deseja excluir fornecedor ",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteClientAsync(client);
+
+            if (res)
+            {
+                ToastService.ShowToast(
+                ToastIntent.Success,
+                "Cliente deletado com sucesso!",
+                5000
+                );
+                StateHasChanged();
+            }
+            else
+            {
+                ToastService.ShowToast(
+                ToastIntent.Error,
+                "Erro ao deletar cliente.",
+                5000
+                );
+            }
+
+        }
+    }
+}

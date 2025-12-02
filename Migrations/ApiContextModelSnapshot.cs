@@ -45,7 +45,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Brand");
                 });
@@ -56,14 +56,14 @@ namespace OpenSale.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CSTCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("ShortId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -75,7 +75,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("CST");
                 });
@@ -104,7 +104,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Cest");
                 });
@@ -128,6 +128,9 @@ namespace OpenSale.Migrations
                     b.Property<int>("FederalUnityCode")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("StateId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -140,7 +143,9 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("StateId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("City");
                 });
@@ -175,9 +180,9 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("EAN");
                 });
@@ -191,6 +196,10 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("SectionId")
                         .HasColumnType("uuid");
 
@@ -202,9 +211,9 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("SectionId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Group");
                 });
@@ -266,7 +275,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("NCM");
                 });
@@ -294,7 +303,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("NCMCest");
                 });
@@ -384,7 +393,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable((string)null);
 
@@ -500,8 +509,6 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CestId");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("GroupId");
 
                     b.HasIndex("NCMId");
@@ -511,6 +518,8 @@ namespace OpenSale.Migrations
                     b.HasIndex("SubgroupId");
 
                     b.HasIndex("TaxClassificationId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Product");
                 });
@@ -574,11 +583,11 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("ProductId");
 
                     b.HasIndex("StoreId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("ProductPrice");
                 });
@@ -613,11 +622,11 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("ProductId");
 
                     b.HasIndex("SupplierId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("ProductSupplier");
                 });
@@ -643,7 +652,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Section");
                 });
@@ -676,7 +685,7 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("State");
                 });
@@ -705,9 +714,9 @@ namespace OpenSale.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAt");
-
                     b.HasIndex("GroupId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Subgroup");
                 });
@@ -746,7 +755,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CSTId");
 
-                    b.HasIndex("CreatedAt");
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("TaxClassification");
                 });
@@ -785,10 +794,24 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.PersonBaseModel");
 
+                    b.Property<bool>("IsTransportCompany")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
 
                     b.ToTable("Supplier");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.City", b =>
+                {
+                    b.HasOne("OpenSale.Model.State", "State")
+                        .WithMany("Cities")
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("State");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
@@ -938,6 +961,11 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("CST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.State", b =>
+                {
+                    b.Navigation("Cities");
                 });
 #pragma warning restore 612, 618
         }

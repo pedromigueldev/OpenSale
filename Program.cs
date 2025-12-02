@@ -29,10 +29,17 @@ builder.Services.AddSwaggerGen(opt =>
 builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
+// services
 builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
+builder.Services.AddScoped<IService<SupplierDTO>, SupplierService>();
+
+// view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
 builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
 builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
+builder.Services.AddScoped<ISupplierViewModel, SupplierViewModel>();
+
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();
