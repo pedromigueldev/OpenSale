@@ -55,7 +55,7 @@
 @code {
     [Inject]
     public ISupplierCreateViewModel ViewModel { get; set; } = default!;
-    SupplierDTO NewClient { get; set; } = new SupplierDTO() {
+    private SupplierDTO NewClient { get; set; } = new SupplierDTO() {
         PersonType = PersonType.LegalPerson,
     };
     protected override void OnInitialized()
