@@ -11,7 +11,7 @@ public class SupplierCreateViewModel(IService<SupplierDTO> supplierService) : IS
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public async Task<Either<SupplierDTO, Error>> CreateClientsAsync(SupplierDTO NewClient) => await supplierService.CreateAsync(NewClient);
+    public async Task<Either<SupplierDTO, Error>> CreateAsync(SupplierDTO NewEntity) => await supplierService.CreateAsync(NewEntity);
 
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {

@@ -9,13 +9,13 @@ namespace OpenSale.Services;
 public static class SupplierError
 {
     public static readonly Error DocumentExists = new Error(
-        "ClientError.SameUser", "Documento já cadastrado.");
+        "SupplierError.SameUser", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
-        "ClientError.NotFound", "Cliente não existe no sistema");
+        "SupplierError.NotFound", "Fornecedor não existe no sistema");
 }
 
-public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<SupplierDTO>
+public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SupplierService> Logger) : IService<SupplierDTO>
 {
     public async Task<Either<IEnumerable<SupplierDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
@@ -57,12 +57,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error listing clients.");
+            Logger.LogError(ex, "Database error listing suppliers.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all clients");
+            Logger.LogError(ex, "Error retrieving all suppliers");
             return Error.UnknownError;
         }
     }
@@ -76,12 +76,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error returning queryable clients.");
+            Logger.LogError(ex, "Database error returning queryable suppliers.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all clients");
+            Logger.LogError(ex, "Error retrieving all suppliers");
             return Error.UnknownError;
         }
     }
@@ -106,12 +106,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error returning queryable clients.");
+            Logger.LogError(ex, "Database error returning queryable suppliers.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all clients");
+            Logger.LogError(ex, "Error retrieving all suppliers");
             return Error.UnknownError;
         }
     }
@@ -157,12 +157,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error creating client");
+            Logger.LogError(ex, "Database error creating supplier: {dto}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error creating client: {dto}", dto);
+            Logger.LogError(ex, "Error creating supplier: {dto}", dto);
             return Error.UnknownError;
         }
     }
@@ -181,12 +181,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating supplier with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error updating supplier with ID {}", id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating supplier with ID {ClientId}", id);
+            Logger.LogError(ex, "Error updating supplier with ID {}", id);
             return Error.UnknownError;
         }
     }
@@ -206,12 +206,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting supplier with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error deleting supplier with ID {}", id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting supplier with ID {ClientId}", id);
+            Logger.LogError(ex, "Error deleting supplier with ID {}", id);
             return Error.UnknownError;
         }
     }

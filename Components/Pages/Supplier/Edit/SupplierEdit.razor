@@ -13,7 +13,7 @@
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PersonForm Model="NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Fornecedores → Editar" TActionContext="object">
             <Actions>
@@ -32,20 +32,20 @@
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
             <FluentSelectEnum 
                 TEnum="TaxType"
-                @bind-EnumSelectedValue="NewClient.TaxType" 
+                @bind-EnumSelectedValue="NewEntity.TaxType" 
                 Placeholder="Optante pelo Simples Nacional?" 
                 Label="Optante pelo Simples Nacional?" 
                 style="width: 100%;" 
             />
-            <ValidationMessage For="@(() => NewClient.TaxType)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => NewEntity.TaxType)" class="text-danger small d-block mt-1" />
         </div>
 
         <div class="col-12 col-sm-6 col-md-4 col-lg-2" style="display: flex; align-content: center">
             <FluentSwitch 
-                @bind-Value="NewClient.IsTransportCompany" 
+                @bind-Value="NewEntity.IsTransportCompany" 
                 Label="É transportadora?"
                 style="width: 100%;" />
-            <ValidationMessage For="@(() => NewClient.IsTransportCompany)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => NewEntity.IsTransportCompany)" class="text-danger small d-block mt-1" />
         </div>
     </ExtraValidation>
 </PersonForm>
@@ -55,23 +55,23 @@
 @code {
     [Inject]
     public ISupplierEditViewModel ViewModel { get; set; } = default!;
-    private SupplierDTO NewClient { get; set; } = new SupplierDTO() {
+    private SupplierDTO NewEntity { get; set; } = new SupplierDTO() {
         PersonType = PersonType.LegalPerson,
     };
     [Parameter]
     public int SupplierId { get; set; }
     protected override async Task OnInitializedAsync()
     {
-        Either<SupplierDTO, Error> res = await ViewModel.LoadAsync(SupplierId);
+        var res = await ViewModel.LoadAsync(SupplierId);
         res.Match(
-            supplier => NewClient = supplier,
+            supplier => NewEntity = supplier,
             error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar fornecedor.", 5000)
         );
     }
 
     private async Task OnValidSubmit()
     {
-        Either<bool, Error> res = await ViewModel.EditAsync(this.NewClient, SupplierId);
+        var res = await ViewModel.EditAsync(this.NewEntity, SupplierId);
         res.Match(
             success => {
                 if (success) {

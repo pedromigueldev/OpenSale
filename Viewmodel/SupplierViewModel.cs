@@ -18,7 +18,7 @@ public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplie
         }
     } = string.Empty;
     public event PropertyChangedEventHandler? PropertyChanged;
-    public IQueryable<SupplierDTO>? Clients { get; set; }
+    public IQueryable<SupplierDTO>? Entities { get; set; }
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
     public async ValueTask<GridItemsProviderResult<SupplierDTO>> GetDataAsync(GridItemsProviderRequest<SupplierDTO> request)
     {
@@ -31,12 +31,12 @@ public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplie
             {
                 var totalCount = await iQueryable.CountAsync();
 
-                var clients = await iQueryable.ToListAsync();
+                var entities = await iQueryable.ToListAsync();
 
                 // if (DocumentFilter is not null)
                 //     clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
 
-                var cli = request.ApplySorting(clients.AsQueryable())
+                var cli = request.ApplySorting(entities.AsQueryable())
                     .Skip(request.StartIndex)
                     .Take(request.Count ?? Pagination.ItemsPerPage)
                     .ToList();
@@ -48,7 +48,7 @@ public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplie
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteClientAsync(SupplierDTO dto) => await supplierService.DeleteAsync(dto.ShortId);
+    public async Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto) => await supplierService.DeleteAsync(dto.ShortId);
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

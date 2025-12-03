@@ -22,7 +22,7 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="clientgrid"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
     GridTemplateColumns="1fr 2fr 1fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="SupplierDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
 
@@ -39,7 +39,7 @@
                 Editar
             </FluentButton>
         </NavLink>
-        <FluentButton OnClick="(() => ClientDelete(context))">
+        <FluentButton OnClick="(() => ActionDelete(context))">
             <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
             Excluir
         </FluentButton>
@@ -71,7 +71,7 @@
             await RefreshData();
         }
     }
-    private async Task ClientDelete(SupplierDTO client)
+    private async Task ActionDelete(SupplierDTO dto)
     {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",
@@ -82,19 +82,19 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandartMessageDialog>($"Deseja excluir fornecedor ",
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir fornecedor ",
         parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteClientAsync(client);
+            var res = await ViewModel.DeleteAsync(dto);
 
             if (res)
             {
                 ToastService.ShowToast(
                 ToastIntent.Success,
-                "Cliente deletado com sucesso!",
+                "Fornecedor deletado com sucesso!",
                 5000
                 );
                 StateHasChanged();
@@ -103,7 +103,7 @@
             {
                 ToastService.ShowToast(
                 ToastIntent.Error,
-                "Erro ao deletar cliente.",
+                "Erro ao deletar fornecedor.",
                 5000
                 );
             }

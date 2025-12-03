@@ -10,7 +10,7 @@ public interface ISupplierViewModel : INotifyPropertyChanged
 {
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
-    IQueryable<SupplierDTO>? Clients { get; set; }
+    IQueryable<SupplierDTO>? Entities { get; set; }
     ValueTask<GridItemsProviderResult<SupplierDTO>> GetDataAsync(GridItemsProviderRequest<SupplierDTO> request);
-    Task<Either<bool, Error>> DeleteClientAsync(SupplierDTO dto);
+    Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto);
 }

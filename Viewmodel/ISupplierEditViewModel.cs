@@ -7,5 +7,5 @@ namespace OpenSale.ViewModel;
 public interface ISupplierEditViewModel // : INotifyPropertyChanged
 {
     Task<Either<SupplierDTO, Error>> LoadAsync(int id);
-    Task<Either<bool, Error>> EditAsync(SupplierDTO NewClient, int id);
+    Task<Either<bool, Error>> EditAsync(SupplierDTO NewEntity, int id);
 }

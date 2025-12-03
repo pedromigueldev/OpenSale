@@ -13,7 +13,7 @@
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PersonForm Model="NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Fornecedores → Criar" TActionContext="object">
             <Actions>
@@ -32,20 +32,20 @@
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
             <FluentSelectEnum 
                 TEnum="TaxType"
-                @bind-EnumSelectedValue="NewClient.TaxType" 
+                @bind-EnumSelectedValue="NewEntity.TaxType" 
                 Placeholder="Optante pelo Simples Nacional?" 
                 Label="Optante pelo Simples Nacional?" 
                 style="width: 100%;" 
             />
-            <ValidationMessage For="@(() => NewClient.TaxType)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => NewEntity.TaxType)" class="text-danger small d-block mt-1" />
         </div>
 
         <div class="col-12 col-sm-6 col-md-4 col-lg-2" style="display: flex; align-content: center">
             <FluentSwitch 
-                @bind-Value="NewClient.IsTransportCompany" 
+                @bind-Value="NewEntity.IsTransportCompany" 
                 Label="É transportadora?"
                 style="width: 100%;" />
-            <ValidationMessage For="@(() => NewClient.IsTransportCompany)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => NewEntity.IsTransportCompany)" class="text-danger small d-block mt-1" />
         </div>
     </ExtraValidation>
 </PersonForm>
@@ -55,7 +55,7 @@
 @code {
     [Inject]
     public ISupplierCreateViewModel ViewModel { get; set; } = default!;
-    private SupplierDTO NewClient { get; set; } = new SupplierDTO() {
+    private SupplierDTO NewEntity { get; set; } = new SupplierDTO() {
         PersonType = PersonType.LegalPerson,
     };
     protected override void OnInitialized()
@@ -73,12 +73,12 @@
 
     private async Task OnValidSubmit()
     {
-        Either<SupplierDTO, Error> res = await ViewModel.CreateClientsAsync(this.NewClient);
+        var res = await ViewModel.CreateAsync(this.NewEntity);
 
         res.Match(
         _ =>
         {
-            ToastService.ShowToast(ToastIntent.Success, "Cliente criado.", 5000);
+            ToastService.ShowToast(ToastIntent.Success, "Fornecedor criado.", 5000);
             Navigation.NavigateTo("/supplier");
         },
         async error =>
@@ -95,7 +95,7 @@
                 return;
             }
 
-            if (error == ClientError.DocumentExists)
+            if (error == SupplierError.DocumentExists)
             {
                 DialogParameters parameters = new()
                 {
@@ -110,7 +110,7 @@
                     Modal = true,
                     PreventScroll = true
                 };
-                IDialogReference dialog = await DialogService.ShowDialogAsync<StandartMessageDialog>(error.Description, parameters);
+                IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>(error.Description, parameters);
                 return;
             }
             

@@ -6,5 +6,5 @@ using OpenSale.Services;
 namespace OpenSale.ViewModel;
 public interface ISupplierCreateViewModel : INotifyPropertyChanged
 {
-    Task<Either<SupplierDTO, Error>> CreateClientsAsync(SupplierDTO supplierDTO);
+    Task<Either<SupplierDTO, Error>> CreateAsync(SupplierDTO supplierDTO);
 }
