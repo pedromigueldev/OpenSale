@@ -12,7 +12,7 @@ public static class SupplierError
         "SupplierError.SameUser", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
-        "SupplierError.NotFound", "Fornecedor não existe no sistema");
+        "SupplierError.NotFound", "Fornecedor inexistente");
 }
 
 public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SupplierService> Logger) : IService<SupplierDTO>

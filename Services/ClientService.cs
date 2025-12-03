@@ -12,7 +12,7 @@ public static class ClientError
         "ClientError.SameUser", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
-        "ClientError.NotFound", "Cliente não existe no sistema");
+        "ClientError.NotFound", "Cliente inexistente");
 }
 
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
