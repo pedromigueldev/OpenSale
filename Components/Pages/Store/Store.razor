@@ -1,4 +1,4 @@
-@page "/stores"
+@page "/store"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.ComponentModel
 @rendermode InteractiveServer
@@ -13,7 +13,7 @@
             OnClick="RefreshData">
             Procurar
         </FluentButton>
-        <NavLink Href="stores/create">
+        <NavLink Href="store/create">
             <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
         </NavLink>
     </Actions>
@@ -23,14 +23,14 @@
 </HeaderBar>
 
 <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="StoreDTO"
+    GridTemplateColumns="1fr 3fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="StoreDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Stretch">
-        <NavLink Href="@($"stores/edit/{context.ShortId}")" class="text-decoration-none">
+        <NavLink Href="@($"store/edit/{context.ShortId}")" class="text-decoration-none">
             <FluentButton>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
                 Editar
@@ -86,24 +86,22 @@
         {
             var res = await ViewModel.DeleteAsync(dto);
 
-            if (res)
-            {
-                ToastService.ShowToast(
-                ToastIntent.Success,
-                "loja deletada com sucesso!",
-                5000
-                );
-                StateHasChanged();
-            }
-            else
-            {
-                ToastService.ShowToast(
-                ToastIntent.Error,
-                "Erro ao deletar loja.",
-                5000
-                );
-            }
-
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Loja removida com sucesso!" : "Erro ao remover loja.",
+                        5000
+                    );
+                    _ = RefreshData();
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
         }
     }
 }
