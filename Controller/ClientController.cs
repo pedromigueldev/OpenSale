@@ -15,24 +15,35 @@ namespace OpenSale.Controller
         private readonly IService<ClientDTO> _clientService = clientService;
 
         [HttpGet]
-        public async Task<ActionResult<List<ClientDTO>>> GetClients(QueryFilter filter)
+        public async Task<ActionResult<List<ClientDTO>>> GetClients([FromQuery] QueryFilter filter)
         {
             var clients = await _clientService.GetAllAsync(filter);
-            return Ok(clients);
+
+            return clients.Match<ActionResult<List<ClientDTO>>>(
+                clients => Ok(clients),
+                error => error switch
+                {
+                    var e when e == Error.DataBaseError => StatusCode(503, e.Description),
+                    var e when e == Error.UnknownError => StatusCode(500, e.Description),
+                    _ => StatusCode(500)
+                }
+            );
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<ClientDTO>> GetClientById(int id)
         {
             var client = await _clientService.GetByIdAsync(id);
-            if (client is null)
-                 return NotFound(new ProblemDetails
-                        {
-                            Title = "Cliente não encontrado",
-                            Detail = $"Cliente {id} não existe."
-                        });
-
-            return Ok(client);
+            return client.Match<ActionResult<ClientDTO>>(
+                client => Ok(client),
+                error => error switch
+                {
+                    var e when e == ClientError.NotFound => NotFound(),
+                    var e when e == Error.DataBaseError => StatusCode(503, e.Description),
+                    var e when e == Error.UnknownError => StatusCode(500, e.Description),
+                    _ => StatusCode(500)
+                }
+            );
         }
         private ActionResult<ClientDTO> DocumentAlreadyExists(ClientDTO dto, Error e)
         {

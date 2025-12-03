@@ -34,6 +34,7 @@ public class Seed
         using var reader = new StreamReader(path);
         using var csv = new CsvReader(reader, config);
 
+        var states = db.State.ToDictionary(s => s.FederalUnityCode, s => s);
         var records = csv.GetRecords<Model.CSV.City>()
             .Select(row => new Model.City
             {
@@ -46,8 +47,17 @@ public class Seed
 
         Console.WriteLine($"Inserting {records.Count} records...");
 
-        await db.AddRangeAsync(records);
-        await db.BulkSaveChangesAsync();
+        records.ForEach(c =>
+        {
+            var state = states.GetValueOrDefault(c.FederalUnityCode);
+            if (state is not null)
+            {
+                c.State = state;
+            }
+        });
+
+        await db.City.AddRangeAsync(records);
+        await db.SaveChangesAsync();
 
         Console.WriteLine("City seed completed.");
     }
@@ -81,14 +91,15 @@ public class Seed
             {
                 UnityShortName = row.UnityShortName,
                 UnityName = row.UnityName,
-                FederalUnityCode = row.FederalUnityCode
+                FederalUnityCode = row.FederalUnityCode,
+                Cities = new List<Model.City>()
             })
             .ToList();
 
         Console.WriteLine($"Inserting {records.Count} records...");
 
-        await db.AddRangeAsync(records);
-        await db.BulkSaveChangesAsync();
+        await db.State.AddRangeAsync(records);
+        await db.SaveChangesAsync();
 
         Console.WriteLine("State seed completed.");
     }

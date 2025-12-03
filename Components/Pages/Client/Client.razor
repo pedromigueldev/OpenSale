@@ -23,13 +23,10 @@
         </NavLink>
     </Actions>
     <BottomContent> 
-        <p>Listando clientes ativos e inativos</p>
+        <p>Listando clientes ativos</p>
     </BottomContent>
 </HeaderBar>
-
-<CascadingValue Value=@ViewModel>
-    <DataGridComponent />
-</CascadingValue>
+<DataGridComponent RefreshData="RefreshData" ViewModel="ViewModel" />
 
 <FluentPaginator State="@ViewModel.Pagination" />
 
@@ -51,6 +48,7 @@
 
     private async Task RefreshData()
     {
+        Console.WriteLine("dsdadas");
         await ViewModel.DataGrid.RefreshDataAsync();
     }
 

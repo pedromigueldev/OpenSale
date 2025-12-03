@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Services;
 
@@ -21,28 +20,12 @@ public class ClientEditViewModel(IService<ClientDTO> clientService) : IClientEdi
         }
     }
 
-    public async Task<bool> EditClientAsync(int id)
-    {
-        if (NewClient.ShortId != id)
-            return false;
+    public async Task<Either<bool, Error>> EditClientAsync(int id) => 
+        NewClient.ShortId != id 
+        ? ClientError.NotFound 
+        : (await _clientService.UpdateAsync(NewClient.Id, NewClient)).BiMap(cli => true, error => error);
 
-        var result = await _clientService.UpdateAsync(NewClient.Id, NewClient);
+    public async Task<Either<ClientDTO, Error>> LoadClientAsync(int id) => (await _clientService.GetByIdAsync(id)).BiMap(client => NewClient = client, error => error);
 
-        if (result is not null)
-            return true;
-
-        return false;
-    }
-
-    public async Task LoadClientAsync(int id)
-    {
-        var client = await _clientService.GetByIdAsync(id);
-        if (client != null)
-            NewClient = client;
-    }
-
-    protected virtual void OnPropertyChanged(string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+    protected virtual void OnPropertyChanged(string? propertyName = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }

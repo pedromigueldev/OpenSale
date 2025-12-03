@@ -47,7 +47,7 @@ public abstract class PersonBaseModelDTO : BaseDTO
 
     // [StringLength(2, MinimumLength = 2, ErrorMessage = "O campo 'Estado' deve conter a sigla com 2 letras (ex: SP, RJ).")]
     [Required(ErrorMessage = "O campo 'Estado' é obrigatório.")]
-    public State? State { get; set; }
+    public Model.State? State { get; set; }
 
     // [StringLength(100, ErrorMessage = "O campo 'Cidade' deve ter no máximo 100 caracteres.")]
     [Required(ErrorMessage = "O campo 'Cidade' é obrigatório.")]

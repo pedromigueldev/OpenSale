@@ -1,10 +1,7 @@
 using System.ComponentModel;
-using System.Linq;
 using System.Runtime.CompilerServices;
-using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.Components.Pages.Client.Create;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
@@ -47,24 +44,30 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
             new QueryFilter() { Search = SearchString }
         );
 
-        var totalCount = baseQuery.Count();
-        var clients = await baseQuery.ToListAsync();
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
 
-        if (DocumentFilter is not null)
-            clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
+                var clients = await iQueryable.ToListAsync();
 
-        var cli = request.ApplySorting(clients.AsQueryable())
-            .Skip(request.StartIndex)
-            .Take(request.Count ?? Pagination.ItemsPerPage)
-            .ToList();
+                if (DocumentFilter is not null)
+                    clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
 
-        return GridItemsProviderResult.From<ClientDTO>(cli, totalCount);
+                var cli = request.ApplySorting(clients.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(cli, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<ClientDTO>([], 0)
+            )
+        );
     }
 
-    public async Task<bool> DeleteClientAsync(ClientDTO dto)
-    {
-        return await _clientService.DeleteAsync(dto.ShortId);
-    }
+    public async Task<Either<bool, Error>> DeleteClientAsync(ClientDTO dto) => await _clientService.DeleteAsync(dto.ShortId);
 
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {

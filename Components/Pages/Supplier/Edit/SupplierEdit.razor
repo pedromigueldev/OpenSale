@@ -1,0 +1,97 @@
+@page "/supplier/edit/{SupplierId:int}"
+@using LanguageExt
+@using LanguageExt.Traits
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.EntityFrameworkCore.Metadata
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.Reflection.Metadata
+@using System.ComponentModel
+@using OpenSale.Model
+@using OpenSale.Services
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Fornecedores → Editar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/supplier">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Editar Fornecedor</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando Fornecedores</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentSelectEnum 
+                TEnum="TaxType"
+                @bind-EnumSelectedValue="NewEntity.TaxType" 
+                Placeholder="Optante pelo Simples Nacional?" 
+                Label="Optante pelo Simples Nacional?" 
+                style="width: 100%;" 
+            />
+            <ValidationMessage For="@(() => NewEntity.TaxType)" class="text-danger small d-block mt-1" />
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2" style="display: flex; align-content: center">
+            <FluentSwitch 
+                @bind-Value="NewEntity.IsTransportCompany" 
+                Label="É transportadora?"
+                style="width: 100%;" />
+            <ValidationMessage For="@(() => NewEntity.IsTransportCompany)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+</PersonForm>
+
+<FluentToastProvider />
+
+@code {
+    [Inject]
+    public ISupplierEditViewModel ViewModel { get; set; } = default!;
+    private SupplierDTO NewEntity { get; set; } = new SupplierDTO() {
+        PersonType = PersonType.LegalPerson,
+    };
+    [Parameter]
+    public int SupplierId { get; set; }
+    protected override async Task OnInitializedAsync()
+    {
+        var res = await ViewModel.LoadAsync(SupplierId);
+        res.Match(
+            supplier => NewEntity = supplier,
+            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar fornecedor.", 5000)
+        );
+    }
+
+    private async Task OnValidSubmit()
+    {
+        var res = await ViewModel.EditAsync(this.NewEntity, SupplierId);
+        res.Match(
+            success => {
+                if (success) {
+                    ToastService.ShowToast(ToastIntent.Success, "Fornecedor editado com sucesso!", 5000);
+                    Navigation.NavigateTo("/supplier");
+                } else {
+                    ToastService.ShowToast(ToastIntent.Error, "Erro ao editar fornecedor.", 5000);
+                }
+            },
+            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao editar fornecedor.", 5000)
+        );
+    }
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}
+
+<style>
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
+</style>

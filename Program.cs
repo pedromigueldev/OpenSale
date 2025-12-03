@@ -1,3 +1,5 @@
+global using LanguageExt;
+global using static LanguageExt.Prelude;
 using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
@@ -7,6 +9,7 @@ using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
 using System.Reflection;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("ApiContext");
@@ -26,10 +29,19 @@ builder.Services.AddSwaggerGen(opt =>
 builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
+// services
 builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
+builder.Services.AddScoped<IService<SupplierDTO>, SupplierService>();
+
+// view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
 builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
 builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
+builder.Services.AddScoped<ISupplierViewModel, SupplierViewModel>();
+builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
+builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();
+
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();
@@ -54,8 +66,8 @@ using (var scope = app.Services.CreateScope())
         await using var dbContext = await dbContextFactory.CreateDbContextAsync();
         await dbContext.Database.CanConnectAsync();
 
-        await Seed.InitializeCityFromCsvAsync(dbContext);
         await Seed.InitializeStateFromCsvAsync(dbContext);
+        await Seed.InitializeCityFromCsvAsync(dbContext);
         
         timer.Stop();
         Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
