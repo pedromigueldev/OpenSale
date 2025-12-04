@@ -1,0 +1,21 @@
+@page "/marketing"
+@rendermode InteractiveServer
+
+<HeaderBar Title="Mercadologia" TActionContext="object">
+    <Actions>
+        @* <FluentSearch @bind-Value="ViewModel.SearchString" @onkeyup="SearchKeyDown" AutoComplete="off"
+            Placeholder="Pesquisar lojas..." />
+        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())" Appearance="Appearance.Accent"
+            OnClick="RefreshData">
+            Procurar
+        </FluentButton> *@
+        @* <NavLink Href="marketing/create">
+            <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
+        </NavLink> *@
+    </Actions>
+    <BottomContent>
+        <p>Seção, grupo e subgrupo.</p>
+    </BottomContent>
+</HeaderBar>
+
+<TreeView></TreeView>
