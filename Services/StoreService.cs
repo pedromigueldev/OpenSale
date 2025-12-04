@@ -12,7 +12,7 @@ public static class StoreError
         "StoreError.SameUser", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
-        "StoreError.NotFound", "Fornecedor inexistente");
+        "StoreError.NotFound", "Loja inexistente");
 }
 
 public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StoreService> Logger) : IService<StoreDTO>
