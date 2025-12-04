@@ -44,6 +44,7 @@ builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
 builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();
 builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
 builder.Services.AddScoped<IStoreCreateViewModel, StoreCreateViewModel>();
+builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 

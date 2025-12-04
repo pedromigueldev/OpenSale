@@ -6,10 +6,10 @@ public class Store : PersonBaseModel
 {
     public int CRT { get; set; }
 
-    public void FromDTO (StoreDTO supplier)
+    public void FromDTO (StoreDTO dto)
     {
-        SetBaseModelFromDTO(supplier);
-        CRT = supplier.CRT;
+        SetBaseModelFromDTO(dto);
+        CRT = dto.CRT;
     }
 
     public static StoreDTO ToDTO (Store model)
