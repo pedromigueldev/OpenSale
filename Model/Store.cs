@@ -4,7 +4,25 @@ using OpenSale.DTO;
 namespace OpenSale.Model;
 public class Store : PersonBaseModel
 {
-    public TaxType TaxType { get; set; }
-    public bool IsSimplesNacional { get; set; }
-    public bool IsTransportCompany { get; set; }
+    public int CRT { get; set; }
+
+    public void FromDTO (StoreDTO dto)
+    {
+        SetBaseModelFromDTO(dto);
+        CRT = dto.CRT;
+    }
+
+    public static StoreDTO ToDTO (Store model)
+    {
+        var entity = ToDTO<StoreDTO, Store>(model);
+        entity.CRT = model.CRT;
+        return entity;
+    }
+
+    public static Store ToModel (StoreDTO dto)
+    {
+        var entity = ToModel<Store, StoreDTO>(dto);
+        entity.CRT = dto.CRT;
+        return entity;
+    }
 }

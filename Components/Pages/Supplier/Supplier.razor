@@ -82,7 +82,7 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir fornecedor ",
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir fornecedor {dto.Name}?",
         parameters);
 
         var result = await dialog.Result;
@@ -90,24 +90,22 @@
         {
             var res = await ViewModel.DeleteAsync(dto);
 
-            if (res)
-            {
-                ToastService.ShowToast(
-                ToastIntent.Success,
-                "Fornecedor deletado com sucesso!",
-                5000
-                );
-                StateHasChanged();
-            }
-            else
-            {
-                ToastService.ShowToast(
-                ToastIntent.Error,
-                "Erro ao deletar fornecedor.",
-                5000
-                );
-            }
-
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Fornecedor removido com sucesso!" : "Erro ao remover fornecedor.",
+                        5000
+                    );
+                    _ = RefreshData();
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
         }
     }
 }

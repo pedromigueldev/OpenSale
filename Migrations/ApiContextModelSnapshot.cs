@@ -778,13 +778,7 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.PersonBaseModel");
 
-                    b.Property<bool>("IsSimplesNacional")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsTransportCompany")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("TaxType")
+                    b.Property<int>("CRT")
                         .HasColumnType("integer");
 
                     b.ToTable("Store");

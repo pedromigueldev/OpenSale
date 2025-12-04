@@ -33,6 +33,7 @@ builder.Logging.AddConsole();
 // services
 builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
 builder.Services.AddScoped<IService<SupplierDTO>, SupplierService>();
+builder.Services.AddScoped<IService<StoreDTO>, StoreService>();
 
 // view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
@@ -41,6 +42,9 @@ builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
 builder.Services.AddScoped<ISupplierViewModel, SupplierViewModel>();
 builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
 builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();
+builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
+builder.Services.AddScoped<IStoreCreateViewModel, StoreCreateViewModel>();
+builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 

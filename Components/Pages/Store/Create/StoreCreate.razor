@@ -1,0 +1,126 @@
+@page "/store/create"
+@using LanguageExt
+@using LanguageExt.Traits
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.EntityFrameworkCore.Metadata
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.Reflection.Metadata
+@using System.ComponentModel
+@using OpenSale.Model
+@using OpenSale.Services
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Lojas → Criar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/store">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar loja</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando Lojas</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField 
+                @bind-Value="NewEntity.CRT" 
+                Label="Tipo de tributação" 
+                Placeholder="Tipo de tributação"
+                Min="1" Max="5" Step="1"
+                Required="true"
+                Class="w-100" />
+            <ValidationMessage For="@(() => NewEntity.CRT)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+</PersonForm>
+
+<FluentToastProvider />
+
+@code {
+    [Inject]
+    public IStoreCreateViewModel ViewModel { get; set; } = default!;
+    private StoreDTO NewEntity { get; set; } = new StoreDTO() {
+        PersonType = PersonType.LegalPerson,
+        CRT = 1
+    };
+    protected override void OnInitialized()
+    {
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+    public void Dispose()
+    {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
+    private async Task OnValidSubmit()
+    {
+        var res = await ViewModel.CreateAsync(this.NewEntity);
+
+        res.Match(
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, "Loja criada.", 5000);
+            Navigation.NavigateTo("/store");
+        },
+        async error =>
+        {
+            if (error == Services.Error.DataBaseError)
+            {
+                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
+                return;
+            }
+
+            if (error == Services.Error.UnknownError)
+            {
+                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == StoreError.DocumentExists)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>(error.Description, parameters);
+                return;
+            }
+            
+            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            return;
+        }
+        );
+
+    }
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}
+
+<style>
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
+</style>
