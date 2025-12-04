@@ -79,7 +79,7 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir loja ", parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir loja {dto.Name}?", parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled)

@@ -82,7 +82,7 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir fornecedor ",
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir fornecedor {dto.Name}?",
         parameters);
 
         var result = await dialog.Result;
