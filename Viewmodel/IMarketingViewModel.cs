@@ -5,7 +5,8 @@ using OpenSale.Services;
 
 namespace OpenSale.Viewmodel;
 
-public interface IIMarketingViewModel
+public interface IMarketingViewModel
 {
     Task<Either<IEnumerable<SectionDTO>, Error>> GetDataAsync();
+    Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto);
 }

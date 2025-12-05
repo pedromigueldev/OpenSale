@@ -1,12 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
 
-public class SectionDTO : BaseDTO
+public class SectionDTO : BaseDTO, IMarketing
 {
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [MinLength(3, ErrorMessage = "O campo 'Descrição' deve conter ao menos 3 caracteres.")]
-    public required string Description { get; set; }
+    public string Description { get; set; } = null!;
 
-    public GroupDTO[] Groups { get; set; } = [];
+    public List<GroupDTO> Groups { get; set; } = [];
 }

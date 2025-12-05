@@ -1,4 +1,7 @@
 @page "/marketing"
+@using OpenSale.Viewmodel
+@inject IDialogService DialogService
+@inject IToastService ToastService
 @rendermode InteractiveServer
 
 <HeaderBar Title="Mercadologia" TActionContext="object">
@@ -9,9 +12,9 @@
             OnClick="RefreshData">
             Procurar
         </FluentButton> *@
-        @* <NavLink Href="marketing/create">
-            <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
-        </NavLink> *@
+        <FluentButton Appearance="Appearance.Accent"
+            OnClick="OpenMkarketingCreateDialog"
+        >Nova Seção</FluentButton>
     </Actions>
     <BottomContent>
         <p>Seção, grupo e subgrupo.</p>
@@ -19,3 +22,41 @@
 </HeaderBar>
 
 <TreeView></TreeView>
+
+
+@code {
+    [Inject]
+    private IMarketingViewModel ViewModel { get; set; } = default!;
+    private MarketingDTO NewMarketingSection = new MarketingDTO();
+    private async Task OpenMkarketingCreateDialog()
+    {
+        DialogParameters parameters = new() {
+            Title = $"Inclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<MarketingCreateDialog>(NewMarketingSection, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            Either<MarketingDTO, Services.Error> res = await ViewModel.CreateAsync(NewMarketingSection);
+
+            res.Match(
+                success =>
+                {
+                    ToastService.ShowSuccess("Registro criado com sucesso.");
+                    StateHasChanged();
+                },
+                error => 
+                {
+                    ToastService.ShowError($"Erro ao criar o registro: {error}");
+                }
+            );
+        }
+    }
+}

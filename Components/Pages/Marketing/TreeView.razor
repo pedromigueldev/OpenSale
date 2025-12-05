@@ -1,86 +1,143 @@
 @using OpenSale.Viewmodel
-<FluentTreeView Items="@Items" @bind-SelectedItem="@SelectedItem" LazyLoadItems="true">
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<div>
+    <div>
+        <b>Total de seções:</b> @(Items?.Count() ?? 0)
+    </div>
+    <div>
+        <b>Selecionado: </b> @(SelectedItem != null ? SelectedItem.Text : "Nenhum")
+    </div>
+</div>
+
+<FluentTreeView 
+        Items="@Items" 
+        @bind-SelectedItem="@SelectedItem" 
+        
+    >
     <ItemTemplate>
         @context.Text
-        <span style="color: var(--accent-fill-rest); margin: 0 4px;">
-            @(context.Items == null ? "" : $"[{context.Items.Count()}]")
-        </span>
+        <FluentSpacer></FluentSpacer>
+        <FluentButton
+            OnClick="async () => await OpenMkarketingCreateDialog (context)"
+        >
+            <FluentIcon Value="@(new Icons.Regular.Size16.Add())" />
+            @if (context.Text.StartsWith("Seção"))
+            {
+                <span style="margin-left: 4px;">Adicionar Grupo</span>
+            }
+            else if (context.Text.StartsWith("Grupo"))
+            {
+                <span style="margin-left: 4px;">Adicionar Subgrupo</span>
+            }
+        </FluentButton>
+
     </ItemTemplate>
 </FluentTreeView>
-
-@* <div>
-    <b>Total items:</b> @Count
-</div>
-<div>
-    <b>Selected item:</b> @SelectedItem?.Text
-</div> *@
 
 @code
 {
     [Inject]
-    private IIMarketingViewModel ViewModel { get; set; } = default!;
+    private IMarketingViewModel ViewModel { get; set; } = default!;
     private ITreeViewItem? SelectedItem;
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
     private IEnumerable<ITreeViewItem>? Items = new List<ITreeViewItem>();
 
-    @* protected override void OnInitialized()
-    {
-        Items = GetItemsAsync();
-    } *@
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            var items = await GetItemsAsync();
-            Items = items;
-            StateHasChanged();
-        }
+    protected override async Task OnInitializedAsync()
+    { 
+        var items = await GetItemsAsync();
+        Items = items;
     }
-
-    private async Task OnExpandedAsync(TreeViewItemExpandedEventArgs e)
+    private MarketingDTO NewMarketingItem = new MarketingDTO();
+    private async Task OpenMkarketingCreateDialog(ITreeViewItem item)
     {
-        if (e.Expanded)
+        MarketingDTO NewMarketingItem = new MarketingDTO();
+
+        DialogParameters parameters = new() {
+            Title = item.Text.StartsWith("Seção") ? "Inclusão de Grupo" : "Inclusão de Subgrupo",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        if (item.Text.StartsWith("Seção"))
         {
-            e.CurrentItem.Items = await GetItemsAsync();
+            NewMarketingItem.ParentId = Guid.Parse(item.Id);
+            NewMarketingItem.Type = EntityType.MarketingGroup;
+        }
+        else if (item.Text.StartsWith("Grupo"))
+        {
+            NewMarketingItem.ParentId = Guid.Parse(item.Id);
+            NewMarketingItem.Type = EntityType.MarketingSubgroup;
         }
         else
         {
-            // Remove sub-items and add a "Fake" item to simulate the [+]
-            e.CurrentItem.Items = TreeViewItem.LoadingTreeViewItems;
+            ToastService.ShowError("Não é possível adicionar itens a este nível.");
+            return;
         }
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<MarketingCreateDialog>(NewMarketingItem, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            Either<MarketingDTO, Services.Error> res = await ViewModel.CreateAsync(NewMarketingItem);
+
+            res.Match(
+                async success => 
+                {
+                    ToastService.ShowSuccess("Registro criado com sucesso.");
+                    var items = await GetItemsAsync();
+                    Items = items;
+                    await InvokeAsync(StateHasChanged);
+                },
+                error => 
+                {
+                    ToastService.ShowError($"Erro ao criar o registro: {error}");
+                }
+            );
+        }
+        
     }
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        var sections = await ViewModel.GetDataAsync();
+        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
 
-        return sections.Match<IEnumerable<ITreeViewItem>>(
+        var list = sections.Match<IEnumerable<ITreeViewItem>>(
             sections => sections.Select(section => new TreeViewItem
             {
-                Text = section.Description,
+                Id = section.Id.ToString(),
+                Text = $"Seção - {section.Description}",
                 IconCollapsed = IconCollapsed,
                 IconExpanded = IconExpanded,
-                Items = section.Groups != null && section.Groups.Any()
-                    ? section.Groups.Select(group => new TreeViewItem
+                Items = TreeViewItem.LoadingTreeViewItems, // "Fake" sub-item to simulate the [+]
+                OnExpandedAsync = async (e) => {
+                    e.CurrentItem.Items = section.Groups.Select(group => new TreeViewItem
                     {
-                        Text = group.Description,
+                        Id = group.Id.ToString(),
+                        Text = $"Grupo - {group.Description}",
                         IconCollapsed = IconCollapsed,
                         IconExpanded = IconExpanded,
-                        Items = group.Items != null && group.Items.Any()
-                            ? group.Items.Select(subgroup => new TreeViewItem
+                        Items = TreeViewItem.LoadingTreeViewItems, // "Fake" sub-item to simulate the [+]
+                        OnExpandedAsync = async (e) => {
+                            e.CurrentItem.Items = group.Items.Select(subgroup => new TreeViewItem
                             {
-                                Text = subgroup.Description,
-                                IconCollapsed = IconCollapsed,
-                                IconExpanded = IconExpanded,
-                                // No further nesting
-                            })
-                            : TreeViewItem.LoadingTreeViewItems
-                    })
-                    : TreeViewItem.LoadingTreeViewItems
+                                Id = subgroup.Id.ToString(),
+                                Text = $"Subgrupo - {subgroup.Description}",
+                            }).ToArray();
+                        }
+                    }).ToArray();
+                } 
             }),
-            error => new List<ITreeViewItem>());
+            error => new List<ITreeViewItem>()).ToArray();
+
+        return list; 
         
     }
 }
