@@ -1,3 +1,4 @@
+@using OpenSale.Viewmodel
 <FluentTreeView Items="@Items" @bind-SelectedItem="@SelectedItem" LazyLoadItems="true">
     <ItemTemplate>
         @context.Text
@@ -7,48 +8,79 @@
     </ItemTemplate>
 </FluentTreeView>
 
-<div>
+@* <div>
     <b>Total items:</b> @Count
 </div>
 <div>
     <b>Selected item:</b> @SelectedItem?.Text
-</div>
+</div> *@
 
 @code
 {
+    [Inject]
+    private IIMarketingViewModel ViewModel { get; set; } = default!;
     private ITreeViewItem? SelectedItem;
-
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
-
-    private int Count = -1;
     private IEnumerable<ITreeViewItem>? Items = new List<ITreeViewItem>();
 
-    protected override void OnInitialized()
+    @* protected override void OnInitialized()
     {
-        Items = CreateTree(maxLevel: 2, maxItemsPerLevel: 13).Items;
-        SelectedItem = Items?.ElementAt(3);
+        Items = GetItemsAsync();
+    } *@
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var items = await GetItemsAsync();
+            Items = items;
+            StateHasChanged();
+        }
     }
 
-    private TreeViewItem CreateTree(int maxLevel, int maxItemsPerLevel, int level = 0)
+    private async Task OnExpandedAsync(TreeViewItemExpandedEventArgs e)
     {
-        Count++;
+        if (e.Expanded)
+        {
+            e.CurrentItem.Items = await GetItemsAsync();
+        }
+        else
+        {
+            // Remove sub-items and add a "Fake" item to simulate the [+]
+            e.CurrentItem.Items = TreeViewItem.LoadingTreeViewItems;
+        }
+    }
 
-        int nbItems = Random.Shared.Next(maxItemsPerLevel - 3, maxItemsPerLevel);
+    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
+    {
+        var sections = await ViewModel.GetDataAsync();
 
-        var treeItem = new TreeViewItem
+        return sections.Match<IEnumerable<ITreeViewItem>>(
+            sections => sections.Select(section => new TreeViewItem
             {
-                Text = $"Item {Count}",
-                Disabled = level >= 2 && Count % 7 == 0,
+                Text = section.Description,
                 IconCollapsed = IconCollapsed,
                 IconExpanded = IconExpanded,
-                Expanded = level >= 2 && Count % 5 == 0,
-                Items = level == maxLevel
-                              ? null
-                              : new List<TreeViewItem>(Enumerable.Range(1, nbItems)
-                                                                 .Select(i => CreateTree(maxLevel, maxItemsPerLevel, level + 1))),
-            };
-
-        return treeItem;
+                Items = section.Groups != null && section.Groups.Any()
+                    ? section.Groups.Select(group => new TreeViewItem
+                    {
+                        Text = group.Description,
+                        IconCollapsed = IconCollapsed,
+                        IconExpanded = IconExpanded,
+                        Items = group.Items != null && group.Items.Any()
+                            ? group.Items.Select(subgroup => new TreeViewItem
+                            {
+                                Text = subgroup.Description,
+                                IconCollapsed = IconCollapsed,
+                                IconExpanded = IconExpanded,
+                                // No further nesting
+                            })
+                            : TreeViewItem.LoadingTreeViewItems
+                    })
+                    : TreeViewItem.LoadingTreeViewItems
+            }),
+            error => new List<ITreeViewItem>());
+        
     }
 }

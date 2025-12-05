@@ -1,18 +1,14 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
-public class SubgroupDTO
+public class SubgroupDTO : BaseDTO
 {
-    public int Id { get; set; }
-
-    [Required(ErrorMessage = "O campo 'SectionId' é obrigatório.")]
-    public int SectionId { get; set; }
-
-    [Required(ErrorMessage = "O campo 'GroupId' é obrigatório.")]
-    public int GroupId { get; set; }
+    public Guid GroupId { get; set; }
+    public virtual GroupDTO Group { get; set; } = null!;
 
     [Required(ErrorMessage = "O campo 'Nome' é obrigatório.")]
     [MinLength(3, ErrorMessage = "O campo 'Nome' deve conter ao menos 3 caracteres.")]
-    public required string Nome { get; set; }
+    public required string Description { get; set; }
 }

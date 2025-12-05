@@ -1,0 +1,2 @@
+
+namespace OpenSale.Services;

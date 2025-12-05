@@ -7,7 +7,6 @@ namespace OpenSale.Model;
 
 public class Product : BaseModel
 {
-    public int ShortId { get; set; }
     public string Description { get; set; } = String.Empty;
     public string DescriptionReduced { get; set; } = String.Empty;
 

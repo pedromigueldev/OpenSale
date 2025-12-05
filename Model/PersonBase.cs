@@ -14,7 +14,6 @@ public enum PersonType
 
 public abstract class PersonBaseModel : BaseModel
 {
-    public int ShortId { get; set; }
     public PersonType PersonType { get; set; }
     public string Document { get; set; } = string.Empty;
     public string IERG { get; set; } = string.Empty;
