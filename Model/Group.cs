@@ -12,12 +12,10 @@ public class Group : BaseModel, IBaseModel<GroupDTO, Group>, IMarketing
 
     public void SetFromDTO(GroupDTO dto)
     {
-        Id = dto.Id;
-        SectionId = dto.SectionId;
+        Id = dto.Id != Guid.Empty ? dto.Id : Id;
+        SectionId = dto.SectionId != Guid.Empty ? dto.SectionId : SectionId;
         Description = dto.Description;
-        CreatedAt = dto.CreatedAt;
-        UpdatedAt = dto.UpdatedAt;
-        Items = [.. dto.Items.Select(dto => Subgroup.DTOToModel(dto))];
+        Items = [.. dto.Items.Select(Subgroup.DTOToModel)];
     }
     public static Group DTOToModel(GroupDTO dto)
     {

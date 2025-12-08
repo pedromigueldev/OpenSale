@@ -13,11 +13,9 @@ public class Subgroup : BaseModel, IBaseModel<SubgroupDTO, Subgroup>, IMarketing
 
     public void SetFromDTO(SubgroupDTO dto)
     {
-        Id = dto.Id;
-        GroupId = dto.GroupId;
+        Id = dto.Id != Guid.Empty ? dto.Id : Id;
+        GroupId = dto.GroupId != Guid.Empty ? dto.GroupId : GroupId;
         Description = dto.Description;
-        CreatedAt = dto.CreatedAt;
-        UpdatedAt = dto.UpdatedAt;
         Group = Group.DTOToModel(dto.Group);
     }
 

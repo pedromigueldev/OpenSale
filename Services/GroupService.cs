@@ -83,8 +83,28 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         throw new NotImplementedException();
     }
 
-    public Task<Either<GroupDTO, Error>> UpdateAsync(GroupDTO dto)
+    public async Task<Either<GroupDTO, Error>> UpdateAsync(GroupDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Group.FindAsync(dto.Id);
+            if (entity == null)
+                return GroupError.NotFound;
+
+            entity.SetFromDTO(dto);
+            await _context.SaveChangesAsync();
+            return Group.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating group: {dto}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating group: {dto}", dto);
+            return Error.UnknownError;
+        }
     }
 }

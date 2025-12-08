@@ -12,10 +12,8 @@ public class Section : BaseModel, IBaseModel<SectionDTO, Section>,  IMarketing
     public List<Group> Groups { get; set; } = [];
     public void SetFromDTO(SectionDTO dto)
     {
-        Id = dto.Id;
+        Id = dto.Id != Guid.Empty ? dto.Id : Id;
         Description = dto.Description;
-        CreatedAt = dto.CreatedAt;
-        UpdatedAt = dto.UpdatedAt;
         Groups = [.. dto.Groups.Select(Group.DTOToModel)];
     }
 
