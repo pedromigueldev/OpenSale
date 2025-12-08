@@ -13,11 +13,11 @@
 @* Body *@
 <FluentDialogBody>
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-        <FluentSelectEnum 
+        @* <FluentSelectEnum 
             TEnum="EntityType"
             @bind-EnumSelectedValue="@Content.Type" 
             Label="Tipo de inclusão:" 
-            />
+            /> *@
 
         <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
     </FluentStack>

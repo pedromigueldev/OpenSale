@@ -44,6 +44,30 @@ public class MarketingService(
         );
     }
 
+    private async Task<Either<MarketingDTO, Error>> Update<T>(IService<T> service,
+                                                              MarketingDTO dto) where T : BaseDTO, IMarketing, new()
+    {
+        using var _context = await ContextFactory.CreateDbContextAsync();
+        T entity = new()
+        {
+            Id = dto.Id,
+            Description = dto.Description,
+        };
+        
+        var result = await service.UpdateAsync(entity);
+
+        return result.Match<Either<MarketingDTO, Error>>(
+            success => new MarketingDTO
+            {
+                Id = success.Id,
+                ShortId = success.ShortId,
+                Description = success.Description,
+                Type = dto.Type,
+            },
+            error => error
+        );
+    }
+
     private async Task<Either<bool, Error>> Delete<T>(IService<T> service,
                                                       MarketingDTO dto) where T : BaseDTO, IMarketing, new()
     {
@@ -82,6 +106,16 @@ public class MarketingService(
         };
     }
 
+    public async Task<Either<MarketingDTO, Error>> UpdateAsync(MarketingDTO dto)
+    {
+        return dto.Type switch {
+            EntityType.MarketingSection => await Update(sectionService, dto),
+            EntityType.MarketingGroup => await Update(groupService, dto),
+            EntityType.MarketingSubgroup => await Update(subgroupService, dto),
+            _ => dto
+        };
+    }
+
     public Task<Either<IEnumerable<MarketingDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
@@ -103,11 +137,6 @@ public class MarketingService(
     }
 
     public Task<Either<IQueryable<MarketingDTO>, Error>> GetQuerableAsync()
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Either<MarketingDTO, Error>> UpdateAsync(MarketingDTO dto)
     {
         throw new NotImplementedException();
     }

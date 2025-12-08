@@ -4,11 +4,8 @@
 @rendermode InteractiveServer
 
 <div>
-    <div>
+    <div style="margin-bottom: 10px;">
         <b>Total de seções:</b> @(Items?.Count() ?? 0)
-    </div>
-    <div>
-        <b>Selecionado: </b> @(SelectedItem != null ? SelectedItem.Text : "Nenhum")
     </div>
 </div>
 
@@ -16,18 +13,24 @@
     <ItemTemplate>
         @context.Text
         <FluentSpacer></FluentSpacer>
-        <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
-            @if (!context.Text.StartsWith("Subgrupo")) {
+        @if (SelectedItem == context) {
+            <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
                 <FluentButton
-                    OnClick="async () => await OpenMkarketingCreateDialog (context)">
-                    <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
+                    OnClick="async () => await OnEditItem (context)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Neutral" />
                 </FluentButton>
-            }
-            <FluentButton
-                OnClick="async () => await OnDeleteItem (context)">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
-            </FluentButton>
-        </FluentStack>
+                @if (!context.Text.StartsWith("Subgrupo")) {
+                    <FluentButton
+                        OnClick="async () => await OpenMkarketingCreateDialog (context)">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
+                    </FluentButton>
+                }
+                <FluentButton
+                    OnClick="async () => await OnDeleteItem (context)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
+                </FluentButton>
+            </FluentStack>
+        }
     </ItemTemplate>
 </FluentTreeView>
 
@@ -189,5 +192,59 @@
 
         return list;
 
+    }
+
+    private async Task OnEditItem(ITreeViewItem item) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var itemToDelete = new MarketingDTO();
+        itemToDelete.Id = Guid.Parse(item.Id);
+
+        if (item.Text.StartsWith("Seção"))
+        {
+            itemToDelete.Type = EntityType.MarketingSection;
+        }
+        else if (item.Text.StartsWith("Grupo"))
+        {
+            itemToDelete.Type = EntityType.MarketingGroup;
+        }
+        else if (item.Text.StartsWith("Subgrupo"))
+        {
+            itemToDelete.Type = EntityType.MarketingSubgroup;
+        }
+        else
+        {
+            ToastService.ShowError("Tipo de item desconhecido para edição.");
+            return;
+        }
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<MarketingCreateDialog>(itemToDelete, parameters);
+
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        Either<MarketingDTO, Services.Error> res = await ViewModel.UpdateAsync(itemToDelete);
+
+        res.Match(
+        async success =>
+        {
+            ToastService.ShowSuccess("Registro editado com sucesso.");
+            var items = await GetItemsAsync();
+            Items = items;
+            await InvokeAsync(StateHasChanged);
+        },
+        error =>
+        {
+            ToastService.ShowError($"Erro ao editar o registro: {error}");
+        }
+        );
     }
 }
