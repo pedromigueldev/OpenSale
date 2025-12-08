@@ -30,7 +30,6 @@ public class Subgroup : BaseModel, IBaseModel<SubgroupDTO, Subgroup>, IMarketing
             Description = dto.Description,
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
-            Group = Group.DTOToModel(dto.Group)
         };
     }
 
@@ -43,7 +42,6 @@ public class Subgroup : BaseModel, IBaseModel<SubgroupDTO, Subgroup>, IMarketing
             Description = model.Description,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
-            Group = Group.ModelToDTO(model.Group)
         };
     }
 }

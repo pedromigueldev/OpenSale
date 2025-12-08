@@ -17,10 +17,12 @@
         @context.Text
         <FluentSpacer></FluentSpacer>
         <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
-            <FluentButton
-                OnClick="async () => await OpenMkarketingCreateDialog (context)">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
-            </FluentButton>
+            @if (!context.Text.StartsWith("Subgrupo")) {
+                <FluentButton
+                    OnClick="async () => await OpenMkarketingCreateDialog (context)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
+                </FluentButton>
+            }
             <FluentButton
                 OnClick="async () => await OnDeleteItem (context)">
                 <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />

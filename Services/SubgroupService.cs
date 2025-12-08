@@ -19,6 +19,14 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             using var _context = await ContextFactory.CreateDbContextAsync();
+            if (Guid.Empty == dto.GroupId)
+                return SubgroupError.NotFound;
+
+            var group = await _context.Group.FindAsync(dto.GroupId);
+            if (group is null)
+                return SubgroupError.NotFound;
+            
+            dto.Group = Group.ModelToDTO(group);
             var entity = Subgroup.DTOToModel(dto);
 
             await _context.Subgroup.AddAsync(entity);
