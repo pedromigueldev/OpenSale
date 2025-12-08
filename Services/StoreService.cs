@@ -166,12 +166,12 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             return Error.UnknownError;
         }
     }
-    public async Task<Either<StoreDTO, Error>> UpdateAsync(object id, StoreDTO dto)
+    public async Task<Either<StoreDTO, Error>> UpdateAsync(StoreDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Store.FindAsync(id);
+            var entity = await _context.Store.FindAsync(dto.Id);
             if (entity == null)
                 return StoreError.NotFound;
 
@@ -181,22 +181,22 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating store with ID {}", id);
+            Logger.LogError(ex, "Database error updating store {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating store with ID {}", id);
+            Logger.LogError(ex, "Error updating store {}", dto);
             return Error.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Store.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+            var entity = await _context.Store.FindAsync(dto.Id);
             if (entity == null)
                 return StoreError.NotFound;
 
@@ -206,12 +206,12 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting store with ID {}", id);
+            Logger.LogError(ex, "Database error deleting store {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting store with ID {}", id);
+            Logger.LogError(ex, "Error deleting store {}", dto);
             return Error.UnknownError;
         }
     }

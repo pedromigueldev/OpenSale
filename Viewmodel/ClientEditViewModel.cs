@@ -23,7 +23,7 @@ public class ClientEditViewModel(IService<ClientDTO> clientService) : IClientEdi
     public async Task<Either<bool, Error>> EditClientAsync(int id) => 
         NewClient.ShortId != id 
         ? ClientError.NotFound 
-        : (await _clientService.UpdateAsync(NewClient.Id, NewClient)).BiMap(cli => true, error => error);
+        : (await _clientService.UpdateAsync(NewClient)).BiMap(cli => true, error => error);
 
     public async Task<Either<ClientDTO, Error>> LoadClientAsync(int id) => (await _clientService.GetByIdAsync(id)).BiMap(client => NewClient = client, error => error);
 

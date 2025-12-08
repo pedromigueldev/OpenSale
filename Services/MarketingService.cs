@@ -44,6 +44,24 @@ public class MarketingService(
         );
     }
 
+    private async Task<Either<bool, Error>> Delete<T>(IService<T> service,
+                                                      MarketingDTO dto) where T : BaseDTO, IMarketing, new()
+    {
+        using var _context = await ContextFactory.CreateDbContextAsync();
+        T entity = new()
+        {
+            Description = dto.Description,
+            Id = dto.Id
+        };
+
+        var result = await service.DeleteAsync(entity);
+
+        return result.Match<Either<bool, Error>>(
+            success => true,
+            error => error
+        );
+    }
+
     public async Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto)
     {
         return dto.Type switch {
@@ -54,9 +72,14 @@ public class MarketingService(
         };
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(MarketingDTO dto)
     {
-        throw new NotImplementedException();
+        return dto.Type switch {
+            EntityType.MarketingSection => await Delete(sectionService, dto),
+            EntityType.MarketingGroup => await Delete(groupService, dto),
+            EntityType.MarketingSubgroup => await Delete(subgroupService, dto),
+            _ => new Error("Error.InvalidType", "Tipo de entidade inválido para exclusão.")
+        };
     }
 
     public Task<Either<IEnumerable<MarketingDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -69,7 +92,7 @@ public class MarketingService(
         throw new NotImplementedException();
     }
 
-    public Task<Either<MarketingDTO, Error>> GetByPKAsync(object id)
+    public Task<Either<MarketingDTO, Error>> GetByPKAsync(MarketingDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -84,7 +107,7 @@ public class MarketingService(
         throw new NotImplementedException();
     }
 
-    public Task<Either<MarketingDTO, Error>> UpdateAsync(object id, MarketingDTO dto)
+    public Task<Either<MarketingDTO, Error>> UpdateAsync(MarketingDTO dto)
     {
         throw new NotImplementedException();
     }

@@ -48,7 +48,7 @@ public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplie
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto) => await supplierService.DeleteAsync(dto.ShortId);
+    public async Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto) => await supplierService.DeleteAsync(dto);
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

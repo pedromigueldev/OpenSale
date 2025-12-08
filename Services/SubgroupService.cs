@@ -6,6 +6,12 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
+public static class SubgroupError
+{
+    public static readonly Error NotFound = new Error(
+        "SubgroupError.NotFound", "Subgrupo inexistente");
+}
+
 public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SubgroupService> Logger) : IService<SubgroupDTO>
 {
     public async Task<Either<SubgroupDTO, Error>> CreateAsync(SubgroupDTO dto)
@@ -31,9 +37,29 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(SubgroupDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Subgroup.FindAsync(dto.Id);
+            if (entity == null)
+                return SubgroupError.NotFound;
+
+            _context.Subgroup.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting section {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting section {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IEnumerable<SubgroupDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -56,7 +82,7 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         throw new NotImplementedException();
     }
 
-    public Task<Either<SubgroupDTO, Error>> UpdateAsync(object id, SubgroupDTO dto)
+    public Task<Either<SubgroupDTO, Error>> UpdateAsync(SubgroupDTO dto)
     {
         throw new NotImplementedException();
     }

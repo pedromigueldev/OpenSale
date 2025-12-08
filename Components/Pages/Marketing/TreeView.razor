@@ -22,7 +22,7 @@
                 <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
             </FluentButton>
             <FluentButton
-                OnClick="async () => await OpenMkarketingCreateDialog (context)">
+                OnClick="async () => await OnDeleteItem (context)">
                 <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
             </FluentButton>
         </FluentStack>
@@ -97,7 +97,60 @@
         }
 
     }
+    private async Task OnDeleteItem(ITreeViewItem item) 
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
 
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir {item.Text}?", parameters);
+
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var itemToDelete = new MarketingDTO();
+        itemToDelete.Id = Guid.Parse(item.Id);
+
+        if (item.Text.StartsWith("Seção"))
+        {
+            itemToDelete.Type = EntityType.MarketingSection;
+        }
+        else if (item.Text.StartsWith("Grupo"))
+        {
+            itemToDelete.Type = EntityType.MarketingGroup;
+        }
+        else if (item.Text.StartsWith("Subgrupo"))
+        {
+            itemToDelete.Type = EntityType.MarketingSubgroup;
+        }
+        else
+        {
+            ToastService.ShowError("Tipo de item desconhecido para exclusão.");
+            return;
+        }
+
+        Either<bool, Services.Error> res = await ViewModel.DeleteAsync(itemToDelete);
+
+        res.Match(
+        async success =>
+        {
+            ToastService.ShowSuccess("Registro excluído com sucesso.");
+            var items = await GetItemsAsync();
+            Items = items;
+            await InvokeAsync(StateHasChanged);
+        },
+        error =>
+        {
+            ToastService.ShowError($"Erro ao excluir o registro: {error}");
+        }
+        );
+    }
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
         Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();

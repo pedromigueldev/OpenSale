@@ -67,8 +67,8 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
         );
     }
 
-    public async Task<Either<bool, Error>> DeleteClientAsync(ClientDTO dto) => await _clientService.DeleteAsync(dto.ShortId);
-
+    public async Task<Either<bool, Error>> DeleteClientAsync(ClientDTO dto) => await _clientService.DeleteAsync(dto);
+ 
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

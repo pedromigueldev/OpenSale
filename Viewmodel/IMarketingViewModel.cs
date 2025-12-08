@@ -9,4 +9,5 @@ public interface IMarketingViewModel
 {
     Task<Either<IEnumerable<SectionDTO>, Error>> GetDataAsync();
     Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto);
+    Task<Either<bool, Error>> DeleteAsync(MarketingDTO dto);
 }

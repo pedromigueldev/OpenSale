@@ -15,4 +15,8 @@ public class MarketingViewModel (IService<MarketingDTO> service, IService<Sectio
     {
         return await sectionService.GetAllAsync(new QueryFilter ());
     }
+    public async Task<Either<bool, Error>> DeleteAsync(MarketingDTO dto)
+    {
+        return await service.DeleteAsync(dto);
+    }
 }

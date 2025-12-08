@@ -38,12 +38,12 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(SectionDTO dto)
     {
         try
         {
             using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Section.FirstOrDefaultAsync(e => e.ShortId == id);
+            var entity = await _context.Section.FindAsync(dto.Id);
             if (entity == null)
                 return SectionError.NotFound;
 
@@ -53,12 +53,12 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting section with ID {}", id);
+            Logger.LogError(ex, "Database error deleting section {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting section with ID {}", id);
+            Logger.LogError(ex, "Error deleting section {}", dto);
             return Error.UnknownError;
         }
     }
@@ -183,12 +183,12 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
     }
 
-    public async Task<Either<SectionDTO, Error>> UpdateAsync(object id, SectionDTO dto)
+    public async Task<Either<SectionDTO, Error>> UpdateAsync(SectionDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Section.FindAsync(id);
+            var entity = await _context.Section.FindAsync(dto.Id);
             if (entity == null)
                 return SectionError.NotFound;
 

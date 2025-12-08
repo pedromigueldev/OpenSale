@@ -6,6 +6,12 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
+public static class GroupError
+{
+    public static readonly Error NotFound = new Error(
+        "GroupError.NotFound", "Grupo inexistente");
+}
+
 public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<GroupService> Logger) : IService<GroupDTO>
 {
     public async Task<Either<GroupDTO, Error>> CreateAsync(GroupDTO dto)
@@ -32,9 +38,29 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }   
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(GroupDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Group.FindAsync(dto.Id);
+            if (entity == null)
+                return GroupError.NotFound;
+
+            _context.Group.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting section {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting section {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IEnumerable<GroupDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -57,7 +83,7 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         throw new NotImplementedException();
     }
 
-    public Task<Either<GroupDTO, Error>> UpdateAsync(object id, GroupDTO dto)
+    public Task<Either<GroupDTO, Error>> UpdateAsync(GroupDTO dto)
     {
         throw new NotImplementedException();
     }
