@@ -3,11 +3,16 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<div>
+<FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
     <div style="margin-bottom: 10px;">
         <b>Total de seções:</b> @(Items?.Count() ?? 0)
     </div>
-</div>
+    <FluentSpacer></FluentSpacer>
+    <FluentTextField />
+    <FluentButton OnClick="OnCreateSection" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+        Adicionar seção
+    </FluentButton>
+</FluentStack>
 
 <FluentTreeView Items="@Items" @bind-SelectedItem="@SelectedItem">
     <ItemTemplate>
@@ -194,6 +199,41 @@
 
     }
 
+    private async Task OnCreateSection () {
+        DialogParameters parameters = new() {
+            Title = $"Adicionar seção",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var itemToDelete = new MarketingDTO();
+        itemToDelete.Type = EntityType.MarketingSection;
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<MarketingCreateDialog>(itemToDelete, parameters);
+
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        Either<MarketingDTO, Services.Error> res = await ViewModel.CreateAsync(itemToDelete);
+
+        res.Match(
+        async success =>
+        {
+            ToastService.ShowSuccess("Registro criado com sucesso.");
+            var items = await GetItemsAsync();
+            Items = items;
+            await InvokeAsync(StateHasChanged);
+        },
+        error =>
+        {
+            ToastService.ShowError($"Erro ao criar o registro: {error}");
+        }
+        );
+    }
     private async Task OnEditItem(ITreeViewItem item) {
         DialogParameters parameters = new() {
             Title = $"Edição de registro",
