@@ -8,13 +8,25 @@
         <b>Total de seções:</b> @(Items?.Count() ?? 0)
     </div>
     <FluentSpacer></FluentSpacer>
-    <FluentTextField />
+    <FluentTextField 
+                     ValueChanged="FilterTree"
+                     Placeholder="Buscar seções, grupos, subgrupos..."
+                     Style="width: 300px; margin-right: 10px;">
+        <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+        @if (!string.IsNullOrWhiteSpace(SearchString))
+        {
+            <FluentButton Appearance="Appearance.Stealth" BackgroundColor="transparent" Slot="end"
+                          OnClick="@(async () => { SearchString = string.Empty; await FilterTree(); })">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Dismiss())" />
+            </FluentButton>
+        }
+    </FluentTextField>
     <FluentButton OnClick="OnCreateSection" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
         Adicionar seção
     </FluentButton>
 </FluentStack>
 
-<FluentTreeView Items="@Items" @bind-SelectedItem="@SelectedItem">
+<FluentTreeView Items="@FilteredItems" @bind-SelectedItem="@SelectedItem">
     <ItemTemplate>
         @context.Text
         <FluentSpacer></FluentSpacer>
@@ -26,7 +38,7 @@
                 </FluentButton>
                 @if (!context.Text.StartsWith("Subgrupo")) {
                     <FluentButton
-                        OnClick="async () => await OpenMkarketingCreateDialog (context)">
+                        OnClick="async () => await OnCreateDialog (context)">
                         <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
                     </FluentButton>
                 }
@@ -47,14 +59,43 @@
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
     private IEnumerable<ITreeViewItem>? Items = new List<ITreeViewItem>();
-
+    private IEnumerable<ITreeViewItem>? FilteredItems = new List<ITreeViewItem>();
+    private string SearchString {get;set;} = string.Empty;
     protected override async Task OnInitializedAsync()
     {
         var items = await GetItemsAsync();
         Items = items;
+        FilteredItems = items;
     }
-    private MarketingDTO NewMarketingItem = new MarketingDTO();
-    private async Task OpenMkarketingCreateDialog(ITreeViewItem item)
+    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
+    {
+        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
+
+        var list = sections.Match<IEnumerable<ITreeViewItem>>(
+        sections => sections.Select(section => new TreeViewItem
+        {
+            Id = section.Id.ToString(),
+            Text = $"Seção - {section.Description}",
+            IconCollapsed = IconCollapsed,
+            IconExpanded = IconExpanded,
+            Items = section.Groups.Select(group => new TreeViewItem
+                {
+                    Id = group.Id.ToString(),
+                    Text = $"Grupo - {group.Description}",
+                    IconCollapsed = IconCollapsed,
+                    IconExpanded = IconExpanded,
+                    Items = group.Items.Select(subgroup => new TreeViewItem
+                    {
+                        Id = subgroup.Id.ToString(),
+                        Text = $"Subgrupo - {subgroup.Description}",
+                    }).ToArray()
+                }).ToArray(),
+        }),
+        error => new List<ITreeViewItem>()).ToArray();
+
+        return list;
+    }
+    private async Task OnCreateDialog(ITreeViewItem item)
     {
         MarketingDTO NewMarketingItem = new MarketingDTO();
 
@@ -161,44 +202,6 @@
         }
         );
     }
-    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
-    {
-        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
-
-        var list = sections.Match<IEnumerable<ITreeViewItem>>(
-        sections => sections.Select(section => new TreeViewItem
-        {
-            Id = section.Id.ToString(),
-            Text = $"Seção - {section.Description}",
-            IconCollapsed = IconCollapsed,
-            IconExpanded = IconExpanded,
-            Items = TreeViewItem.LoadingTreeViewItems, // "Fake" sub-item to simulate the [+]
-            OnExpandedAsync = async (e) =>
-            {
-                e.CurrentItem.Items = section.Groups.Select(group => new TreeViewItem
-                {
-                    Id = group.Id.ToString(),
-                    Text = $"Grupo - {group.Description}",
-                    IconCollapsed = IconCollapsed,
-                    IconExpanded = IconExpanded,
-                    Items = TreeViewItem.LoadingTreeViewItems, // "Fake" sub-item to simulate the [+]
-                    OnExpandedAsync = async (e) =>
-                    {
-                        e.CurrentItem.Items = group.Items.Select(subgroup => new TreeViewItem
-                        {
-                            Id = subgroup.Id.ToString(),
-                            Text = $"Subgrupo - {subgroup.Description}",
-                        }).ToArray();
-                    }
-                }).ToArray();
-            }
-        }),
-        error => new List<ITreeViewItem>()).ToArray();
-
-        return list;
-
-    }
-
     private async Task OnCreateSection () {
         DialogParameters parameters = new() {
             Title = $"Adicionar seção",
@@ -286,5 +289,60 @@
             ToastService.ShowError($"Erro ao editar o registro: {error}");
         }
         );
+    }
+    private async Task FilterTree(string? search = null)
+    {
+        SearchString = search ?? "";
+        if (string.IsNullOrWhiteSpace(SearchString))
+        {
+            FilteredItems = Items;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var searchLower = SearchString.ToLowerInvariant();
+        
+        FilteredItems = FilterItemsRecursive(Items, searchLower);
+        await InvokeAsync(StateHasChanged);
+    }
+    private IEnumerable<ITreeViewItem> FilterItemsRecursive(IEnumerable<ITreeViewItem>? items, string searchTerm)
+    {
+        if (items == null)
+            return new List<ITreeViewItem>();
+
+        var filteredList = new List<ITreeViewItem>();
+
+        foreach (var item in items)
+        {
+            var matchesSearch = item.Text?.ToLowerInvariant().Contains(searchTerm) ?? false;
+            
+            var clonedItem = new TreeViewItem
+            {
+                Id = item.Id,
+                Text = item.Text!,
+                IconCollapsed = IconCollapsed,
+                IconExpanded = IconExpanded,
+                Items = item.Items
+            };
+            
+            if (matchesSearch)
+            {
+                filteredList.Add(clonedItem);
+            }
+            else
+            {
+                if (item.Items != null && item.Items.Any())
+                {
+                    var filteredChildren = FilterItemsRecursive(item.Items, searchTerm);
+                    if (filteredChildren.Any())
+                    {
+                        clonedItem.Items = filteredChildren.ToArray();
+                        filteredList.Add(clonedItem);
+                    }
+                }
+            }
+        }
+
+        return filteredList;
     }
 }
