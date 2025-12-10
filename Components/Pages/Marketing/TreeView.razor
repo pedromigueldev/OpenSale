@@ -29,7 +29,7 @@
 <FluentTreeView Items="@FilteredItems" @bind-SelectedItem="@SelectedItem">
     <ItemTemplate>
         @context.Text
-        <FluentSpacer></FluentSpacer>
+        <FluentSpacer />
         @if (SelectedItem == context) {
             <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
                 <FluentButton
