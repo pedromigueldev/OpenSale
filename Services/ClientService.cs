@@ -51,7 +51,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
 
             return await clients
                 .Select(c => Client.ToDTO(c))
-                .Skip(filter.Page)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }

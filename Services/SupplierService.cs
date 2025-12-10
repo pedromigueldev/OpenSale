@@ -51,7 +51,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
 
             return await entity
                 .Select(c => Supplier.ToDTO(c))
-                .Skip(filter.Page)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }

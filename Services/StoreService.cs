@@ -51,7 +51,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
 
             return await entity
                 .Select(c => Store.ToDTO(c))
-                .Skip(filter.Page)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }

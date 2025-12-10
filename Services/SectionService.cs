@@ -96,7 +96,7 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
             return await entity
                 .Include(s => s.Groups).ThenInclude(g => g.Items)
                 .Select(c => Section.ModelToDTO(c))
-                .Skip(0)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }

@@ -96,7 +96,7 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
 
             return await entity
                 .Select(c => Group.ModelToDTO(c))
-                .Skip(0)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }
