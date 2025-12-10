@@ -9,14 +9,14 @@
     </div>
     <FluentSpacer></FluentSpacer>
     <FluentTextField 
-                     ValueChanged="FilterTree"
-                     Placeholder="Buscar seções, grupos, subgrupos..."
-                     Style="width: 300px; margin-right: 10px;">
+        ValueChanged="FilterTree"
+        Placeholder="Buscar seções, grupos, subgrupos..."
+        Style="width: 300px; margin-right: 10px;">
         <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
         @if (!string.IsNullOrWhiteSpace(SearchString))
         {
             <FluentButton Appearance="Appearance.Stealth" BackgroundColor="transparent" Slot="end"
-                          OnClick="@(async () => { SearchString = string.Empty; await FilterTree(); })">
+                        OnClick="@(async () => { SearchString = string.Empty; await FilterTree(); })">
                 <FluentIcon Value="@(new Icons.Regular.Size16.Dismiss())" />
             </FluentButton>
         }
@@ -26,11 +26,14 @@
     </FluentButton>
 </FluentStack>
 
-<FluentTreeView Items="@FilteredItems" @bind-SelectedItem="@SelectedItem">
+<FluentTreeView 
+    Items="@FilteredItems" 
+    @bind-SelectedItem="@SelectedItem"
+    OnExpandedChange="@((e) => AddExpanded(e.Id ?? "", e.Expanded))"
+    >
     <ItemTemplate>
         @context.Text
         <FluentSpacer />
-        @if (SelectedItem == context) {
             <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
                 <FluentButton
                     OnClick="async () => await OnEditItem (context)">
@@ -47,7 +50,6 @@
                     <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
                 </FluentButton>
             </FluentStack>
-        }
     </ItemTemplate>
 </FluentTreeView>
 
@@ -60,13 +62,16 @@
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
     private IEnumerable<ITreeViewItem>? Items = new List<ITreeViewItem>();
     private IEnumerable<ITreeViewItem>? FilteredItems = new List<ITreeViewItem>();
+    private IList<ITreeViewItem> ExpandedItems { get; set; } = new List<ITreeViewItem>();
     private string SearchString {get;set;} = string.Empty;
+    private HashSet<string> previouslyExpandedIds = new HashSet<string>();
     protected override async Task OnInitializedAsync()
     {
         var items = await GetItemsAsync();
         Items = items;
         FilteredItems = items;
     }
+    
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
         Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
@@ -79,21 +84,104 @@
             IconCollapsed = IconCollapsed,
             IconExpanded = IconExpanded,
             Items = section.Groups.Select(group => new TreeViewItem
+            {
+                Id = group.Id.ToString(),
+                Text = $"Grupo - {group.Description}",
+                IconCollapsed = IconCollapsed,
+                IconExpanded = IconExpanded,
+                Items = group.Items.Select(subgroup => new TreeViewItem
                 {
-                    Id = group.Id.ToString(),
-                    Text = $"Grupo - {group.Description}",
-                    IconCollapsed = IconCollapsed,
-                    IconExpanded = IconExpanded,
-                    Items = group.Items.Select(subgroup => new TreeViewItem
-                    {
-                        Id = subgroup.Id.ToString(),
-                        Text = $"Subgrupo - {subgroup.Description}",
-                    }).ToArray()
-                }).ToArray(),
+                    Id = subgroup.Id.ToString(),
+                    Text = $"Subgrupo - {subgroup.Description}",
+                }).ToArray()
+            }).ToArray(),
         }),
         error => new List<ITreeViewItem>()).ToArray();
 
         return list;
+    }
+
+    private void AddExpanded (string id, bool expanded = true) {
+        var found = FindItemById(FilteredItems, id);
+        if (found is not null) {
+            if (expanded) {
+                ExpandedItems.Add(found);
+            } else {
+                ExpandedItems.Remove(ExpandedItems.Where(e => e.Id == id).First());
+            }
+        }
+    }  
+    private async Task RefreshTree()
+    {
+        SaveExpandedState();
+        
+        ExpandedItems.Clear();
+        await InvokeAsync(StateHasChanged);
+        
+        var items = await GetItemsAsync();
+        Items = items;
+        
+        if (string.IsNullOrWhiteSpace(SearchString))
+        {
+            FilteredItems = items;
+        }
+        else
+        {
+            FilteredItems = FilterItemsRecursive(items, SearchString.ToLowerInvariant());
+        }
+        
+        await RestoreExpandedState();
+    }
+    
+    private void SaveExpandedState()
+    {
+        previouslyExpandedIds.Clear();
+        foreach (var item in ExpandedItems)
+        {
+            previouslyExpandedIds.Add(item.Id);
+        }
+    }
+    
+    private async Task RestoreExpandedState()
+    {
+        if (previouslyExpandedIds.Count == 0)
+            return;
+            
+        await Task.Delay(100);
+        
+        foreach (var id in previouslyExpandedIds)
+        {
+            var item = FindItemById(FilteredItems, id);
+            if (item != null)
+            {
+                item.Expanded = true;
+                AddExpanded(item.Id);
+            }
+        }
+        
+        @* ExpandedItems = itemsToExpand; *@
+        await InvokeAsync(StateHasChanged);
+    }
+    
+    private ITreeViewItem? FindItemById(IEnumerable<ITreeViewItem>? items, string id)
+    {
+        if (items == null)
+            return null;
+            
+        foreach (var item in items)
+        {
+            if (item.Id == id)
+                return item;
+                
+            if (item.Items != null)
+            {
+                var found = FindItemById(item.Items, id);
+                if (found != null)
+                    return found;
+            }
+        }
+        
+        return null;
     }
     private async Task OnCreateDialog(ITreeViewItem item)
     {
@@ -136,9 +224,7 @@
             async success =>
             {
                 ToastService.ShowSuccess("Registro criado com sucesso.");
-                var items = await GetItemsAsync();
-                Items = items;
-                await InvokeAsync(StateHasChanged);
+                await RefreshTree();
             },
             error =>
             {
@@ -146,7 +232,6 @@
             }
             );
         }
-
     }
     private async Task OnDeleteItem(ITreeViewItem item) 
     {
@@ -192,9 +277,7 @@
         async success =>
         {
             ToastService.ShowSuccess("Registro excluído com sucesso.");
-            var items = await GetItemsAsync();
-            Items = items;
-            await InvokeAsync(StateHasChanged);
+            await RefreshTree();
         },
         error =>
         {
@@ -227,9 +310,7 @@
         async success =>
         {
             ToastService.ShowSuccess("Registro criado com sucesso.");
-            var items = await GetItemsAsync();
-            Items = items;
-            await InvokeAsync(StateHasChanged);
+            await RefreshTree();
         },
         error =>
         {
@@ -280,9 +361,7 @@
         async success =>
         {
             ToastService.ShowSuccess("Registro editado com sucesso.");
-            var items = await GetItemsAsync();
-            Items = items;
-            await InvokeAsync(StateHasChanged);
+            await RefreshTree();
         },
         error =>
         {

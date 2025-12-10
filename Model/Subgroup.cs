@@ -16,7 +16,6 @@ public class Subgroup : BaseModel, IBaseModel<SubgroupDTO, Subgroup>, IMarketing
         Id = dto.Id != Guid.Empty ? dto.Id : Id;
         GroupId = dto.GroupId != Guid.Empty ? dto.GroupId : GroupId;
         Description = dto.Description;
-        Group = Group.DTOToModel(dto.Group);
     }
 
     public static Subgroup DTOToModel(SubgroupDTO dto)

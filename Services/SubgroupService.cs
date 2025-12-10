@@ -90,8 +90,28 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         throw new NotImplementedException();
     }
 
-    public Task<Either<SubgroupDTO, Error>> UpdateAsync(SubgroupDTO dto)
+    public async Task<Either<SubgroupDTO, Error>> UpdateAsync(SubgroupDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Subgroup.FindAsync(dto.Id);
+            if (entity == null)
+                return SubgroupError.NotFound;
+
+            entity.SetFromDTO(dto);
+            await _context.SaveChangesAsync();
+            return Subgroup.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating section: {dto}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating section: {dto}", dto);
+            return Error.UnknownError;
+        }
     }
 }
