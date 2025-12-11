@@ -8,8 +8,8 @@ namespace OpenSale.Services;
 
 public static class BrandError
 {
-    public static readonly Error DocumentExists = new Error(
-        "BrandError.SameUser", "Marca já cadastrado.");
+    public static readonly Error BrandExists = new Error(
+        "BrandError.SameUser", "Marca já cadastrada.");
     
     public static readonly Error NotFound = new Error(
         "BrandError.NotFound", "Entidade inexistente");
@@ -22,8 +22,8 @@ public class BrandService (IDbContextFactory<ApiContext> ContextFactory, ILogger
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
-            if (await _context.Brand.AnyAsync(e => e.Description.ToLower().Equals(dto.Description.ToLower())))
-                return BrandError.DocumentExists;
+            if (await _context.Brand.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
+                return BrandError.BrandExists;
 
             var entity = Brand.DTOToModel(dto);
 
@@ -90,7 +90,7 @@ public class BrandService (IDbContextFactory<ApiContext> ContextFactory, ILogger
                 {
                     query = query.Where(c =>
                         c.ShortId.ToString().Contains(filter.Search) ||
-                        (c.Description != null && c.Description.ToLower().Contains(filter.Search.ToLower()))
+                        (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
                     );
                 }
                 return Left(query.Select(c => Brand.ModelToDTO(c)));
