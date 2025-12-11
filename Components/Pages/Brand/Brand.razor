@@ -1,0 +1,38 @@
+@page "/brand"
+
+<HeaderBar Title="Marcas" TActionContext="object">
+    <Actions>
+        <NavLink Href="marcas/create">
+            <FluentButton Appearance="Appearance.Accent">Nova marca</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent>
+        <p>Listando marcas.</p>
+    </BottomContent>
+</HeaderBar>
+
+@* <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="Brand"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+    <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+    <PropertyColumn Title="Optante de: " Property="@(c => c!.TaxType.GetDescription(false))" Align="Align.Start" />
+    <PropertyColumn Title="Transportadora" Property="@(c => c!.IsTransportCompany ? "Sim" : "Não")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Stretch">
+        <NavLink Href="@($"supplier/edit/{context.ShortId}")" class="text-decoration-none">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                Editar
+            </FluentButton>
+        </NavLink>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" /> *@
