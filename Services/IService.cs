@@ -22,7 +22,7 @@ public interface IService<T> where T : BaseDTO
     Task<Either<IQueryable<T>, Error>> GetFilteredQuerableAsync(QueryFilter filter);
     Task<Either<T, Error>> GetByIdAsync(int id);
     Task<Either<T, Error>> CreateAsync(T dto);
-    Task<Either<T, Error>> UpdateAsync(object id, T dto);
-    Task<Either<bool, Error>> DeleteAsync(int id);
+    Task<Either<T, Error>> UpdateAsync(T dto);
+    Task<Either<bool, Error>> DeleteAsync(T dto);
 }   
 

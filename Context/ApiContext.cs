@@ -12,17 +12,11 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Product>(entity =>
+        modelBuilder.Entity<BaseModel>(entity =>
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
+            entity.UseTpcMappingStrategy();
         });
-
-        modelBuilder.Entity<PersonBaseModel>(entity =>
-        {
-            entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
-        });
-
-        modelBuilder.Entity<PersonBaseModel>().UseTpcMappingStrategy();
 
         base.OnModelCreating(modelBuilder);
 
@@ -32,7 +26,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
                 .GetMethod(nameof(SetGlobalQueryFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
                 .MakeGenericMethod(entityType.ClrType);
 
-            method.Invoke(null, new object[] { modelBuilder });
+            method.Invoke(null, [modelBuilder]);
         }
     }
 

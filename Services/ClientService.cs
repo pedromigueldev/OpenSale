@@ -51,7 +51,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
 
             return await clients
                 .Select(c => Client.ToDTO(c))
-                .Skip(filter.Page)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }
@@ -168,12 +168,12 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return Error.UnknownError;
         }
     }
-    public async Task<Either<ClientDTO, Error>> UpdateAsync(object id, ClientDTO dto)
+    public async Task<Either<ClientDTO, Error>> UpdateAsync(ClientDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.FindAsync(id);
+            var client = await _context.Client.FindAsync(dto.Id);
             if (client == null)
                 return ClientError.NotFound;
 
@@ -183,22 +183,22 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating client with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error updating client {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating client with ID {ClientId}", id);
+            Logger.LogError(ex, "Error updating client {}", dto);
             return Error.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(ClientDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+            var client = await _context.Client.FindAsync(dto.Id);
             if (client == null)
                 return ClientError.NotFound;
 
@@ -208,12 +208,12 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting client with ID {ClientId}", id);
+            Logger.LogError(ex, "Database error deleting client {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting client with ID {ClientId}", id);
+            Logger.LogError(ex, "Error deleting client {}", dto);
             return Error.UnknownError;
         }
     }

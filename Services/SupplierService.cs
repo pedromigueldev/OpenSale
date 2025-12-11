@@ -51,7 +51,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
 
             return await entity
                 .Select(c => Supplier.ToDTO(c))
-                .Skip(filter.Page)
+                .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
         }
@@ -166,12 +166,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             return Error.UnknownError;
         }
     }
-    public async Task<Either<SupplierDTO, Error>> UpdateAsync(object id, SupplierDTO dto)
+    public async Task<Either<SupplierDTO, Error>> UpdateAsync(SupplierDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Supplier.FindAsync(id);
+            var entity = await _context.Supplier.FindAsync(dto.Id);
             if (entity == null)
                 return SupplierError.NotFound;
 
@@ -181,22 +181,22 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating supplier with ID {}", id);
+            Logger.LogError(ex, "Database error updating supplier {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating supplier with ID {}", id);
+            Logger.LogError(ex, "Error updating supplier {}", dto);
             return Error.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(int id)
+    public async Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Supplier.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+            var entity = await _context.Supplier.FindAsync(dto.Id);
             if (entity == null)
                 return SupplierError.NotFound;
 
@@ -206,12 +206,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting supplier with ID {}", id);
+            Logger.LogError(ex, "Database error deleting supplier {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting supplier with ID {}", id);
+            Logger.LogError(ex, "Error deleting supplier {}", dto);
             return Error.UnknownError;
         }
     }

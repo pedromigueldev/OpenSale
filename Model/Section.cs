@@ -1,32 +1,43 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using OpenSale.DTO;
+using OpenSale.Interfaces;
 using OpenSale.Model;
 
 namespace OpenSale.Model;
 
-public class Section : BaseModel
+public class Section : BaseModel, IBaseModel<SectionDTO, Section>,  IMarketing
 {
     public string Description { get; set; } = string.Empty;
-    public static Section ToModel(SectionDTO dto)
+    public List<Group> Groups { get; set; } = [];
+    public void SetFromDTO(SectionDTO dto)
+    {
+        Id = dto.Id != Guid.Empty ? dto.Id : Id;
+        Description = dto.Description;
+        Groups = [.. dto.Groups.Select(Group.DTOToModel)];
+    }
+
+    public static Section DTOToModel(SectionDTO dto)
     {
         return new Section
         {
             Id = dto.Id,
             Description = dto.Description,
             CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt
+            UpdatedAt = dto.UpdatedAt,
+            Groups = [.. dto.Groups.Select(Group.DTOToModel)]
         };
     }
 
-    public static SectionDTO FromModel(Section model)
+    public static SectionDTO ModelToDTO(Section model)
     {
         return new SectionDTO
         {
             Id = model.Id,
             Description = model.Description,
             CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt
+            UpdatedAt = model.UpdatedAt,
+            Groups = [.. model.Groups.Select(Group.ModelToDTO)]
         };
     }
 }

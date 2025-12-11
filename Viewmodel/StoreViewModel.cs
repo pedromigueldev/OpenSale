@@ -48,7 +48,7 @@ public class StoreViewModel(IService<StoreDTO> storeService) : IStoreViewModel
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto) => await storeService.DeleteAsync(dto.ShortId);
+    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto) => await storeService.DeleteAsync(dto);
     protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

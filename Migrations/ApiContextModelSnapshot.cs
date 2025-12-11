@@ -22,9 +22,9 @@ namespace OpenSale.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.HasSequence("PersonBaseModelSequence");
+            modelBuilder.HasSequence("BaseModelSequence");
 
-            modelBuilder.Entity("OpenSale.Model.Brand", b =>
+            modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -33,9 +33,12 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValueSql("nextval('\"BaseModelSequence\"')");
+
+                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -46,74 +49,55 @@ namespace OpenSale.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable((string)null);
+
+                    b.UseTpcMappingStrategy();
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Brand", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.ToTable("Brand");
                 });
 
             modelBuilder.Entity("OpenSale.Model.CST", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("CST");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Cest", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<int>("CestId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Cest");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<int>("CityCode")
                         .HasColumnType("integer");
@@ -122,199 +106,30 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("FederalUnityCode")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("StateId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.Property<string>("UnityName")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
                     b.HasIndex("StateId");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("City");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.EAN", b =>
+            modelBuilder.Entity("OpenSale.Model.Client", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("EANString")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("Factor")
-                        .HasColumnType("numeric");
-
-                    b.Property<bool>("IsTaxValid")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable("EAN");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Group", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SectionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SectionId");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable("Group");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.NCM", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("CityTaxRate")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("EndTerm")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Exeption")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("FederalTaxRate")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("InitialTerm")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Origin")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Serial")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("StateTaxRate")
-                        .HasColumnType("numeric");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable("NCM");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.NCMCest", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("CestId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable("NCMCest");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.PersonBaseModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactName")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -322,8 +137,8 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<decimal>("CreditLimit")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Document")
                         .IsRequired()
@@ -359,13 +174,6 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ShortId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValueSql("nextval('\"PersonBaseModelSequence\"')");
-
-                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
-
                     b.Property<string>("ShortName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -374,15 +182,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.Property<string>("StreetName")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
                         .HasColumnType("text");
@@ -391,20 +193,110 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("Id");
+                    b.ToTable("Client");
+                });
 
-                    b.HasIndex("Status", "CreatedAt");
+            modelBuilder.Entity("OpenSale.Model.EAN", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.ToTable((string)null);
+                    b.Property<string>("EANString")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.UseTpcMappingStrategy();
+                    b.Property<decimal>("Factor")
+                        .HasColumnType("numeric");
+
+                    b.Property<bool>("IsTaxValid")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("EAN");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Group", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("SectionId");
+
+                    b.ToTable("Group");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.NCM", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<decimal>("CityTaxRate")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("EndTerm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Exeption")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("FederalTaxRate")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("InitialTerm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("NCMId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Serial")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("StateTaxRate")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("NCM");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.NCMCest", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("CestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NCMId")
+                        .HasColumnType("integer");
+
+                    b.ToTable("NCMCest");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<Guid>("BrandId")
                         .HasColumnType("uuid");
@@ -414,9 +306,6 @@ namespace OpenSale.Migrations
 
                     b.Property<Guid>("CestId")
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -483,25 +372,11 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("SectionId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("ShortId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("SubgroupId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("TaxClassificationId")
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
 
                     b.HasIndex("BrandId");
 
@@ -519,22 +394,15 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("TaxClassificationId");
 
-                    b.HasIndex("Status", "CreatedAt");
-
                     b.ToTable("Product");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<decimal>("Cost")
                         .HasColumnType("numeric");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("Markup")
                         .HasColumnType("numeric");
@@ -572,43 +440,25 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("SalePrice3")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("StoreId");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("ProductPrice");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductSupplier", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<decimal>("Multiplier")
                         .HasColumnType("numeric");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
 
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
@@ -617,59 +467,29 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
                     b.HasIndex("ProductId");
 
                     b.HasIndex("SupplierId");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("ProductSupplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Section");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<int>("FederalUnityCode")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<string>("UnityName")
@@ -680,24 +500,83 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
-
                     b.ToTable("State");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Store", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("CRT")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IERG")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IbgeId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Neighborhood")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PersonType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ShortName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StreetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Whatsapp")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ZipCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -706,37 +585,93 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
                     b.HasIndex("GroupId");
-
-                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Subgroup");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Supplier", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IERG")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IbgeId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsTransportCompany")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Neighborhood")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PersonType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ShortName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StreetName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TaxType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Whatsapp")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ZipCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("Supplier");
+                });
+
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<Guid>("CSTId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("EletronicFiscalDocument")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("TaxBaseReduction")
@@ -748,53 +683,9 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("TaxRateReduction")
                         .HasColumnType("numeric");
 
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
                     b.HasIndex("CSTId");
 
-                    b.HasIndex("Status", "CreatedAt");
-
                     b.ToTable("TaxClassification");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Client", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.PersonBaseModel");
-
-                    b.Property<string>("ContactName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<decimal>("CreditLimit")
-                        .HasColumnType("numeric");
-
-                    b.ToTable("Client");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Store", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.PersonBaseModel");
-
-                    b.Property<int>("CRT")
-                        .HasColumnType("integer");
-
-                    b.ToTable("Store");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Supplier", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.PersonBaseModel");
-
-                    b.Property<bool>("IsTransportCompany")
-                        .HasColumnType("boolean");
-
-                    b.Property<int>("TaxType")
-                        .HasColumnType("integer");
-
-                    b.ToTable("Supplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -822,7 +713,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.HasOne("OpenSale.Model.Section", "Section")
-                        .WithMany()
+                        .WithMany("Groups")
                         .HasForeignKey("SectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -938,7 +829,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
                     b.HasOne("OpenSale.Model.Group", "Group")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -955,6 +846,16 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("CST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Group", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Section", b =>
+                {
+                    b.Navigation("Groups");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
