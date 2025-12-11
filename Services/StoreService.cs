@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class StoreError
 {
     public static readonly Error DocumentExists = new Error(
-        "StoreError.SameUser", "Documento já cadastrado.");
+        "StoreError.SameUser", "Loja já cadastrado.");
     
     public static readonly Error NotFound = new Error(
         "StoreError.NotFound", "Loja inexistente");
@@ -198,7 +198,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Store.FindAsync(dto.Id);
             if (entity == null)
-                return StoreError.NotFound;
+                return false;
 
             _context.Store.Remove(entity);
             await _context.SaveChangesAsync();
