@@ -4,6 +4,15 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
+<style>
+.buttonHover {
+    opacity: 0;
+}
+
+.buttonHover:hover {
+    opacity: 1;
+}
+</style>
 <HeaderBar Title="Mercadologia" TActionContext="object">
     <Actions>
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
@@ -38,7 +47,7 @@
     >
     <ItemTemplate>
         @context.Text
-        <FluentSpacer />
+        <div class="buttonHover" style="width: 100%; display: flex; justify-content: end;">
             <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
                 <FluentButton
                     OnClick="async () => await OnEditItem (context)">
@@ -55,6 +64,7 @@
                     <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
                 </FluentButton>
             </FluentStack>
+        </div>
     </ItemTemplate>
 </FluentTreeView>
 
@@ -105,7 +115,6 @@
 
         return list;
     }
-
     private void AddExpanded (string id, bool expanded = true) {
         var found = FindItemById(FilteredItems, id);
         if (found is not null) {
@@ -136,6 +145,7 @@
         }
         
         await RestoreExpandedState();
+        StateHasChanged();
     }
     
     private void SaveExpandedState()
@@ -162,10 +172,7 @@
                 item.Expanded = true;
                 AddExpanded(item.Id);
             }
-        }
-        
-        @* ExpandedItems = itemsToExpand; *@
-        await InvokeAsync(StateHasChanged);
+        }        
     }
     
     private ITreeViewItem? FindItemById(IEnumerable<ITreeViewItem>? items, string id)
