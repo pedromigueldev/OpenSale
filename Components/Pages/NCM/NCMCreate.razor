@@ -1,0 +1,17 @@
+@page "/NCM/create"
+
+
+<HeaderBar Title="NCM  → Criar" TActionContext="object">
+    <Actions>
+        <FluentButton Appearance="Appearance.Accent">Salvar NCM</FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando NCMs cadastrados.</p>
+    </BottomContent>
+</HeaderBar>
+
+<NCMCreateForm Model="newNCM" />
+
+@code {
+    private NcmDTO newNCM = new NcmDTO ();
+}

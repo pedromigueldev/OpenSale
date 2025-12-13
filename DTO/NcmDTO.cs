@@ -3,43 +3,77 @@ using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
-public class NcmDTO
+public class NcmDTO : BaseDTO, IValidatableObject
 {
-    public int Id { get; set; }
+    [Required(ErrorMessage = "O campo 'Código NCM' é obrigatório.")]
+    [Range(1, int.MaxValue, ErrorMessage = "O campo 'Código NCM' deve ser maior que zero.")]
+    public int NCMId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Código' é obrigatório.")]
-    public required string Codigo { get; set; }
-
-    public string? Ex { get; set; }
+    [Range(0, int.MaxValue, ErrorMessage = "O campo 'Exceção' deve ser um número positivo.")]
+    public int? Exeption { get; set; }
 
     [Required(ErrorMessage = "O campo 'Tipo' é obrigatório.")]
-    public required string Tipo { get; set; }
+    [Range(0, int.MaxValue, ErrorMessage = "O campo 'Tipo' deve ser um número positivo.")]
+    public int Type { get; set; }
 
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
-    public required string Descricao { get; set; }
+    [StringLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
+    public string Description { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "O campo 'NacionalFederal' é obrigatório.")]
-    public decimal NacionalFederal { get; set; }
+    [Required(ErrorMessage = "O campo 'Aliquota Federal' é obrigatório.")]
+    [Range(0, 100, ErrorMessage = "A 'Aliquota Federal' deve estar entre 0 e 100.")]
+    public decimal FederalTaxRate { get; set; }
 
-    [Required(ErrorMessage = "O campo 'ImportadosFederal' é obrigatório.")]
-    public decimal ImportadosFederal { get; set; }
+    [Required(ErrorMessage = "O campo 'Aliquota Estadual' é obrigatório.")]
+    [Range(0, 100, ErrorMessage = "A 'Aliquota Estadual' deve estar entre 0 e 100.")]
+    public decimal StateTaxRate { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Estadual' é obrigatório.")]
-    public decimal Estadual { get; set; }
+    [Required(ErrorMessage = "O campo 'Aliquota Municipal' é obrigatório.")]
+    [Range(0, 100, ErrorMessage = "A 'Aliquota Municipal' deve estar entre 0 e 100.")]
+    public decimal CityTaxRate { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Municipal' é obrigatório.")]
-    public decimal Municipal { get; set; }
+    [Required(ErrorMessage = "O campo 'Vigência - Início' é obrigatório.")]
+    public DateTime? InitialTerm { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Vigência Início' é obrigatório.")]
-    public DateTime VigenciaInicio { get; set; }
-    public DateTime? VigenciaFim { get; set; }
+    [Required(ErrorMessage = "O campo 'Vigência - Fim' é obrigatório.")]
+    public DateTime? EndTerm { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Chave' é obrigatório.")]
-    public required string Chave { get; set; }
+    [Required(ErrorMessage = "O campo 'Serial' é obrigatório.")]
+    [StringLength(200, ErrorMessage = "O campo 'Serial' pode ter no máximo 200 caracteres.")]
+    public string Serial { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Versão' é obrigatório.")]
-    public required string Versao { get; set; }
+    [StringLength(100, ErrorMessage = "O campo 'Versão' pode ter no máximo 100 caracteres.")]
+    public string Version { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "O campo 'Fonte' é obrigatório.")]
-    public required string Fonte { get; set; }
+    [Required(ErrorMessage = "O campo 'Origem' é obrigatório.")]
+    [StringLength(200, ErrorMessage = "O campo 'Origem' pode ter no máximo 200 caracteres.")]
+    public string Origin { get; set; } = string.Empty;
+    public List<Cest> Cests { get; set; } = [];
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (EndTerm < InitialTerm)
+        {
+            yield return new ValidationResult(
+                "A data final da vigência não pode ser menor que a data inicial.",
+                [nameof(EndTerm), nameof(InitialTerm)]
+            );
+        }
+
+        if (Description.All(char.IsDigit))
+        {
+            yield return new ValidationResult(
+                "A descrição não pode ser apenas números.",
+                [nameof(Description)]
+            );
+        }
+
+        if (!Serial.Any(char.IsLetter))
+        {
+            yield return new ValidationResult(
+                "O campo 'Serial' deve conter pelo menos uma letra.",
+                [nameof(Serial)]
+            );
+        }
+    }
 }

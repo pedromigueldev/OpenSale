@@ -1,0 +1,52 @@
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
+using OpenSale.Services;
+
+namespace OpenSale.ViewModel;
+
+public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
+{
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
+
+    public Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<NcmDTO, Error>> EditAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async ValueTask<GridItemsProviderResult<NcmDTO>> GetDataAsync(GridItemsProviderRequest<NcmDTO> request)
+    {
+        var baseQuery = await service.GetFilteredQuerableAsync(
+            new Model.QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(entity, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<NcmDTO>([], 0)
+            )
+        );
+    }
+}

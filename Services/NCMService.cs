@@ -1,0 +1,78 @@
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Context;
+using OpenSale.DTO;
+using OpenSale.Model;
+
+namespace OpenSale.Services;
+
+public static class NCMError
+{
+    public static readonly Error BrandExists = new Error(
+        "NCMError.SameUser", "NCM já cadastrado.");
+    
+    public static readonly Error NotFound = new Error(
+        "NCMError.NotFound", "Entidade inexistente");
+}
+
+public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger)  : IService<NcmDTO>
+{
+    public Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IEnumerable<NcmDTO>, Error>> GetAllAsync(QueryFilter filter)
+    {
+        throw new InvalidOperationException();
+    }
+
+    public Task<Either<NcmDTO, Error>> GetByIdAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IQueryable<NcmDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    {
+        try
+        {
+            var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.NCM.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                query = query.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    c.NCMId.ToString().Contains(filter.Search) ||
+                    c.Version.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
+                );
+            }
+            return Left(query.Select(c => NCM.ModelToDTO(c)));
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning queryable NCMs.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all NCMs");
+            return Error.UnknownError;
+        }
+    }
+
+    public Task<Either<IQueryable<NcmDTO>, Error>> GetQuerableAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<NcmDTO, Error>> UpdateAsync(NcmDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+}

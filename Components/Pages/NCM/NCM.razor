@@ -1,0 +1,53 @@
+@page "/NCM"
+@inject INCMViewModel ViewModel
+
+<HeaderBar Title="NCM" TActionContext="object">
+    <Actions>
+        <FluentSearch 
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar marcas..."
+        />
+        <NavLink Href="NCM/create">
+            <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
+        </NavLink> 
+        <FluentButton Appearance="Appearance.Accent">Importar NCMs</FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando NCMs cadastrados.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.EndTerm)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Stretch">
+        <NavLink Href="@($"NCM/edit/{context.ShortId}")" class="text-decoration-none">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                Editar
+            </FluentButton>
+        </NavLink>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
+    private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+
+    private void ActionDelete(NcmDTO dto) 
+    {
+
+    }       
+}
