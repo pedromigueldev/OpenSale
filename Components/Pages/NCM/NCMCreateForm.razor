@@ -16,10 +16,13 @@
 
             <!-- NCMId -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentNumberField Label="Código NCM"
-                                 TextFieldType="TextFieldType.Number"
-                                 @bind-Value="Model.NCMId"
-                                 style="width: 100%;" />
+                <InputMask 
+                    Placeholder="Código NCM" 
+                    Label="Código NCM" 
+                    @bind-Value="Model.NCMId" 
+                    data-mask="00000000"
+                    style="width: 100%;" />
+
                 <ValidationMessage For="@(() => Model.NCMId)" class="text-danger small d-block mt-1" />
             </div>
 
@@ -28,6 +31,7 @@
                 <FluentNumberField Label="Exceção"
                                  TextFieldType="TextFieldType.Number"
                                  @bind-Value="Model.Exeption"
+                                 Placeholder="Digite a exceção"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Exeption)" class="text-danger small d-block mt-1" />
             </div>
@@ -37,6 +41,7 @@
                 <FluentNumberField Label="Tipo"
                                  TextFieldType="TextFieldType.Number"
                                  @bind-Value="Model.Type"
+                                 Placeholder="Digite o tipo"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Type)" class="text-danger small d-block mt-1" />
             </div>
@@ -45,6 +50,7 @@
             <div class="col-12 col-sm-6 col-md-6 col-lg-3">
                 <FluentTextField Label="Serial"
                                  @bind-Value="Model.Serial"
+                                 Placeholder="Digite o serial"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Serial)" class="text-danger small d-block mt-1" />
             </div>
@@ -53,6 +59,7 @@
             <div class="col-12 col-sm-6 col-md-6 col-lg-3">
                 <FluentTextField Label="Versão"
                                  @bind-Value="Model.Version"
+                                 Placeholder="Digite a versão"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Version)" class="text-danger small d-block mt-1" />
             </div>
@@ -65,6 +72,7 @@
             <div class="col-12">
                 <FluentTextArea Label="Descrição"
                                 @bind-Value="Model.Description"
+                                Placeholder="Digite a descrição"
                                 Rows="3"
                                 style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Description)" class="text-danger small d-block mt-1" />
@@ -79,6 +87,7 @@
                                  Label="Aliquota Federal (%)"
                                  TextFieldType="TextFieldType.Number"
                                  @bind-Value="Model.FederalTaxRate"
+                                 Placeholder="Ex: 10,50"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.FederalTaxRate)" class="text-danger small d-block mt-1" />
             </div>
@@ -87,6 +96,7 @@
                 <FluentNumberField Label="Aliquota Estadual (%)"
                                  TextFieldType="TextFieldType.Number"
                                  @bind-Value="Model.StateTaxRate"
+                                 Placeholder="Ex: 7,00"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.StateTaxRate)" class="text-danger small d-block mt-1" />
             </div>
@@ -95,6 +105,7 @@
                 <FluentNumberField Label="Aliquota Municipal (%)"
                                  TextFieldType="TextFieldType.Number"
                                  @bind-Value="Model.CityTaxRate"
+                                 Placeholder="Ex: 2,50"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.CityTaxRate)" class="text-danger small d-block mt-1" />
             </div>
@@ -102,6 +113,7 @@
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                 <FluentDatePicker Label="Vigência - Início"
                                   @bind-Value="Model.InitialTerm"
+                                  Placeholder="dd/mm/aaaa"
                                   Style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.InitialTerm)" class="text-danger small d-block mt-1" />
             </div>
@@ -109,6 +121,7 @@
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                 <FluentDatePicker Label="Vigência - Fim"
                                   @bind-Value="Model.EndTerm"
+                                  Placeholder="dd/mm/aaaa"
                                   Style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.EndTerm)" class="text-danger small d-block mt-1" />
             </div>
@@ -117,6 +130,7 @@
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
                 <FluentTextField Label="Origem"
                                  @bind-Value="Model.Origin"
+                                 Placeholder="Digite a origem"
                                  style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Origin)" class="text-danger small d-block mt-1" />
             </div>

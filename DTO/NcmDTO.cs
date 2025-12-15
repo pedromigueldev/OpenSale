@@ -6,8 +6,8 @@ namespace OpenSale.DTO;
 public class NcmDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Código NCM' é obrigatório.")]
-    [Range(1, int.MaxValue, ErrorMessage = "O campo 'Código NCM' deve ser maior que zero.")]
-    public int NCMId { get; set; }
+    [StringLength(8, MinimumLength = 8, ErrorMessage = "O campo 'Código NCM' deve ser exatamente 8 caracters.")]
+    public string NCMId { get; set; } = string.Empty;
 
     [Range(0, int.MaxValue, ErrorMessage = "O campo 'Exceção' deve ser um número positivo.")]
     public int? Exeption { get; set; }
@@ -38,7 +38,6 @@ public class NcmDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "O campo 'Vigência - Fim' é obrigatório.")]
     public DateTime? EndTerm { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Serial' é obrigatório.")]
     [StringLength(200, ErrorMessage = "O campo 'Serial' pode ter no máximo 200 caracteres.")]
     public string Serial { get; set; } = string.Empty;
 
@@ -46,7 +45,6 @@ public class NcmDTO : BaseDTO, IValidatableObject
     [StringLength(100, ErrorMessage = "O campo 'Versão' pode ter no máximo 100 caracteres.")]
     public string Version { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "O campo 'Origem' é obrigatório.")]
     [StringLength(200, ErrorMessage = "O campo 'Origem' pode ter no máximo 200 caracteres.")]
     public string Origin { get; set; } = string.Empty;
     public List<Cest> Cests { get; set; } = [];
@@ -57,22 +55,6 @@ public class NcmDTO : BaseDTO, IValidatableObject
             yield return new ValidationResult(
                 "A data final da vigência não pode ser menor que a data inicial.",
                 [nameof(EndTerm), nameof(InitialTerm)]
-            );
-        }
-
-        if (Description.All(char.IsDigit))
-        {
-            yield return new ValidationResult(
-                "A descrição não pode ser apenas números.",
-                [nameof(Description)]
-            );
-        }
-
-        if (!Serial.Any(char.IsLetter))
-        {
-            yield return new ValidationResult(
-                "O campo 'Serial' deve conter pelo menos uma letra.",
-                [nameof(Serial)]
             );
         }
     }

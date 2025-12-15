@@ -6,7 +6,7 @@ namespace OpenSale.Model;
 
 public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
 {
-    public int NCMId { get; set; }
+    public string NCMId { get; set; } = string.Empty;
     public int Exeption { get; set; }
     public int Type { get; set; }
     public string Description { get; set; } = string.Empty;

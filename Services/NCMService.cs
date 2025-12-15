@@ -7,7 +7,7 @@ namespace OpenSale.Services;
 
 public static class NCMError
 {
-    public static readonly Error BrandExists = new Error(
+    public static readonly Error NCMExists = new Error(
         "NCMError.SameUser", "NCM já cadastrado.");
     
     public static readonly Error NotFound = new Error(
@@ -16,9 +16,30 @@ public static class NCMError
 
 public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger)  : IService<NcmDTO>
 {
-    public Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+          try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.NCM.AnyAsync(e => e.NCMId == dto.NCMId))
+                return NCMError.NCMExists;
+
+            _context.NCM.Add(NCM.DTOToModel(dto));
+            await _context.SaveChangesAsync();
+
+            return dto;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error creating NCM: {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating NCM: {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)

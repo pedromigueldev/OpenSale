@@ -1,4 +1,5 @@
 @page "/NCM"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject INCMViewModel ViewModel
 
 <HeaderBar Title="NCM" TActionContext="object">
@@ -24,10 +25,10 @@
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.EndTerm)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm.ToDateOnly())" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Stretch">
-        <NavLink Href="@($"NCM/edit/{context.ShortId}")" class="text-decoration-none">
+        <NavLink Href="@($"NCM/edit/{context.NCMId}")" class="text-decoration-none">
             <FluentButton>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
                 Editar
@@ -48,6 +49,6 @@
 
     private void ActionDelete(NcmDTO dto) 
     {
-
+        ViewModel.DeleteAsync(dto);
     }       
 }

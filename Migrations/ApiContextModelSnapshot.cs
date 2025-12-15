@@ -24,6 +24,21 @@ namespace OpenSale.Migrations
 
             modelBuilder.HasSequence("BaseModelSequence");
 
+            modelBuilder.Entity("CestNCM", b =>
+                {
+                    b.Property<Guid>("CestsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("NCMsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CestsId", "NCMsId");
+
+                    b.HasIndex("NCMsId");
+
+                    b.ToTable("CestNCM");
+                });
+
             modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -257,8 +272,9 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("InitialTerm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
+                    b.Property<string>("NCMId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Origin")
                         .IsRequired()
@@ -686,6 +702,21 @@ namespace OpenSale.Migrations
                     b.HasIndex("CSTId");
 
                     b.ToTable("TaxClassification");
+                });
+
+            modelBuilder.Entity("CestNCM", b =>
+                {
+                    b.HasOne("OpenSale.Model.Cest", null)
+                        .WithMany()
+                        .HasForeignKey("CestsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.NCM", null)
+                        .WithMany()
+                        .HasForeignKey("NCMsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>

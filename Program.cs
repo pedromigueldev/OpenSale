@@ -9,7 +9,6 @@ using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
 using System.Reflection;
-using OpenSale.Viewmodel;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,7 +54,7 @@ builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
 builder.Services.AddScoped<IBrandViewModel, BrandViewModel>();
 builder.Services.AddScoped<INCMViewModel, NCMViewModel>();
-
+builder.Services.AddScoped<INCMCreateViewModel, NCMCreateViewModel>();
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
 var app = builder.Build();
