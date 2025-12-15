@@ -16,9 +16,9 @@ public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.DeleteAsync(dto);
     }
 
     public Task<Either<NcmDTO, Error>> EditAsync(NcmDTO dto)

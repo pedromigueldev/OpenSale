@@ -1,6 +1,9 @@
 @page "/NCM"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject INCMViewModel ViewModel
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@rendermode InteractiveServer
 
 <HeaderBar Title="NCM" TActionContext="object">
     <Actions>
@@ -44,11 +47,45 @@
 <FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
-    private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
+    private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
     private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
 
-    private void ActionDelete(NcmDTO dto) 
+    private async void ActionDelete(NcmDTO dto) 
     {
-        ViewModel.DeleteAsync(dto);
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir NCM {dto.NCMId}?",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Fornecedor removido com sucesso!" : "Erro ao remover fornecedor.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
     }       
 }

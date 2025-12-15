@@ -42,9 +42,29 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.NCM.FindAsync(dto.Id);
+            if (entity == null)
+                return NCMError.NotFound;
+
+            _context.NCM.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting ncm {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting ncm {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IEnumerable<NcmDTO>, Error>> GetAllAsync(QueryFilter filter)
