@@ -1,0 +1,80 @@
+@page "/NCM/create"
+@using OpenSale.Components.Pages.Client.Create
+@using OpenSale.Services
+@rendermode InteractiveServer
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject INCMCreateViewModel ViewModel
+@inject NavigationManager Navigation
+<NCMCreateForm Model="newNCM" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="NCM  → Criar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/NCM">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar NCM</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando NCM.</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+</NCMCreateForm>
+
+@code {
+    private NcmDTO newNCM = new NcmDTO ();
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+    private async void OnValidSubmit () {
+        var res = await ViewModel.CreateAsync(newNCM);
+
+        res.Match(
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, "NCM criado.", 5000);
+            Navigation.NavigateTo("/NCM");
+        },
+        async error =>
+        {
+            if (error == Services.Error.DataBaseError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Temporariamente indisponível", 5000);
+                return;
+            }
+
+            if (error == Services.Error.UnknownError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == NCMError.NCMExists)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
+                return;
+            }
+            
+            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            return;
+        }
+        );
+    }
+}

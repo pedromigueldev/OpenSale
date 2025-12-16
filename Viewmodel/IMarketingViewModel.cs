@@ -3,7 +3,7 @@
 using OpenSale.DTO;
 using OpenSale.Services;
 
-namespace OpenSale.Viewmodel;
+namespace OpenSale.ViewModel;
 
 public interface IMarketingViewModel
 {

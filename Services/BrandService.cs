@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class BrandError
 {
     public static readonly Error BrandExists = new Error(
-        "BrandError.SameUser", "Marca já cadastrada.");
+        "BrandError.SameEntity", "Marca já cadastrada.");
     
     public static readonly Error NotFound = new Error(
         "BrandError.NotFound", "Entidade inexistente");

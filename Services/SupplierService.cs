@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class SupplierError
 {
     public static readonly Error DocumentExists = new Error(
-        "SupplierError.SameUser", "Documento já cadastrado.");
+        "SupplierError.SameEntity", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
         "SupplierError.NotFound", "Fornecedor inexistente");

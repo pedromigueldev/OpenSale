@@ -2,7 +2,7 @@ using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
 
-namespace OpenSale.Viewmodel;
+namespace OpenSale.ViewModel;
 
 public class MarketingViewModel (IService<MarketingDTO> service,
                                  IService<SectionDTO> sectionService,

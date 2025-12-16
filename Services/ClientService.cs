@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class ClientError
 {
     public static readonly Error DocumentExists = new Error(
-        "ClientError.SameUser", "Documento já cadastrado.");
+        "ClientError.SameEntity", "Documento já cadastrado.");
     
     public static readonly Error NotFound = new Error(
         "ClientError.NotFound", "Cliente inexistente");

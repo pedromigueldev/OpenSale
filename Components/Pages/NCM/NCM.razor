@@ -1,0 +1,92 @@
+@page "/NCM"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@inject INCMViewModel ViewModel
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<HeaderBar Title="NCM" TActionContext="object">
+    <Actions>
+        <FluentSearch 
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar marcas..."
+        />
+        <NavLink Href="NCM/create">
+            <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
+        </NavLink> 
+        <FluentButton Appearance="Appearance.Accent">Importar NCMs</FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando NCMs cadastrados.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns=" 1fr 1fr 2fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm.ToDateOnly())" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <NavLink Href="@($"NCM/edit/{context.ShortId}")" class="text-decoration-none">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                Editar
+            </FluentButton>
+        </NavLink>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
+    private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+
+    private async void ActionDelete(NcmDTO dto) 
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir NCM {dto.NCMId}?",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "NCM removido com sucesso!" : "Erro ao remover ncm.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }       
+}

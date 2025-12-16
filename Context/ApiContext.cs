@@ -12,6 +12,19 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<NCM>(entity =>
+        {
+            entity.Property(e => e.InitialTerm)
+                .HasConversion(
+                    v => v.ToUniversalTime(),
+                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+            
+            entity.Property(e => e.EndTerm)
+                .HasConversion(
+                    v => v.ToUniversalTime(),
+                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        });
+
         modelBuilder.Entity<BaseModel>(entity =>
         {
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
