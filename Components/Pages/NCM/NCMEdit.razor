@@ -6,7 +6,7 @@
 @inject IDialogService DialogService
 @inject INCMViewModel ViewModel
 @inject NavigationManager Navigation
-<NCMCreateForm Model="newNCM" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<NCMCreateForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="NCM  → Editar" TActionContext="object">
             <Actions>
@@ -18,7 +18,7 @@
                 <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar NCM</FluentButton>
             </Actions>
             <BottomContent>
-                <p>Editando NCM @newNCM.NCMId.</p>
+                <p>Editando NCM @NewEntity.NCMId.</p>
             </BottomContent>
         </HeaderBar>
     </Top>
@@ -27,13 +27,21 @@
 @code {
     [Parameter]
     public int ShortId { get; set; }
-    private NcmDTO newNCM = new NcmDTO ();
+    private NcmDTO NewEntity = new NcmDTO ();
+    protected override async Task OnInitializedAsync()
+    {
+        var res = await ViewModel.LoadAsync(ShortId);
+        res.Match(
+            supplier => NewEntity = supplier,
+            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar NCM.", 5000)
+        );
+    }
     private async Task OnInvalidSubmit()
     {
         ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
     }
     private async void OnValidSubmit () {
-        var res = await ViewModel.EditAsync(newNCM); 
+        var res = await ViewModel.EditAsync(NewEntity); 
 
         res.Match(
         _ =>
@@ -52,6 +60,25 @@
             if (error == Services.Error.UnknownError)
             {
                 ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == NCMError.NCMExists)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error.Description, parameters);
                 return;
             }
             

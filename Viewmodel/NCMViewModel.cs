@@ -23,9 +23,9 @@ public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
 
     public Task<Either<NcmDTO, Error>> EditAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+        return service.UpdateAsync(dto);
     }
-
+    public async Task<Either<NcmDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
     public async ValueTask<GridItemsProviderResult<NcmDTO>> GetDataAsync(GridItemsProviderRequest<NcmDTO> request)
     {
         var baseQuery = await service.GetFilteredQuerableAsync(

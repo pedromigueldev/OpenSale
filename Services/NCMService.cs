@@ -18,7 +18,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
 {
     public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
-          try
+        try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
@@ -72,9 +72,28 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         throw new InvalidOperationException();
     }
 
-    public Task<Either<NcmDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<NcmDTO, Error>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.NCM.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+
+            if (entity is null)
+                return NCMError.NotFound;
+
+            return NCM.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Error retrieving ncm {}.", id);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving ncm {}", id);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IQueryable<NcmDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
@@ -112,8 +131,31 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         throw new NotImplementedException();
     }
 
-    public Task<Either<NcmDTO, Error>> UpdateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, Error>> UpdateAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.NCM.FindAsync(dto.Id);
+            if (entity == null)
+                return NCMError.NotFound;
+            if (entity.NCMId != dto.NCMId && await _context.NCM.AnyAsync(e => e.NCMId == dto.NCMId))
+                return NCMError.NCMExists;
+
+            entity.SetFromDTO(dto);
+            await _context.SaveChangesAsync();
+
+            return NCM.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating NCM {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating NCM {}", dto);
+            return Error.UnknownError;
+        }
     }
 }

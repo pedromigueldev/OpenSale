@@ -11,6 +11,7 @@ public interface INCMViewModel
     Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto);
     Task<Either<NcmDTO, Error>> EditAsync(NcmDTO dto);
     Task<Either<bool, Error>> DeleteAsync(NcmDTO dto);
+    Task<Either<NcmDTO, Error>> LoadAsync(int id);
     ValueTask<GridItemsProviderResult<NcmDTO>> GetDataAsync(GridItemsProviderRequest<NcmDTO> request);
    
 }
