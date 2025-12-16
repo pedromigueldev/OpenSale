@@ -18,7 +18,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
     public string Serial { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string Origin { get; set; } = string.Empty;
-    public List<Cest> Cests { get; set; } = [];
+    public List<CEST> Cests { get; set; } = [];
 
     public static NCM DTOToModel(NcmDTO dto)
     {

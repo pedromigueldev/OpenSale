@@ -47,7 +47,7 @@ public class NcmDTO : BaseDTO, IValidatableObject
 
     [StringLength(200, ErrorMessage = "O campo 'Origem' pode ter no máximo 200 caracteres.")]
     public string Origin { get; set; } = string.Empty;
-    public List<Cest> Cests { get; set; } = [];
+    public List<CEST> Cests { get; set; } = [];
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EndTerm < InitialTerm)

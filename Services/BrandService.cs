@@ -10,11 +10,11 @@ public static class BrandError
 {
     public static readonly Error BrandExists = new Error(
         "BrandError.SameEntity", "Marca já cadastrada.");
-    
+
     public static readonly Error NotFound = new Error(
         "BrandError.NotFound", "Entidade inexistente");
 }
-public class BrandService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<BrandDTO>
+public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<BrandDTO>
 {
     public async Task<Either<BrandDTO, Error>> CreateAsync(BrandDTO dto)
     {
@@ -79,33 +79,33 @@ public class BrandService (IDbContextFactory<ApiContext> ContextFactory, ILogger
         throw new NotImplementedException();
     }
 
-        public async Task<Either<IQueryable<BrandDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<BrandDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    {
+        try
         {
-            try
-            {
-                var _context = await ContextFactory.CreateDbContextAsync();
-                var query = _context.Brand.AsNoTracking().AsQueryable();
+            var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.Brand.AsNoTracking().AsQueryable();
 
-                if (!string.IsNullOrWhiteSpace(filter.Search))
-                {
-                    query = query.Where(c =>
-                        c.ShortId.ToString().Contains(filter.Search) ||
-                        (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
-                    );
-                }
-                return Left(query.Select(c => Brand.ModelToDTO(c)));
-            }
-            catch (DbUpdateException ex)
+            if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                Logger.LogError(ex, "Database error returning queryable brands.");
-                return Error.DataBaseError;
+                query = query.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
+                );
             }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Error retrieving all brands");
-                return Error.UnknownError;
-            }
+            return Left(query.Select(c => Brand.ModelToDTO(c)));
         }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning queryable brands.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all brands");
+            return Error.UnknownError;
+        }
+    }
 
 
     public Task<Either<IQueryable<BrandDTO>, Error>> GetQuerableAsync()

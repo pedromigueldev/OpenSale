@@ -14,7 +14,7 @@ public static class NCMError
         "NCMError.NotFound", "Entidade inexistente");
 }
 
-public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger)  : IService<NcmDTO>
+public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<NcmDTO>
 {
     public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
