@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class StoreError
 {
     public static readonly Error StoreExists = new Error(
-        "StoreError.SameUser", "Loja já cadastrada.");
+        "StoreError.SameEntity", "Loja já cadastrada.");
     
     public static readonly Error NotFound = new Error(
         "StoreError.NotFound", "Loja inexistente");

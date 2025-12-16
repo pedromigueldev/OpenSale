@@ -78,7 +78,7 @@
                     Modal = true,
                     PreventScroll = true
                 };
-                IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error.Description, parameters);
+                IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
                 return;
             }
             

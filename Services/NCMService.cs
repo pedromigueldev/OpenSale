@@ -8,7 +8,7 @@ namespace OpenSale.Services;
 public static class NCMError
 {
     public static readonly Error NCMExists = new Error(
-        "NCMError.SameUser", "NCM já cadastrado.");
+        "NCMError.SameEntity", "NCM já cadastrado.");
     
     public static readonly Error NotFound = new Error(
         "NCMError.NotFound", "Entidade inexistente");

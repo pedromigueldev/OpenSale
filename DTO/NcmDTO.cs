@@ -6,7 +6,7 @@ namespace OpenSale.DTO;
 public class NcmDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Código NCM' é obrigatório.")]
-    [StringLength(8, MinimumLength = 8, ErrorMessage = "O campo 'Código NCM' deve ser exatamente 8 caracters.")]
+    [StringLength(8, MinimumLength = 8, ErrorMessage = "O campo 'Código NCM' deve conter exatamente 8 caracters.")]
     public string NCMId { get; set; } = string.Empty;
 
     [Range(0, int.MaxValue, ErrorMessage = "O campo 'Exceção' deve ser um número positivo.")]
