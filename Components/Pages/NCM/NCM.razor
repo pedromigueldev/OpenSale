@@ -24,7 +24,7 @@
 </HeaderBar>
 
 <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns=" 1fr 2fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
+    GridTemplateColumns=" 1fr 1fr 2fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />

@@ -105,12 +105,21 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
+                var search = filter.Search.Trim();
+
                 query = query.Where(c =>
-                    c.ShortId.ToString().Contains(filter.Search) ||
-                    c.NCMId.ToString().Contains(filter.Search) ||
-                    c.Version.ToString().Contains(filter.Search) ||
-                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
+                    c.Description != null &&
+                    EF.Functions.ILike(c.Description, $"%{search}%") ||
+                    EF.Functions.ILike(c.NCMId,  $"%{search}%") ||
+                    EF.Functions.ILike(c.Version,  $"%{search}%")
                 );
+
+                if (int.TryParse(search, out var intValue))
+                {
+                    query = query.Where(c =>
+                        c.ShortId == intValue
+                    );
+                }
             }
             return Left(query.Select(c => NCM.ModelToDTO(c)));
         }
