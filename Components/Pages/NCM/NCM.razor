@@ -24,14 +24,15 @@
 </HeaderBar>
 
 <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
+    GridTemplateColumns=" 1fr 2fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm.ToDateOnly())" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Stretch">
-        <NavLink Href="@($"NCM/edit/{context.NCMId}")" class="text-decoration-none">
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <NavLink Href="@($"NCM/edit/{context.ShortId}")" class="text-decoration-none">
             <FluentButton>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
                 Editar

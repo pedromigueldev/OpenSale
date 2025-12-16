@@ -49,7 +49,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
             Id = model.Id,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
-
+            ShortId = model.ShortId,
             NCMId = model.NCMId,
             Exeption = model.Exeption,
             Type = model.Type,

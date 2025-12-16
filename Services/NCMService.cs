@@ -24,8 +24,8 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
 
             if (await _context.NCM.AnyAsync(e => e.NCMId == dto.NCMId))
                 return NCMError.NCMExists;
-
-            _context.NCM.Add(NCM.DTOToModel(dto));
+            
+            await _context.NCM.AddAsync(NCM.DTOToModel(dto));
             await _context.SaveChangesAsync();
 
             return dto;
