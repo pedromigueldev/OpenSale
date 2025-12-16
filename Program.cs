@@ -39,6 +39,7 @@ builder.Services.AddScoped<IService<SectionDTO>, SectionService>();
 builder.Services.AddScoped<IService<GroupDTO>, GroupService>();
 builder.Services.AddScoped<IService<SubgroupDTO>, SubgroupService>();
 builder.Services.AddScoped<IService<MarketingDTO>, MarketingService>();
+builder.Services.AddScoped<IService<BrandDTO>, BrandService>();
 
 // view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
@@ -51,6 +52,7 @@ builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
 builder.Services.AddScoped<IStoreCreateViewModel, StoreCreateViewModel>();
 builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
+builder.Services.AddScoped<IBrandViewModel, BrandViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 

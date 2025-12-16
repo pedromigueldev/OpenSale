@@ -1,0 +1,52 @@
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
+using OpenSale.Services;
+
+namespace OpenSale.ViewModel;
+
+public class BrandViewModel(IService<BrandDTO> service) : IBrandViewModel
+{
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
+
+    public async Task<Either<BrandDTO, Error>> CreateAsync(BrandDTO dto)
+    {
+        return await service.CreateAsync(dto);
+    }
+
+    public async Task<Either<bool, Error>> DeleteAsync(BrandDTO dto)
+    {
+        return await service.DeleteAsync(dto); 
+    }
+
+    public async Task<Either<BrandDTO, Error>> EditAsync(BrandDTO dto)
+    {
+        return await service.UpdateAsync(dto);
+    }
+
+    public async ValueTask<GridItemsProviderResult<BrandDTO>> GetDataAsync(GridItemsProviderRequest<BrandDTO> request)
+    {
+        var baseQuery = await service.GetFilteredQuerableAsync(
+            new Model.QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(entity, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<BrandDTO>([], 0)
+            )
+        );
+    }
+}
