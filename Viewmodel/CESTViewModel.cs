@@ -15,7 +15,7 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
 
     public Task<Either<CESTDTO, Error>> CreateAsync(CESTDTO dto)
     {
-        throw new NotImplementedException();
+        return service.CreateAsync(dto);
     }
 
     public Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
@@ -25,7 +25,7 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
 
     public Task<Either<CESTDTO, Error>> EditAsync(CESTDTO dto)
     {
-        throw new NotImplementedException();
+        return service.UpdateAsync(dto);
     }
 
     public async ValueTask<GridItemsProviderResult<CESTDTO>> GetDataAsync(GridItemsProviderRequest<CESTDTO> request)
