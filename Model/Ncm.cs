@@ -61,7 +61,8 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
             EndTerm = model.EndTerm,
             Serial = model.Serial,
             Version = model.Version,
-            Origin = model.Origin
+            Origin = model.Origin,
+            Cests = [.. model.Cests.Select(CEST.ShallowModelToDTO)]
         };
     }
 

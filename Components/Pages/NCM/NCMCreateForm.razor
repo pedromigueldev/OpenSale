@@ -1,6 +1,8 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.ComponentModel.DataAnnotations
-
+@inject ICESTViewModel ViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
 <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     @if (Top is not null)
     {
@@ -69,13 +71,28 @@
         <div class="row g-3 mb-3">
 
             <!-- Description -->
-            <div class="col-12">
+            <div class="col-6">
                 <FluentTextArea Label="Descrição"
                                 @bind-Value="Model.Description"
                                 Placeholder="Digite a descrição"
                                 Rows="3"
                                 style="width: 100%;" />
                 <ValidationMessage For="@(() => Model.Description)" class="text-danger small d-block mt-1" />
+            </div>
+            <div class="col-6">
+                <FluentAutocomplete 
+                    TOption="CESTDTO"
+                    @ref="CESTList"
+                    MaxAutoHeight="800px"
+                    Label="CESTs"
+                    Placeholder="CESTs"
+                    ShowProgressIndicator="IsSearching"
+                    OptionComparer="MyComparer.Instance"
+                    OnOptionsSearch="@OnSearchCESTAsync"
+                    OptionText="@(item => $"{item.CestId} - {item.Description}")"
+                    OptionStyle="min-height: 40px;"
+                    @bind-SelectedOptions="@SelectedCESTs"
+                    />
             </div>
         </div>
 
@@ -161,4 +178,54 @@
     [Parameter] public RenderFragment? ExtraValidation { get; set; }
 
     [Parameter] public RenderFragment? Top { get; set; }
+    private bool IsSearching;
+    private IEnumerable<CESTDTO> SelectedCESTs
+    {
+        get => Model.Cests;
+        set => Model.Cests = value.ToList();
+    }
+
+    private FluentAutocomplete<CESTDTO> CESTList = default!;
+
+    private async Task OnSearchCESTAsync(OptionsSearchEventArgs<CESTDTO> element)
+    {
+        IsSearching = true;
+
+        Either<IEnumerable<CESTDTO>, Services.Error>? res = await ViewModel.SearchAsync(new() { Search = element.Text });
+
+        res.Match (
+            ncms => element.Items = ncms,
+            error => ToastService.ShowToast(
+                ToastIntent.Error,
+                error.Description,
+                5000
+            )
+        );
+
+        IsSearching = false;
+    }
+
+    public class MyComparer : IEqualityComparer<CESTDTO>
+    {
+        public static readonly MyComparer Instance = new();
+
+        public bool Equals(CESTDTO? x, CESTDTO? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+
+            if (x is null || y is null)
+            {
+                return false;
+            }
+
+            return x.Id == y.Id &&
+                   x.CestId == y.CestId;
+        }
+
+        public int GetHashCode(CESTDTO obj) => HashCode.Combine(obj.Id, obj.CestId);
+    }
+
 }
