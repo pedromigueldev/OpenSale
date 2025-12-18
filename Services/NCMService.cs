@@ -26,7 +26,20 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
             if (await _context.NCM.AnyAsync(e => e.NCMId == dto.NCMId))
                 return NCMError.NCMExists;
             
-            await _context.NCM.AddAsync(NCM.DTOToModel(dto));
+            var entity = NCM.DTOToModel(dto);
+
+            foreach (var ncmDto in dto.Cests)
+            {
+                var existingCEST = await _context.CEST
+                    .FirstOrDefaultAsync(n => n.Id == ncmDto.Id);
+                
+                if (existingCEST != null)
+                {
+                    entity.Cests.Add(existingCEST);
+                }
+            }
+
+            await _context.NCM.AddAsync(entity);
             await _context.SaveChangesAsync();
 
             return dto;
@@ -122,7 +135,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.NCM.Where(e => e.ShortId == id).FirstOrDefaultAsync();
+            var entity = await _context.NCM.Include(e => e.Cests).Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (entity is null)
                 return NCMError.NotFound;
@@ -190,13 +203,32 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.NCM.FindAsync(dto.Id);
+            var entity = await _context.NCM.Include(e => e.Cests).Where( e => e.Id == dto.Id).FirstAsync();
             if (entity == null)
                 return NCMError.NotFound;
             if (entity.NCMId != dto.NCMId && await _context.NCM.AnyAsync(e => e.NCMId == dto.NCMId))
                 return NCMError.NCMExists;
 
             entity.SetFromDTO(dto);
+
+            var toRemove = entity.Cests
+                .Where(e => !dto.Cests.Any(d => d.Id == e.Id))
+                .ToList();
+
+            foreach (var cest in toRemove)
+                entity.Cests.Remove(cest);
+
+            foreach (var child in dto.Cests)
+            {
+                if (!entity.Cests.Any(e => e.Id == child.Id))
+                {
+                    var ncm = await _context.CEST.FindAsync(child.Id)
+                            ?? CEST.DTOToModel(child);
+
+                    entity.Cests.Add(ncm);
+                }
+            }
+
             await _context.SaveChangesAsync();
 
             return NCM.ModelToDTO(entity);

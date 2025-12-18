@@ -41,6 +41,20 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
             NCMs = [.. model.NCMs.Select(NCM.ModelToDTO)]
         };
     }
+    public static CESTDTO ShallowModelToDTO(CEST model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        return new CESTDTO
+        {
+            Id = model.Id,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            ShortId = model.ShortId,
+            CestId = model.CestId,
+            Description = model.Description,
+        };
+    }
 
     public void SetFromDTO(CESTDTO dto)
     {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
+using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
@@ -50,5 +51,10 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
                 GridItemsProviderResult.From<CESTDTO>([], 0)
             )
         );
+    }
+
+    public async Task<Either<IEnumerable<CESTDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
     }
 }
