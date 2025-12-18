@@ -11,12 +11,12 @@
             @bind-Value="ViewModel.SearchString"
             @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
             AutoComplete="off" 
-            Placeholder="Pesquisar marcas..."
+            Placeholder="Pesquisar NCMs..."
         />
         <NavLink Href="NCM/create">
             <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
         </NavLink> 
-        <FluentButton Appearance="Appearance.Accent">Importar NCMs</FluentButton>
+        <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent">Importar NCMs</FluentButton>
     </Actions>
     <BottomContent>
         <p>Listando NCMs cadastrados.</p>
@@ -50,8 +50,8 @@
 @code {
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
     private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
-
-    private async void ActionDelete(NcmDTO dto) 
+    
+    private async void ActionDelete(NcmDTO dto)
     {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",
@@ -62,8 +62,7 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir NCM {dto.NCMId}?",
-        parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir NCM {dto.NCMId}?", parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled)
@@ -88,5 +87,21 @@
 
             await DataGrid.RefreshDataAsync();
         }
-    }       
+    }
+
+    private async Task ActionUploadFile() {
+        DialogParameters parameters = new() {
+            Title = $"Subir NCMs",
+            TitleTypo = Typography.H2,
+            PrimaryAction = "Processar",
+            PrimaryActionEnabled = true,
+            SecondaryAction = "Cancelar",
+            Width = "800px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<NCMUploadFile>(parameters);
+    }
 }
