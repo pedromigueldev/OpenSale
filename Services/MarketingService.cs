@@ -131,7 +131,7 @@ public class MarketingService(
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<MarketingDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<MarketingDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

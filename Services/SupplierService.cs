@@ -86,7 +86,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
     }
 
-    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

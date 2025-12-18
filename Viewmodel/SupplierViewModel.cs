@@ -22,7 +22,7 @@ public class SupplierViewModel(IService<SupplierDTO> supplierService) : ISupplie
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
     public async ValueTask<GridItemsProviderResult<SupplierDTO>> GetDataAsync(GridItemsProviderRequest<SupplierDTO> request)
     {
-        var baseQuery = await supplierService.GetFilteredQuerableAsync(
+        var baseQuery = await supplierService.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
         );
 

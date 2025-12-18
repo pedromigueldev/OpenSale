@@ -24,7 +24,7 @@ namespace OpenSale.Migrations
 
             modelBuilder.HasSequence("BaseModelSequence");
 
-            modelBuilder.Entity("CestNCM", b =>
+            modelBuilder.Entity("CESTNCM", b =>
                 {
                     b.Property<Guid>("CestsId")
                         .HasColumnType("uuid");
@@ -36,7 +36,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMsId");
 
-                    b.ToTable("CestNCM");
+                    b.ToTable("CESTNCM");
                 });
 
             modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
@@ -81,6 +81,20 @@ namespace OpenSale.Migrations
                     b.ToTable("Brand");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.CEST", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("CestId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("CEST");
+                });
+
             modelBuilder.Entity("OpenSale.Model.CST", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -94,20 +108,6 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("CST");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Cest", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<int>("CestId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.ToTable("Cest");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -295,19 +295,6 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("NCM");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.NCMCest", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<int>("CestId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
-
-                    b.ToTable("NCMCest");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
@@ -704,9 +691,9 @@ namespace OpenSale.Migrations
                     b.ToTable("TaxClassification");
                 });
 
-            modelBuilder.Entity("CestNCM", b =>
+            modelBuilder.Entity("CESTNCM", b =>
                 {
-                    b.HasOne("OpenSale.Model.Cest", null)
+                    b.HasOne("OpenSale.Model.CEST", null)
                         .WithMany()
                         .HasForeignKey("CestsId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -766,7 +753,7 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("OpenSale.Model.Cest", "Cest")
+                    b.HasOne("OpenSale.Model.CEST", "Cest")
                         .WithMany()
                         .HasForeignKey("CestId")
                         .OnDelete(DeleteBehavior.Cascade)

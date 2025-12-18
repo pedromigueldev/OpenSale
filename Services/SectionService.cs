@@ -136,7 +136,7 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
     }
 
-    public async Task<Either<IQueryable<SectionDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SectionDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

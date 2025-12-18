@@ -117,7 +117,7 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<GroupDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<GroupDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

@@ -80,7 +80,7 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<SubgroupDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<SubgroupDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

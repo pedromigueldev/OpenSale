@@ -28,7 +28,7 @@ public class BrandViewModel(IService<BrandDTO> service) : IBrandViewModel
 
     public async ValueTask<GridItemsProviderResult<BrandDTO>> GetDataAsync(GridItemsProviderRequest<BrandDTO> request)
     {
-        var baseQuery = await service.GetFilteredQuerableAsync(
+        var baseQuery = await service.GetFilteredQueryableAsync(
             new Model.QueryFilter() { Search = SearchString }
         );
 

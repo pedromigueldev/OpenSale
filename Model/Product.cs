@@ -53,5 +53,5 @@ public class Product : BaseModel
     public virtual CST CST { get; set; } = null!;
     public virtual TaxClassification TaxClassification { get; set; } = null!;
     public virtual NCM NCM { get; set; } = null!;
-    public virtual Cest Cest { get; set; } = null!;
+    public virtual CEST Cest { get; set; } = null!;
 }
