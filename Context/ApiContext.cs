@@ -100,13 +100,12 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     }
 
     public DbSet<Brand> Brand { get; set; } = null!;
-    public DbSet<CEST> Cest { get; set; } = null!;
+    public DbSet<CEST> CEST { get; set; } = null!;
     public DbSet<Client> Client { get; set; } = null!;
     public DbSet<CST> CST { get; set; } = null!;
     public DbSet<EAN> EAN { get; set; } = null!;
     public DbSet<Group> Group { get; set; } = null!;
     public DbSet<NCM> NCM { get; set; } = null!;
-    public DbSet<NCMCest> NCMCest { get; set; } = null!;
     public DbSet<Product> Product { get; set; } = null!;
     public DbSet<ProductPrice> ProductPrice { get; set; } = null!;
     public DbSet<ProductSupplier> ProductSupplier { get; set; } = null!;

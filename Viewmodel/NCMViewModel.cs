@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
+using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
@@ -48,5 +49,10 @@ public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
                 GridItemsProviderResult.From<NcmDTO>([], 0)
             )
         );
+    }
+
+    public async Task<Either<IEnumerable<NcmDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
     }
 }

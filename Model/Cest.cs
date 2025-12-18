@@ -22,7 +22,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
             ShortId = dto.ShortId,
             CestId = dto.CestId,
             Description = dto.Description,
-            NCMs = dto.NCMs ?? new List<NCM>()
+            NCMs = [.. dto.NCMs.Select(NCM.DTOToModel)]
         };
     }
 
@@ -38,7 +38,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
             ShortId = model.ShortId,
             CestId = model.CestId,
             Description = model.Description,
-            NCMs = model.NCMs ?? []
+            NCMs = [.. model.NCMs.Select(NCM.ModelToDTO)]
         };
     }
 
@@ -48,6 +48,5 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
 
         CestId = dto.CestId;
         Description = dto.Description;
-        NCMs = dto.NCMs ?? [];
     }
 }

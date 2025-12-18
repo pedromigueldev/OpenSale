@@ -12,5 +12,5 @@ public class CESTDTO : BaseDTO
     [StringLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
-    public List<NCM> NCMs { get; set; } = [];
+    public List<NcmDTO> NCMs { get; set; } = [];
 }

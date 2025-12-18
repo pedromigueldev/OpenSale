@@ -23,12 +23,12 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
-            if (await _context.Cest.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
+            if (await _context.CEST.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
                 return CESTError.CESTExists;
 
             var entity = CEST.DTOToModel(dto);
 
-            _context.Cest.Add(entity);
+            _context.CEST.Add(entity);
             await _context.SaveChangesAsync();
 
             return dto;
@@ -65,7 +65,7 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Cest.AsNoTracking().AsQueryable();
+            var query = _context.CEST.AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -74,7 +74,7 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
                     (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
                 );
             }
-            return Left(query.Select(c => CEST.ModelToDTO(c)));
+            return Left(query.Include(e => e.NCMs).Select(c => CEST.ModelToDTO(c)));
         }
         catch (DbUpdateException ex)
         {
@@ -98,15 +98,33 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Cest.FindAsync(dto.Id);
+            var entity = await _context.CEST.Include(e => e.NCMs).Where( e => e.Id == dto.Id).FirstAsync();
             if (entity == null)
                 return CESTError.NotFound;
-            if (entity.CestId != dto.CestId && await _context.Cest.AnyAsync(e => e.CestId == dto.CestId))
+            if (entity.CestId != dto.CestId && await _context.CEST.AnyAsync(e => e.CestId == dto.CestId))
                 return CESTError.CESTExists;
 
-            entity.SetFromDTO(dto);
-            await _context.SaveChangesAsync();
+            entity.SetFromDTO(dto); 
 
+            var toRemove = entity.NCMs
+                .Where(e => !dto.NCMs.Any(d => d.Id == e.Id))
+                .ToList();
+
+            foreach (var ncm in toRemove)
+                entity.NCMs.Remove(ncm);
+
+            foreach (var child in dto.NCMs)
+            {
+                if (!entity.NCMs.Any(e => e.Id == child.Id))
+                {
+                    var ncm = await _context.NCM.FindAsync(child.Id)
+                            ?? NCM.DTOToModel(child);
+
+                    entity.NCMs.Add(ncm);
+                }
+            }
+
+            await _context.SaveChangesAsync();
             return CEST.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)

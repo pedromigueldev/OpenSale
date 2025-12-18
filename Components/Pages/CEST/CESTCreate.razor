@@ -1,5 +1,7 @@
 @implements IDialogContentComponent<CESTDTO>
-
+@inject INCMViewModel ViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
@@ -19,11 +21,33 @@
 @* Body *@
 <FluentDialogBody>
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-        <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
+          <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
+          <FluentAutocomplete 
+                    TOption="NcmDTO"
+                    @ref="NCMList"
+                    Style="max-width: 750px"
+                    MaxAutoHeight="800px"
+                    Placeholder="search"
+                    OptionComparer="MyComparer.Instance"
+                    ShowProgressIndicator="IsSearching"
+                    OnOptionsSearch="@OnSearchNcmAsync"
+                    OptionText="@(item => $"{item.NCMId} - {item.Description}")"
+                    OptionStyle="min-height: 40px;"
+                    @bind-SelectedOptions="@SelectedNcms" 
+                    />
+
     </FluentStack>
 </FluentDialogBody>
 
 @code {
+    private bool IsSearching;
+    private IEnumerable<NcmDTO> SelectedNcms
+    {
+        get => Content.NCMs;
+        set => Content.NCMs = value.ToList();
+    }
+    private FluentAutocomplete<NcmDTO> NCMList = default!;
+
     [Parameter]
     public CESTDTO Content { get; set; } = default!;
 
@@ -38,5 +62,46 @@
     private async Task CancelAsync()
     {
         await Dialog.CancelAsync();
+    }
+
+    private async Task OnSearchNcmAsync(OptionsSearchEventArgs<NcmDTO> element)
+    {
+        IsSearching = true;
+
+        Either<IEnumerable<NcmDTO>, Services.Error>? res = await ViewModel.SearchAsync(new() {Search = element.Text});
+
+        res.Match (
+            ncms => element.Items = ncms,
+            error => ToastService.ShowToast(
+                ToastIntent.Error,
+                error.Description,
+                5000
+            )
+        );
+
+        IsSearching = false;
+    }
+
+    public class MyComparer : IEqualityComparer<NcmDTO>
+    {
+        public static readonly MyComparer Instance = new();
+
+        public bool Equals(NcmDTO? x, NcmDTO? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return true;
+            }
+
+            if (x is null || y is null)
+            {
+                return false;
+            }
+
+            return x.Id == y.Id &&
+                   x.NCMId == y.NCMId;
+        }
+
+        public int GetHashCode(NcmDTO obj) => HashCode.Combine(obj.Id, obj.NCMId);
     }
 }

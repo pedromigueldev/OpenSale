@@ -57,10 +57,10 @@
         DialogParameters parameters = new() {
             Title = $"Edição de CEST",
             TitleTypo = Typography.H2,
-            Width = "500px",
+            Width = "800px",
             TrapFocus = true,
             Modal = true,
-            PreventScroll = true
+            PreventScroll = false
         };
 
         IDialogReference dialog = await DialogService.ShowDialogAsync<CESTCreate>(dto, parameters);
@@ -92,7 +92,7 @@
         DialogParameters parameters = new() {
             Title = $"Criação de CEST",
             TitleTypo = Typography.H2,
-            Width = "500px",
+            Width = "800px",
             TrapFocus = true,
             Modal = true,
             PreventScroll = true
@@ -125,7 +125,6 @@
             await DataGrid.RefreshDataAsync();
         }
     }
-
     private async Task ActionDelete(CESTDTO dto)
     {
         DialogParameters parameters = new() {
