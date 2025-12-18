@@ -20,7 +20,7 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
 
     public Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
     {
-        throw new NotImplementedException();
+        return service.DeleteAsync(dto);
     }
 
     public Task<Either<CESTDTO, Error>> EditAsync(CESTDTO dto)

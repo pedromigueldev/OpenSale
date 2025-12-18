@@ -55,9 +55,29 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.CEST.FindAsync(dto.Id);
+            if (entity == null)
+                return false;
+
+            _context.CEST.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting CEST {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting CEST {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IEnumerable<CESTDTO>, Error>> GetAllAsync(QueryFilter filter)
