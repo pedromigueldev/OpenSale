@@ -40,7 +40,7 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
 
     public async ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request)
     {
-        var baseQuery = await _clientService.GetFilteredQuerableAsync(
+        var baseQuery = await _clientService.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
         );
 

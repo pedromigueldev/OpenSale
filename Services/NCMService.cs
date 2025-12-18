@@ -120,12 +120,12 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error listing suppliers.");
+            Logger.LogError(ex, "Database error listing NCM.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all suppliers");
+            Logger.LogError(ex, "Error retrieving all NCM");
             return Error.UnknownError;
         }
     }
@@ -154,7 +154,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
     }
 
-    public async Task<Either<IQueryable<NcmDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<NcmDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

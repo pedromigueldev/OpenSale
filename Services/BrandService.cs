@@ -79,7 +79,7 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<BrandDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<BrandDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

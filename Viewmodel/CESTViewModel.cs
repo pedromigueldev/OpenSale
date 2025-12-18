@@ -31,7 +31,7 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
 
     public async ValueTask<GridItemsProviderResult<CESTDTO>> GetDataAsync(GridItemsProviderRequest<CESTDTO> request)
     {
-         var baseQuery = await service.GetFilteredQuerableAsync(
+         var baseQuery = await service.GetFilteredQueryableAsync(
             new Model.QueryFilter() { Search = SearchString }
         );
 
