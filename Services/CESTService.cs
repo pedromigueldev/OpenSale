@@ -120,12 +120,12 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error listing suppliers.");
+            Logger.LogError(ex, "Database error listing CEST.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all suppliers");
+            Logger.LogError(ex, "Error retrieving all CEST");
             return Error.UnknownError;
         }
     }
