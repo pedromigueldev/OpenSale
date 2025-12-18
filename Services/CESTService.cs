@@ -9,7 +9,7 @@ namespace OpenSale.Services;
 public static class CESTError
 {
     public static readonly Error CESTExists = new Error(
-        "CESTError.SameEntity", "Marca já cadastrada.");
+        "CESTError.SameEntity", "CEST já cadastrada.");
 
     public static readonly Error NotFound = new Error(
         "CESTError.NotFound", "Entidade inexistente");
@@ -90,7 +90,7 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<CESTDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<CESTDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

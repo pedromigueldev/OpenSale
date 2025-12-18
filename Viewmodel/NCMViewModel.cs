@@ -29,7 +29,7 @@ public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
     public async Task<Either<NcmDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
     public async ValueTask<GridItemsProviderResult<NcmDTO>> GetDataAsync(GridItemsProviderRequest<NcmDTO> request)
     {
-        var baseQuery = await service.GetFilteredQuerableAsync(
+        var baseQuery = await service.GetFilteredQueryableAsync(
             new Model.QueryFilter() { Search = SearchString }
         );
 

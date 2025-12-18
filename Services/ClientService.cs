@@ -86,7 +86,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         }
     }
 
-    public async Task<Either<IQueryable<ClientDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<ClientDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {

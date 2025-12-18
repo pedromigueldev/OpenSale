@@ -22,7 +22,7 @@ public class StoreViewModel(IService<StoreDTO> storeService) : IStoreViewModel
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
     public async ValueTask<GridItemsProviderResult<StoreDTO>> GetDataAsync(GridItemsProviderRequest<StoreDTO> request)
     {
-        var baseQuery = await storeService.GetFilteredQuerableAsync(
+        var baseQuery = await storeService.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
         );
 

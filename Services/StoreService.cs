@@ -86,7 +86,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<IQueryable<StoreDTO>, Error>> GetFilteredQuerableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StoreDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
