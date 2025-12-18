@@ -28,9 +28,19 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
 
             var entity = CEST.DTOToModel(dto);
 
+            foreach (var ncmDto in dto.NCMs)
+            {
+                var existingNcm = await _context.NCM
+                    .FirstOrDefaultAsync(n => n.NCMId == ncmDto.NCMId);
+                
+                if (existingNcm != null)
+                {
+                    entity.NCMs.Add(existingNcm);
+                }
+            }
+
             _context.CEST.Add(entity);
             await _context.SaveChangesAsync();
-
             return dto;
         }
         catch (DbUpdateException ex)

@@ -22,7 +22,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
             ShortId = dto.ShortId,
             CestId = dto.CestId,
             Description = dto.Description,
-            NCMs = [.. dto.NCMs.Select(NCM.DTOToModel)]
+            // NCMs = [.. dto.NCMs.Select(NCM.DTOToModel)]
         };
     }
 
