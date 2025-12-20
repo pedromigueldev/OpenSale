@@ -1,8 +1,11 @@
 @page "/NCM"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Services
 @inject INCMViewModel ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
+@inject FileProcessingQueue ProcessingQueue
+
 @rendermode InteractiveServer
 
 <HeaderBar Title="NCM" TActionContext="object">
@@ -16,7 +19,10 @@
         <NavLink Href="NCM/create">
             <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
         </NavLink> 
-        <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent">Importar NCMs</FluentButton>
+        <div style="position: relative;">
+            <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent">Importar NCMs</FluentButton>
+            <FluentProgress Min="0" Max="100" Value="75" style="position: absolute; bottom: -10px; left: 0; right: 0;" ></FluentProgress>
+        </div>
     </Actions>
     <BottomContent>
         <p>Listando NCMs cadastrados.</p>
@@ -102,6 +108,15 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<NCMUploadFile>(parameters);
+        var file = new FileProcessingRequest();
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<NCMUploadFile>(file, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            ProcessingQueue.Enqueue(file);
+        }
+
     }
 }

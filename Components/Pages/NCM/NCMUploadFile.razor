@@ -1,4 +1,5 @@
-@implements IDialogContentComponent<string>
+@using OpenSale.Services
+@implements IDialogContentComponent<FileProcessingRequest>
 
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
@@ -48,7 +49,7 @@
 
 @code {
     [Parameter]
-    public string Content { get; set; } = string.Empty;
+    public FileProcessingRequest Content { get; set; } = default!;
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
     int ProgressPercent = 0;
@@ -56,16 +57,20 @@
 
     private async Task OnCompletedAsync(IEnumerable<FluentInputFileEventArgs> files)
     {
-        Files = files.ToArray();
+        Files = files.ToArray(); // only one file allowed
 
-        // For the demo, delete these files.
-        foreach (var file in Files)
+        var file = Files.FirstOrDefault();
+        if (file?.LocalFile is null)
+            return;
+
+        Content.FileName = file.Name;
+
+        using (var stream = file.LocalFile.OpenRead())
+        using (var reader = new StreamReader(stream))
         {
-            file.LocalFile?.Delete();
+            Content.FileContent = await reader.ReadToEndAsync();
         }
 
-        // Wait 3 seconds before to reset the progress bar.
-        await Task.Delay(3000);
-        ProgressPercent = 0;
+        file.LocalFile.Delete();
     }
 }

@@ -10,7 +10,7 @@ namespace OpenSale.ViewModel;
 public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
 {
     public string SearchString { get; set; } = string.Empty;
-    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
     public Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
