@@ -41,7 +41,51 @@ public class FileProcessingRequest : INotifyPropertyChanged
             OnPropertyChanged(nameof(ProcessFinished));
         }
     }
+
+    public bool ProcessedFailed
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(ProcessedFailed));
+        }
+    }
+
+    public int AddedField
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(AddedField));
+        }
+    }
+    public int RemovedFields
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(RemovedFields));
+        }
+    }
     
+    public int UpdatedFields
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(UpdatedFields));
+        }
+    }
+
+    public string ErrorMessage
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(ErrorMessage));
+        }
+    } = string.Empty;
+
     public event PropertyChangedEventHandler? PropertyChanged;
     
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)

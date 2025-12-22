@@ -69,19 +69,35 @@
     {
         if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
         {
-
-            await InvokeAsync(StateHasChanged);
-
             if (file.RecordsProcessed % 10 == 0) {
                 _ = DataGrid.RefreshDataAsync();
             }
+        }
 
+        if (e.PropertyName == nameof(FileProcessingRequest.ProcessFinished)) {
             if (file.ProcessFinished) {
                 file.ProcessFinished = false;
-                ToastService.ShowToast(ToastIntent.Success, "Base de NCMS atualizada com sucesso.", 5000);
+                ToastService.ShowToast(ToastIntent.Success, $"Adicionados {file.AddedField}.", 5000);
+
+                if (file.RemovedFields > 0)
+                    ToastService.ShowToast(ToastIntent.Warning, $"Inativados {file.RemovedFields}.", 5000);
+
+                if (file.UpdatedFields > 0)
+                    ToastService.ShowToast(ToastIntent.Upload, $"Atualizados {file.UpdatedFields}.", 5000);
+                    
                 _ = DataGrid.RefreshDataAsync();
             }
         }
+
+        if (e.PropertyName == nameof(FileProcessingRequest.ProcessedFailed)) {
+            if (!string.IsNullOrWhiteSpace(file.ErrorMessage)) {
+                ToastService.ShowToast(ToastIntent.Error, $"{file.ErrorMessage}.", 5000);
+                _ = DataGrid.RefreshDataAsync();
+                return;
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
     }
     
     public void Dispose()

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using CsvHelper;
 using CsvHelper.Configuration;
+using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.Model.CSV;
 
@@ -46,6 +47,37 @@ public class ProcessNCMsFileService(
     ILogger<ProcessNCMsFileService> Logger,
     IServiceScopeFactory ScopeFactory) : BackgroundService
 {
+    public static bool IsVersionLower(string v1, string v2)
+    {
+        var p1 = v1.Split('.');
+        var p2 = v2.Split('.');
+
+        int length = Math.Max(p1.Length, p2.Length);
+
+        for (int i = 0; i < length; i++)
+        {
+            var s1 = i < p1.Length ? p1[i] : "0";
+            var s2 = i < p2.Length ? p2[i] : "0";
+
+            bool n1 = int.TryParse(s1, out int i1);
+            bool n2 = int.TryParse(s2, out int i2);
+
+            if (n1 && n2)
+            {
+                if (i1 != i2)
+                    return i1 < i2;
+            }
+            else
+            {
+                int cmp = string.Compare(s1, s2, StringComparison.OrdinalIgnoreCase);
+                if (cmp != 0)
+                    return cmp < 0;
+            }
+        }
+
+        return false;
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         Logger.LogInformation("File Processing Service started");
@@ -86,17 +118,49 @@ public class ProcessNCMsFileService(
 
             };
 
+
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(request.FileContent));
             using var reader = new StreamReader(stream);
             using var csv = new CsvReader(reader, config);
+            csv.Context.RegisterClassMap<NcmTaxMap>();
+
             var allRecords = csv.GetRecords<NcmTax>().ToList();
-            var totalRecords = allRecords.Count;
+            var allNCMS = dbContext.NCM.ToList();
+            var ncmDict = allNCMS
+                                .GroupBy(x => x.NCMId)
+                                .ToDictionary(g => g.Key, g => g.First());
+            var recordsWithLowerVersion = allRecords.Any(r => ncmDict.TryGetValue(r.Codigo, out var db) && (IsVersionLower(r.Versao, db.Version) || r.Versao == db.Version));
+
+            if (recordsWithLowerVersion)
+            {
+                request.ErrorMessage = "A versão enviada é menor ou igual à registrada no banco de dados";
+                request.ProcessedFailed = true;
+                await dbContext.SaveChangesAsync();
+                Logger.LogInformation("Failed processing records due to version downgrade attempt.");
+                return;
+            }
+                    
+            var toUpdate = allRecords.Where(r => ncmDict.TryGetValue(r.Codigo, out var db) && IsVersionLower(db.Version, r.Versao));
+            var toAdd = allRecords.Where(r => !ncmDict.ContainsKey(r.Codigo));
+            var toRemove = dbContext.NCM
+                .AsEnumerable()
+                .GroupBy(x => x.NCMId)
+                .Where(g => g.Count() > 1)
+                .SelectMany(g =>
+                {
+                    var keep = g.Aggregate((max, current) =>
+                        IsVersionLower(max.Version, current.Version) ? current : max
+                    );
+
+                    return g.Where(x => x != keep);
+                })
+                .ToList();
+
+            var totalRecords = toAdd.Count() + toUpdate.Count();
             var recordsProcessed = 0;
             request.RecordsProcessed = 0;
-
-            csv.Context.RegisterClassMap<NcmTaxMap>();
             
-            foreach (var row in allRecords)
+            foreach (var row in toAdd)
             {
                 var ncm = new Model.NCM
                 {
@@ -126,8 +190,41 @@ public class ProcessNCMsFileService(
                     Logger.LogInformation("Processed {Count} records so far...", recordsProcessed);
                 }
             }
-            
+
+            foreach (var row in toUpdate)
+            {
+                var ncm = ncmDict[row.Codigo];
+
+                ncm.Exeption = int.TryParse(row.Ex, out var ex) ? ex : ncm.Exeption;
+                ncm.Type = int.TryParse(row.Tipo, out var type) ? type : ncm.Type;
+                ncm.Description = row.Descricao;
+                ncm.FederalTaxRate = row.NacionalFederal;
+                ncm.StateTaxRate = row.Estadual;
+                ncm.CityTaxRate = row.Municipal;
+                ncm.InitialTerm = row.VigenciaInicio;
+                ncm.EndTerm = row.VigenciaFim;
+                ncm.Serial = row.Chave;
+                ncm.Version = row.Versao;
+                ncm.Origin = row.Fonte;
+
+                recordsProcessed++;
+
+                if (recordsProcessed % 10 == 0)
+                    request.RecordsProcessed =
+                        Convert.ToInt32((double)recordsProcessed / totalRecords * 100);
+
+                if (recordsProcessed % 100 == 0)
+                {
+                    await dbContext.SaveChangesAsync();
+                    Logger.LogInformation("Processed {Count} records so far...", recordsProcessed);
+                }
+            }
+
             request.RecordsProcessed = 100;
+            request.AddedField = toAdd.Count();
+            request.UpdatedFields = totalRecords - request.AddedField;
+            request.RemovedFields = toRemove.Count;
+            
             request.ProcessFinished = true;
             await dbContext.SaveChangesAsync();
             Logger.LogInformation("Completed processing {FileName}: {Count} records", request.FileName, recordsProcessed);
