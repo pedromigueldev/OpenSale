@@ -1,11 +1,53 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace OpenSale.Services;
 
-public class FileProcessingRequest
-{
-    public string FileName { get; set; } = string.Empty;
-    public string FileContent { get; set; } = string.Empty;
+public class FileProcessingRequest : INotifyPropertyChanged
+{   
+    public string FileName
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(FileName));
+        }
+    } = string.Empty;
+    
+    public string FileContent
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(FileContent));
+        }
+    } = string.Empty;
+    
+    public int RecordsProcessed
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(RecordsProcessed));
+        }
+    }
+
+    public bool ProcessFinished
+    {
+        get => field;
+        set {
+            field = value;
+            OnPropertyChanged(nameof(ProcessFinished));
+        }
+    }
+    
+    public event PropertyChangedEventHandler? PropertyChanged;
+    
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
 }
 
 public class FileProcessingQueue

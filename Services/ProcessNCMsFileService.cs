@@ -89,11 +89,14 @@ public class ProcessNCMsFileService(
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(request.FileContent));
             using var reader = new StreamReader(stream);
             using var csv = new CsvReader(reader, config);
+            var allRecords = csv.GetRecords<NcmTax>().ToList();
+            var totalRecords = allRecords.Count;
             var recordsProcessed = 0;
+            request.RecordsProcessed = 0;
 
             csv.Context.RegisterClassMap<NcmTaxMap>();
-
-            foreach (var row in csv.GetRecords<NcmTax>())
+            
+            foreach (var row in allRecords)
             {
                 var ncm = new Model.NCM
                 {
@@ -114,13 +117,18 @@ public class ProcessNCMsFileService(
                 await dbContext.NCM.AddAsync(ncm);
                 recordsProcessed++;
 
+                if (recordsProcessed % 10 == 0)
+                    request.RecordsProcessed = Convert.ToInt32((double)recordsProcessed / totalRecords * 100);
+
                 if (recordsProcessed % 100 == 0)
                 {
                     await dbContext.SaveChangesAsync();
                     Logger.LogInformation("Processed {Count} records so far...", recordsProcessed);
                 }
             }
-
+            
+            request.RecordsProcessed = 100;
+            request.ProcessFinished = true;
             await dbContext.SaveChangesAsync();
             Logger.LogInformation("Completed processing {FileName}: {Count} records", request.FileName, recordsProcessed);
         } 

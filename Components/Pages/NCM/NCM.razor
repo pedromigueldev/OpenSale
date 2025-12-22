@@ -1,11 +1,12 @@
 @page "/NCM"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Services
+@using System.ComponentModel
 @inject INCMViewModel ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject FileProcessingQueue ProcessingQueue
-
+@implements IDisposable
 @rendermode InteractiveServer
 
 <HeaderBar Title="NCM" TActionContext="object">
@@ -20,9 +21,11 @@
             <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
         </NavLink> 
         <div style="position: relative;">
-            <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent">Importar NCMs</FluentButton>
-            <FluentProgress Min="0" Max="100" Value="75" style="position: absolute; bottom: -10px; left: 0; right: 0;" ></FluentProgress>
-        </div>
+            <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent" Disabled="!(file.RecordsProcessed <= 0 || file.RecordsProcessed >= 100)">Importar NCMs</FluentButton>
+            @if (file.RecordsProcessed > 0 && file.RecordsProcessed < 100) {
+                <FluentProgress Min="0" Max="100" @bind-Value="file.RecordsProcessed" style="position: absolute; bottom: -10px; left: 0; right: 0;" />
+            }
+        </div>    
     </Actions>
     <BottomContent>
         <p>Listando NCMs cadastrados.</p>
@@ -56,7 +59,36 @@
 @code {
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
     private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+    private FileProcessingRequest file = new ();
+    protected override void OnInitialized()
+    {
+        file.PropertyChanged += OnFilePropertyChanged;
+    }
     
+    private async void OnFilePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
+        {
+
+            await InvokeAsync(StateHasChanged);
+
+            if (file.RecordsProcessed % 10 == 0) {
+                _ = DataGrid.RefreshDataAsync();
+            }
+
+            if (file.ProcessFinished) {
+                file.ProcessFinished = false;
+                ToastService.ShowToast(ToastIntent.Success, "Base de NCMS atualizada com sucesso.", 5000);
+                _ = DataGrid.RefreshDataAsync();
+            }
+        }
+    }
+    
+    public void Dispose()
+    {
+        file.PropertyChanged -= OnFilePropertyChanged;
+    }
+
     private async void ActionDelete(NcmDTO dto)
     {
         DialogParameters parameters = new() {
@@ -97,7 +129,7 @@
 
     private async Task ActionUploadFile() {
         DialogParameters parameters = new() {
-            Title = $"Subir NCMs",
+            Title = $"Importar NCMs",
             TitleTypo = Typography.H2,
             PrimaryAction = "Processar",
             PrimaryActionEnabled = true,
@@ -107,8 +139,6 @@
             Modal = true,
             PreventScroll = true
         };
-
-        var file = new FileProcessingRequest();
 
         IDialogReference dialog = await DialogService.ShowDialogAsync<NCMUploadFile>(file, parameters);
 
