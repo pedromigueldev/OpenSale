@@ -90,10 +90,12 @@
         }
 
         if (e.PropertyName == nameof(FileProcessingRequest.ProcessedFailed)) {
-            if (!string.IsNullOrWhiteSpace(file.ErrorMessage)) {
-                ToastService.ShowToast(ToastIntent.Error, $"{file.ErrorMessage}.", 5000);
-                _ = DataGrid.RefreshDataAsync();
-                return;
+            if (file.ProcessedFailed) {
+                if (!string.IsNullOrWhiteSpace(file.ErrorMessage)) {
+                    ToastService.ShowToast(ToastIntent.Error, $"{file.ErrorMessage}.", 5000);
+                    _ = DataGrid.RefreshDataAsync();
+                    return;
+                }
             }
         }
 
