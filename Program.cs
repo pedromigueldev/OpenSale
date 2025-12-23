@@ -30,6 +30,8 @@ builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
+builder.Services.AddSingleton<FileProcessingQueue>();
+builder.Services.AddHostedService<ProcessNCMsFileService>();
 // services
 builder.Services.AddScoped<IService<ClientDTO>, ClientService>();
 builder.Services.AddScoped<IService<SupplierDTO>, SupplierService>();
