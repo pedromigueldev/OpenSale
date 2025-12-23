@@ -1,11 +1,10 @@
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class Product : BaseModel
+public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 {
     public string Description { get; set; } = String.Empty;
     public string DescriptionReduced { get; set; } = String.Empty;
@@ -43,7 +42,7 @@ public class Product : BaseModel
     public decimal MaxStock { get; set; }
     public decimal NetWeight { get; set; }
     public decimal GrossWeight { get; set; }
-    public byte[] Image { get; set; } = []; // deixar fora do DTO para melhor performance ao selecionar tabela
+    public byte[] Image { get; set; } = [];
 
     //Lazy load ---------------------------------
     public virtual Brand Brand { get; set; } = null!;
@@ -54,4 +53,118 @@ public class Product : BaseModel
     public virtual TaxClassification TaxClassification { get; set; } = null!;
     public virtual NCM NCM { get; set; } = null!;
     public virtual CEST Cest { get; set; } = null!;
+    public static Product DTOToModel(ProductDTO dto)
+    {
+        return new Product
+        {
+            Id = dto.Id,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt,
+            Description = dto.Description,
+            DescriptionReduced = dto.DescriptionReduced,
+            BrandId = dto.BrandId,
+            SectionId = dto.SectionId,
+            GroupId = dto.GroupId,
+            SubgroupId = dto.SubgroupId,
+            SaleUnit = dto.SaleUnit,
+            PurchaseUnit = dto.PurchaseUnit,
+            SaleQuantity = dto.SaleQuantity,
+            PurchaseQuantity = dto.PurchaseQuantity,
+            HasStock = dto.HasStock,
+            IsFractioned = dto.IsFractioned,
+            HasScaleIntegration = dto.HasScaleIntegration,
+            HasPDVIntegration = dto.HasPDVIntegration,
+            MaxDiscount = dto.MaxDiscount,
+            CSTId = dto.CSTId,
+            TaxClassificationId = dto.TaxClassificationId,
+            NCMId = dto.NCMId,
+            CestId = dto.CestId,
+            InactivationDate = dto.InactivationDate,
+            MinStock = dto.MinStock,
+            MaxStock = dto.MaxStock,
+            NetWeight = dto.NetWeight,
+            GrossWeight = dto.GrossWeight,
+            // Image is intentionally excluded from DTO for performance
+        };
+    }
+
+    public static ProductDTO ModelToDTO(Product model)
+    {
+        var dto = new ProductDTO
+        {
+            Id = model.Id,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            ShortId = model.ShortId,
+            Description = model.Description,
+            DescriptionReduced = model.DescriptionReduced,
+            BrandId = model.BrandId,
+            SectionId = model.SectionId,
+            GroupId = model.GroupId,
+            SubgroupId = model.SubgroupId,
+            SaleUnit = model.SaleUnit,
+            PurchaseUnit = model.PurchaseUnit,
+            SaleQuantity = model.SaleQuantity,
+            PurchaseQuantity = model.PurchaseQuantity,
+            HasStock = model.HasStock,
+            IsFractioned = model.IsFractioned,
+            HasScaleIntegration = model.HasScaleIntegration,
+            HasPDVIntegration = model.HasPDVIntegration,
+            MaxDiscount = model.MaxDiscount,
+            CSTId = model.CSTId,
+            TaxClassificationId = model.TaxClassificationId,
+            NCMId = model.NCMId,
+            CestId = model.CestId,
+            InactivationDate = model.InactivationDate,
+            MinStock = model.MinStock,
+            MaxStock = model.MaxStock,
+            NetWeight = model.NetWeight,
+            GrossWeight = model.GrossWeight,
+            // Navigation properties are optional and can be loaded separately
+        };
+
+        // Optional: Load navigation properties if they're available
+        if (model.Brand != null)
+        {
+            dto.Brand = Brand.ModelToDTO(model.Brand);
+        }
+        
+        if (model.Section != null)
+        {
+            dto.Section = Section.ModelToDTO(model.Section);
+        }
+        
+        // Add similar checks for other navigation properties as needed
+
+        return dto;
+    }
+
+    public void SetFromDTO(ProductDTO dto)
+    {
+        Description = dto.Description;
+        DescriptionReduced = dto.DescriptionReduced;
+        BrandId = dto.BrandId;
+        SectionId = dto.SectionId;
+        GroupId = dto.GroupId;
+        SubgroupId = dto.SubgroupId;
+        SaleUnit = dto.SaleUnit;
+        PurchaseUnit = dto.PurchaseUnit;
+        SaleQuantity = dto.SaleQuantity;
+        PurchaseQuantity = dto.PurchaseQuantity;
+        HasStock = dto.HasStock;
+        IsFractioned = dto.IsFractioned;
+        HasScaleIntegration = dto.HasScaleIntegration;
+        HasPDVIntegration = dto.HasPDVIntegration;
+        MaxDiscount = dto.MaxDiscount;
+        CSTId = dto.CSTId;
+        TaxClassificationId = dto.TaxClassificationId;
+        NCMId = dto.NCMId;
+        CestId = dto.CestId;
+        InactivationDate = dto.InactivationDate;
+        MinStock = dto.MinStock;
+        MaxStock = dto.MaxStock;
+        NetWeight = dto.NetWeight;
+        GrossWeight = dto.GrossWeight;
+        // Image is not set from DTO
+    }
 }

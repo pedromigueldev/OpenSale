@@ -1,0 +1,98 @@
+using System.ComponentModel.DataAnnotations;
+using OpenSale.Model;
+
+namespace OpenSale.DTO;
+
+public class ProductDTO : BaseDTO, IValidatableObject
+{
+    [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
+    [StringLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
+    public string Description { get; set; } = string.Empty;
+
+    [StringLength(200, ErrorMessage = "A descrição reduzida pode ter no máximo 200 caracteres.")]
+    public string DescriptionReduced { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "O campo 'Unidade de Venda' é obrigatório.")]
+    [StringLength(20, ErrorMessage = "A unidade de venda pode ter no máximo 20 caracteres.")]
+    public string SaleUnit { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "O campo 'Unidade de Compra' é obrigatório.")]
+    [StringLength(20, ErrorMessage = "A unidade de compra pode ter no máximo 20 caracteres.")]
+    public string PurchaseUnit { get; set; } = string.Empty;
+
+    [Range(0, double.MaxValue, ErrorMessage = "A quantidade de venda deve ser positiva.")]
+    public decimal SaleQuantity { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "A quantidade de compra deve ser positiva.")]
+    public decimal PurchaseQuantity { get; set; }
+
+    public bool HasStock { get; set; }
+    public bool IsFractioned { get; set; }
+    public bool HasScaleIntegration { get; set; }
+    public bool HasPDVIntegration { get; set; }
+
+    [Range(0, 100, ErrorMessage = "O desconto máximo deve estar entre 0 e 100.")]
+    public decimal MaxDiscount { get; set; }
+
+    [Required(ErrorMessage = "O campo 'CST' é obrigatório.")]
+    public Guid CSTId { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
+    public Guid TaxClassificationId { get; set; }
+
+    [Required(ErrorMessage = "O campo 'NCM' é obrigatório.")]
+    public Guid NCMId { get; set; }
+
+    [Required(ErrorMessage = "O campo 'CEST' é obrigatório.")]
+    public Guid CestId { get; set; }
+
+    public DateTime InactivationDate { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque mínimo deve ser positivo.")]
+    public decimal MinStock { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque máximo deve ser positivo.")]
+    public decimal MaxStock { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O peso líquido deve ser positivo.")]
+    public decimal NetWeight { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O peso bruto deve ser positivo.")]
+    public decimal GrossWeight { get; set; }
+
+    public Guid BrandId { get; set; }
+    public Guid SectionId { get; set; }
+    public Guid GroupId { get; set; }
+    public Guid SubgroupId { get; set; }
+
+    // Navigation properties for display (optional, can be null if not loaded)
+    public BrandDTO? Brand { get; set; }
+    public SectionDTO? Section { get; set; }
+    public GroupDTO? Group { get; set; }
+    public SubgroupDTO? Subgroup { get; set; }
+    public CESTDTO? CST { get; set; }
+    public TaxClassification? TaxClassification { get; set; }
+    public NcmDTO? NCM { get; set; }
+    public CESTDTO? CEST { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        // Validate weight consistency
+        if (GrossWeight > 0 && NetWeight > GrossWeight)
+        {
+            yield return new ValidationResult(
+                "O peso líquido não pode ser maior que o peso bruto.",
+                [nameof(NetWeight), nameof(GrossWeight)]
+            );
+        }
+
+        // Validate sale/purchase unit consistency
+        if (SaleQuantity <= 0 && PurchaseQuantity <= 0)
+        {
+            yield return new ValidationResult(
+                "Pelo menos uma das quantidades (venda ou compra) deve ser maior que zero.",
+                [nameof(SaleQuantity), nameof(PurchaseQuantity)]
+            );
+        }
+    }
+}

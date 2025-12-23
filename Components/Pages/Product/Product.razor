@@ -1,0 +1,21 @@
+@page "/product"
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@rendermode InteractiveServer
+
+<HeaderBar Title="Produtos" TActionContext="object">
+    <Actions>
+        @* <FluentSearch 
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar Produtos..."
+        /> *@
+        <NavLink Href="product/create">
+            <FluentButton Appearance="Appearance.Accent">Novo Produto</FluentButton>
+        </NavLink> 
+    </Actions>
+    <BottomContent>
+        <p>Listando produtos cadastrados.</p>
+    </BottomContent>
+</HeaderBar>
