@@ -680,8 +680,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("EletronicFiscalDocument")
-                        .HasColumnType("integer");
+                    b.PrimitiveCollection<int[]>("EletronicFiscalDocument")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<decimal>("TaxBaseReduction")
                         .HasColumnType("numeric");

@@ -36,9 +36,9 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
 
     [Required(ErrorMessage = "O campo 'Indicador de Tributação' é obrigatório.")]
     public TaxIndicator TaxIndicator { get; set; }
-
-    [Required(ErrorMessage = "O campo 'Documento Fiscal Eletrônico' é obrigatório.")]
-    public EletronicFiscalDocument EletronicFiscalDocument { get; set; }
+    
+    [MinLength(1, ErrorMessage = "Selecione pelo menos um Documento Fiscal Eletrônico.")]
+    public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
     public CSTDTO? CST { get; set; }
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

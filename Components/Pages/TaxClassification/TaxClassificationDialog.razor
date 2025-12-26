@@ -1,3 +1,4 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.DTO
 @using OpenSale.Model
 @using System.ComponentModel.DataAnnotations
@@ -92,21 +93,25 @@
             <FluentSelectEnum 
                     TEnum="TaxIndicator"
                     @bind-EnumSelectedValue="Content.TaxIndicator" 
-                    Placeholder="Indicador de Tributação (0-9):" 
-                    Label="Indicador de Tributação (0-9):" 
+                    Placeholder="Indicador de Tributação:" 
+                    Label="Indicador de Tributação:" 
                     style="width: 100%;" 
             />
 
             <ValidationMessage For="@(() => Content.TaxIndicator)" />
 
             @* Eletronic Fiscal Document *@
-            <FluentSelectEnum 
-                    TEnum="EletronicFiscalDocument"
-                    @bind-EnumSelectedValue="Content.EletronicFiscalDocument" 
-                    Placeholder="Documento Fiscal Eletrônico (0-8):" 
-                    Label="Documento Fiscal Eletrônico (0-8):" 
-                    style="width: 100%;" 
-            />
+            <FluentAutocomplete 
+                    TOption="EletronicFiscalDocument"
+                    Items="Enum.GetValues<EletronicFiscalDocument>().ToList()"
+                    MaxAutoHeight="800px"
+                    Label="Tipo de documento"
+                    Placeholder="Tipo de documento"
+                    OptionText="@((item) => item.GetDescription())"
+                    OptionStyle="min-height: 40px;"
+                    @bind-SelectedOptions="@SelectedEletronicFiscalDocuments"
+                    />
+
             <ValidationMessage For="@(() => Content.EletronicFiscalDocument)" />
             
             @* Display selected CST info *@
@@ -158,6 +163,11 @@
     private List<CSTDTO> CSTOptions { get; set; } = new();
     private string TaxIndicatorDescription { get; set; } = string.Empty;
     private string EFDDescription { get; set; } = string.Empty;
+    private IEnumerable<EletronicFiscalDocument> SelectedEletronicFiscalDocuments
+    {
+        get => Content.EletronicFiscalDocument;
+        set => Content.EletronicFiscalDocument = value.ToList();
+    }
 
     private CSTDTO? _selectedCST
     {
