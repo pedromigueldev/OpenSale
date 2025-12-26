@@ -101,11 +101,13 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.ToTable("CST");
                 });
@@ -673,6 +675,10 @@ namespace OpenSale.Migrations
 
                     b.Property<Guid>("CSTId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("EletronicFiscalDocument")
                         .HasColumnType("integer");

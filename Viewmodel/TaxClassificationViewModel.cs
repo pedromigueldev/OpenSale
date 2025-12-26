@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -5,14 +6,14 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class TaxClassificationViewModel : ITaxClassificationViewModel
+public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) : ITaxClassificationViewModel
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState { ItemsPerPage = 15 };
 
-    public Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.CreateAsync(dto);
     }
 
     public Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
@@ -22,12 +23,31 @@ public class TaxClassificationViewModel : ITaxClassificationViewModel
 
     public Task<Either<TaxClassificationDTO, Error>> EditAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        return service.UpdateAsync(dto);
     }
 
-    public ValueTask<GridItemsProviderResult<TaxClassificationDTO>> GetDataAsync(GridItemsProviderRequest<TaxClassificationDTO> request)
+    public async ValueTask<GridItemsProviderResult<TaxClassificationDTO>> GetDataAsync(GridItemsProviderRequest<TaxClassificationDTO> request)
     {
-        throw new NotImplementedException();
+        var baseQuery = await service.GetFilteredQueryableAsync(
+            new QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(entity, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<TaxClassificationDTO>([], 0)
+            )
+        );
     }
 
     public Task<Either<TaxClassificationDTO, Error>> LoadAsync(int id)

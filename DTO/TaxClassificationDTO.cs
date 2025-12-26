@@ -1,10 +1,26 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
 
 namespace OpenSale.DTO;
+public enum TaxIndicator
+{
+    [Description("Tributação Regular")]
+    TRIBUTACAO_REGULAR,
+    [Description("Crédito Presumido")]
+    CREDITO_PRESUMIDO,
+    [Description("Estorno de Crédito")]
+    ESTORNO_DE_CREDITO
+}
+public enum EletronicFiscalDocument
+{
+    [Description("NFC-e")]
+    NFCE,
+    [Description("NF-e")]
+    NFE
+}
 
 public class TaxClassificationDTO : BaseDTO, IValidatableObject
-{
+{    
     [Required(ErrorMessage = "O campo 'CST' é obrigatório.")]
     public Guid CSTId { get; set; }
 
@@ -19,12 +35,10 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
     public decimal TaxRateReduction { get; set; }
 
     [Required(ErrorMessage = "O campo 'Indicador de Tributação' é obrigatório.")]
-    [Range(0, int.MaxValue, ErrorMessage = "O indicador de tributação deve ser um número positivo.")]
-    public int TaxIndicator { get; set; }
+    public TaxIndicator TaxIndicator { get; set; }
 
     [Required(ErrorMessage = "O campo 'Documento Fiscal Eletrônico' é obrigatório.")]
-    [Range(0, int.MaxValue, ErrorMessage = "O documento fiscal eletrônico deve ser um número positivo.")]
-    public int EletronicFiscalDocument { get; set; }
+    public EletronicFiscalDocument EletronicFiscalDocument { get; set; }
     public CSTDTO? CST { get; set; }
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -36,20 +50,11 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
             );
         }
 
-        if (TaxIndicator < 0 || TaxIndicator > 9)
+        if (CST is null || CSTId == Guid.Empty)
         {
             yield return new ValidationResult(
-                "O indicador de tributação deve estar entre 0 e 9.",
-                [nameof(TaxIndicator)]
-            );
-        }
-
-        var validEFDCodes = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 };
-        if (!validEFDCodes.Contains(EletronicFiscalDocument))
-        {
-            yield return new ValidationResult(
-                "Código de documento fiscal eletrônico inválido. Valores permitidos: 0 a 8.",
-                [nameof(EletronicFiscalDocument)]
+                "Necessário ter CST selecionado.",
+                [nameof(CST)]
             );
         }
     }

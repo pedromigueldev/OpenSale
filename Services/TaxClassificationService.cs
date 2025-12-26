@@ -1,13 +1,48 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public class TaxClassificationService : IService<TaxClassificationDTO>
+public static class TaxClassificationError
 {
-    public Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
+    public static readonly Error NCMExists = new Error(
+        "TaxClassificationError.SameEntity", "Classificação já cadastrada.");
+    
+    public static readonly Error NotFound = new Error(
+        "TaxClassificationError.NotFound", "Entidade inexistente");
+}
+
+public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFactory, ILogger<TaxClassificationService> Logger) : IService<TaxClassificationDTO>
+{
+    public async Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.TaxClassification.AnyAsync(e => e.Id == dto.Id))
+                return TaxClassificationError.NCMExists;
+            
+            var entity = TaxClassification.DTOToModel(dto);
+
+            await _context.TaxClassification.AddAsync(entity);
+            await _context.SaveChangesAsync();
+
+            return dto;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error creating TaxClassification: {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating TaxClassification: {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
@@ -15,9 +50,52 @@ public class TaxClassificationService : IService<TaxClassificationDTO>
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<TaxClassificationDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TaxClassificationDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        { 
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = _context.TaxClassification.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                entity = entity.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Contains(filter.Search))
+                );
+            }
+            
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                var param = Expression.Parameter(typeof(TaxClassification), "x");
+                var property = Expression.PropertyOrField(param, filter.SortBy);
+                var selector = Expression.Lambda(property, param);
+
+                string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
+
+                var method = typeof(Queryable).GetMethods()
+                    .First(m => m.Name == methodName && m.GetParameters().Length == 2)
+                    .MakeGenericMethod(typeof(TaxClassification), property.Type);
+
+                entity = (IQueryable<TaxClassification>)method.Invoke(null, [entity, selector])!;
+            }
+
+            return await entity
+                .Select(c => TaxClassification.ModelToDTO(c))
+                .Skip(filter.Page - 1)
+                .Take(filter.PageSize)
+                .ToListAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error listing TaxClassification.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all TaxClassification");
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<TaxClassificationDTO, Error>> GetByIdAsync(int id)
@@ -25,9 +103,32 @@ public class TaxClassificationService : IService<TaxClassificationDTO>
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.TaxClassification.Include(e => e.CST).AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                query = query.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
+                );
+            }
+            return Left(query.Select(c => TaxClassification.ModelToDTO(c)));
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning queryable TaxClassifications.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all TaxClassifications");
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetQuerableAsync()
