@@ -8,7 +8,7 @@ namespace OpenSale.Services;
 
 public static class TaxClassificationError
 {
-    public static readonly Error NCMExists = new Error(
+    public static readonly Error TCExists = new Error(
         "TaxClassificationError.SameEntity", "Classificação já cadastrada.");
     
     public static readonly Error NotFound = new Error(
@@ -24,7 +24,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.TaxClassification.AnyAsync(e => e.Id == dto.Id))
-                return TaxClassificationError.NCMExists;
+                return TaxClassificationError.TCExists;
             
             var entity = TaxClassification.DTOToModel(dto);
 
@@ -136,8 +136,49 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         throw new NotImplementedException();
     }
 
-    public Task<Either<TaxClassificationDTO, Error>> UpdateAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, Error>> UpdateAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.TaxClassification.Where( e => e.Id == dto.Id).FirstAsync();
+            // var entity = await _context.TaxClassification.Include(e => e.Cests).Where( e => e.Id == dto.Id).FirstAsync();
+            if (entity == null)
+                return TaxClassificationError.NotFound;
+
+            entity.SetFromDTO(dto);
+
+            // var toRemove = entity.Cests
+            //     .Where(e => !dto.Cests.Any(d => d.Id == e.Id))
+            //     .ToList();
+
+            // foreach (var cest in toRemove)
+            //     entity.Cests.Remove(cest);
+
+            // foreach (var child in dto.Cests)
+            // {
+            //     if (!entity.Cests.Any(e => e.Id == child.Id))
+            //     {
+            //         var TaxClassification = await _context.CEST.FindAsync(child.Id)
+            //                 ?? CEST.DTOToModel(child);
+
+            //         entity.Cests.Add(TaxClassification);
+            //     }
+            // }
+
+            await _context.SaveChangesAsync();
+
+            return TaxClassification.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating TAXCLASSIFICATION {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating TAXCLASSIFICATION {}", dto);
+            return Error.UnknownError;
+        }
     }
 }

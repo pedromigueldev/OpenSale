@@ -42,14 +42,6 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
     public CSTDTO? CST { get; set; }
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (TaxRateReduction > 0 && TaxBaseReduction == 0)
-        {
-            yield return new ValidationResult(
-                "Quando há redução de alíquota, geralmente há também redução da base de cálculo.",
-                [nameof(TaxRateReduction), nameof(TaxBaseReduction)]
-            );
-        }
-
         if (CST is null || CSTId == Guid.Empty)
         {
             yield return new ValidationResult(
