@@ -141,7 +141,7 @@
 @* Footer *@
 <FluentDialogFooter>
     <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
-        <FluentButton Appearance="Appearance.Neutral">
+        <FluentButton Appearance="Appearance.Neutral" OnClick="async () => await Dialog.CancelAsync()">
             Cancelar
         </FluentButton>
         <FluentButton Appearance="Appearance.Accent" 
