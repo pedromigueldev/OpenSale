@@ -25,7 +25,8 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
     public Guid CSTId { get; set; }
 
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
-    [StringLength(200, ErrorMessage = "A descrição pode ter no máximo 200 caracteres.")]
+    [MinLength(5, ErrorMessage = "A descrição deve ter no mínimo 5 caracteres.")]
+    [MaxLength(200, ErrorMessage = "A descrição pode ter no máximo 200 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
     [Range(0, 100, ErrorMessage = "A redução da base de cálculo deve estar entre 0 e 100.")]
@@ -36,7 +37,7 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
 
     [Required(ErrorMessage = "O campo 'Indicador de Tributação' é obrigatório.")]
     public TaxIndicator TaxIndicator { get; set; }
-    
+
     [MinLength(1, ErrorMessage = "Selecione pelo menos um Documento Fiscal Eletrônico.")]
     public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
     public CSTDTO? CST { get; set; }
