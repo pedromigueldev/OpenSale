@@ -45,9 +45,29 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.TaxClassification.FindAsync(dto.Id);
+            if (entity == null)
+                return TaxClassificationError.NotFound;
+
+            _context.TaxClassification.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting TaxClassification {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting TaxClassification {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IEnumerable<TaxClassificationDTO>, Error>> GetAllAsync(QueryFilter filter)

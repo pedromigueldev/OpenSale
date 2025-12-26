@@ -16,14 +16,14 @@ public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) 
         return await service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.DeleteAsync(dto);
     }
 
-    public Task<Either<TaxClassificationDTO, Error>> EditAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, Error>> EditAsync(TaxClassificationDTO dto)
     {
-        return service.UpdateAsync(dto);
+        return await service.UpdateAsync(dto);
     }
 
     public async ValueTask<GridItemsProviderResult<TaxClassificationDTO>> GetDataAsync(GridItemsProviderRequest<TaxClassificationDTO> request)
