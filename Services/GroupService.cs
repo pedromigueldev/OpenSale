@@ -122,7 +122,7 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<GroupDTO>, Error>> GetQuerableAsync()
+    public Task<Either<IQueryable<GroupDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }

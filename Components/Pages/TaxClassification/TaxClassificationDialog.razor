@@ -1,0 +1,249 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.DTO
+@using OpenSale.Model
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Services
+@inject IService<CSTDTO> CSTService;
+@inject IToastService ToastService
+@implements IDialogContentComponent<TaxClassificationDTO>
+@rendermode InteractiveServer
+
+@* @inject DataService DataService *@
+
+<EditForm Model="@Content" OnValidSubmit="@Save">
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+@* Body *@
+<FluentDialogBody>
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
+            
+            @* CST Dropdown *@
+            <FluentSelect 
+                    @ref="FluSelect"
+                    TOption="CSTDTO" 
+                    Width="100%" 
+                    Height="250px" 
+                    Items="@CSTOptions"
+                    OptionValue="@(t => t.Description)" 
+                    OptionText="@(t => t.Description)" 
+                    Label="CST:"
+                    Placeholder="Selecione um CST..."
+                    @bind-SelectedOption="_selectedCST"
+                    />
+
+            @* <ValidationMessage For="@(() => Content.CSTId)" /> *@
+            
+            @* Description *@
+            <FluentTextField @bind-Value="@Content.Description" 
+                            Placeholder="Descrição da classificação tributária" 
+                            Required="true"
+                            Maxlength="200">
+                Descrição:
+            </FluentTextField>
+            <ValidationMessage For="@(() => Content.Description)" />
+            
+            <FluentDivider />
+            
+            @* Tax Reductions *@
+            <FluentGrid>
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.TaxBaseReduction"
+                                      Min="0"
+                                      Max="100"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%"
+                                      >
+                        Redução Base de Cálculo (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.TaxBaseReduction)" />
+                </FluentGridItem>
+                
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.TaxRateReduction"
+                                      Min="0"
+                                      Max="100"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%">
+                        Redução Alíquota (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.TaxRateReduction)" />
+                </FluentGridItem>
+            </FluentGrid>
+            
+            <FluentDivider />
+            
+            @* Tax Indicator *@
+            <FluentSelectEnum 
+                    TEnum="TaxIndicator"
+                    @bind-EnumSelectedValue="Content.TaxIndicator" 
+                    Placeholder="Indicador de Tributação:" 
+                    Label="Indicador de Tributação:" 
+                    style="width: 100%;" 
+            />
+
+            <ValidationMessage For="@(() => Content.TaxIndicator)" />
+
+            @* Eletronic Fiscal Document *@
+            <FluentAutocomplete 
+                    TOption="EletronicFiscalDocument"
+                    Items="Enum.GetValues<EletronicFiscalDocument>().ToList()"
+                    MaxAutoHeight="800px"
+                    Label="Tipo de documento"
+                    Placeholder="Tipo de documento"
+                    OptionText="@((item) => item.GetDescription())"
+                    OptionStyle="min-height: 40px;"
+                    @bind-SelectedOptions="@SelectedEletronicFiscalDocuments"
+                    />
+
+            <ValidationMessage For="@(() => Content.EletronicFiscalDocument)" />
+            
+            @* Display selected CST info *@
+            @if (Content.CST != null)
+            {
+                <FluentCard Style="margin-top: 16px; background-color: var(--neutral-layer-2);">
+                    <FluentStack Gap="8">
+                        <FluentLabel Typo="Typography.EmailHeader" Weight="FontWeight.Bold">
+                            CST Selecionado:
+                        </FluentLabel>
+                        <FluentGrid>
+                            <FluentGridItem ColumnSpan="4">
+                                <FluentLabel Typo="Typography.Body">Código:</FluentLabel>
+                                <FluentLabel Typo="Typography.Body">@Content.CST.CSTCode</FluentLabel>
+                            </FluentGridItem>
+                            <FluentGridItem ColumnSpan="8">
+                                <FluentLabel Typo="Typography.Body">Descrição:</FluentLabel>
+                                <FluentLabel Typo="Typography.Body">@Content.CST.Description</FluentLabel>
+                            </FluentGridItem>
+                        </FluentGrid>
+                    </FluentStack>
+                </FluentCard>
+            }
+        </FluentStack>
+</FluentDialogBody>
+
+@* Footer *@
+<FluentDialogFooter>
+    <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+        <FluentButton Appearance="Appearance.Neutral" OnClick="async () => await Dialog.CancelAsync()">
+            Cancelar
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Accent" 
+                     Type="ButtonType.Submit">
+            Salvar
+        </FluentButton>
+    </FluentStack>
+</FluentDialogFooter>
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public TaxClassificationDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
+    private List<CSTDTO> CSTOptions { get; set; } = new();
+    private string TaxIndicatorDescription { get; set; } = string.Empty;
+    private string EFDDescription { get; set; } = string.Empty;
+    private IEnumerable<EletronicFiscalDocument> SelectedEletronicFiscalDocuments
+    {
+        get => Content.EletronicFiscalDocument;
+        set => Content.EletronicFiscalDocument = value.ToList();
+    }
+
+    private CSTDTO? _selectedCST
+    {
+        get => _selectedCSTValue;
+        set
+        {
+            _selectedCSTValue = value;
+            if (value != null)
+            {
+                Content.CSTId = value.Id;
+                Content.CST = value;
+            }
+            else
+            {
+                Content.CST = null;
+            }
+        }
+    }
+
+    private CSTDTO? _selectedCSTValue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCSTOptions();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task LoadCSTOptions()
+    {
+        var res = await CSTService.GetAllAsync(new QueryFilter());
+
+        res.Match(
+            left => 
+            {
+                CSTOptions = left.ToList();
+                
+                if (Content.CST != null)
+                    _selectedCST = CSTOptions.FirstOrDefault(c => c.Id == Content.CST.Id);
+            },
+            right => {
+                CSTOptions = [];
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    right.Description,
+                    5000
+                );
+            }
+        );
+    }
+    private async Task OnCSTChanged(CSTDTO? e)
+    {
+        if (e is not null)
+        {
+            Content.CSTId = e.Id;
+            Content.CST = e;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Save()
+    {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (isValid && !customValidationResults.Any())
+            await Dialog.CloseAsync(Content);
+        else
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Cancel()
+    {
+        await Dialog.CancelAsync();
+    }
+}

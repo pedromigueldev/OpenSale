@@ -66,7 +66,7 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             return Error.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<ClientDTO>, Error>> GetQuerableAsync()
+    public async Task<Either<IQueryable<ClientDTO>, Error>> GetQueryableAsync()
     {
         try
         {
