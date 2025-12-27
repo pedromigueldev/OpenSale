@@ -66,7 +66,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             return Error.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetQuerableAsync()
+    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetQueryableAsync()
     {
         try
         {

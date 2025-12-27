@@ -18,7 +18,7 @@ public sealed record Error(string Code, string Description){
 public interface IService<T> where T : BaseDTO 
 {
     Task<Either<IEnumerable<T>, Error>> GetAllAsync(QueryFilter filter);
-    Task<Either<IQueryable<T>, Error>> GetQuerableAsync();
+    Task<Either<IQueryable<T>, Error>> GetQueryableAsync();
     Task<Either<IQueryable<T>, Error>> GetFilteredQueryableAsync(QueryFilter filter);
     Task<Either<T, Error>> GetByIdAsync(int id);
     Task<Either<T, Error>> CreateAsync(T dto);

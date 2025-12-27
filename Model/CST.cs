@@ -5,7 +5,7 @@ namespace OpenSale.Model;
 
 public class CST : BaseModel, IBaseModel<CSTDTO, CST>
 {
-    [StringLength(4)]
+    [StringLength(2)]
     public string CSTCode { get; set; } = string.Empty;
     [StringLength(200)]
     public string Description { get; set; } = string.Empty;

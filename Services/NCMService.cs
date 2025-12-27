@@ -193,7 +193,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
     }
 
-    public Task<Either<IQueryable<NcmDTO>, Error>> GetQuerableAsync()
+    public Task<Either<IQueryable<NcmDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }

@@ -77,7 +77,7 @@ public class CSTService (IDbContextFactory<ApiContext> ContextFactory, ILogger<C
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CSTDTO>, Error>> GetQuerableAsync()
+    public Task<Either<IQueryable<CSTDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }

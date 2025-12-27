@@ -163,7 +163,7 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
     }
 
-    public async Task<Either<IQueryable<SectionDTO>, Error>> GetQuerableAsync()
+    public async Task<Either<IQueryable<SectionDTO>, Error>> GetQueryableAsync()
     {
         try
         {

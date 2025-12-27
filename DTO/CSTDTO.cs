@@ -6,7 +6,7 @@ namespace OpenSale.DTO;
 public class CSTDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Código CST' é obrigatório.")]
-    [StringLength(4, MinimumLength = 2, ErrorMessage = "O campo 'Código CST' deve ter entre 2 e 4 caracteres.")]
+    [StringLength(2, MinimumLength = 2, ErrorMessage = "O campo 'Código CST' deve ter 2 caracteres.")]
     [RegularExpression(@"^\d+$", ErrorMessage = "O código CST deve conter apenas números.")]
     public string CSTCode { get; set; } = string.Empty;
 

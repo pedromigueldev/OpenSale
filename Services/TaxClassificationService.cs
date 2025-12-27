@@ -151,7 +151,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         }
     }
 
-    public Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetQuerableAsync()
+    public Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
