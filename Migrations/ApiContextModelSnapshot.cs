@@ -101,8 +101,8 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
-                        .HasMaxLength(4)
-                        .HasColumnType("character varying(4)");
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
 
                     b.Property<string>("Description")
                         .IsRequired()
