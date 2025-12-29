@@ -66,7 +66,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             return Error.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<StoreDTO>, Error>> GetQuerableAsync()
+    public async Task<Either<IQueryable<StoreDTO>, Error>> GetQueryableAsync()
     {
         try
         {

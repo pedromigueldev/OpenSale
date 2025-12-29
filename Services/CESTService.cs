@@ -163,7 +163,7 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         }
     }
 
-    public Task<Either<IQueryable<CESTDTO>, Error>> GetQuerableAsync()
+    public Task<Either<IQueryable<CESTDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
