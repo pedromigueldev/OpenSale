@@ -45,6 +45,7 @@ builder.Services.AddScoped<IService<NcmDTO>, NCMService>();
 builder.Services.AddScoped<IService<CESTDTO>, CESTService>();
 builder.Services.AddScoped<IService<TaxClassificationDTO>, TaxClassificationService>();
 builder.Services.AddScoped<IService<CSTDTO>, CSTService>();
+builder.Services.AddScoped<IService<ProductDTO>, ProductService>();
 
 // view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
@@ -62,6 +63,7 @@ builder.Services.AddScoped<INCMViewModel, NCMViewModel>();
 builder.Services.AddScoped<INCMCreateViewModel, NCMCreateViewModel>();
 builder.Services.AddScoped<ICESTViewModel, CESTViewModel>();
 builder.Services.AddScoped<ITaxClassificationViewModel, TaxClassificationViewModel>();
+builder.Services.AddScoped<IProductViewModel, ProductViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 

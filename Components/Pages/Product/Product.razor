@@ -2,15 +2,16 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
+@inject IProductViewModel ViewModel
 
 <HeaderBar Title="Produtos" TActionContext="object">
     <Actions>
-        @* <FluentSearch 
+        <FluentSearch 
             @bind-Value="ViewModel.SearchString"
             @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
             AutoComplete="off" 
             Placeholder="Pesquisar Produtos..."
-        /> *@
+        />
         <NavLink Href="product/create">
             <FluentButton Appearance="Appearance.Accent">Novo Produto</FluentButton>
         </NavLink> 
@@ -19,3 +20,30 @@
         <p>Listando produtos cadastrados.</p>
     </BottomContent>
 </HeaderBar>
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns=" 1fr 3fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <NavLink Href="@($"product/edit/{context.ShortId}")" class="text-decoration-none">
+            <FluentButton>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                Editar
+            </FluentButton>
+        </NavLink>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
+    private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
+    private async void ActionDelete(ProductDTO dto) {}
+}
