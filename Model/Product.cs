@@ -46,6 +46,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 
     //Lazy load ---------------------------------
     public virtual Brand Brand { get; set; } = null!;
+    public virtual List<EAN> EANs {get;set;} = null!;
     public virtual Section Section { get; set; } = null!;
     public virtual Group Group { get; set; } = null!;
     public virtual Subgroup Subgroup { get; set; } = null!;
@@ -84,6 +85,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             MaxStock = dto.MaxStock,
             NetWeight = dto.NetWeight,
             GrossWeight = dto.GrossWeight,
+            EANs = dto.EANs != null ? dto.EANs.ConvertAll(eanDto => EAN.DTOToModel(eanDto)) : []
             // Image is intentionally excluded from DTO for performance
         };
     }
@@ -120,6 +122,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             MaxStock = model.MaxStock,
             NetWeight = model.NetWeight,
             GrossWeight = model.GrossWeight,
+            EANs = model.EANs != null ? model.EANs.ConvertAll(ean => EAN.ModelToDTO(ean)) : []
             // Navigation properties are optional and can be loaded separately
         };
 

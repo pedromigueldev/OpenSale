@@ -1,0 +1,151 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Model
+@inject IProductViewModel ViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<CascadingValue Value="Model">
+    <!-- Main Product Form -->
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+        @if (Top is not null)
+        {
+            @Top
+        }
+        <DataAnnotationsValidator />
+        
+        <FluentTabs @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size">
+            <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.BoxEdit())" Id="tab-1">
+                <Content>
+                    <FluentStack>
+                        <div style="width: 100%">
+                            <div class="row">
+                                <div class="col-sm-8">
+                                    <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto" Required
+                                        Style="width: 100%" />
+                                    <FluentValidationMessage For="@(() => Model.Description)" />
+                                </div>
+                                <div class="col-sm-4">
+                                    <FluentTextField Name="reducedName" @bind-Value="Model.DescriptionReduced"
+                                        Label="Nome Reduzido" Required Style="width: 100%" />
+                                    <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <FluentNumberField Name="maxDiscount" @bind-Value="Model.MaxDiscount"
+                                            Label="Desconto Máximo (%)" Step="0.01" Style="width: 100%" />
+                                        <FluentValidationMessage For="@(() => Model.MaxDiscount)" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- EAN Section with Separate Form -->
+                        <div class="col-3">
+                            <div class="" style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px;">
+                                <!-- Separate Form for EAN with different context name -->
+                                <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit" OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
+                                    <DataAnnotationsValidator />
+                                    <div class="row gx-0">
+                                        <div class="col-8">
+                                            <FluentTextField Name="newBarcodeName" @bind-Value="TempBarCode.EANString"
+                                                Label="Código de barra" style="width: 100%" />
+                                            <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
+                                        </div>
+                                        <div class="col-4">
+                                            <FluentNumberField Name="newBarcodeMultiplyer" @bind-Value="TempBarCode.Factor" 
+                                                TValue="decimal" Label="multipl." />
+                                            <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
+                                        </div>
+                                        <div class="col-12 mb-1">
+                                            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Lightweight" 
+                                                style="width: 100%">
+                                                Salvar código de barra
+                                            </FluentButton>
+                                        </div>
+                                    </div>
+                                </EditForm>
+                                
+                                <FluentListbox ValueChanged="OnSelectBarcode" Height="150px" TOption="string">
+                                    @if (Model.EANs != null)
+                                    {
+                                        @foreach (var value in Model.EANs)
+                                        {
+                                            <FluentOption Value="@value.EANString">
+                                                <FluentButton IconEnd="@(new Icons.Regular.Size24.DismissCircle().WithColor("red"))"
+                                                    Appearance="Appearance.Stealth" slot="start" @onclick="() => DeleteBarcode(value.EANString)" />
+                                                @value.EANString
+                                            </FluentOption>
+                                        }
+                                    }
+                                </FluentListbox>
+                            </div>
+                        </div>
+                    </FluentStack>
+                </Content>
+            </FluentTab>
+        </FluentTabs>
+    </EditForm>
+</CascadingValue>
+
+@code {
+    [Required][Parameter] public required ProductDTO Model { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+    [Parameter] public RenderFragment? ExtraValidation { get; set; }
+    [Parameter] public RenderFragment? Top { get; set; }
+    
+    private string ActiveTabId { get; set; } = string.Empty;
+    private bool IsSearching;
+    private EANDTO TempBarCode { get; set; } = new EANDTO();
+    private TabSize size = TabSize.Large;
+    
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+    
+    public void HandleOnTabChange(FluentTab tab)
+    {
+        // Handle tab change if needed
+    }
+    
+    private async Task OnEANValidSubmit(EditContext context)
+    {
+        Model.EANs.Add(TempBarCode);
+        TempBarCode = new EANDTO(); // Reset the form
+    }
+    
+    private async Task OnEANInvalidSubmit(EditContext context)
+    {
+        var validationMessages = context.GetValidationMessages();
+        var firstError = validationMessages.FirstOrDefault();
+        
+        if (!string.IsNullOrEmpty(firstError))
+        {
+            ToastService.ShowToast(
+                ToastIntent.Warning,
+                firstError,
+                4000
+            );
+        }
+        else
+        {
+            ToastService.ShowToast(
+                ToastIntent.Warning,
+                "Por favor, corrija os erros no formulário de código de barras.",
+                4000
+            );
+        }
+    }
+    
+    private async Task DeleteBarcode(string barcode)
+    {
+        Model.EANs.Remove(Model.EANs.Find(e => e.EANString == barcode));
+    }
+    
+    private void OnSelectBarcode(string barcode)
+    {
+        // Handle barcode selection if needed
+        // For example, populate TempBarCode for editing
+    }
+}

@@ -66,6 +66,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public Guid SubgroupId { get; set; }
 
     // Navigation properties for display (optional, can be null if not loaded)
+    public List<EANDTO>? EANs { get; set; } = [];
     public BrandDTO? Brand { get; set; }
     public SectionDTO? Section { get; set; }
     public GroupDTO? Group { get; set; }
