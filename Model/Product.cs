@@ -46,7 +46,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 
     //Lazy load ---------------------------------
     public virtual Brand Brand { get; set; } = null!;
-    public virtual List<EAN> EANs {get;set;} = null!;
+    public virtual List<EAN> EANs { get; set; } = [];
     public virtual Section Section { get; set; } = null!;
     public virtual Group Group { get; set; } = null!;
     public virtual Subgroup Subgroup { get; set; } = null!;
