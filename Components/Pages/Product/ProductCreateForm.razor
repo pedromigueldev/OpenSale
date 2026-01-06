@@ -21,7 +21,7 @@
                     <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center">
                         <div class="row" style="width: 100%">
                             <!-- Main Product Information (Left Column) -->
-                            <div class="col-sm-6">
+                            <div class="col-lg-6 col-md-12">
                                 <!-- Product Name Row -->
                                 <div class="row mb-3">
                                     <div class="col-8">
@@ -113,98 +113,119 @@
  
                             </div>
 
-                            <!-- Boolean Flags Panel (Right Column) -->
-                            <div class="col-sm-3">
-                                <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px; width: 100%;">
-                                    <label class="form-label"
-                                        style="font-weight: bold; margin-bottom: 0.75rem;">Características</label>
-
-                                    <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
-                                        <FluentCheckbox @bind-Value="Model.HasStock" Label="Tem Estoque" />
-
-                                        <FluentCheckbox @bind-Value="Model.IsFractioned" Label="Fracionado" />
-
-                                        <FluentCheckbox @bind-Value="Model.HasScaleIntegration"
-                                            Label="Integração com Balança" />
-
-                                        <FluentCheckbox @bind-Value="Model.HasPDVIntegration"
-                                            Label="Integração com PDV" />
-                                    </FluentStack>
-
-                                    <!-- Information about fractioned products -->
-                                    @if (Model.IsFractioned)
-                                    {
-                                        <div
-                                            style="margin-top: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--accent-fill-rest);">
-                                            <div style="display: flex; align-items: flex-start;">
-                                                <span style="margin-left: 0.25rem; flex: 1;">
-                                                    Produto fracionado permite venda em quantidades facionadas.
-                                                </span>
-                                            </div>
+                            <div class="col-lg-6 col-md-12">
+                                <div class="row gx-2">
+                                    <div class="col-12 mb-3">
+                                        <div style="
+                                            width: 100%; 
+                                            height: 375px; 
+                                            border: 1px solid #ccc; 
+                                            padding: .5rem; 
+                                            border-radius: 4px;
+                                            display: flex;
+                                            justify-content: center;
+                                            align-items: center;
+                                            flex-direction: column;
+                                            ">
+                                            <ProductImageUpload @bind-Value="Model.Image" />
                                         </div>
-                                    }
+                                    </div>  
+                                    <!-- Boolean Flags Panel (Right Column) -->
+                                    <div class="col-6">
+                                        <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px; width: 100%;">
+                                            <label class="form-label"
+                                                style="font-weight: bold; margin-bottom: 0.75rem;">Características</label>
 
-                                    <!-- Information about stock management -->
-                                    @if (!Model.HasStock)
-                                    {
-                                        <div
-                                            style="margin-top: 1rem; padding: 0.5rem; background-color: #fff8e6; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--warning);">
-                                            <div style="display: flex; align-items: flex-start;">
-                                                <span style="margin-left: 0.25rem; flex: 1;">
-                                                    Produto sem controle de estoque.
-                                                </span>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
+                                            <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
+                                                <FluentCheckbox @bind-Value="Model.HasStock" Label="Tem Estoque" />
 
-                            <!-- EAN Section -->
-                            <div class="col-sm-3">
-                                <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px;">
-                                    <!-- Separate Form for EAN -->
-                                    <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit"
-                                        OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
-                                        <DataAnnotationsValidator />
-                                        <div class="row gx-0 g-1">
-                                            <div class="col-8">
-                                                <FluentTextField Name="newBarcodeName"
-                                                    @bind-Value="TempBarCode.EANString" Label="Código de barra"
-                                                    style="width: 100%" />
-                                                <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
-                                            </div>
-                                            <div class="col-4">
-                                                <FluentNumberField Name="newBarcodeMultiplyer"
-                                                    @bind-Value="TempBarCode.Factor" TValue="decimal"
-                                                    Label="multipl." />
-                                                <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
-                                            </div>
-                                            <div class="col-12 mb-1">
-                                                <FluentButton Type="ButtonType.Submit"
-                                                    Appearance="Appearance.Lightweight" style="width: 100%">
-                                                    Salvar código de barra
-                                                </FluentButton>
-                                            </div>
-                                        </div>
-                                    </EditForm>
+                                                <FluentCheckbox @bind-Value="Model.IsFractioned" Label="Fracionado" />
 
-                                    <FluentListbox ValueChanged="OnSelectBarcode" Height="150px" TOption="string">
-                                        @if (Model.EANs != null)
-                                        {
-                                            @foreach (var value in Model.EANs)
+                                                <FluentCheckbox @bind-Value="Model.HasScaleIntegration"
+                                                    Label="Integração com Balança" />
+
+                                                <FluentCheckbox @bind-Value="Model.HasPDVIntegration"
+                                                    Label="Integração com PDV" />
+                                            </FluentStack>
+
+                                            <!-- Information about fractioned products -->
+                                            @if (Model.IsFractioned)
                                             {
-                                                <FluentOption Value="@value.EANString">
-                                                    <FluentButton
-                                                        IconEnd="@(new Icons.Regular.Size24.DismissCircle().WithColor("red"))"
-                                                        Appearance="Appearance.Stealth" slot="start"
-                                                        @onclick="() => DeleteBarcode(value.EANString)">
-                                                        @value.EANString
-                                                    </FluentButton>
-                                                </FluentOption>
+                                                <div
+                                                    style="margin-top: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--accent-fill-rest);">
+                                                    <div style="display: flex; align-items: flex-start;">
+                                                        <span style="margin-left: 0.25rem; flex: 1;">
+                                                            Produto fracionado permite venda em quantidades facionadas.
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             }
-                                        }
-                                    </FluentListbox>
+
+                                            <!-- Information about stock management -->
+                                            @if (!Model.HasStock)
+                                            {
+                                                <div
+                                                    style="margin-top: 1rem; padding: 0.5rem; background-color: #fff8e6; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--warning);">
+                                                    <div style="display: flex; align-items: flex-start;">
+                                                        <span style="margin-left: 0.25rem; flex: 1;">
+                                                            Produto sem controle de estoque.
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- EAN Section -->
+                                    <div class="col-6">
+                                        <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px;">
+                                            <!-- Separate Form for EAN -->
+                                            <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit"
+                                                OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
+                                                <DataAnnotationsValidator />
+                                                <div class="row gx-0 g-1">
+                                                    <div class="col-8">
+                                                        <FluentTextField Name="newBarcodeName"
+                                                            @bind-Value="TempBarCode.EANString" Label="Código de barra"
+                                                            style="width: 100%" />
+                                                        <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <FluentNumberField Name="newBarcodeMultiplyer"
+                                                            @bind-Value="TempBarCode.Factor" TValue="decimal"
+                                                            Label="multipl." />
+                                                        <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
+                                                    </div>
+                                                    <div class="col-12 mb-1">
+                                                        <FluentButton Type="ButtonType.Submit"
+                                                            Appearance="Appearance.Lightweight" style="width: 100%">
+                                                            Salvar código de barra
+                                                        </FluentButton>
+                                                    </div>
+                                                </div>
+                                            </EditForm>
+
+                                            <FluentListbox ValueChanged="OnSelectBarcode" Height="150px" TOption="string">
+                                                @if (Model.EANs != null)
+                                                {
+                                                    @foreach (var value in Model.EANs)
+                                                    {
+                                                        <FluentOption Value="@value.EANString">
+                                                            <FluentButton
+                                                                IconEnd="@(new Icons.Regular.Size24.DismissCircle().WithColor("red"))"
+                                                                Appearance="Appearance.Stealth" slot="start"
+                                                                @onclick="() => DeleteBarcode(value.EANString)">
+                                                                @value.EANString
+                                                            </FluentButton>
+                                                        </FluentOption>
+                                                    }
+                                                }
+                                            </FluentListbox>
+                                        </div>
+                                    </div>
                                 </div>
+                                
+
                             </div>
                         </div>
                     </FluentStack>

@@ -1,0 +1,172 @@
+@using SixLabors.ImageSharp;
+@using SixLabors.ImageSharp.Formats.Png;
+@using SixLabors.ImageSharp.Processing;
+
+<div Style="display: flex; justify-content: center; flex-direction: column; margin-block: 10px;">
+    @if (!string.IsNullOrEmpty(ImagePreviewBase64))
+    {
+        <img 
+            src="@ImagePreviewBase64"
+            alt="Preview"
+            style="
+                border: 1px solid var(--neutral-foreground-rest);
+                margin: auto;
+                margin-bottom: 10px;
+                ;"
+        />
+    }
+    else
+    {
+        <div style="text-align: center; padding: 20px;">
+            <FluentIcon Value="@(new Icons.Regular.Size24.ArrowUpload())" Size="IconSize.Size48" />
+            <div style="margin-top: 10px;">
+                Arraste e solte imagens aqui,
+                ou <label for="my-file-uploader" style="color: var(--accent-fill-rest); cursor: pointer;">procure por .jpg, .jpeg ou .png</label>
+                de no máximo<span style="color: red; font-weight: bold;"> 256x256</span>.
+            </div>
+        </div>
+    }
+
+    <FluentInputFile 
+        @ref="@myFileByBuffer"
+        AnchorId="MyUploadBuffer"
+        DragDropZoneVisible="false"
+        Mode="InputFileMode.Buffer"
+        MaximumFileSize="@(1000 * 1024 * 1024)"
+        Accept=".jpg,.jpeg,.png"
+        OnProgressChange="@OnProgressChangeAsync"
+        OnCompleted="@OnCompletedAsync"
+    />
+
+    <FluentLabel Alignment="HorizontalAlignment.Center">
+        @progressTitle
+    </FluentLabel>
+    <div style=" display: flex; justify-content: center;gap: 10px; margin-top: 10px;">
+        <div>
+            <FluentButton Appearance="Appearance.Accent" Id="MyUploadBuffer">
+                Enviar imagem
+            </FluentButton>
+            <FluentProgress style="margin-top: 5px;" Visible="@(progressPercent > 0)" Min="0" Max="100" Value="@progressPercent" />
+        </div>
+
+        <FluentButton OnClick="ClearImage">
+            Apagar
+        </FluentButton>
+    </div>
+</div>
+
+@code
+{
+    [Parameter]
+    public byte[]? Value { get; set; }
+    [Parameter]
+    public EventCallback<byte[]?> ValueChanged { get; set; }
+    private string? ImagePreviewBase64;
+    private FluentInputFile? myFileByBuffer = default!;
+    private int progressPercent = 0;
+    private string progressTitle = string.Empty;
+    private bool IsCanceled = false;
+    private bool isUploading = false;
+
+    private Dictionary<int, string> Files = new();
+
+    protected override void OnInitialized()
+    {
+        if (Value != null && Value.Length > 0)
+        {
+            ImagePreviewBase64 = $"data:image/png;base64,{Convert.ToBase64String(Value)}";
+        }
+    }
+
+    private async Task OnProgressChangeAsync(FluentInputFileEventArgs file)
+    {
+        if (file.ProgressPercent == 0 && !isUploading)
+        {
+            ImagePreviewBase64 = null;
+            isUploading = true;
+        }
+
+        progressPercent = file.ProgressPercent;
+        progressTitle = $"{file.Name} - {file.ProgressPercent}%";
+
+        file.IsCancelled = IsCanceled;
+
+        if (!Files.ContainsKey(file.Index))
+        {
+            var localFile = Path.GetTempFileName() + file.Name;
+            Files.Add(file.Index, localFile);
+        }
+
+        await file.Buffer.AppendToFileAsync(Files[file.Index]);
+        
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnCompletedAsync(IEnumerable<FluentInputFileEventArgs> files)
+    {
+        try
+        {
+            var file = files.LastOrDefault();
+            if (file is null)
+                return;
+
+            if (!Files.TryGetValue(file.Index, out var path))
+                return;
+
+            IsCanceled = false;
+
+            using var image = await Image.LoadAsync(path);
+
+            image.Mutate(x =>
+                x.Resize(new ResizeOptions
+                {
+                    Mode = ResizeMode.Max,
+                    Size = new Size(256, 256)
+                })
+            );
+
+            using var ms = new MemoryStream();
+            await image.SaveAsPngAsync(ms);
+
+            Value = ms.ToArray();
+            await ValueChanged.InvokeAsync(Value);
+
+            ImagePreviewBase64 = $"data:image/png;base64,{Convert.ToBase64String(Value)}";
+
+            progressPercent = 100;
+            progressTitle = "Imagem redimensionada e carregada";
+
+            try { File.Delete(path); } catch { }
+            Files.Remove(file.Index);
+            
+            isUploading = false;
+        }
+        catch (Exception ex)
+        {
+            progressTitle = $"Erro: {ex.Message}";
+            progressPercent = 0;
+            isUploading = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ClearImage()
+    {
+        progressPercent = 0;
+        ImagePreviewBase64 = null;
+        Value = null;
+        progressTitle = string.Empty;
+        IsCanceled = false;
+        isUploading = false;
+        
+        foreach (var file in Files.Values)
+        {
+            try { File.Delete(file); } catch { }
+        }
+        Files.Clear();
+        
+        await ValueChanged.InvokeAsync(null);
+        await InvokeAsync(StateHasChanged);
+    }
+}
