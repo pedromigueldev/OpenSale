@@ -1,4 +1,5 @@
 @using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.BrandSelector
 @using OpenSale.Model
 @inject IProductViewModel ViewModel
 @inject IToastService ToastService
@@ -78,7 +79,7 @@
                                     </div>
                                 </div>
 
-                                <div style="margin-top: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--neutral-stroke-strong-rest);">
+                                <div style="margin-block: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--neutral-stroke-strong-rest);">
                                     <div style="display: flex; align-items: flex-start;">
                                         <span style="margin-left: 0.25rem; flex: 1;">
                                             <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras. 
@@ -86,6 +87,30 @@
                                         </span>
                                     </div>
                                 </div>
+
+                                <!-- Discount Row -->
+                                <div class="row">
+                                    <div class="col-6">
+                                        <FluentNumberField Name="netWeight" @bind-Value="Model.NetWeight"
+                                            Label="Peso liquido" Step="0.01" Style="width: 100%"
+                                            Min="0" />
+                                        <FluentValidationMessage For="@(() => Model.NetWeight)" />
+                                    </div>
+                                    <div class="col-6">
+                                        <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.GrossWeight"
+                                            Label="Peso bruto" Step="0.001" Style="width: 100%"
+                                            Min="0" DisplayName="Peso bruto">
+                                        </FluentNumberField>
+                                        <FluentValidationMessage For="@(() => Model.GrossWeight)" />
+                                    </div>
+                                    <div class="col-6">
+                                        <CESTSelector @bind-Value="Model.CEST" Style="width: 100%" />
+                                    </div>
+                                    <div class="col-6">
+                                        <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
+                                    </div>
+                                </div>
+ 
                             </div>
 
                             <!-- Boolean Flags Panel (Right Column) -->

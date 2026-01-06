@@ -74,7 +74,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public CESTDTO? CST { get; set; }
     public TaxClassification? TaxClassification { get; set; }
     public NcmDTO? NCM { get; set; }
-    public CESTDTO? CEST { get; set; }
+    public CESTDTO? CEST { get; set; } = new CESTDTO();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
