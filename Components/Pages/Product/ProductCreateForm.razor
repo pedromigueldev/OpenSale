@@ -1,5 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Components.Components.BrandSelector
+@using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Model
 @inject IProductViewModel ViewModel
 @inject IToastService ToastService
@@ -104,6 +105,9 @@
                                     </div>
                                     <div class="col-6">
                                         <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
+                                    </div>
+                                    <div class="col-12">
+                                        <MarketingSelector @bind-Value="marketingDTO" Style="width: 100%" />
                                     </div>
                                 </div>
  
@@ -216,6 +220,16 @@
     [Required][Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
     [Parameter] public RenderFragment? ExtraValidation { get; set; }
     [Parameter] public RenderFragment? Top { get; set; }
+
+    private MarketingDTO marketingDTO {
+        get => field;
+        set { 
+            field = value;
+            Model.Section = value.Section;
+            Model.Group = value.Group;
+            Model.Subgroup = value.Subgroup;
+        }
+    } = new ();
 
     private string ActiveTabId { get; set; } = string.Empty;
     private bool IsSearching;

@@ -21,4 +21,5 @@ public class MarketingDTO : BaseDTO
     public Guid ParentId { get; set; }
     public SectionDTO? Section { get; set; }
     public GroupDTO? Group { get; set;  }
+    public SubgroupDTO? Subgroup { get; set; }
 }
