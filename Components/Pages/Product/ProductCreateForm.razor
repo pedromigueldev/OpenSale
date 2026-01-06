@@ -53,32 +53,28 @@
 
                                 <!-- Quantity Configuration Row -->
                                 <div class="row mb-3">
-                                    <div class="col-6">
+                                    <div class="col-5">
                                         <FluentNumberField Name="saleQuantity" @bind-Value="Model.SaleQuantity"
                                             Label="Qtd. Venda" Required Step="0.001" Style="width: 100%"
                                             Min="0" DisplayName="Quantidade de Venda">
                                         </FluentNumberField>
                                         <FluentValidationMessage For="@(() => Model.SaleQuantity)" />
                                     </div>
-                                    <div class="col-6">
+                                    <div class="col-4">
                                         <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.PurchaseQuantity"
                                             Label="Qtd. Compra" Required Step="0.001" Style="width: 100%"
                                             Min="0" DisplayName="Quantidade de Compra">
                                         </FluentNumberField>
                                         <FluentValidationMessage For="@(() => Model.PurchaseQuantity)" />
                                     </div>
-                                </div>
-
-                                <!-- Discount Row -->
-                                <div class="row">
-                                    <div class="col-6">
+                                    <div class="col-3">
                                         <FluentNumberField Name="maxDiscount" @bind-Value="Model.MaxDiscount"
                                             Label="Desconto Máximo (%)" Step="0.01" Style="width: 100%"
                                             Min="0" Max="100" />
                                         <FluentValidationMessage For="@(() => Model.MaxDiscount)" />
                                     </div>
                                 </div>
-
+                                
                                 <div style="margin-block: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--neutral-stroke-strong-rest);">
                                     <div style="display: flex; align-items: flex-start;">
                                         <span style="margin-left: 0.25rem; flex: 1;">
