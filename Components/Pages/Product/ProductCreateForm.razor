@@ -114,22 +114,7 @@
                             </div>
 
                             <div class="col-lg-6 col-md-12">
-                                <div class="row gx-2">
-                                    <div class="col-12 mb-3">
-                                        <div style="
-                                            width: 100%; 
-                                            height: 375px; 
-                                            border: 1px solid #ccc; 
-                                            padding: .5rem; 
-                                            border-radius: 4px;
-                                            display: flex;
-                                            justify-content: center;
-                                            align-items: center;
-                                            flex-direction: column;
-                                            ">
-                                            <ProductImageUpload @bind-Value="Model.Image" />
-                                        </div>
-                                    </div>  
+                                <div class="row gx-2">                                    
                                     <!-- Boolean Flags Panel (Right Column) -->
                                     <div class="col-6">
                                         <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px; width: 100%;">
@@ -221,6 +206,23 @@
                                                     }
                                                 }
                                             </FluentListbox>
+                                        </div>
+                                    </div>
+
+                                    <!-- Image Upload Section (Full Width) -->
+                                    <div class="col-12 mt-3">
+                                        <div style="
+                                            width: 100%; 
+                                            height: 375px; 
+                                            border: 1px solid #ccc; 
+                                            padding: .5rem; 
+                                            border-radius: 4px;
+                                            display: flex;
+                                            justify-content: center;
+                                            align-items: center;
+                                            flex-direction: column;
+                                            ">
+                                            <ProductImageUpload @bind-Value="Model.Image" />
                                         </div>
                                     </div>
                                 </div>
