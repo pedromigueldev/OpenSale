@@ -1,0 +1,57 @@
+@using System.ComponentModel.DataAnnotations
+@implements IDialogContentComponent<ProductUnitDTO>
+@inject IToastService ToastService
+@rendermode InteractiveServer   
+
+<EditForm Model="@Content">
+    @* Header *@
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+
+    @* Body *@
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentTextField @bind-Value="@Content.DescriptionReduced" Placeholder="Sigla da unidade">Sigla:</FluentTextField>
+            <FluentValidationMessage For="@(() => Content.DescriptionReduced)" />
+            <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da unidade">Descrição:</FluentTextField>
+            <FluentValidationMessage For="@(() => Content.Description)" />
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Disabled="!IsValid" OnClick="SaveAsync">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter]
+    public ProductUnitDTO Content { get; set; } = default!;
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    private bool IsValid => Validator.TryValidateObject(Content, new System.ComponentModel.DataAnnotations.ValidationContext(Content), [], true);
+    private async Task SaveAsync()
+    {
+        if (IsValid)
+            await Dialog.CloseAsync();
+        else {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                "Por favor, corrija os erros antes de salvar.",
+                5000
+            );
+        }
+    }
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+}

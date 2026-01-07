@@ -59,12 +59,12 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error deleting store {}", dto);
+            Logger.LogError(ex, "Database error deleting Brand {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error deleting store {}", dto);
+            Logger.LogError(ex, "Error deleting Brand {}", dto);
             return Error.UnknownError;
         }
     }
@@ -128,12 +128,12 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error updating supplier {}", dto);
+            Logger.LogError(ex, "Database error updating Brand {}", dto);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error updating supplier {}", dto);
+            Logger.LogError(ex, "Error updating Brand {}", dto);
             return Error.UnknownError;
         }
     }

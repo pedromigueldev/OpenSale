@@ -487,6 +487,11 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("DescriptionReduced")
+                        .IsRequired()
                         .HasMaxLength(5)
                         .HasColumnType("varchar(5)");
 

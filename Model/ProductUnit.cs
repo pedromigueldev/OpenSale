@@ -8,14 +8,19 @@ public class ProductUnit : BaseModel, IBaseModel<ProductUnitDTO, ProductUnit>
 {
     [Column(TypeName = "varchar(5)")]
     [StringLength(5)]
-    public string Description { get; set; } = String.Empty;
+    public string DescriptionReduced { get; set; } = string.Empty;
+
+    [Column(TypeName = "varchar(20)")]
+    [StringLength(20)]
+    public string Description { get; set; } = string.Empty;
 
     public static ProductUnit DTOToModel(ProductUnitDTO dto)
     {
         return new ProductUnit
         {
             Id = dto.Id,
-            Description = dto.Description
+            Description = dto.Description,
+            DescriptionReduced = dto.DescriptionReduced
         };
     }
 
@@ -24,12 +29,14 @@ public class ProductUnit : BaseModel, IBaseModel<ProductUnitDTO, ProductUnit>
         return new ProductUnitDTO
         {
             Id = model.Id,
-            Description = model.Description
+            Description = model.Description,
+            DescriptionReduced = model.DescriptionReduced
         };
     }
 
     public void SetFromDTO(ProductUnitDTO dto)
     {
         Description = dto.Description;
+        DescriptionReduced = dto.DescriptionReduced;
     }
 }

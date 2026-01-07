@@ -1,0 +1,156 @@
+@page "/productUnit"
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IProductUnitViewModel ViewModel
+@rendermode InteractiveServer
+
+<HeaderBar Title="Unidades" TActionContext="object">
+    <Actions>
+        <FluentSearch 
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar unidades..."
+        />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova unidade</FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando unidades cadastrados.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns=" 1fr 1fr 5fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductUnitDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Sigla" Property="@(c => c!.DescriptionReduced)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Center" MinWidth="250px">
+        <FluentButton OnClick="(() => ActionEdit(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há unidades cadastradas...</h5>;
+    private FluentDataGrid<ProductUnitDTO> DataGrid { get; set; } = default!;
+    private async Task ActionCreate() {
+        DialogParameters parameters = new() {
+            Title = $"Criação de unidade",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new ProductUnitDTO();
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductUnitDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await ViewModel.CreateAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "Marca criada com sucesso!" : "Erro ao criar unidade.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+    private async Task ActionDelete(ProductUnitDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de marca",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a unidade {dto.Description}?",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Marca removida com sucesso!" : "Erro ao remover unidade.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionEdit(ProductUnitDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de unidade",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductUnitDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await ViewModel.EditAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "Unidade editada com sucesso!" : "Erro ao editar unidade.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}
