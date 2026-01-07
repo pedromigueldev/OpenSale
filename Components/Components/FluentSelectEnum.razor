@@ -5,11 +5,11 @@
     TOption="Option<int>"
     Items="_enumOptions"
     Label="@Label"
+    Placeholder="@Placeholder"
     OptionText="@(i => i.Text)"
     OptionValue="@(i => i.Value.ToString())"
     OptionSelected="@(i => i.Selected)"
     @bind-Value="_selectedValue"
-    Placeholder="@Placeholder"
     AdditionalAttributes="@AdditionalAttributes"
 />
 @code {

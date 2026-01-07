@@ -39,15 +39,21 @@
                                 <!-- Unit Configuration Row -->
                                 <div class="row mb-3">
                                     <div class="col-6">
-                                        <FluentTextField Name="saleUnit" @bind-Value="Model.SaleUnit"
-                                            Label="Unidade de Venda" Required Style="width: 100%"
-                                            placeholder="Ex: UN, KG, LT" />
+                                        <ProductUnitSelector 
+                                            Label="Unidade de Venda" 
+                                            placeholder="Ex: UN, KG, LT"
+                                            Required Style="width: 100%"
+                                            @bind-Value="Model.SaleUnit"
+                                        />
                                         <FluentValidationMessage For="@(() => Model.SaleUnit)" />
                                     </div>
                                     <div class="col-6">
-                                        <FluentTextField Name="purchaseUnit" @bind-Value="Model.PurchaseUnit"
-                                            Label="Unidade de Compra" Required Style="width: 100%"
-                                            placeholder="Ex: UN, KG, LT" />
+                                        <ProductUnitSelector 
+                                            Label="Unidade de Compra" 
+                                            placeholder="Ex: UN, CX, PT"
+                                            Required Style="width: 100%"
+                                            @bind-Value="Model.PurchaseUnit" 
+                                        />
                                         <FluentValidationMessage For="@(() => Model.PurchaseUnit)" />
                                     </div>
                                 </div>

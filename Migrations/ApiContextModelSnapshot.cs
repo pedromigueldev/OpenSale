@@ -363,16 +363,14 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("PurchaseQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("PurchaseUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid?>("PurchaseUnitId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("SaleQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("SaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid?>("SaleUnitId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("SectionId")
                         .HasColumnType("uuid");
@@ -392,6 +390,10 @@ namespace OpenSale.Migrations
                     b.HasIndex("GroupId");
 
                     b.HasIndex("NCMId");
+
+                    b.HasIndex("PurchaseUnitId");
+
+                    b.HasIndex("SaleUnitId");
 
                     b.HasIndex("SectionId");
 
@@ -477,6 +479,18 @@ namespace OpenSale.Migrations
                     b.HasIndex("SupplierId");
 
                     b.ToTable("ProductSupplier");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ProductUnit", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.ToTable("ProductUnit");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
@@ -727,7 +741,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("EANs")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -778,6 +792,14 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OpenSale.Model.ProductUnit", "PurchaseUnit")
+                        .WithMany()
+                        .HasForeignKey("PurchaseUnitId");
+
+                    b.HasOne("OpenSale.Model.ProductUnit", "SaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SaleUnitId");
+
                     b.HasOne("OpenSale.Model.Section", "Section")
                         .WithMany()
                         .HasForeignKey("SectionId")
@@ -805,6 +827,10 @@ namespace OpenSale.Migrations
                     b.Navigation("Group");
 
                     b.Navigation("NCM");
+
+                    b.Navigation("PurchaseUnit");
+
+                    b.Navigation("SaleUnit");
 
                     b.Navigation("Section");
 
@@ -876,6 +902,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Product", b =>
+                {
+                    b.Navigation("EANs");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>

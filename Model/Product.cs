@@ -18,8 +18,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     [ForeignKey("Subgroup")]
     public Guid SubgroupId { get; set; }
 
-    public string SaleUnit { get; set; } = String.Empty;
-    public string PurchaseUnit { get; set; } = String.Empty;
+    public ProductUnit? SaleUnit { get; set; }
+    public ProductUnit? PurchaseUnit { get; set; }
     public decimal SaleQuantity { get; set; }
     public decimal PurchaseQuantity { get; set; }
     public bool HasStock { get; set; }
@@ -67,8 +67,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             SectionId = dto.SectionId,
             GroupId = dto.GroupId,
             SubgroupId = dto.SubgroupId,
-            SaleUnit = dto.SaleUnit,
-            PurchaseUnit = dto.PurchaseUnit,
+            SaleUnit = dto.SaleUnit is not null ? ProductUnit.DTOToModel(dto.SaleUnit) : null,
+            PurchaseUnit = dto.PurchaseUnit is not null ? ProductUnit.DTOToModel(dto.PurchaseUnit) : null,
             SaleQuantity = dto.SaleQuantity,
             PurchaseQuantity = dto.PurchaseQuantity,
             HasStock = dto.HasStock,
@@ -85,7 +85,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             MaxStock = dto.MaxStock,
             NetWeight = dto.NetWeight,
             GrossWeight = dto.GrossWeight,
-            EANs = dto.EANs != null ? dto.EANs.ConvertAll(eanDto => EAN.DTOToModel(eanDto)) : []
+            EANs = dto.EANs is not null ? dto.EANs.ConvertAll(eanDto => EAN.DTOToModel(eanDto)) : []
             // Image is intentionally excluded from DTO for performance
         };
     }
@@ -104,8 +104,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             SectionId = model.SectionId,
             GroupId = model.GroupId,
             SubgroupId = model.SubgroupId,
-            SaleUnit = model.SaleUnit,
-            PurchaseUnit = model.PurchaseUnit,
+            SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
+            PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit) : null,
             SaleQuantity = model.SaleQuantity,
             PurchaseQuantity = model.PurchaseQuantity,
             HasStock = model.HasStock,
@@ -150,8 +150,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         SectionId = dto.SectionId;
         GroupId = dto.GroupId;
         SubgroupId = dto.SubgroupId;
-        SaleUnit = dto.SaleUnit;
-        PurchaseUnit = dto.PurchaseUnit;
+        SaleUnit = dto.SaleUnit is not null ? ProductUnit.DTOToModel(dto.SaleUnit) : null;
+        PurchaseUnit = dto.PurchaseUnit is not null ? ProductUnit.DTOToModel(dto.PurchaseUnit) : null;
         SaleQuantity = dto.SaleQuantity;
         PurchaseQuantity = dto.PurchaseQuantity;
         HasStock = dto.HasStock;

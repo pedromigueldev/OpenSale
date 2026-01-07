@@ -14,11 +14,11 @@ public class ProductDTO : BaseDTO, IValidatableObject
 
     [Required(ErrorMessage = "O campo 'Unidade de Venda' é obrigatório.")]
     [StringLength(20, ErrorMessage = "A unidade de venda pode ter no máximo 20 caracteres.")]
-    public string SaleUnit { get; set; } = string.Empty;
+    public ProductUnitDTO? SaleUnit { get; set; }
 
     [Required(ErrorMessage = "O campo 'Unidade de Compra' é obrigatório.")]
     [StringLength(20, ErrorMessage = "A unidade de compra pode ter no máximo 20 caracteres.")]
-    public string PurchaseUnit { get; set; } = string.Empty;
+    public ProductUnitDTO? PurchaseUnit { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "A quantidade de venda deve ser positiva.")]
     public decimal SaleQuantity { get; set; }

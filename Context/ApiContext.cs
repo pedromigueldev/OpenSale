@@ -109,6 +109,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     public DbSet<Product> Product { get; set; } = null!;
     public DbSet<ProductPrice> ProductPrice { get; set; } = null!;
     public DbSet<ProductSupplier> ProductSupplier { get; set; } = null!;
+    public DbSet<ProductUnit> ProductUnit { get; set; } = null!;
     public DbSet<Section> Section { get; set; } = null!;
     public DbSet<Store> Store { get; set; } = null!;
     public DbSet<Subgroup> Subgroup { get; set; } = null!;
