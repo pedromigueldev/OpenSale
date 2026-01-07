@@ -23,7 +23,11 @@
     [Parameter] public string? Label { get; set; }
     private ProductUnitDTO? _selected
     {
-        get => field;
+        get {
+            var value = Value is not null ? Options.FirstOrDefault(o => o.Id == Value.Id) : null;
+            field = value;
+            return value;
+        }
         set
         {
             field = value;

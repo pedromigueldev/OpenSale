@@ -24,7 +24,7 @@
     private CESTDTO? _selectedCESTValue;
     private CESTDTO? _selectedCEST
     {
-        get => _selectedCESTValue;
+        get => Value is not null ? CESTOptions.FirstOrDefault(c => c.Id == Value.Id) : null;
         set
         {
             _selectedCESTValue = value;

@@ -218,7 +218,16 @@
     private EANDTO TempBarCode { get; set; } = new EANDTO();
     private MarketingDTO marketingDTO
     {
-        get => field;
+        get {
+            var dto = new MarketingDTO
+            {
+                Section = Model.Section,
+                Group = Model.Group,
+                Subgroup = Model.Subgroup
+            };
+            field = dto;
+            return dto;
+        }
         set
         {
             field = value;

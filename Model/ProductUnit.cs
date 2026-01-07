@@ -19,6 +19,9 @@ public class ProductUnit : BaseModel, IBaseModel<ProductUnitDTO, ProductUnit>
         return new ProductUnit
         {
             Id = dto.Id,
+            ShortId = dto.ShortId,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt,
             Description = dto.Description,
             DescriptionReduced = dto.DescriptionReduced
         };
@@ -28,7 +31,11 @@ public class ProductUnit : BaseModel, IBaseModel<ProductUnitDTO, ProductUnit>
     {
         return new ProductUnitDTO
         {
+
             Id = model.Id,
+            ShortId = model.ShortId,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
             Description = model.Description,
             DescriptionReduced = model.DescriptionReduced
         };

@@ -1,5 +1,4 @@
 @inject IDialogService DialogService
-@using OpenSale.ViewModel
 @using OpenSale.Components.Pages.Marketing
 @rendermode InteractiveServer
 
@@ -25,7 +24,7 @@
 </FluentStack>
 
 @code {
-    [Parameter] public MarketingDTO? Value { get; set; }
+    [Parameter] public MarketingDTO Value { get; set; } = default!;
     [Parameter] public EventCallback<MarketingDTO?> ValueChanged { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
 
