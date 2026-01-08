@@ -1,5 +1,6 @@
 @page "/product/create"
 @using OpenSale.Components.Pages.Client.Create
+@using OpenSale.Components.Pages.Product.tabs
 @using OpenSale.Services
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
@@ -8,7 +9,7 @@
 @inject IProductViewModel ViewModel
 @inject NavigationManager Navigation
 
-<ProductCreateForm Model="newEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<ProductEntityForm Model="newEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Produto  → Criar" TActionContext="object">
             <Actions>
@@ -24,7 +25,7 @@
             </BottomContent>
         </HeaderBar>
     </Top>
-</ProductCreateForm>
+</ProductEntityForm>
 
 @code {
     private ProductDTO newEntity = new ProductDTO();

@@ -167,36 +167,13 @@
                                     <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
                                 </div>
                                 <div class="col-12 mb-1">
-                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Lightweight"
-                                        style="width: 100%">
+                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Lightweight" style="width: 100%">
                                         Salvar código de barra
                                     </FluentButton>
                                 </div>
                             </div>
                         </EditForm>
-
-                        @* <FluentListbox Height="150px" TOption="string">
-                            @if (Model.EANs != null)
-                            {
-                                @foreach (var value in Model.EANs)
-                                {
-                                    <FluentOption Value="@value.EANString" style="background-color: red;">
-                                        <div class="d-flex justify-content-between align-items-center w-full">
-                                            <FluentLabel>
-                                                @value.EANString
-                                            </FluentLabel>
-                                            <FluentSpacer />
-                                            <FluentButton 
-                                                IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
-                                                BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
-                                                @onclick="() => DeleteBarcode(value.EANString)">
-                                                Remover
-                                            </FluentButton>
-                                        </div>
-                                    </FluentOption>
-                                }
-                            }
-                        </FluentListbox> *@
+                        
                         <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
                             <FluentDataGrid 
                                     Items="@EANsQueryable" 
@@ -204,11 +181,14 @@
                                     TGridItem="EANDTO"
                                     GenerateHeader="@GenerateHeaderOption.None"
                                     ItemSize="45"
-                                    GridTemplateColumns=" 6fr 1fr"
+                                    GridTemplateColumns=" 4fr 2fr 1fr"
                                     EmptyContent="EmptyLabel"
 
                                 >
                                 <PropertyColumn Property="@(p => p.EANString)" />
+                                <TemplateColumn Title="" Align="Align.End">
+                                    x @context.Factor
+                                </TemplateColumn>
                                 <TemplateColumn Title="" Align="Align.End">
                                     <FluentButton 
                                         Style="border-radius: 100%;"
@@ -256,8 +236,11 @@
         _marketingDTO.Group = Model.Group;
         _marketingDTO.Subgroup = Model.Subgroup;
     }
-    private async Task OnMarketingChanged(MarketingDTO value)
+    private async Task OnMarketingChanged(MarketingDTO? value)
     {
+        if (value is null)
+            return;
+
         _marketingDTO = value;
 
         Model.Section = value.Section;
