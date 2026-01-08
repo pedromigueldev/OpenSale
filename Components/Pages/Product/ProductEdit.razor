@@ -1,0 +1,101 @@
+@page "/product/edit/{EntityId:int}"
+@using OpenSale.Components.Pages.Client.Create
+@using OpenSale.Services
+@using System.ComponentModel.DataAnnotations
+@rendermode InteractiveServer
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IProductViewModel ViewModel
+@inject NavigationManager Navigation
+
+<ProductCreateForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Produto  → Criar" TActionContext="object">
+            <Actions>
+                <NavLink class="text-decoration-none" href="/product">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando Produto.</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+</ProductCreateForm>
+
+@code {
+    [Parameter]
+    public required int EntityId { get; set; }
+    private ProductDTO NewEntity = new ProductDTO();
+    protected override async Task OnInitializedAsync()
+    {
+        var res = await ViewModel.LoadAsync(EntityId);
+        res.Match(
+            entity => NewEntity.SetFromDTO(entity),
+            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000)
+        );
+    }
+
+    private async Task OnInvalidSubmit()
+    {
+        var results = new List<ValidationResult>();
+        var valid = Validator.TryValidateObject(NewEntity, new System.ComponentModel.DataAnnotations.ValidationContext(NewEntity), results, true);
+        
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+
+        foreach (var validationResult in results)
+        {
+            ToastService.ShowToast(ToastIntent.Error, validationResult.ErrorMessage ?? "Erro de validação desconhecido.");
+        }
+    }
+    private async void OnValidSubmit()
+    {
+        var res = await ViewModel.CreateAsync(NewEntity);
+
+        res.Match(
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, "Produto criado.", 5000);
+            Navigation.NavigateTo("/product");
+        },
+        async error =>
+        {
+            if (error == Services.Error.DataBaseError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Temporariamente indisponível", 5000);
+                return;
+            }
+
+            if (error == Services.Error.UnknownError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == ProductError.SameEntity)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
+                return;
+            }
+            ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
+            return;
+        }
+        );
+    }
+}

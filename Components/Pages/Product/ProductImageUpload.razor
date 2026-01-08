@@ -57,7 +57,7 @@
 
 @code
 {
-    [Parameter] public byte[]? Value { get; set; }
+    [Parameter] public byte[] Value { get; set; } = default!;
     [Parameter] public EventCallback<byte[]?> ValueChanged { get; set; }
     private string? ImagePreviewBase64;
     private FluentInputFile? myFileByBuffer = default!;
@@ -68,7 +68,7 @@
 
     private Dictionary<int, string> Files = new();
 
-    protected override void OnInitialized()
+    protected override async Task OnParametersSetAsync()
     {
         if (Value is not null && Value.Length > 0)
         {

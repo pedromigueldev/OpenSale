@@ -92,7 +92,10 @@
                     <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
                 </div>
                 <div class="col-12">
-                    <MarketingSelector @bind-Value="marketingDTO" Style="width: 100%" />
+                    <MarketingSelector 
+                        Value="_marketingDTO" 
+                        ValueChanged="OnMarketingChanged"
+                        Style="width: 100%" />
                 </div>
             </div>
 
@@ -172,21 +175,49 @@
                             </div>
                         </EditForm>
 
-                        <FluentListbox Height="150px" TOption="string">
+                        @* <FluentListbox Height="150px" TOption="string">
                             @if (Model.EANs != null)
                             {
                                 @foreach (var value in Model.EANs)
                                 {
-                                    <FluentOption Value="@value.EANString">
-                                        <FluentButton IconEnd="@(new Icons.Regular.Size24.DismissCircle().WithColor("red"))"
-                                            Appearance="Appearance.Stealth" slot="start"
-                                            @onclick="() => DeleteBarcode(value.EANString)">
-                                            @value.EANString
-                                        </FluentButton>
+                                    <FluentOption Value="@value.EANString" style="background-color: red;">
+                                        <div class="d-flex justify-content-between align-items-center w-full">
+                                            <FluentLabel>
+                                                @value.EANString
+                                            </FluentLabel>
+                                            <FluentSpacer />
+                                            <FluentButton 
+                                                IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                                                BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
+                                                @onclick="() => DeleteBarcode(value.EANString)">
+                                                Remover
+                                            </FluentButton>
+                                        </div>
                                     </FluentOption>
                                 }
                             }
-                        </FluentListbox>
+                        </FluentListbox> *@
+                        <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
+                            <FluentDataGrid 
+                                    Items="@EANsQueryable" 
+                                    Virtualize="true" 
+                                    TGridItem="EANDTO"
+                                    GenerateHeader="@GenerateHeaderOption.None"
+                                    ItemSize="45"
+                                    GridTemplateColumns=" 6fr 1fr"
+                                    EmptyContent="EmptyLabel"
+
+                                >
+                                <PropertyColumn Property="@(p => p.EANString)" />
+                                <TemplateColumn Title="" Align="Align.End">
+                                    <FluentButton 
+                                        Style="border-radius: 100%;"
+                                        IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                                        BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
+                                        @onclick="() => DeleteBarcode(context.EANString)" />
+                                </TemplateColumn>
+                            </FluentDataGrid>
+                        </div>
                     </div>
                 </div>
 
@@ -214,31 +245,25 @@
 </FluentStack>
 
 @code {
+    private RenderFragment EmptyLabel => @<b>Não há códigos de barra cadastrados...</b>;
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
     private EANDTO TempBarCode { get; set; } = new EANDTO();
-    private MarketingDTO marketingDTO
+    private IQueryable<EANDTO> EANsQueryable => Model.EANs.AsQueryable();
+    private MarketingDTO _marketingDTO = new();
+    protected override void OnParametersSet()
     {
-        get {
-            var dto = new MarketingDTO
-            {
-                Section = Model.Section,
-                Group = Model.Group,
-                Subgroup = Model.Subgroup
-            };
-            field = dto;
-            return dto;
-        }
-        set
-        {
-            if (value is not null && value.Section is not null && value.Group is not null && value.Subgroup is not null) {
-                field = value;
-                Model.Section = value.Section;
-                Model.Group = value.Group;
-                Model.Subgroup = value.Subgroup;
-            }
-    
-        }
-    } = new();
+        _marketingDTO.Section = Model.Section;
+        _marketingDTO.Group = Model.Group;
+        _marketingDTO.Subgroup = Model.Subgroup;
+    }
+    private async Task OnMarketingChanged(MarketingDTO value)
+    {
+        _marketingDTO = value;
+
+        Model.Section = value.Section;
+        Model.Group = value.Group;
+        Model.Subgroup = value.Subgroup;
+    }
 
     private async Task OnEANValidSubmit(EditContext context)
     {

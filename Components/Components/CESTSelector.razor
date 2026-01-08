@@ -21,21 +21,16 @@
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
     private FluentSelect<CESTDTO> FluSelect { get; set; } = default!;
     private List<CESTDTO> CESTOptions { get; set; } = new();
-    private CESTDTO? _selectedCESTValue;
     private CESTDTO? _selectedCEST
     {
-        get => Value is not null ? CESTOptions.FirstOrDefault(c => c.Id == Value.Id) : null;
+        get => field;
         set
         {
-            _selectedCESTValue = value;
-            
-            if (value != null)
-            {
-                Value = value;
+            field = value;
+            if (value is not null)
                 ValueChanged.InvokeAsync(value);
-            }
         }
-    }
+    } = default;
 
     protected override async Task OnInitializedAsync()
     {
@@ -48,5 +43,16 @@
                             4000
                             )
         );
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Value is null || CESTOptions.Count == 0)
+            return;
+
+        var existing = CESTOptions.FirstOrDefault(o => o.Id == Value.Id);
+
+        if (existing is not null && !ReferenceEquals(existing, _selectedCEST))
+            _selectedCEST = existing;
     }
 }

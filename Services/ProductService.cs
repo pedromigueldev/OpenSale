@@ -64,9 +64,37 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<ProductDTO, Error>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Product.Where(e => e.ShortId == id)
+                .Include(p => p.EANs)
+                .Include(p => p.Brand)
+                .Include(p => p.Section)
+                .Include(p => p.Group)
+                .Include(p => p.Subgroup)
+                .Include(p => p.SaleUnit)
+                .Include(p => p.PurchaseUnit)
+                .Include(p => p.Cest)
+            .FirstOrDefaultAsync();
+
+            if (entity is null)
+                return ProductError.NotFound;
+
+            return Product.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning Product of id {id}", id);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving Product of id {id}", id);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IQueryable<ProductDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)

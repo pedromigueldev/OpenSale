@@ -121,4 +121,83 @@ public class ProductDTO : BaseDTO, IValidatableObject
             );
         }
     }
+    public void SetFromDTO(ProductDTO dto)
+    {
+        Description = dto.Description;
+        DescriptionReduced = dto.DescriptionReduced;
+        SaleQuantity = dto.SaleQuantity;
+        PurchaseQuantity = dto.PurchaseQuantity;
+        HasStock = dto.HasStock;
+        IsFractioned = dto.IsFractioned;
+        HasScaleIntegration = dto.HasScaleIntegration;
+        HasPDVIntegration = dto.HasPDVIntegration;
+        MaxDiscount = dto.MaxDiscount;
+        InactivationDate = dto.InactivationDate;
+        MinStock = dto.MinStock;
+        MaxStock = dto.MaxStock;
+        NetWeight = dto.NetWeight;
+        GrossWeight = dto.GrossWeight;
+        Image = dto.Image;
+        EANs = dto.EANs;
+
+        if (dto.Brand is not null)
+        {
+            BrandId = dto.Brand.Id;
+            Brand = dto.Brand;
+        }
+
+        if (dto.Section is not null)
+        {
+            SectionId = dto.Section.Id;
+            Section = dto.Section;
+        }
+        
+        if (dto.Group is not null)
+        {
+            GroupId = dto.Group.Id;
+            Group = dto.Group;
+        }
+
+        if (dto.Subgroup is not null)
+        {
+            SubgroupId = dto.Subgroup.Id;
+            Subgroup = dto.Subgroup;
+        }
+
+        if (dto.CST is not null)
+        {
+            CSTId = dto.CST.Id;
+            CST = dto.CST;
+        }
+
+        if (dto.TaxClassification is not null)
+        {
+            TaxClassificationId = dto.TaxClassification.Id;
+            TaxClassification = dto.TaxClassification;
+        }
+
+        if (dto.NCM is not null)
+        {
+            NCMId = dto.NCM.Id;
+            NCM = dto.NCM;
+        }
+
+        if (dto.CEST is not null)
+        {
+            CestId = dto.CEST.Id;
+            CEST = dto.CEST;
+        }
+        
+        if (dto.SaleUnit is not null)
+        {
+            SaleUnitId = dto.SaleUnit.Id;
+            SaleUnit = dto.SaleUnit;
+        }
+
+        if (dto.PurchaseUnit is not null)
+        {
+            PurchaseUnitId = dto.PurchaseUnit.Id;
+            PurchaseUnit = dto.PurchaseUnit;
+        }
+    }
 }

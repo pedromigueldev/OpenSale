@@ -38,14 +38,7 @@
     [Parameter] public RenderFragment? Top { get; set; }
 
     private string ActiveTabId { get; set; } = string.Empty;
-    private bool IsSearching;
     private TabSize size = TabSize.Large;
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-    }
-
     public void HandleOnTabChange(FluentTab tab)
     {}
 }
