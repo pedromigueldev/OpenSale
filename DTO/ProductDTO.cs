@@ -12,11 +12,22 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [StringLength(200, ErrorMessage = "A descrição reduzida pode ter no máximo 200 caracteres.")]
     public string DescriptionReduced { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "O campo 'Unidade de Venda' é obrigatório.")]
-    public ProductUnitDTO? SaleUnit { get; set; }
+    public byte[] Image { get; set; } = [];
 
+    public bool HasStock { get; set; }
+    public bool IsFractioned { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque mínimo deve ser positivo.")]
+    public decimal MinStock { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque máximo deve ser positivo.")]
+    public decimal MaxStock { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Unidade de Venda' é obrigatório.")]
+    public Guid? SaleUnitId { get; set; }
+    
     [Required(ErrorMessage = "O campo 'Unidade de Compra' é obrigatório.")]
-    public ProductUnitDTO? PurchaseUnit { get; set; }
+    public Guid? PurchaseUnitId { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "A quantidade de venda deve ser positiva.")]
     public decimal SaleQuantity { get; set; }
@@ -24,8 +35,12 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [Range(0, double.MaxValue, ErrorMessage = "A quantidade de compra deve ser positiva.")]
     public decimal PurchaseQuantity { get; set; }
 
-    public bool HasStock { get; set; }
-    public bool IsFractioned { get; set; }
+    [Range(0, double.MaxValue, ErrorMessage = "O peso líquido deve ser positivo.")]
+    public decimal NetWeight { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O peso bruto deve ser positivo.")]
+    public decimal GrossWeight { get; set; }
+
     public bool HasScaleIntegration { get; set; }
     public bool HasPDVIntegration { get; set; }
 
@@ -44,26 +59,32 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "O campo 'CEST' é obrigatório.")]
     public Guid CestId { get; set; }
 
-    public DateTime InactivationDate { get; set; }
-
-    [Range(0, double.MaxValue, ErrorMessage = "O estoque mínimo deve ser positivo.")]
-    public decimal MinStock { get; set; }
-
-    [Range(0, double.MaxValue, ErrorMessage = "O estoque máximo deve ser positivo.")]
-    public decimal MaxStock { get; set; }
-
-    [Range(0, double.MaxValue, ErrorMessage = "O peso líquido deve ser positivo.")]
-    public decimal NetWeight { get; set; }
-
-    [Range(0, double.MaxValue, ErrorMessage = "O peso bruto deve ser positivo.")]
-    public decimal GrossWeight { get; set; }
-
     public Guid BrandId { get; set; }
     public Guid SectionId { get; set; }
     public Guid GroupId { get; set; }
     public Guid SubgroupId { get; set; }
 
-    // Navigation properties for display (optional, can be null if not loaded)
+    public DateTime InactivationDate { get; set; }
+
+    // and may be null when the DTO is used for create/update operations
+    public ProductUnitDTO? SaleUnit { 
+        get => field; 
+        set {
+            field = value;
+            if (value is not null)
+                SaleUnitId = value.Id;
+        }
+    } 
+    public ProductUnitDTO? PurchaseUnit
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                PurchaseUnitId = value.Id;
+        }
+    }
     public List<EANDTO> EANs { get; set; } = [];
     public BrandDTO Brand { get; set; } = default!;
     public SectionDTO Section { get; set; } = default!;
@@ -73,11 +94,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public TaxClassificationDTO TaxClassification { get; set; } = default!;
     public NcmDTO NCM { get; set; } = default!;
     public CESTDTO CEST { get; set; } = new CESTDTO();
-    public byte[] Image { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        // Validate weight consistency
         if (GrossWeight > 0 && NetWeight > GrossWeight)
         {
             yield return new ValidationResult(
@@ -86,12 +105,19 @@ public class ProductDTO : BaseDTO, IValidatableObject
             );
         }
 
-        // Validate sale/purchase unit consistency
         if (SaleQuantity <= 0 && PurchaseQuantity <= 0)
         {
             yield return new ValidationResult(
                 "Pelo menos uma das quantidades (venda ou compra) deve ser maior que zero.",
                 [nameof(SaleQuantity), nameof(PurchaseQuantity)]
+            );
+        }
+
+        if (MinStock > 0 && MaxStock > 0 && MinStock > MaxStock)
+        {
+            yield return new ValidationResult(
+                "O estoque mínimo não pode ser maior que o estoque máximo.",
+                [nameof(MinStock), nameof(MaxStock)]
             );
         }
     }

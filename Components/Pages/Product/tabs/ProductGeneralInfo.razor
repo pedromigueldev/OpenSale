@@ -230,10 +230,13 @@
         }
         set
         {
-            field = value;
-            Model.Section = value.Section;
-            Model.Group = value.Group;
-            Model.Subgroup = value.Subgroup;
+            if (value is not null && value.Section is not null && value.Group is not null && value.Subgroup is not null) {
+                field = value;
+                Model.Section = value.Section;
+                Model.Group = value.Group;
+                Model.Subgroup = value.Subgroup;
+            }
+    
         }
     } = new();
 

@@ -1,6 +1,7 @@
 @page "/product/create"
 @using OpenSale.Components.Pages.Client.Create
 @using OpenSale.Services
+@using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
 @inject IToastService ToastService
 @inject IDialogService DialogService
@@ -29,7 +30,15 @@
     private ProductDTO newEntity = new ProductDTO();
     private async Task OnInvalidSubmit()
     {
+        var results = new List<ValidationResult>();
+        var valid = Validator.TryValidateObject(newEntity, new System.ComponentModel.DataAnnotations.ValidationContext(newEntity), results, true);
+        
         ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+
+        foreach (var validationResult in results)
+        {
+            ToastService.ShowToast(ToastIntent.Error, validationResult.ErrorMessage ?? "Erro de validação desconhecido.");
+        }
     }
     private async void OnValidSubmit()
     {
@@ -73,8 +82,7 @@
                 IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
                 return;
             }
-
-            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
             return;
         }
         );
