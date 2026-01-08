@@ -11,9 +11,9 @@ public class ProductViewModel(IService<ProductDTO> service) : IProductViewModel
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
 
-    public Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.CreateAsync(dto);
     }
 
     public Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)

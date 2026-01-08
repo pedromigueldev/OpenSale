@@ -13,11 +13,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public string DescriptionReduced { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Unidade de Venda' é obrigatório.")]
-    [StringLength(20, ErrorMessage = "A unidade de venda pode ter no máximo 20 caracteres.")]
     public ProductUnitDTO? SaleUnit { get; set; }
 
     [Required(ErrorMessage = "O campo 'Unidade de Compra' é obrigatório.")]
-    [StringLength(20, ErrorMessage = "A unidade de compra pode ter no máximo 20 caracteres.")]
     public ProductUnitDTO? PurchaseUnit { get; set; }
 
     [Range(0, double.MaxValue, ErrorMessage = "A quantidade de venda deve ser positiva.")]
@@ -67,14 +65,14 @@ public class ProductDTO : BaseDTO, IValidatableObject
 
     // Navigation properties for display (optional, can be null if not loaded)
     public List<EANDTO> EANs { get; set; } = [];
-    public BrandDTO? Brand { get; set; }
-    public SectionDTO? Section { get; set; }
-    public GroupDTO? Group { get; set; }
-    public SubgroupDTO? Subgroup { get; set; }
-    public CESTDTO? CST { get; set; }
-    public TaxClassification? TaxClassification { get; set; }
-    public NcmDTO? NCM { get; set; }
-    public CESTDTO? CEST { get; set; } = new CESTDTO();
+    public BrandDTO Brand { get; set; } = default!;
+    public SectionDTO Section { get; set; } = default!;
+    public GroupDTO Group { get; set; } = default!;
+    public SubgroupDTO Subgroup { get; set; } = default!;
+    public CSTDTO CST { get; set; } = default!;
+    public TaxClassificationDTO TaxClassification { get; set; } = default!;
+    public NcmDTO NCM { get; set; } = default!;
+    public CESTDTO CEST { get; set; } = new CESTDTO();
     public byte[] Image { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

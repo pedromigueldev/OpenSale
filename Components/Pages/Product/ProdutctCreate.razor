@@ -38,8 +38,8 @@
         res.Match(
         _ =>
         {
-            ToastService.ShowToast(ToastIntent.Success, "NCM criado.", 5000);
-            Navigation.NavigateTo("/NCM");
+            ToastService.ShowToast(ToastIntent.Success, "Produto criado.", 5000);
+            Navigation.NavigateTo("/product");
         },
         async error =>
         {
@@ -55,7 +55,7 @@
                 return;
             }
 
-            if (error == NCMError.NCMExists)
+            if (error == ProductError.SameEntity)
             {
                 DialogParameters parameters = new()
                 {

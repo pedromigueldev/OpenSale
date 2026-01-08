@@ -303,13 +303,13 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<Guid>("BrandId")
+                    b.Property<Guid?>("BrandId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CSTId")
+                    b.Property<Guid?>("CSTId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CestId")
+                    b.Property<Guid?>("CestId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
@@ -323,7 +323,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("GrossWeight")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("GroupId")
+                    b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("HasPDVIntegration")
@@ -354,7 +354,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("MinStock")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("NCMId")
+                    b.Property<Guid?>("NCMId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("NetWeight")
@@ -372,13 +372,13 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("SaleUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("SectionId")
+                    b.Property<Guid?>("SectionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("SubgroupId")
+                    b.Property<Guid?>("SubgroupId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TaxClassificationId")
+                    b.Property<Guid?>("TaxClassificationId")
                         .HasColumnType("uuid");
 
                     b.HasIndex("BrandId");
@@ -769,33 +769,23 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.Brand", "Brand")
                         .WithMany()
-                        .HasForeignKey("BrandId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BrandId");
 
                     b.HasOne("OpenSale.Model.CST", "CST")
                         .WithMany()
-                        .HasForeignKey("CSTId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CSTId");
 
                     b.HasOne("OpenSale.Model.CEST", "Cest")
                         .WithMany()
-                        .HasForeignKey("CestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CestId");
 
                     b.HasOne("OpenSale.Model.Group", "Group")
                         .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("GroupId");
 
                     b.HasOne("OpenSale.Model.NCM", "NCM")
                         .WithMany()
-                        .HasForeignKey("NCMId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("NCMId");
 
                     b.HasOne("OpenSale.Model.ProductUnit", "PurchaseUnit")
                         .WithMany()
@@ -807,21 +797,15 @@ namespace OpenSale.Migrations
 
                     b.HasOne("OpenSale.Model.Section", "Section")
                         .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SectionId");
 
                     b.HasOne("OpenSale.Model.Subgroup", "Subgroup")
                         .WithMany()
-                        .HasForeignKey("SubgroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SubgroupId");
 
                     b.HasOne("OpenSale.Model.TaxClassification", "TaxClassification")
                         .WithMany()
-                        .HasForeignKey("TaxClassificationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TaxClassificationId");
 
                     b.Navigation("Brand");
 

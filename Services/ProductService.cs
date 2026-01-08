@@ -5,11 +5,53 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<ProductDTO>
+public static class ProductError
 {
-    public Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
+    public static readonly Error SameEntity = new Error(
+        "ProductError.SameEntity", "Unidade já cadastrada.");
+
+    public static readonly Error NotFound = new Error(
+        "ProductError.NotFound", "Entidade inexistente");
+}
+public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductService> Logger) : IService<ProductDTO>
+{
+    public async Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.Product.AnyAsync(e => e.Id == dto.Id))
+                return ProductError.SameEntity;
+            
+            var entity = Product.DTOToModel(dto);
+
+            var eanStrings = entity.EANs.Select(e => e.EANString).ToList();
+            var existing = await _context.EAN
+                .Where(e => eanStrings.Contains(e.EANString))
+                .Select(e => e.EANString)
+                .ToListAsync();
+
+            if (existing.Count != 0)
+            {
+                return new Error("ProductError.EANExists",
+                    $"EAN já cadastrado: {string.Join(", ", existing)}");
+            }
+
+            await _context.Product.AddAsync(entity);
+            await _context.SaveChangesAsync();
+            return dto;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error creating Product: {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating Product: {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
