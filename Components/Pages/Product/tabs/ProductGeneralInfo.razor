@@ -1,51 +1,50 @@
+@using System.ComponentModel.DataAnnotations
 @using OpenSale.Components.Components.BrandSelector
 @using OpenSale.Components.Components.MarketingSelector
-@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Pages.Product.Components
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center">
-    <div class="row" style="width: 100%">
-        <div class="col-lg-6 col-md-12">
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0" HorizontalAlignment="HorizontalAlignment.Stretch" >
+    <div class="row w-full">
+        <div class="col-lg-6 col-md-12 mb-3">
 
             <!-- Product Details Panel -->
             <div class="row g-2">
-                <div class="col-8">
+                <div class="col-sm-12 col-md-7">
                     <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto" Required
                         Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.Description)" />
                 </div>
-                <div class="col-4">
+                <div class="col-sm-12 col-md-5 ">
                     <FluentTextField Name="reducedName" @bind-Value="Model.DescriptionReduced" Label="Nome Reduzido"
                         Required Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
                 </div>
 
-                <div class="col-6">
-                    <ProductUnitSelector Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" Required
-                        Style="width: 100%" @bind-Value="Model.SaleUnit" />
+                <div class="col-sm-12 col-md-6">
+                    <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" Required />
                     <FluentValidationMessage For="@(() => Model.SaleUnit)" />
                 </div>
-                <div class="col-6">
-                    <ProductUnitSelector Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" Required
-                        Style="width: 100%" @bind-Value="Model.PurchaseUnit" />
+                <div class="col-sm-12 col-md-6">
+                    <ProductUnitSelector  @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" Required/>
                     <FluentValidationMessage For="@(() => Model.PurchaseUnit)" />
                 </div>
 
-                <div class="col-5">
+                <div class="col-lg-4 col-md-6">
                     <FluentNumberField Name="saleQuantity" @bind-Value="Model.SaleQuantity" Label="Qtd. Venda" Required
                         Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Venda">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.SaleQuantity)" />
                 </div>
-                <div class="col-4">
+                <div class="col-lg-4 col-md-6">
                     <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.PurchaseQuantity" Label="Qtd. Compra"
                         Required Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Compra">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.PurchaseQuantity)" />
                 </div>
-                <div class="col-3">
-                    <FluentNumberField Name="maxDiscount" @bind-Value="Model.MaxDiscount" Label="Desconto Máximo (%)"
+                <div class="col-lg-4 col-md-6">
+                    <FluentNumberField Name="maxDiscount" @bind-Value="Model.MaxDiscount" Label="Desc.Máx.(%)"
                         Step="0.01" Style="width: 100%" Min="0" Max="100" />
                     <FluentValidationMessage For="@(() => Model.MaxDiscount)" />
                 </div>
@@ -86,7 +85,7 @@
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
                 </div>
                 <div class="col-6">
-                    <CESTSelector @bind-Value="Model.CEST" Style="width: 100%" />
+                    <CESTSelector @bind-Value="Model.CEST" />
                 </div>
                 <div class="col-6">
                     <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
@@ -103,9 +102,9 @@
 
         <!-- Side Panel (Right Column) -->
         <div class="col-lg-6 col-md-12">
-            <div class="row gx-2">
+            <div class="row g-2">
                 <!-- Boolean Flags Panel (Right Column) -->
-                <div class="col-6">
+                <div class="col-sm-12 col-md-6 ">
                     <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px; width: 100%;">
                         <label class="form-label"
                             style="font-weight: bold; margin-bottom: 0.75rem;">Características</label>
@@ -149,26 +148,26 @@
                 </div>
 
                 <!-- EAN Section -->
-                <div class="col-6">
+                <div class="col-sm-12 col-md-6">
                     <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px;">
                         <!-- Separate Form for EAN -->
                         <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit"
                             OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
                             <DataAnnotationsValidator />
                             <div class="row gx-0 g-1">
-                                <div class="col-8">
+                                <div class="col-md-7">
                                     <FluentTextField Name="newBarcodeName" @bind-Value="TempBarCode.EANString"
-                                        Label="Código de barra" style="width: 100%" />
+                                        Label="EAN/AUX" style="width: 100%" />
                                     <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
                                 </div>
-                                <div class="col-4">
+                                <div class="col-md-5">
                                     <FluentNumberField Name="newBarcodeMultiplyer" @bind-Value="TempBarCode.Factor"
-                                        TValue="decimal" Label="multipl." />
+                                        TValue="decimal" Label="Multipl." />
                                     <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
                                 </div>
                                 <div class="col-12 mb-1">
-                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Lightweight" style="width: 100%">
-                                        Salvar código de barra
+                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Outline" style="width: 100%">
+                                        Adicionar
                                     </FluentButton>
                                 </div>
                             </div>
@@ -225,8 +224,8 @@
 </FluentStack>
 
 @code {
-    private RenderFragment EmptyLabel => @<b>Não há códigos de barra cadastrados...</b>;
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
+    private RenderFragment EmptyLabel => @<b>Não há códigos de barra cadastrados...</b>;
     private EANDTO TempBarCode { get; set; } = new EANDTO();
     private IQueryable<EANDTO> EANsQueryable => Model.EANs.AsQueryable();
     private MarketingDTO _marketingDTO = new();
@@ -239,6 +238,9 @@
     private async Task OnMarketingChanged(MarketingDTO? value)
     {
         if (value is null)
+            return;
+
+        if (value.Section is null || value.Group is null || value.Subgroup is null)
             return;
 
         _marketingDTO = value;
