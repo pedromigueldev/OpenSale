@@ -1,0 +1,60 @@
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject ICSTViewModel ViewModel
+@rendermode InteractiveServer
+
+<FluentSelect 
+    @ref="FluSelect"
+    TOption="CSTDTO"
+    Items="@Options"
+    OptionValue="@(t => t.Description)" 
+    OptionText="@(t => t.Description)" 
+    Label="CST:"
+    Placeholder="Selecione um CST..."
+    @bind-SelectedOption="_selected"
+    Width="100%"
+    AdditionalAttributes="@AdditionalAttributes"
+    />
+
+@code {
+    [Parameter] public CSTDTO Value { get; set; } = default!;
+    [Parameter] public EventCallback<CSTDTO?> ValueChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+    private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
+    private List<CSTDTO> Options { get; set; } = new();
+    private CSTDTO? _selected
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ValueChanged.InvokeAsync(value);
+        }
+    } = default;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter());
+        result.Match(
+            items => Options = items.ToList(),
+            error => ToastService.ShowToast(
+                            ToastIntent.Warning,
+                            error.Description,
+                            4000
+                            )
+        );
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Value is null || Options.Count == 0)
+            return;
+
+        var existing = Options.FirstOrDefault(o => o.Id == Value.Id);
+
+        if (existing is not null && !ReferenceEquals(existing, _selected)) {
+            _selected = existing;
+        }
+    }
+}

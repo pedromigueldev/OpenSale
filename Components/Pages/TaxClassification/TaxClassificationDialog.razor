@@ -1,4 +1,5 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
 @using OpenSale.DTO
 @using OpenSale.Model
 @using System.ComponentModel.DataAnnotations
@@ -24,25 +25,14 @@
 @* Body *@
 <FluentDialogBody>
         <DataAnnotationsValidator />
-        <ValidationSummary />
         
         <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
             
             @* CST Dropdown *@
-            <FluentSelect 
-                    @ref="FluSelect"
-                    TOption="CSTDTO" 
-                    Width="100%" 
-                    Height="250px" 
-                    Items="@CSTOptions"
-                    OptionValue="@(t => t.Description)" 
-                    OptionText="@(t => t.Description)" 
-                    Label="CST:"
-                    Placeholder="Selecione um CST..."
-                    @bind-SelectedOption="_selectedCST"
-                    />
-
-            @* <ValidationMessage For="@(() => Content.CSTId)" /> *@
+            <div>
+                <CSTSelector @bind-Value="selectedCST" />
+                <ValidationMessage For="@(() => Content.CSTId)" />
+            </div>
             
             @* Description *@
             <FluentTextField @bind-Value="@Content.Description" 
@@ -156,12 +146,9 @@
 @code {
     [Parameter]
     public TaxClassificationDTO Content { get; set; } = default!;
-
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
     private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
-    private List<CSTDTO> CSTOptions { get; set; } = new();
-    private string TaxIndicatorDescription { get; set; } = string.Empty;
     private string EFDDescription { get; set; } = string.Empty;
     private IEnumerable<EletronicFiscalDocument> SelectedEletronicFiscalDocuments
     {
@@ -169,54 +156,17 @@
         set => Content.EletronicFiscalDocument = value.ToList();
     }
 
-    private CSTDTO? _selectedCST
-    {
-        get => _selectedCSTValue;
+    private CSTDTO? selectedCST { get => Content.CST;
         set
         {
-            _selectedCSTValue = value;
-            if (value != null)
+            if (value is not null)
             {
                 Content.CSTId = value.Id;
                 Content.CST = value;
             }
-            else
-            {
-                Content.CST = null;
-            }
         }
     }
 
-    private CSTDTO? _selectedCSTValue;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadCSTOptions();
-        await base.OnInitializedAsync();
-    }
-
-    private async Task LoadCSTOptions()
-    {
-        var res = await CSTService.GetAllAsync(new QueryFilter());
-
-        res.Match(
-            left => 
-            {
-                CSTOptions = left.ToList();
-                
-                if (Content.CST != null)
-                    _selectedCST = CSTOptions.FirstOrDefault(c => c.Id == Content.CST.Id);
-            },
-            right => {
-                CSTOptions = [];
-                ToastService.ShowToast(
-                    ToastIntent.Error,
-                    right.Description,
-                    5000
-                );
-            }
-        );
-    }
     private async Task OnCSTChanged(CSTDTO? e)
     {
         if (e is not null)

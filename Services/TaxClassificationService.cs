@@ -75,7 +75,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         try
         { 
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = _context.TaxClassification.AsNoTracking().AsQueryable();
+            var entity = _context.TaxClassification.Include(e => e.CST).AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {

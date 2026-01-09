@@ -91,7 +91,15 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public GroupDTO Group { get; set; } = default!;
     public SubgroupDTO Subgroup { get; set; } = default!;
     public CSTDTO CST { get; set; } = default!;
-    public TaxClassificationDTO TaxClassification { get; set; } = default!;
+    public TaxClassificationDTO TaxClassification { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null && value.CST is not null)
+                CST = value.CST;
+        } 
+    } = default!;
     public NcmDTO NCM { get; set; } = default!;
     public CESTDTO CEST { get; set; } = new CESTDTO();
 
@@ -123,6 +131,8 @@ public class ProductDTO : BaseDTO, IValidatableObject
     }
     public void SetFromDTO(ProductDTO dto)
     {
+        Id = dto.Id;
+        ShortId = dto.ShortId;
         Description = dto.Description;
         DescriptionReduced = dto.DescriptionReduced;
         SaleQuantity = dto.SaleQuantity;

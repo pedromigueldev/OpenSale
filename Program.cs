@@ -64,8 +64,10 @@ builder.Services.AddScoped<INCMViewModel, NCMViewModel>();
 builder.Services.AddScoped<INCMCreateViewModel, NCMCreateViewModel>();
 builder.Services.AddScoped<ICESTViewModel, CESTViewModel>();
 builder.Services.AddScoped<ITaxClassificationViewModel, TaxClassificationViewModel>();
+builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IProductViewModel, ProductViewModel>();
 builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
+
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 

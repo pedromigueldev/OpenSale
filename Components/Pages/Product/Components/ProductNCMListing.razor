@@ -1,0 +1,33 @@
+@inject INCMViewModel ViewModel
+
+<FluentCard style="padding: 5px; margin-top: 5px">
+    <FluentSearch 
+        @bind-Value="ViewModel.SearchString"
+        @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+        AutoComplete="off" 
+        Placeholder="Pesquisar NCMs..."
+        Style="width: 100%"
+    />
+    <FluentStack style=" overflow-y: scroll; height: 550px">
+        <FluentDataGrid 
+                @ref="DataGrid" 
+                Id="Entitygrid"
+                GridTemplateColumns="1fr 4fr 1fr" 
+                Virtualize="true" 
+                GenerateHeader="@GenerateHeaderOption.Sticky"
+                RowSize="@DataGridRowSize.Medium" 
+                ItemsProvider="ViewModel.GetDataAsync" 
+                TGridItem="NcmDTO"
+                EmptyContent="EmptyLabel" 
+            >
+            <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Center" />
+            <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+            <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.End" />
+        </FluentDataGrid>
+    </FluentStack>
+</FluentCard>
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
+    private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+}

@@ -78,6 +78,9 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.SaleUnit)
                 .Include(p => p.PurchaseUnit)
                 .Include(p => p.Cest)
+                .Include(p => p.CST)
+                .Include(p => p.TaxClassification)
+                .Include(p => p.NCM)
             .FirstOrDefaultAsync();
 
             if (entity is null)
@@ -138,8 +141,28 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductDTO, Error>> UpdateAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, Error>> UpdateAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Product.FindAsync(dto.Id);
+            if (entity == null)
+                return ProductError.NotFound;
+
+            entity.SetFromDTO(dto);
+            await _context.SaveChangesAsync();
+            return Product.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating Product {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating Product {}", dto);
+            return Error.UnknownError;
+        }
     }
 }

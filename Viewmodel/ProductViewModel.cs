@@ -21,9 +21,9 @@ public class ProductViewModel(IService<ProductDTO> service) : IProductViewModel
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.UpdateAsync(dto);
     }
 
     public async ValueTask<GridItemsProviderResult<ProductDTO>> GetDataAsync(GridItemsProviderRequest<ProductDTO> request)

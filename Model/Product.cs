@@ -213,61 +213,51 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         if (dto.Brand is not null)
         {
             BrandId = dto.Brand.Id;
-            Brand = Brand.DTOToModel(dto.Brand);
         }
 
         if (dto.Section is not null)
         {
             SectionId = dto.Section.Id;
-            Section = Section.DTOToModel(dto.Section);
         }
         
         if (dto.Group is not null)
         {
             GroupId = dto.Group.Id;
-            Group = Group.DTOToModel(dto.Group);
         }
 
         if (dto.Subgroup is not null)
         {
             SubgroupId = dto.Subgroup.Id;
-            Subgroup = Subgroup.DTOToModel(dto.Subgroup);
         }
 
         if (dto.CST is not null)
         {
             CSTId = dto.CST.Id;
-            CST = CST.DTOToModel(dto.CST);
         }
 
         if (dto.TaxClassification is not null)
         {
             TaxClassificationId = dto.TaxClassification.Id;
-            TaxClassification = TaxClassification.DTOToModel(dto.TaxClassification);
         }
 
         if (dto.NCM is not null)
         {
             NCMId = dto.NCM.Id;
-            NCM = NCM.DTOToModel(dto.NCM);
         }
 
         if (dto.CEST is not null)
         {
             CestId = dto.CEST.Id;
-            Cest = CEST.DTOToModel(dto.CEST);
         }
         
         if (dto.SaleUnit is not null)
         {
             SaleUnitId = dto.SaleUnit.Id;
-            SaleUnit = ProductUnit.DTOToModel(dto.SaleUnit);
         }
 
         if (dto.PurchaseUnit is not null)
         {
             PurchaseUnitId = dto.PurchaseUnit.Id;
-            PurchaseUnit = ProductUnit.DTOToModel(dto.PurchaseUnit);
         }
     }
 }

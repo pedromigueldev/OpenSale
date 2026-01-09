@@ -55,8 +55,8 @@ public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) 
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<TaxClassificationDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TaxClassificationDTO>, Error>> SearchAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        return await service.GetAllAsync(filter);
     }
 }

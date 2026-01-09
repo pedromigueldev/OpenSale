@@ -54,12 +54,12 @@
     }
     private async void OnValidSubmit()
     {
-        var res = await ViewModel.CreateAsync(NewEntity);
+        var res = await ViewModel.EditAsync(NewEntity);
 
         res.Match(
         _ =>
         {
-            ToastService.ShowToast(ToastIntent.Success, "Produto criado.", 5000);
+            ToastService.ShowToast(ToastIntent.Success, $"Produto {NewEntity.DescriptionReduced} editado.", 5000);
             Navigation.NavigateTo("/product");
         },
         async error =>
@@ -94,6 +94,7 @@
                 IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
                 return;
             }
+ 
             ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
             return;
         }
