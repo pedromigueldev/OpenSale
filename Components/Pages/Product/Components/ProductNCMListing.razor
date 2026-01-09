@@ -12,14 +12,21 @@
         <FluentDataGrid 
                 @ref="DataGrid" 
                 Id="Entitygrid"
-                GridTemplateColumns="1fr 4fr 1fr" 
-                Virtualize="true" 
+                GridTemplateColumns="1fr 1fr 9fr 1fr" 
                 GenerateHeader="@GenerateHeaderOption.Sticky"
                 RowSize="@DataGridRowSize.Medium" 
                 ItemsProvider="ViewModel.GetDataAsync" 
                 TGridItem="NcmDTO"
                 EmptyContent="EmptyLabel" 
+                ShowHover 
+                Virtualize
             >
+            <SelectColumn 
+                SelectMode="@Mode"
+                Selectable="@(e => e.Description != string.Empty)"
+                @bind-SelectedItems="@SelectedItems" 
+                SelectFromEntireRow 
+            />
             <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Center" />
             <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
             <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.End" />
@@ -28,6 +35,22 @@
 </FluentCard>
 
 @code {
+    [Parameter] public NcmDTO Value {get;set;} = default!;
+    [Parameter] public EventCallback<NcmDTO?> ValueChanged { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
     private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+    DataGridSelectMode Mode = DataGridSelectMode.Single;
+    IEnumerable<NcmDTO> SelectedItems {
+        get => field;
+        set {
+            field = value;
+            var res = value.FirstOrDefault();
+            if (res is not null) {
+                Value = res;
+                ValueChanged.InvokeAsync(res);
+            }
+        }
+    } = [];
+
+    
 }
