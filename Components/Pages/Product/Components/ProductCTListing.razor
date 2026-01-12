@@ -2,11 +2,10 @@
 
 
 <FluentCard style="padding: 5px; margin-top: 5px">
-    <FluentSearch 
+    <SearchDebounced
         @bind-Value="ViewModel.SearchString"
-        @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
-        AutoComplete="off" 
-        Placeholder="Pesquisar classificação..."
+        OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
+        Placeholder="Pesquisar NCMs..."
         Style="width: 100%"
     />
     <FluentStack style=" overflow-y: scroll; height: 300px">
@@ -53,4 +52,19 @@
             }
         }
     } = [];
+
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_searchInitialized)
+            return;
+
+        if (Value is not null) {
+            ViewModel.SearchString = Value.ShortId.ToString();
+            if (DataGrid is not null)
+                await DataGrid.RefreshDataAsync();
+
+            _searchInitialized = true;
+        }
+    }
 }
