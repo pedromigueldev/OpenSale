@@ -35,16 +35,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await ViewModel.SearchAsync(new Model.QueryFilter()).ContinueWith(
-            async res => {
-                res.Result.Match(
-                    async items => {
-                        Options = items.ToList();
-                        await InvokeAsync(StateHasChanged);
-                    },
-                    error => ToastService.ShowToast(ToastIntent.Warning, error.Description, 4000)
-                );
-            }
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter());
+        result.Match(
+            items => Options = items.ToList(),
+            error => ToastService.ShowToast(ToastIntent.Warning, error.Description, 4000)
         );
     }
 

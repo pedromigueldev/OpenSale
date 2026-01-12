@@ -1,13 +1,14 @@
+@using System.Timers;
+@inject IToastService ToastService
 @inject INCMViewModel ViewModel
+@rendermode InteractiveServer
 
 <FluentCard style="padding: 5px; margin-top: 5px">
-    <FluentSearch 
+    <SearchDebounced
         @bind-Value="ViewModel.SearchString"
-        @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
-        AutoComplete="off" 
-        Placeholder="Pesquisar NCMs..."
-        Style="width: 100%"
-    />
+        OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
+        Style="width:100%"
+        Placeholder="Pesquisar NCMs..." />
     <FluentStack style=" overflow-y: scroll; height: 550px">
         <FluentDataGrid 
                 @ref="DataGrid" 
@@ -18,8 +19,8 @@
                 ItemsProvider="ViewModel.GetDataAsync" 
                 TGridItem="NcmDTO"
                 EmptyContent="EmptyLabel" 
-                ShowHover 
-                Virtualize
+                ShowHover
+                Pagination="@ViewModel.Pagination"
             >
             <SelectColumn 
                 SelectMode="@Mode"
@@ -32,6 +33,7 @@
             <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.End" />
         </FluentDataGrid>
     </FluentStack>
+    <FluentPaginator State="@ViewModel.Pagination" />
 </FluentCard>
 
 @code {
@@ -52,5 +54,19 @@
         }
     } = [];
 
-    
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_searchInitialized)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(Value?.NCMId))
+        {
+            ViewModel.SearchString = Value.NCMId;
+            if (DataGrid is not null)
+                await DataGrid.RefreshDataAsync();
+
+            _searchInitialized = true;
+        }
+    }
 }
