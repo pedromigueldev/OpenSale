@@ -39,14 +39,10 @@
                                     <FluentTab Label="Classificação tributária" Id="tab-1-ct">
                                         <div class="row">
                                             <div class="col-6">
-                                                <CSTSelector @bind-Value="Model.CST" />
-                                                <ValidationMessage For="@(() => Model.CSTId)" />
+                                                <TableASelector @bind-Value="TempVarA" /> 
                                             </div>
                                             <div class="col-6">
-                                                <TableASelector @bind-Value="TempVar" />
-                                                @code {
-                                                    private TableADTO TempVar = new TableADTO();
-                                                }
+                                                <TableBSelector @bind-Value="TempVarB" />
                                             </div>
                                             <div class="col-12">
                                                 <ProductCTListing @bind-Value="Model.TaxClassification" />
@@ -262,6 +258,7 @@
 
     private string ActiveTabId { get; set; } = string.Empty;
     private TabSize size = TabSize.Large;
-    public void HandleOnTabChange(FluentTab tab)
-    {}
+    public void HandleOnTabChange(FluentTab tab) {}
+    private TableBDTO TempVarB = new TableBDTO();
+    private TableADTO TempVarA = new TableADTO();
 }
