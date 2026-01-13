@@ -1,5 +1,6 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
@@ -22,7 +23,7 @@ public class TableA : BaseModel, IBaseModel<TableADTO, TableA>
     {
         return new ()
         {
-            Code = model.Code.ToString(),
+            Code = model.Code.ToString().PadLeft(2),
             Description = model.Description
         };
     }

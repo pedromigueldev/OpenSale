@@ -22,7 +22,7 @@ public class TableB : BaseModel, IBaseModel<TableBDTO, TableB>
     {
         return new ()
         {
-            Code = model.Code.ToString(),
+            Code = model.Code.ToString().PadLeft(3),
             Description = model.Description
         };
     }

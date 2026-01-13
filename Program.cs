@@ -97,6 +97,7 @@ using (var scope = app.Services.CreateScope())
 
         await Seed.InitializeStateFromCsvAsync(dbContext);
         await Seed.InitializeCityFromCsvAsync(dbContext);
+        await Seed.InitializeTablesFromCsvAsync(dbContext);
         
         timer.Stop();
         Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
