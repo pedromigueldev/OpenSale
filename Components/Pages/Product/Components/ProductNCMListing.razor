@@ -33,7 +33,7 @@
             <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.End" />
         </FluentDataGrid>
     </FluentStack>
-    <FluentPaginator State="@ViewModel.Pagination" />
+    <FluentPaginator State="@ViewModel.Pagination" class="p-1"/>
 </FluentCard>
 
 @code {

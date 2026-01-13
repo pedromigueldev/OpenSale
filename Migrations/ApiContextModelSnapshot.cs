@@ -688,6 +688,21 @@ namespace OpenSale.Migrations
                     b.ToTable("Supplier");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.TableA", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("Code")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.ToTable("TableA");
+                });
+
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");

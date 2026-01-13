@@ -117,4 +117,5 @@ public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(option
     public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
     public DbSet<City> City { get; set; } = null!;
     public DbSet<Model.State> State { get; set; } = null!;
+    public DbSet<TableA> TableA { get; set; } = null!;
 }

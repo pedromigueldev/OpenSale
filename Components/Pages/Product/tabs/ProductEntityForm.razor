@@ -38,9 +38,15 @@
                                     </FluentTab>
                                     <FluentTab Label="Classificação tributária" Id="tab-1-ct">
                                         <div class="row">
-                                            <div class="col-12">
+                                            <div class="col-6">
                                                 <CSTSelector @bind-Value="Model.CST" />
                                                 <ValidationMessage For="@(() => Model.CSTId)" />
+                                            </div>
+                                            <div class="col-6">
+                                                <TableASelector @bind-Value="TempVar" />
+                                                @code {
+                                                    private TableADTO TempVar = new TableADTO();
+                                                }
                                             </div>
                                             <div class="col-12">
                                                 <ProductCTListing @bind-Value="Model.TaxClassification" />
@@ -51,7 +57,7 @@
                                 </FluentTabs>
                             </div>
                             <div class="col-lg-6 col-md-12">
-                                <FluentCard Style="width:100%; height:100%;">
+                                <FluentCard Style="width:100%; height:auto;">
                                     <FluentStack Orientation="Orientation.Vertical">
 
                                         <FluentLabel Typo="Typography.HeroTitle" Weight="FontWeight.Bold">
