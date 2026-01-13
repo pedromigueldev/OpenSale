@@ -60,12 +60,12 @@ public class TableAService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error listing suppliers.");
+            Logger.LogError(ex, "Database error listing tableA.");
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving all suppliers");
+            Logger.LogError(ex, "Error retrieving all tableA");
             return Error.UnknownError;
         }
     }
