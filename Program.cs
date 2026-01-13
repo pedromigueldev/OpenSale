@@ -8,8 +8,6 @@ using OpenSale.Services;
 using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
-using System.Reflection;
-using OpenSale.Model;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,7 +68,7 @@ builder.Services.AddScoped<ITaxClassificationViewModel, TaxClassificationViewMod
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IProductViewModel, ProductViewModel>();
 builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
-builder.Services.AddScoped<ITableAViewModel, TableAViewModel>();
+builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
 builder.Services.AddScoped<IViewModel<TableBDTO>, TableBViewModel>();
 
 

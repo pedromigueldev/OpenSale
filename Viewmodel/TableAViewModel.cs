@@ -6,7 +6,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class TableAViewModel(IService<TableADTO> service) : ITableAViewModel
+public class TableAViewModel(IService<TableADTO> service) : IViewModel<TableADTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () {ItemsPerPage = 10};
