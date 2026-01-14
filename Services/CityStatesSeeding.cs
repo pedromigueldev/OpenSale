@@ -125,7 +125,7 @@ public class Seed
         var records = csv.GetRecords<Model.CSV.Table>()
             .Select(row => new Model.TableA
             {
-                Code = int.TryParse(row.Code, out int value) ? value : throw new InvalidCastException(),
+                Code = row.Code,
                 Description = row.Description
             })
             .ToList();
@@ -166,7 +166,7 @@ public class Seed
         var records = csv.GetRecords<Model.CSV.Table>()
             .Select(row => new Model.TableB
             {
-                Code = int.TryParse(row.Code, out int value) ? value : throw new InvalidCastException(),
+                Code = row.Code,
                 Description = row.Description
             })
             .ToList();

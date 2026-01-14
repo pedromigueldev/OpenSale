@@ -109,6 +109,16 @@ namespace OpenSale.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid?>("TableAId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TableBId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("TableAId");
+
+                    b.HasIndex("TableBId");
+
                     b.ToTable("CST");
                 });
 
@@ -692,8 +702,9 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<int>("Code")
-                        .HasColumnType("integer");
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(1)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -707,8 +718,9 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<int>("Code")
-                        .HasColumnType("integer");
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -760,6 +772,21 @@ namespace OpenSale.Migrations
                         .HasForeignKey("NCMsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("OpenSale.Model.CST", b =>
+                {
+                    b.HasOne("OpenSale.Model.TableA", "TableA")
+                        .WithMany()
+                        .HasForeignKey("TableAId");
+
+                    b.HasOne("OpenSale.Model.TableB", "TableB")
+                        .WithMany()
+                        .HasForeignKey("TableBId");
+
+                    b.Navigation("TableA");
+
+                    b.Navigation("TableB");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>

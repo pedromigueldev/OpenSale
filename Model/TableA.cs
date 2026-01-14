@@ -7,14 +7,16 @@ namespace OpenSale.Model;
 
 public class TableA : BaseModel, IBaseModel<TableADTO, TableA>
 {
-    public int Code { get; set; }
+    [Column(TypeName = "varchar(1)")]
+    public string Code { get; set; } = string.Empty;
+
     [StringLength(200)]
     public string Description { get; set; } = string.Empty;
     
     public static TableA DTOToModel(TableADTO dto)
     {
         return new () {
-            Code = int.TryParse(dto.Code, out int value) ? value : throw new InvalidCastException(),
+            Code = dto.Code,
             Description = dto.Description
         };
     }
@@ -30,7 +32,7 @@ public class TableA : BaseModel, IBaseModel<TableADTO, TableA>
 
     public void SetFromDTO(TableADTO dto)
     {
-        Code = int.TryParse(dto.Code, out int value) ? value : throw new InvalidCastException();
+        Code = dto.Code;
         Description = dto.Description;
     }
 }
