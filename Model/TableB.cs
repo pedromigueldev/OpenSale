@@ -15,6 +15,10 @@ public class TableB : BaseModel, IBaseModel<TableBDTO, TableB>
     public static TableB DTOToModel(TableBDTO dto)
     {
         return new () {
+            Id = dto.Id,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt,
+            ShortId = dto.ShortId,
             Code = dto.Code,
             Description = dto.Description
         };
@@ -24,14 +28,18 @@ public class TableB : BaseModel, IBaseModel<TableBDTO, TableB>
     {
         return new ()
         {
-            Code = model.Code.ToString().PadLeft(3),
+            Id = model.Id,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            ShortId = model.ShortId,
+            Code = model.Code.PadLeft(2, '0'),
             Description = model.Description
         };
     }
 
     public void SetFromDTO(TableBDTO dto)
     {
-        Code = dto.Code;
+        Code = dto.Code.PadLeft(2, '0');
         Description = dto.Description;
     }
 }

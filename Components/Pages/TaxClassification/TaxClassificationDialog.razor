@@ -11,7 +11,7 @@
 
 @* @inject DataService DataService *@
 
-<EditForm Model="@Content" OnValidSubmit="@Save">
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
@@ -28,11 +28,26 @@
         
         <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
             
-            @* CST Dropdown *@
+            @* TABLE A AND B Dropdown *@
             <div>
-                <CSTSelector @bind-Value="selectedCST" />
-                <ValidationMessage For="@(() => Content.CSTId)" />
+                <TableASelector @bind-Value="tableADTO" />
             </div>
+
+            <div>
+                <TableBSelector @bind-Value="tableBDTO" />
+            </div>
+
+            @if(tableADTO.Code != string.Empty && tableBDTO.Code != string.Empty) {
+                @* CST Dropdown *@
+                <div>
+                    <CSTSelector 
+                        @bind-Value="selectedCST" 
+                        TableACode="@tableADTO.Code" 
+                        TableBCode="@tableBDTO.Code" 
+                    />
+                </div>
+            }
+            <ValidationMessage For="@(() => Content.CSTId)" />
             
             @* Description *@
             <FluentTextField @bind-Value="@Content.Description" 
@@ -156,25 +171,35 @@
         set => Content.EletronicFiscalDocument = value.ToList();
     }
 
-    private CSTDTO? selectedCST { get => Content.CST;
-        set
-        {
-            if (value is not null)
-            {
-                Content.CSTId = value.Id;
-                Content.CST = value;
+
+    private TableADTO tableADTO { get; set; } = new ();
+    private TableBDTO tableBDTO { get; set; } = new ();
+
+    private CSTDTO selectedCST { 
+        get => field; 
+        set {
+            field = value;
+            if (value.Id != Guid.Empty) {
+                Content.CST = field;
+                Content.CSTId = field.Id;
             }
         }
-    }
+    } = new ();
 
-    private async Task OnCSTChanged(CSTDTO? e)
-    {
-        if (e is not null)
-        {
-            Content.CSTId = e.Id;
-            Content.CST = e;
-            await InvokeAsync(StateHasChanged);
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (Content.CST?.TableA?.Id == Guid.Empty || Content.CST?.TableB?.Id == Guid.Empty || _searchInitialized) {
+            return;
         }
+        
+        if (Content.CST?.TableA is not null)
+            tableADTO = Content.CST.TableA;
+        if (Content.CST?.TableB is not null)
+            tableBDTO = Content.CST.TableB;
+
+        await InvokeAsync(StateHasChanged);
+        _searchInitialized = true;
     }
 
     private async Task Save()
@@ -188,6 +213,26 @@
 
         if (isValid && !customValidationResults.Any())
             await Dialog.CloseAsync(Content);
+        else
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Invalid() {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+            customValidationResults.ForEach(validation => {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "",
+                    5000
+                );
+            });
         else
             await InvokeAsync(StateHasChanged);
     }

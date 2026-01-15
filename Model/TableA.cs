@@ -16,8 +16,12 @@ public class TableA : BaseModel, IBaseModel<TableADTO, TableA>
     public static TableA DTOToModel(TableADTO dto)
     {
         return new () {
+            Id = dto.Id,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt,
+            ShortId = dto.ShortId,
             Code = dto.Code,
-            Description = dto.Description
+            Description = dto.Description,
         };
     }
 
@@ -25,7 +29,11 @@ public class TableA : BaseModel, IBaseModel<TableADTO, TableA>
     {
         return new ()
         {
-            Code = model.Code.ToString().PadLeft(2),
+            Id = model.Id,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            ShortId = model.ShortId,
+            Code = model.Code,
             Description = model.Description
         };
     }

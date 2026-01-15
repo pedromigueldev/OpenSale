@@ -13,6 +13,11 @@ public class CSTDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [StringLength(200, ErrorMessage = "A descrição pode ter no máximo 200 caracteres.")]
     public string Description { get; set; } = string.Empty;
+    public TableADTO? TableA { get; set; }
+    public TableBDTO? TableB { get; set; }
+    public string CodeA => $"{TableA?.Code}";
+    public string CodeB => $"{TableB?.Code}";
+    public string Code => $"{TableA?.Code}{TableB?.Code}";
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -23,5 +28,16 @@ public class CSTDTO : BaseDTO, IValidatableObject
                 [nameof(Description)]
             );
         }
+    }
+
+    public void SetFromDTO(CSTDTO dto)
+    {
+        Id = dto.Id;
+        CreatedAt = dto.CreatedAt;
+        UpdatedAt = dto.UpdatedAt;
+        CSTCode = dto.CSTCode;
+        Description = dto.Description;
+        TableA = dto.TableA;
+        TableB = dto.TableB;
     }
 }

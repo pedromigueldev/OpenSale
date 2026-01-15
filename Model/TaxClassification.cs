@@ -23,12 +23,12 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
             Id = dto.Id,
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
-            CSTId = dto.CSTId,
+            CSTId = dto.CST is not null ? dto.CST.Id : new (),
             Description = dto.Description,
             TaxBaseReduction = dto.TaxBaseReduction,
             TaxRateReduction = dto.TaxRateReduction,
             TaxIndicator = dto.TaxIndicator,
-            EletronicFiscalDocument = dto.EletronicFiscalDocument
+            EletronicFiscalDocument = dto.EletronicFiscalDocument,
         };
     }
 
@@ -45,14 +45,9 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
             TaxBaseReduction = model.TaxBaseReduction,
             TaxRateReduction = model.TaxRateReduction,
             TaxIndicator = model.TaxIndicator,
-            EletronicFiscalDocument = model.EletronicFiscalDocument
+            EletronicFiscalDocument = model.EletronicFiscalDocument,
+            CST = model.CST is not null ? CST.ModelToDTO(model.CST) : new ()
         };
-
-        if (model.CST != null)
-        {
-            dto.CST = CST.ModelToDTO(model.CST);
-        }
-
         return dto;
     }
 
@@ -64,22 +59,6 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
         TaxRateReduction = dto.TaxRateReduction;
         TaxIndicator = dto.TaxIndicator;
         EletronicFiscalDocument = dto.EletronicFiscalDocument;
-    }
-
-    public static TaxClassificationDTO ShallowModelToDTO(TaxClassification model)
-    {
-        return new TaxClassificationDTO
-        {
-            Id = model.Id,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-            ShortId = model.ShortId,
-            CSTId = model.CSTId,
-            Description = model.Description,
-            TaxBaseReduction = model.TaxBaseReduction,
-            TaxRateReduction = model.TaxRateReduction,
-            TaxIndicator = model.TaxIndicator,
-            EletronicFiscalDocument = model.EletronicFiscalDocument
-        };
+        
     }
 }

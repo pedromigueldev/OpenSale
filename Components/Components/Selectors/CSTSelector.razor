@@ -18,6 +18,8 @@
 
 @code {
     [Parameter] public CSTDTO Value { get; set; } = default!;
+    [Parameter] public string TableACode { get; set; } = string.Empty;
+    [Parameter] public string TableBCode { get; set; } = string.Empty;
     [Parameter] public EventCallback<CSTDTO?> ValueChanged { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
     private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
@@ -35,7 +37,12 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var result = await ViewModel.SearchAsync(new Model.QueryFilter());
+    }
+
+    private async Task LoadOptions (string search = "") {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter() {
+            Search = search
+        });
         result.Match(
             items => Options = items.ToList(),
             error => ToastService.ShowToast(
@@ -46,9 +53,14 @@
         );
     }
 
-    protected override void OnParametersSet()
-    {
-        if (Value is null || Options.Count == 0)
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (TableACode != string.Empty && TableBCode != string.Empty) {
+            await LoadOptions($"{TableACode}{TableBCode}");
+        }
+
+        if (Value is null || Options.Count == 0 || _searchInitialized)
             return;
 
         var existing = Options.FirstOrDefault(o => o.Id == Value.Id);
@@ -56,5 +68,7 @@
         if (existing is not null && !ReferenceEquals(existing, _selected)) {
             _selected = existing;
         }
+
+        _searchInitialized = true;
     }
 }

@@ -36,7 +36,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMsId");
 
-                    b.ToTable("CESTNCM");
+                    b.ToTable("CESTNCM", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
@@ -78,7 +78,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Brand");
+                    b.ToTable("Brand", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.CEST", b =>
@@ -92,7 +92,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("CEST");
+                    b.ToTable("CEST", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.CST", b =>
@@ -101,8 +101,8 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)");
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -119,7 +119,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("TableBId");
 
-                    b.ToTable("CST");
+                    b.ToTable("CST", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -145,7 +145,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("StateId");
 
-                    b.ToTable("City");
+                    b.ToTable("City", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Client", b =>
@@ -220,7 +220,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Client");
+                    b.ToTable("Client", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
@@ -242,7 +242,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("EAN");
+                    b.ToTable("EAN", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>
@@ -258,7 +258,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("SectionId");
 
-                    b.ToTable("Group");
+                    b.ToTable("Group", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.NCM", b =>
@@ -306,7 +306,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("NCM");
+                    b.ToTable("NCM", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
@@ -411,7 +411,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("TaxClassificationId");
 
-                    b.ToTable("Product");
+                    b.ToTable("Product", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
@@ -464,7 +464,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("ProductPrice");
+                    b.ToTable("ProductPrice", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductSupplier", b =>
@@ -488,7 +488,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("ProductSupplier");
+                    b.ToTable("ProductSupplier", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductUnit", b =>
@@ -505,7 +505,7 @@ namespace OpenSale.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("varchar(5)");
 
-                    b.ToTable("ProductUnit");
+                    b.ToTable("ProductUnit", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
@@ -516,7 +516,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Section");
+                    b.ToTable("Section", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
@@ -534,7 +534,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("State");
+                    b.ToTable("State", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -605,7 +605,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Store");
+                    b.ToTable("Store", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -621,7 +621,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("Subgroup");
+                    b.ToTable("Subgroup", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
@@ -695,7 +695,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Supplier");
+                    b.ToTable("Supplier", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.TableA", b =>
@@ -711,7 +711,7 @@ namespace OpenSale.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.ToTable("TableA");
+                    b.ToTable("TableA", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.TableB", b =>
@@ -727,7 +727,7 @@ namespace OpenSale.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.ToTable("TableB");
+                    b.ToTable("TableB", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
@@ -756,7 +756,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CSTId");
 
-                    b.ToTable("TaxClassification");
+                    b.ToTable("TaxClassification", (string)null);
                 });
 
             modelBuilder.Entity("CESTNCM", b =>

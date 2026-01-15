@@ -81,7 +81,8 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
             {
                 entity = entity.Where(c =>
                     c.ShortId.ToString().Contains(filter.Search) ||
-                    (c.Description != null && c.Description.Contains(filter.Search))
+                    (c.Description != null && c.Description.Contains(filter.Search)) || 
+                    EF.Functions.ILike(c.CST.Code,  $"{filter.Search}%")
                 );
             }
             
@@ -128,14 +129,22 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.TaxClassification.Include(e => e.CST).AsNoTracking().AsQueryable();
+            var query = _context.TaxClassification
+                .Include(e => e.CST)
+                    .ThenInclude(e => e.TableA)
+                .Include(e => e.CST)
+                    .ThenInclude(e => e.TableB)
+                    .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
+                var search = filter.Search.Trim();
                 query = query.Where(c =>
-                    c.ShortId.ToString().Contains(filter.Search) ||
-                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
-                );
+                                    c.ShortId.ToString().Contains(filter.Search) ||
+                                    (c.Description != null && c.Description.Trim().ToLower().Contains(search.ToLower())) ||
+                                    (c.CST != null && c.CST.TableA != null && c.CST.TableB != null &&
+                                        EF.Functions.ILike( c.CST.TableA.Code + c.CST.TableB.Code, search + "%"))
+                                );
             }
             return Left(query.Select(c => TaxClassification.ModelToDTO(c)));
         }

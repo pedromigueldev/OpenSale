@@ -38,12 +38,12 @@
                                     </FluentTab>
                                     <FluentTab Label="Classificação tributária" Id="tab-1-ct">
                                         <div class="row">
-                                            <div class="col-6">
+                                            @* <div class="col-6">
                                                 <TableASelector @bind-Value="TempVarA" /> 
                                             </div>
                                             <div class="col-6">
                                                 <TableBSelector @bind-Value="TempVarB" />
-                                            </div>
+                                            </div> *@
                                             <div class="col-12">
                                                 <ProductCTListing @bind-Value="Model.TaxClassification" />
                                                 <ValidationMessage For="@(() => Model.TaxClassification)" />
@@ -261,4 +261,31 @@
     public void HandleOnTabChange(FluentTab tab) {}
     private TableBDTO TempVarB = new TableBDTO();
     private TableADTO TempVarA = new TableADTO();
+
+    private CSTDTO selectedCST { 
+        get => field; 
+        set {
+            field = value;
+            if (value.Id != Guid.Empty) {
+                Model.CST = field;
+                Model.CSTId = field.Id;
+            }
+        }
+    } = new ();
+
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (Model.CST?.TableA?.Id == Guid.Empty || Model.CST?.TableB?.Id == Guid.Empty || _searchInitialized) {
+            return;
+        }
+        
+        if (Model.CST?.TableA is not null)
+            TempVarA = Model.CST.TableA;
+        if (Model.CST?.TableB is not null)
+            TempVarB = Model.CST.TableB;
+
+        await InvokeAsync(StateHasChanged);
+        _searchInitialized = true;
+    }
 }
