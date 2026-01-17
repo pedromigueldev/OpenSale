@@ -50,7 +50,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             }
 
             return await entity
-                .Select(c => Store.ToDTO(c))
+                .Select(c => Store.ModelToDTO(c))
                 .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
@@ -71,7 +71,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var res = _context.Store.AsNoTracking().Select(C => Store.ToDTO(C)).AsQueryable();
+            var res = _context.Store.AsNoTracking().Select(C => Store.ModelToDTO(C)).AsQueryable();
             return Left(res);
         }
         catch (DbUpdateException ex)
@@ -102,7 +102,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                     (c.Name != null && c.Name.Contains(filter.Search))
                 );
             }
-            return Left(query.Select(c => Store.ToDTO(c)));
+            return Left(query.Select(c => Store.ModelToDTO(c)));
         }
         catch (DbUpdateException ex)
         {
@@ -126,7 +126,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             if (entity is null)
                 return StoreError.NotFound;
 
-            return Store.ToDTO(entity);
+            return Store.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {
@@ -148,7 +148,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             if (await _context.Store.AnyAsync(e => e.Document == dto.Document))
                 return StoreError.StoreExists;
 
-            var entity = Store.ToModel(dto);
+            var entity = Store.DTOToModel(dto);
 
             _context.Store.Add(entity);
             await _context.SaveChangesAsync();
@@ -175,9 +175,9 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             if (entity == null)
                 return StoreError.NotFound;
 
-            entity.FromDTO(dto);
+            entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();
-            return Store.ToDTO(entity);
+            return Store.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {

@@ -1,0 +1,90 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace OpenSale.DTO;
+
+public class ProductPriceDTO : BaseDTO, IValidatableObject
+{
+    [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]
+    public Guid StoreId { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Produto' é obrigatório.")]
+    public Guid ProductId { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Custo' é obrigatório.")]
+    [Range(0, double.MaxValue, ErrorMessage = "O custo deve ser maior ou igual a 0.")]
+    public decimal Cost { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O markup deve ser maior ou igual a 0.")]
+    public decimal Markup { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O preço de oferta deve ser maior ou igual a 0.")]
+    public decimal OfferPrice { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "O preço de venda deve ser maior ou igual a 0.")]
+    public decimal SalePrice { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal Markup2 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal OfferPrice2 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal SalePrice2 { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "A quantidade mínima deve ser maior ou igual a 0.")]
+    public decimal MinQuantitySale2 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal Markup3 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal OfferPrice3 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal SalePrice3 { get; set; }
+
+    [Range(0, double.MaxValue)]
+    public decimal MinQuantitySale3 { get; set; }
+    public ProductDTO? Product { get => field; 
+        set {
+            field = value;
+            if (value is not null)
+                ProductId = value.Id;
+        }
+    }
+    public StoreDTO? Store { get => field; 
+        set {
+            field = value;
+            if (value is not null)
+                StoreId = value.Id;
+        }
+    }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (SalePrice > 0 && SalePrice < Cost)
+        {
+            yield return new ValidationResult(
+                "O preço de venda não pode ser menor que o custo.",
+                [nameof(SalePrice)]
+            );
+        }
+
+        if (MinQuantitySale2 > 0 && SalePrice2 <= 0)
+        {
+            yield return new ValidationResult(
+                "Informe o preço de venda 2 quando houver quantidade mínima 2.",
+                [nameof(SalePrice2)]
+            );
+        }
+
+        if (MinQuantitySale3 > 0 && SalePrice3 <= 0)
+        {
+            yield return new ValidationResult(
+                "Informe o preço de venda 3 quando houver quantidade mínima 3.",
+                [nameof(SalePrice3)]
+            );
+        }
+    }
+}

@@ -1,0 +1,57 @@
+@using Microsoft.FluentUI.AspNetCore.Components
+
+<div>
+    <FluentStack Gap="6">
+        <div>
+            <FluentLabel Weight="FontWeight.Bold">Impostos:</FluentLabel>
+            <FluentLabel Typo="Typography.Subject">
+                @TaxRate.ToString("P2")
+            </FluentLabel>
+        </div>
+
+        <FluentDivider />
+
+        <div>
+            <FluentLabel Weight="FontWeight.Bold">Preço sugerido:</FluentLabel>
+            <FluentLabel Typo="Typography.Subject">
+                @SuggestedPrice.ToString("C")
+            </FluentLabel>
+        </div>
+
+        <FluentDivider />
+
+        <div>
+            <FluentLabel Weight="FontWeight.Bold">Diferença:</FluentLabel>
+            <FluentLabel Typo="Typography.Subject">
+                @((SuggestedPrice - SalePrice).ToString("C"))
+            </FluentLabel>
+        </div>
+    </FluentStack>
+    <FluentButton Appearance="Appearance.Accent"
+                    class="mt-3"
+                    Disabled="@(SuggestedPrice <= 0)"
+                    OnClick="ApplySuggestion">
+        Aplicar sugestão
+    </FluentButton>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public decimal Cost { get; set; }
+    [Parameter] public decimal Markup { get; set; }
+    [Parameter] public decimal SalePrice { get; set; }
+    [Parameter] public decimal TaxRate { get; set; }
+
+    [Parameter] public EventCallback<decimal> OnApplySuggestion { get; set; }
+
+    private decimal SuggestedPrice =>
+        Cost > 0 && Markup > 0
+            ? Cost * (1 + Markup / 100)
+            : 0;
+
+    private async Task ApplySuggestion()
+    {
+        if (SuggestedPrice > 0)
+            await OnApplySuggestion.InvokeAsync(SuggestedPrice);
+    }
+}

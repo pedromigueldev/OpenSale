@@ -3,6 +3,18 @@ using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
+public sealed class NotEmptyGuidAttribute : ValidationAttribute
+{
+    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+    {
+        if (value is Guid guid && guid != Guid.Empty)
+            return ValidationResult.Success;
+
+        return new ValidationResult(
+            ErrorMessage ?? $"O campo '{validationContext.DisplayName}' é obrigatório.");
+    }
+}
+
 public class ProductDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
@@ -11,9 +23,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
 
     [StringLength(200, ErrorMessage = "A descrição reduzida pode ter no máximo 200 caracteres.")]
     public string DescriptionReduced { get; set; } = string.Empty;
-
     public byte[] Image { get; set; } = [];
-
     public bool HasStock { get; set; }
     public bool IsFractioned { get; set; }
 
@@ -47,26 +57,32 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [Range(0, 100, ErrorMessage = "O desconto máximo deve estar entre 0 e 100.")]
     public decimal MaxDiscount { get; set; }
 
-    [Required(ErrorMessage = "O campo 'CST' é obrigatório.")]
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'CST' é obrigatório.")]
     public Guid CSTId { get; set; }
-
-    [Required(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
-
-    [Required(ErrorMessage = "O campo 'NCM' é obrigatório.")]
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'NCM' é obrigatório.")]
     public Guid NCMId { get; set; }
-
-    [Required(ErrorMessage = "O campo 'CEST' é obrigatório.")]
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'CEST' é obrigatório.")]
     public Guid CestId { get; set; }
-
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'Marca' é obrigatório.")]
     public Guid BrandId { get; set; }
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'Seção' é obrigatório.")]
     public Guid SectionId { get; set; }
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'Grupo' é obrigatório.")]
     public Guid GroupId { get; set; }
+    [Required]
+    [NotEmptyGuid(ErrorMessage = "O campo 'Subgrupo' é obrigatório.")]
     public Guid SubgroupId { get; set; }
-
     public DateTime InactivationDate { get; set; }
 
-    // and may be null when the DTO is used for create/update operations
     public ProductUnitDTO? SaleUnit { 
         get => field; 
         set {

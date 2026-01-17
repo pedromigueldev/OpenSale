@@ -1,0 +1,67 @@
+@using System.ComponentModel.DataAnnotations
+@using Castle.Components.DictionaryAdapter.Xml
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Pages.Product.Components
+@inject IStoreViewModel StoreViewModel
+@inject IDialogService DialogService
+@rendermode InteractiveServer
+
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
+    HorizontalAlignment="HorizontalAlignment.Stretch">
+    <div class="row" style="width: 100%;">
+        <div class="col-lg-12 col-md-12" style="border: 1px solid #ccc;border-radius: 4px; height: min-content">
+            <FluentStack 
+                Orientation="Orientation.Horizontal" 
+                VerticalAlignment="VerticalAlignment.Center" 
+                Width="100%" 
+                HorizontalAlignment="HorizontalAlignment.SpaceBetween">
+                <FluentLabel Typo="Typography.H4" class="mb-4 mt-3 ">
+                    Preços por loja.
+                </FluentLabel> 
+                <SearchDebounced 
+                    OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+                    @bind-Value="StoreViewModel.SearchString"
+                    Placeholder="Pesquisar lojas..."
+                 />
+            </FluentStack>
+            <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+                GridTemplateColumns="1fr 8fr 1fr 2fr" ItemsProvider="StoreViewModel.GetDataAsync" TGridItem="StoreDTO"
+                EmptyContent="EmptyLabel" Pagination="@StoreViewModel.Pagination" ShowHover
+                OnRowClick="@OnRowClick"
+                >
+                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+                <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Name)" Align="Align.Start"/>
+                <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+            </FluentDataGrid>
+
+            <FluentPaginator State="@StoreViewModel.Pagination" />
+        </div>
+    </div>
+</FluentStack>
+
+@code {
+    [CascadingParameter][Required] public required ProductDTO Model { get; set; }
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+    private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
+    private async Task OnRowClick(FluentDataGridRow<StoreDTO> store) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de preços",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+        };
+
+        var prices = new ProductPriceDTO() {
+            Product = Model,
+            Store = store.Item
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductPricingDialog>(prices, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+
+        }
+    }
+}

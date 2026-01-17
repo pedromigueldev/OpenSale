@@ -11,7 +11,7 @@
 
 <ProductEntityForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
-        <HeaderBar Title="Produto  → Criar" TActionContext="object">
+        <HeaderBar Title="Produto  → Editar" TActionContext="object">
             <Actions>
                 <NavLink class="text-decoration-none" href="/product">
                     <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
@@ -40,17 +40,22 @@
         );
     }
 
-    private async Task OnInvalidSubmit()
-    {
-        var results = new List<ValidationResult>();
-        var valid = Validator.TryValidateObject(NewEntity, new System.ComponentModel.DataAnnotations.ValidationContext(NewEntity), results, true);
-        
-        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    private async Task OnInvalidSubmit() {
+        var validationContext = new ValidationContext(NewEntity);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(NewEntity, validationContext, validationResults, true);
 
-        foreach (var validationResult in results)
-        {
-            ToastService.ShowToast(ToastIntent.Error, validationResult.ErrorMessage ?? "Erro de validação desconhecido.");
-        }
+        var customValidationResults = NewEntity.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+            customValidationResults.ForEach(validation => {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "",
+                    5000
+                );
+            });
     }
     private async void OnValidSubmit()
     {

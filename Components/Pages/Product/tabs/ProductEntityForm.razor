@@ -26,6 +26,12 @@
                 </Content>
             </FluentTab>
 
+            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="tab-3">
+                <Content>
+                    <ProductPrice />
+                </Content>
+            </FluentTab>
+
         </FluentTabs>
     </EditForm>
 </CascadingValue>
@@ -39,4 +45,5 @@
     private string ActiveTabId { get; set; } = string.Empty;
     private TabSize size = TabSize.Large;
     public void HandleOnTabChange(FluentTab tab) {}
+    
 }

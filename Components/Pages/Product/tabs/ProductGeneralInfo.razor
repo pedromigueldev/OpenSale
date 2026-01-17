@@ -6,41 +6,44 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0" HorizontalAlignment="HorizontalAlignment.Stretch" >
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
+    HorizontalAlignment="HorizontalAlignment.Stretch">
     <div class="row w-full">
         <div class="col-lg-6 col-md-12 mb-3">
 
             <!-- Product Details Panel -->
             <div class="row g-2">
                 <div class="col-sm-12 col-md-7">
-                    <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto" Required
+                    <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto"
                         Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.Description)" />
                 </div>
                 <div class="col-sm-12 col-md-5 ">
                     <FluentTextField Name="reducedName" @bind-Value="Model.DescriptionReduced" Label="Nome Reduzido"
-                        Required Style="width: 100%" />
+                        Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
                 </div>
 
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" Required />
-                    <FluentValidationMessage For="@(() => Model.SaleUnit)" />
+                    <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda"
+                        placeholder="Ex: UN, KG, LT" />
+                    <FluentValidationMessage For="@(() => Model.SaleUnitId)" />
                 </div>
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector  @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" Required/>
-                    <FluentValidationMessage For="@(() => Model.PurchaseUnit)" />
+                    <ProductUnitSelector @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra"
+                        placeholder="Ex: UN, CX, PT" />
+                    <FluentValidationMessage For="@(() => Model.PurchaseUnitId)" />
                 </div>
 
                 <div class="col-lg-4 col-md-6">
-                    <FluentNumberField Name="saleQuantity" @bind-Value="Model.SaleQuantity" Label="Qtd. Venda" Required
+                    <FluentNumberField Name="saleQuantity" @bind-Value="Model.SaleQuantity" Label="Qtd. Venda"
                         Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Venda">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.SaleQuantity)" />
                 </div>
                 <div class="col-lg-4 col-md-6">
                     <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.PurchaseQuantity" Label="Qtd. Compra"
-                        Required Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Compra">
+                        Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Compra">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.PurchaseQuantity)" />
                 </div>
@@ -87,15 +90,17 @@
                 </div>
                 <div class="col-6">
                     <CESTSelector @bind-Value="Model.CEST" />
+                    <FluentValidationMessage For="@(() => Model.CestId)" />
                 </div>
                 <div class="col-6">
                     <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
+                    <FluentValidationMessage For="@(() => Model.BrandId)" />
                 </div>
                 <div class="col-12">
-                    <MarketingSelector 
-                        Value="_marketingDTO" 
-                        ValueChanged="OnMarketingChanged"
-                        Style="width: 100%" />
+                    <MarketingSelector Value="_marketingDTO" ValueChanged="OnMarketingChanged" Style="width: 100%" />
+                    <FluentValidationMessage For="@(() => Model.SectionId)" />
+                    <FluentValidationMessage For="@(() => Model.GroupId)" />
+                    <FluentValidationMessage For="@(() => Model.SubgroupId)" />
                 </div>
             </div>
 
@@ -167,31 +172,24 @@
                                     <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
                                 </div>
                                 <div class="col-12 mb-1">
-                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Outline" style="width: 100%">
+                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Outline"
+                                        style="width: 100%">
                                         Adicionar
                                     </FluentButton>
                                 </div>
                             </div>
                         </EditForm>
-                        
-                        <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
-                            <FluentDataGrid 
-                                    Items="@EANsQueryable" 
-                                    Virtualize="true" 
-                                    TGridItem="EANDTO"
-                                    GenerateHeader="@GenerateHeaderOption.None"
-                                    ItemSize="45"
-                                    GridTemplateColumns=" 4fr 2fr 1fr"
-                                    EmptyContent="EmptyLabel"
 
-                                >
+                        <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
+                            <FluentDataGrid Items="@EANsQueryable" Virtualize="true" TGridItem="EANDTO"
+                                GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"
+                                GridTemplateColumns=" 4fr 2fr 1fr" EmptyContent="EmptyLabel">
                                 <PropertyColumn Property="@(p => p.EANString)" />
                                 <TemplateColumn Title="" Align="Align.End">
                                     x @context.Factor
                                 </TemplateColumn>
                                 <TemplateColumn Title="" Align="Align.End">
-                                    <FluentButton 
-                                        Style="border-radius: 100%;"
+                                    <FluentButton Style="border-radius: 100%;"
                                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
                                         BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
                                         @onclick="() => DeleteBarcode(context.EANString)" />
@@ -267,7 +265,7 @@
             ToastIntent.Warning,
             firstError,
             4000
-                                    );
+            );
         }
         else
         {
@@ -275,7 +273,7 @@
             ToastIntent.Warning,
             "Por favor, corrija os erros no formulário de código de barras.",
             4000
-                                    );
+            );
         }
     }
     private async Task DeleteBarcode(string barcode)
