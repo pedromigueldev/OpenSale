@@ -1,4 +1,5 @@
 @page "/product/edit/{EntityId:int}"
+@using Microsoft.AspNetCore.WebUtilities
 @using OpenSale.Components.Pages.Client.Create
 @using OpenSale.Components.Pages.Product.tabs
 @using OpenSale.Services
@@ -9,7 +10,9 @@
 @inject IProductViewModel ViewModel
 @inject NavigationManager Navigation
 
-<ProductEntityForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<ProductEntityForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit"
+    @bind-ActiveTabId="TabId"
+>
     <Top>
         <HeaderBar Title="Produto  → Editar" TActionContext="object">
             <Actions>
@@ -21,23 +24,35 @@
                 <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
             </Actions>
             <BottomContent>
-                <p>Criando Produto.</p>
+                <p>Editando Produto.</p>
             </BottomContent>
         </HeaderBar>
     </Top>
 </ProductEntityForm>
 
 @code {
-    [Parameter]
-    public required int EntityId { get; set; }
+    [Parameter] public required int EntityId { get; set; }
+    [Parameter] public string? TabId { get; set; }
     private ProductDTO NewEntity = new ProductDTO();
+    private bool initialized { get; set; } = false;
     protected override async Task OnInitializedAsync()
     {
-        var res = await ViewModel.LoadAsync(EntityId);
-        res.Match(
-            entity => NewEntity.SetFromDTO(entity),
-            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000)
-        );
+
+        if (!initialized) {
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var query = QueryHelpers.ParseQuery(uri.Query);
+            
+            if (query.TryGetValue("tab", out var tabValue))
+                TabId = tabValue.ToString();
+            else 
+                TabId = "informacoes";
+
+            var res = await ViewModel.LoadAsync(EntityId);
+            res.Match(
+                entity => NewEntity.SetFromDTO(entity),
+                error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000)
+            );
+        }
     }
 
     private async Task OnInvalidSubmit() {
