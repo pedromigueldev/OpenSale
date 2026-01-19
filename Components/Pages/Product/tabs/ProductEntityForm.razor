@@ -15,7 +15,7 @@
         <DataAnnotationsValidator />
 
         <FluentTabs @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size">
-            <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="informacoes">
+            <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="infromações">
                 <Content>
                     <ProductGeneralInfo />
                 </Content>
@@ -27,7 +27,7 @@
                 </Content>
             </FluentTab>
 
-            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="precos">
+            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="preços">
                 <Content>
                     <ProductPrice />
                 </Content>
