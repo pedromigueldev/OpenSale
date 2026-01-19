@@ -87,4 +87,25 @@ public class ProductPriceDTO : BaseDTO, IValidatableObject
             );
         }
     }
+
+    public void SetFromDTO(ProductPriceDTO dto)
+    {
+        StoreId = dto.StoreId;
+        ProductId = dto.ProductId;
+
+        Cost = dto.Cost;
+        Markup = dto.Markup;
+        OfferPrice = dto.OfferPrice;
+        SalePrice = dto.SalePrice;
+
+        Markup2 = dto.Markup2;
+        OfferPrice2 = dto.OfferPrice2;
+        SalePrice2 = dto.SalePrice2;
+        MinQuantitySale2 = dto.MinQuantitySale2;
+
+        Markup3 = dto.Markup3;
+        OfferPrice3 = dto.OfferPrice3;
+        SalePrice3 = dto.SalePrice3;
+        MinQuantitySale3 = dto.MinQuantitySale3;
+    }
 }

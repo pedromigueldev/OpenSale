@@ -81,6 +81,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.CST)
                 .Include(p => p.TaxClassification)
                 .Include(p => p.NCM)
+                .Include(p => p.Prices)
             .FirstOrDefaultAsync();
 
             if (entity is null)

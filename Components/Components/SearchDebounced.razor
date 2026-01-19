@@ -11,7 +11,7 @@
         />
 
 @code {
-    [Parameter] public string Value {get;set;} = default!;
+    [Parameter][Required] public string Value {get;set;} = default!;
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter][Required] public EventCallback OnDeboundEnd { get; set; }
     [Parameter] public string? Placeholder { get; set; }

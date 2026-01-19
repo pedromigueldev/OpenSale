@@ -83,14 +83,17 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public Guid SubgroupId { get; set; }
     public DateTime InactivationDate { get; set; }
 
-    public ProductUnitDTO? SaleUnit { 
+    public ProductUnitDTO? SaleUnit 
+    { 
         get => field; 
-        set {
+        set
+        {
             field = value;
             if (value is not null)
                 SaleUnitId = value.Id;
         }
     } 
+    
     public ProductUnitDTO? PurchaseUnit
     {
         get => field;
@@ -101,24 +104,105 @@ public class ProductDTO : BaseDTO, IValidatableObject
                 PurchaseUnitId = value.Id;
         }
     }
+    
     public List<EANDTO> EANs { get; set; } = [];
-    public BrandDTO Brand { get; set; } = default!;
-    public SectionDTO Section { get; set; } = default!;
-    public GroupDTO Group { get; set; } = default!;
-    public SubgroupDTO Subgroup { get; set; } = default!;
-    public CSTDTO CST { get; set; } = default!;
-    public TaxClassificationDTO TaxClassification { 
-        get => field; 
+    
+    public BrandDTO Brand
+    {
+        get => field!;
         set
         {
             field = value;
-            if (value is not null && value.CST is not null)
-                CST = value.CST;
+            if (value is not null)
+                BrandId = value.Id;
+        }
+    }
+    
+    public SectionDTO Section
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                SectionId = value.Id;
+        }
+    }
+    
+    public GroupDTO Group
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                GroupId = value.Id;
+        }
+    }
+    
+    public SubgroupDTO Subgroup
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                SubgroupId = value.Id;
+        }
+    }
+    
+    public CSTDTO CST
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                CSTId = value.Id;
+        }
+    }
+    
+    public TaxClassificationDTO TaxClassification
+    { 
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                TaxClassificationId = value.Id;
+                if (value.CST is not null)
+                {
+                    CST = value.CST;
+                }
+            }
         } 
-    } = default!;
-    public NcmDTO NCM { get; set; } = default!;
-    public CESTDTO CEST { get; set; } = new CESTDTO();
-
+    }
+    
+    public NcmDTO NCM
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                NCMId = value.Id;
+        }
+    }
+    
+    public CESTDTO CEST
+    {
+        get => field!;
+        set
+        {
+            field = value;
+            if (value is not null)
+                CestId = value.Id;
+        }
+    }
+    
+    public List<ProductPriceDTO> Prices = [];
+    
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (GrossWeight > 0 && NetWeight > GrossWeight)
@@ -145,6 +229,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
             );
         }
     }
+    
     public void SetFromDTO(ProductDTO dto)
     {
         Id = dto.Id;
@@ -165,65 +250,18 @@ public class ProductDTO : BaseDTO, IValidatableObject
         GrossWeight = dto.GrossWeight;
         Image = dto.Image;
         EANs = dto.EANs;
+        Prices = dto.Prices;
 
-        if (dto.Brand is not null)
-        {
-            BrandId = dto.Brand.Id;
-            Brand = dto.Brand;
-        }
-
-        if (dto.Section is not null)
-        {
-            SectionId = dto.Section.Id;
-            Section = dto.Section;
-        }
-        
-        if (dto.Group is not null)
-        {
-            GroupId = dto.Group.Id;
-            Group = dto.Group;
-        }
-
-        if (dto.Subgroup is not null)
-        {
-            SubgroupId = dto.Subgroup.Id;
-            Subgroup = dto.Subgroup;
-        }
-
-        if (dto.CST is not null)
-        {
-            CSTId = dto.CST.Id;
-            CST = dto.CST;
-        }
-
-        if (dto.TaxClassification is not null)
-        {
-            TaxClassificationId = dto.TaxClassification.Id;
-            TaxClassification = dto.TaxClassification;
-        }
-
-        if (dto.NCM is not null)
-        {
-            NCMId = dto.NCM.Id;
-            NCM = dto.NCM;
-        }
-
-        if (dto.CEST is not null)
-        {
-            CestId = dto.CEST.Id;
-            CEST = dto.CEST;
-        }
-        
-        if (dto.SaleUnit is not null)
-        {
-            SaleUnitId = dto.SaleUnit.Id;
-            SaleUnit = dto.SaleUnit;
-        }
-
-        if (dto.PurchaseUnit is not null)
-        {
-            PurchaseUnitId = dto.PurchaseUnit.Id;
-            PurchaseUnit = dto.PurchaseUnit;
-        }
+        // autoset id
+        Brand = dto.Brand;
+        Section = dto.Section;
+        Group = dto.Group;
+        Subgroup = dto.Subgroup;
+        CST = dto.CST;
+        TaxClassification = dto.TaxClassification;
+        NCM = dto.NCM;
+        CEST = dto.CEST;
+        SaleUnit = dto.SaleUnit;
+        PurchaseUnit = dto.PurchaseUnit;
     }
 }

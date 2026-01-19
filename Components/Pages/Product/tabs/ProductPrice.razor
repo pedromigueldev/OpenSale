@@ -2,7 +2,9 @@
 @using Castle.Components.DictionaryAdapter.Xml
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Pages.Product.Components
+@inject IToastService ToastService
 @inject IStoreViewModel StoreViewModel
+@inject IViewModel<ProductPriceDTO> ViewModel
 @inject IDialogService DialogService
 @rendermode InteractiveServer
 
@@ -44,7 +46,7 @@
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
-    private async Task OnRowClick(FluentDataGridRow<StoreDTO> store) {
+    private async Task EditPrices(ProductPriceDTO prices) {
         DialogParameters parameters = new() {
             Title = $"Edição de preços",
             TitleTypo = Typography.H2,
@@ -53,15 +55,50 @@
             Modal = true,
         };
 
-        var prices = new ProductPriceDTO() {
-            Product = Model,
-            Store = store.Item
+        var new_prices = new ProductPriceDTO();
+        new_prices.SetFromDTO(prices);
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductPricingDialog>(new_prices, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled) {
+            prices.SetFromDTO(new_prices);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task CreatePrices(StoreDTO store) {
+        DialogParameters parameters = new() {
+            Title = $"Criação de preços",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+        };
+
+        var prices = new ProductPriceDTO {
+            Store = store,
+            Product = Model
         };
 
         IDialogReference dialog = await DialogService.ShowDialogAsync<ProductPricingDialog>(prices, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled) {
 
+        if (!result.Cancelled) {
+            Model.Prices.Add(prices);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task OnRowClick(FluentDataGridRow<StoreDTO> store) {
+        var item = Model.Prices.FirstOrDefault(e =>  
+            (e.ProductId == Model.Id && e.StoreId == store.Item!.Id)
+        );
+
+        if (item is not null) {
+            await EditPrices(item);
+        } else {
+            await CreatePrices(store.Item!);
         }
     }
 }

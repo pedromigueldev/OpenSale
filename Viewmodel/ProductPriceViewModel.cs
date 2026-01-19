@@ -1,0 +1,42 @@
+using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
+using OpenSale.Model;
+using OpenSale.Services;
+
+namespace OpenSale.ViewModel;
+
+public class ProductPriceViewModel (IService<ProductPriceDTO> service) : IViewModel<ProductPriceDTO>
+{
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
+    public async Task<Either<ProductPriceDTO, Error>> CreateAsync(ProductPriceDTO dto)
+    {
+        return await service.CreateAsync(dto);
+    }
+
+    public Task<Either<bool, Error>> DeleteAsync(ProductPriceDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<ProductPriceDTO, Error>> EditAsync(ProductPriceDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public ValueTask<GridItemsProviderResult<ProductPriceDTO>> GetDataAsync(GridItemsProviderRequest<ProductPriceDTO> request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<ProductPriceDTO, Error>> LoadAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IEnumerable<ProductPriceDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
+    }
+}

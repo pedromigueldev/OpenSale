@@ -45,6 +45,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public virtual CEST Cest { get; set; } = null!;
     public ProductUnit SaleUnit { get; set; } = null!;
     public ProductUnit PurchaseUnit { get; set; } = null!;
+    public List<ProductPrice> Prices  { get; set; } = [];
     public static Product DTOToModel(ProductDTO dto)
     {
         var model = new Product
@@ -67,7 +68,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NetWeight = dto.NetWeight,
             GrossWeight = dto.GrossWeight,
             EANs = dto.EANs is not null ? dto.EANs.ConvertAll(eanDto => EAN.DTOToModel(eanDto)) : [],
-            Image = dto.Image
+            Image = dto.Image,
+            Prices = dto.Prices is not null ? dto.Prices.ConvertAll(eanDto => ProductPrice.DTOToModel(eanDto)) : [],
         };
 
         if (dto.Brand is not null)
@@ -126,7 +128,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NetWeight = model.NetWeight,
             GrossWeight = model.GrossWeight,
             EANs = model.EANs != null ? model.EANs.ConvertAll(ean => EAN.ModelToDTO(ean)) : [],
-            Image = model.Image
+            Image = model.Image,
+            Prices = model.Prices is not null ? model.Prices.ConvertAll(eanDto => ProductPrice.ShallowModelToDTO(eanDto)) : [],
         };
 
         if (model.Brand is not null)
@@ -209,6 +212,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         NetWeight = dto.NetWeight;
         GrossWeight = dto.GrossWeight;
         Image = dto.Image;
+        Prices = dto.Prices is not null ? dto.Prices.ConvertAll(eanDto => ProductPrice.DTOToModel(eanDto)) : [];
 
         if (dto.Brand is not null)
         {

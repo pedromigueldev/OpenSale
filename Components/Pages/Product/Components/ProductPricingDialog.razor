@@ -69,15 +69,18 @@
                                             id="myPopoverButtonl"
                                             @bind-Value="Content.SalePrice"
                                             @onfocusin="() => prec1Vis = true"
-                                            Min="0"
-                                            Step="0.01">
+                                            TValue="decimal"
+
+                                            >
                                 Preço Venda
                             </FluentNumberField>
                         </FluentGridItem>
                     </FluentGrid>
                 </FluentGridItem>
 
-                <FluentPopover Style="width: 300px;" VerticalThreshold="170" AnchorId="myPopoverButtonl" @bind-Open="prec1Vis">
+                <FluentPopover Style="width: 300px;" VerticalThreshold="170" AnchorId="myPopoverButtonl" @bind-Open="prec1Vis"
+                    AutoFocus="false"
+                >
                     <Header>
                         <div class="d-flex justify-content-between">
                             Sugestão de Preço  
@@ -103,6 +106,7 @@
                 </FluentPopover>
             </FluentGrid>
 
+AutoFocus="false"
 
             <FluentDivider />
 
@@ -140,6 +144,7 @@
                 <FluentPopover Style="width: 300px;"
                             VerticalThreshold="170"
                             AnchorId="myPopoverButton2"
+                            AutoFocus="false"
                             @bind-Open="prec2Vis">
                     <Header>
                         <div class="d-flex justify-content-between">
@@ -202,6 +207,7 @@
                             Style="width: 300px;"
                             VerticalThreshold="170"
                             AnchorId="myPopoverButton3"
+                            AutoFocus="false"
                             @bind-Open="prec3Vis">
                     <Header>
                         <div class="d-flex justify-content-between">

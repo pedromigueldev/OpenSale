@@ -90,7 +90,6 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
             SalePrice3 = model.SalePrice3,
             MinQuantitySale3 = model.MinQuantitySale3,
 
-            // Shallow mapping (padrão do projeto)
             Product = model.Product is not null
                 ? Product.ModelToDTO(model.Product)
                 : null,
@@ -98,6 +97,35 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
             Store = model.Store is not null
                 ? Store.ModelToDTO(model.Store)
                 : null
+        };
+    }
+
+    public static ProductPriceDTO ShallowModelToDTO(ProductPrice model)
+    {
+        return new ProductPriceDTO
+        {
+            Id = model.Id,
+            ShortId = model.ShortId,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+
+            StoreId = model.StoreId,
+            ProductId = model.ProductId,
+
+            Cost = model.Cost,
+            Markup = model.Markup,
+            OfferPrice = model.OfferPrice,
+            SalePrice = model.SalePrice,
+
+            Markup2 = model.Markup2,
+            OfferPrice2 = model.OfferPrice2,
+            SalePrice2 = model.SalePrice2,
+            MinQuantitySale2 = model.MinQuantitySale2,
+
+            Markup3 = model.Markup3,
+            OfferPrice3 = model.OfferPrice3,
+            SalePrice3 = model.SalePrice3,
+            MinQuantitySale3 = model.MinQuantitySale3,
         };
     }
 
