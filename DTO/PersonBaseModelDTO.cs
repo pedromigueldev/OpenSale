@@ -51,7 +51,7 @@ public abstract class PersonBaseModelDTO : BaseDTO
 
     // [StringLength(100, ErrorMessage = "O campo 'Cidade' deve ter no máximo 100 caracteres.")]
     [Required(ErrorMessage = "O campo 'Cidade' é obrigatório.")]
-    public City? City { get; set; }
+    public CityDTO? City { get; set; }
 
     [StringLength(100, ErrorMessage = "O campo 'País' deve ter no máximo 25 caracteres.")]
     public string Country { get; set; } = string.Empty;
@@ -65,4 +65,27 @@ public abstract class PersonBaseModelDTO : BaseDTO
 
     [EmailAddress(ErrorMessage = "O campo 'E-mail' deve conter um endereço de e-mail válido.")]
     public string? Email { get; set; }
+
+    public void SetBaseModelFromDTO<T> (T client) where T : PersonBaseModelDTO
+    {
+        Id = client.Id;
+        ShortId = client.ShortId;
+        City = client.City;
+        Country = client.Country;
+        Document = client.Document;
+        Email = client.Email;
+        IERG = client.IERG;
+        Name = client.Name;
+        Neighborhood = client.Neighborhood;
+        Phone = client.Phone;
+        ShortName = client.ShortName;
+        StreetName = client.StreetName;
+        Whatsapp = client.Whatsapp;
+        ZipCode = client.ZipCode;
+        Number = client.Number;
+        PersonType = client.PersonType;
+        State = client.State;
+        CreatedAt = client.CreatedAt;
+        UpdatedAt = client.UpdatedAt;
+    }
 }

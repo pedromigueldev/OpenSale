@@ -140,7 +140,7 @@
 
             <!-- City -->
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-                <FluentSelect TOption="Model.City" Width="100%" Height="250px" Items="@Cities"
+                <FluentSelect TOption="CityDTO" Width="100%" Height="250px" Items="@Cities"
                     OptionValue="@(t => t.CityName)" OptionText="@(t => t.CityName)" Label="Cidade"
                     Placeholder="Selecione uma cidade" @bind-Value="SelectedCity"
                     SelectedOptionChanged="OnSelectedCityChanged" Disabled="Cities.Count == 0" />
@@ -200,7 +200,7 @@
 
     public string? SelectedState { get; set; }
 
-    private List<Model.City> Cities = new List<Model.City>();
+    private List<CityDTO> Cities = new ();
 
     private List<Model.State> States = new List<Model.State>();
 
@@ -239,7 +239,7 @@
         await LoadCities(stateUf);
     }
 
-    private async Task OnSelectedCityChanged(Model.City city)
+    private async Task OnSelectedCityChanged(CityDTO city)
     {
         this.Model.City = city;
     }
@@ -248,10 +248,11 @@
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
 
-        Cities = await _context.City.AsNoTracking()
+        Cities = _context.City.AsNoTracking()
+        .Select(City.ModelToDTO)
         .Where(c => c.UnityName == stateUf.UnityName)
         .OrderBy(c => c.CityName)
-        .ToListAsync();
+        .ToList();
 
         await InvokeAsync(() => StateHasChanged());
     }

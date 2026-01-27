@@ -49,12 +49,14 @@ builder.Services.AddScoped<IService<ProductUnitDTO>, ProductUnitService>();
 builder.Services.AddScoped<IService<TableADTO>, TableAService>();
 builder.Services.AddScoped<IService<TableBDTO>, TableBService>();
 builder.Services.AddScoped<IService<ProductPriceDTO>, ProductPriceService>();
+builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>();
+builder.Services.AddScoped<IService<CityDTO>, CityService>();
 
 // view models
 builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
 builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
 builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
-builder.Services.AddScoped<ISupplierViewModel, SupplierViewModel>();
+builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
 builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
 builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();
 builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
@@ -72,6 +74,8 @@ builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
 builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
 builder.Services.AddScoped<IViewModel<TableBDTO>, TableBViewModel>();
 builder.Services.AddScoped<IViewModel<ProductPriceDTO>, ProductPriceViewModel>();
+builder.Services.AddScoped<IViewModel<CityDTO>,CityViewModel>();
+builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewModel>();
 
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));

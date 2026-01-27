@@ -82,7 +82,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [NotEmptyGuid(ErrorMessage = "O campo 'Subgrupo' é obrigatório.")]
     public Guid SubgroupId { get; set; }
     public DateTime InactivationDate { get; set; }
-
+    public List<ProductSupplierDTO> Suppliers { get; set; } = [];
     public ProductUnitDTO? SaleUnit 
     { 
         get => field; 
@@ -263,5 +263,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
         CEST = dto.CEST;
         SaleUnit = dto.SaleUnit;
         PurchaseUnit = dto.PurchaseUnit;
+        Suppliers = dto.Suppliers;
     }
 }

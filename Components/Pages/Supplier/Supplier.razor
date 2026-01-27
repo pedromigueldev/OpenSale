@@ -4,15 +4,12 @@
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject IToastService ToastService
+@inject IViewModel<SupplierDTO> ViewModel
 
 <HeaderBar Title="Fornecedores" TActionContext="object">
     <Actions>
-        <FluentSearch @bind-Value="ViewModel.SearchString" @onkeyup="SearchKeyDown" AutoComplete="off"
+        <SearchDebounced OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" @bind-Value="ViewModel.SearchString" AutoComplete="off"
             Placeholder="Pesquisar fornecedores..." />
-        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())" Appearance="Appearance.Accent"
-            OnClick="RefreshData">
-            Procurar
-        </FluentButton>
         <NavLink Href="supplier/create">
             <FluentButton Appearance="Appearance.Accent">Novo Fornecedor</FluentButton>
         </NavLink>
@@ -49,28 +46,8 @@
 <FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
-    [Inject]
-    public ISupplierViewModel ViewModel { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
     private FluentDataGrid<SupplierDTO> DataGrid { get; set; } = default!;
-    
-    protected override void OnInitialized() => ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-    public void Dispose() => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-    private async Task RefreshData()
-    {
-        await DataGrid.RefreshDataAsync();
-    }
-    private async Task SearchKeyDown(KeyboardEventArgs key)
-    {
-        if (key.Key == "Enter")
-        {
-            await RefreshData();
-        }
-    }
     private async Task ActionDelete(SupplierDTO dto)
     {
         DialogParameters parameters = new() {
@@ -91,13 +68,13 @@
             var res = await ViewModel.DeleteAsync(dto);
 
             res.Match(
-                res => {
+                async res => {
                     ToastService.ShowToast(
                         res ? ToastIntent.Success : ToastIntent.Error,
                         res ? "Fornecedor removido com sucesso!" : "Erro ao remover fornecedor.",
                         5000
                     );
-                    _ = RefreshData();
+                    await DataGrid.RefreshDataAsync();
                 },
                 error =>
                     ToastService.ShowToast(

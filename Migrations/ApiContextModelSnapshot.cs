@@ -477,16 +477,21 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ProductSupplierRefCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("SupplierSaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid>("SupplierSaleUnitId")
+                        .HasColumnType("uuid");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("SupplierId");
+
+                    b.HasIndex("SupplierSaleUnitId");
 
                     b.ToTable("ProductSupplier", (string)null);
                 });
@@ -888,7 +893,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("Prices")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -918,9 +923,17 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OpenSale.Model.ProductUnit", "SupplierSaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SupplierSaleUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Product");
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("SupplierSaleUnit");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -953,6 +966,8 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
                     b.Navigation("EANs");
+
+                    b.Navigation("Prices");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>

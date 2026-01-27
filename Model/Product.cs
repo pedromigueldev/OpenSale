@@ -21,7 +21,6 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public decimal NetWeight { get; set; }
     public decimal GrossWeight { get; set; }
     public byte[] Image { get; set; } = [];
-
     [ForeignKey("Brand")] public Guid? BrandId { get; set; }
     [ForeignKey("Section")] public Guid? SectionId { get; set; }
     [ForeignKey("Group")] public Guid? GroupId { get; set; }
@@ -32,20 +31,119 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     [ForeignKey("Cest")] public Guid? CestId { get; set; }
     [ForeignKey("SaleUnit")] public Guid? SaleUnitId { get; set; }
     [ForeignKey("PurchaseUnit")] public Guid? PurchaseUnitId { get; set; }
-
-    //Lazy load ---------------------------------
     public virtual List<EAN> EANs { get; set; } = [];
-    public virtual Brand Brand { get; set; } = null!;
-    public virtual Section Section { get; set; } = null!;
-    public virtual Group Group { get; set; } = null!;
-    public virtual Subgroup Subgroup { get; set; } = null!;
-    public virtual CST CST { get; set; } = null!;
-    public virtual TaxClassification TaxClassification { get; set; } = null!;
-    public virtual NCM NCM { get; set; } = null!;
-    public virtual CEST Cest { get; set; } = null!;
-    public ProductUnit SaleUnit { get; set; } = null!;
-    public ProductUnit PurchaseUnit { get; set; } = null!;
     public List<ProductPrice> Prices  { get; set; } = [];
+    public List<ProductSupplier> Suppliers { get; set; } = [];
+    public virtual Brand Brand 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                BrandId = value.Id;
+        }
+    } = null!;
+
+    public virtual Section Section 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                SectionId = value.Id;
+        }
+    } = null!;
+
+    public virtual Group Group 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                GroupId = value.Id;
+        }
+    } = null!;
+
+    public virtual Subgroup Subgroup 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                SubgroupId = value.Id;
+        }
+    } = null!;
+
+    public virtual CST CST 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                CSTId = value.Id;
+        }
+    } = null!;
+
+    public virtual TaxClassification TaxClassification 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                TaxClassificationId = value.Id;
+        }
+    } = null!;
+
+    public virtual NCM NCM 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                NCMId = value.Id;
+        }
+    } = null!;
+
+    public virtual CEST Cest 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                CestId = value.Id;
+        }
+    } = null!;
+
+    public ProductUnit SaleUnit 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                SaleUnitId = value.Id;
+        }
+    } = null!;
+
+    public ProductUnit PurchaseUnit 
+    { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+                PurchaseUnitId = value.Id;
+        }
+    } = null!;
+
     public static Product DTOToModel(ProductDTO dto)
     {
         var model = new Product
@@ -70,37 +168,18 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             EANs = dto.EANs is not null ? dto.EANs.ConvertAll(eanDto => EAN.DTOToModel(eanDto)) : [],
             Image = dto.Image,
             Prices = dto.Prices is not null ? dto.Prices.ConvertAll(eanDto => ProductPrice.DTOToModel(eanDto)) : [],
+            Suppliers = dto.Suppliers is not null ? dto.Suppliers.ConvertAll(eanDto => ProductSupplier.DTOToModel(eanDto)) : [],
+            BrandId = dto.Brand?.Id ?? new (),
+            SectionId = dto.Section?.Id ?? new (),
+            GroupId = dto.Group?.Id ?? new (),
+            SubgroupId = dto.Subgroup?.Id ?? new (),
+            CSTId = dto.CST?.Id ?? new (),
+            TaxClassificationId = dto.TaxClassification?.Id ?? new (),
+            NCMId = dto.NCM?.Id ?? new (),
+            CestId = dto.CEST?.Id ?? new(),
+            SaleUnitId = dto.SaleUnit?.Id ?? new (),
+            PurchaseUnitId = dto.PurchaseUnit?.Id ?? new ()
         };
-
-        if (dto.Brand is not null)
-            model.BrandId = dto.Brand.Id;
-
-        if (dto.Section is not null)
-            model.SectionId = dto.Section.Id;
-        
-        if (dto.Group is not null)
-            model.GroupId = dto.Group.Id;
-
-        if (dto.Subgroup is not null)
-            model.SubgroupId = dto.Subgroup.Id;
-
-        if (dto.CST is not null)
-            model.CSTId = dto.CST.Id;
-
-        if (dto.TaxClassification is not null)
-            model.TaxClassificationId = dto.TaxClassification.Id;
-
-        if (dto.NCM is not null)
-            model.NCMId = dto.NCM.Id;
-
-        if (dto.CEST is not null)
-            model.CestId = dto.CEST.Id;
-        
-        if (dto.SaleUnit is not null)
-            model.SaleUnitId = dto.SaleUnit.Id;
-
-        if (dto.PurchaseUnit is not null)
-            model.PurchaseUnitId = dto.PurchaseUnit.Id;
 
         return model;
     }
@@ -127,76 +206,110 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             MaxStock = model.MaxStock,
             NetWeight = model.NetWeight,
             GrossWeight = model.GrossWeight,
-            EANs = model.EANs != null ? model.EANs.ConvertAll(ean => EAN.ModelToDTO(ean)) : [],
             Image = model.Image,
+            EANs = model.EANs != null ? model.EANs.ConvertAll(ean => EAN.ModelToDTO(ean)) : [],
             Prices = model.Prices is not null ? model.Prices.ConvertAll(eanDto => ProductPrice.ShallowModelToDTO(eanDto)) : [],
+            Suppliers = model.Suppliers is not null ? model.Suppliers.ConvertAll(eanDto => ProductSupplier.ModelToDTO(eanDto)) : [],
+            Brand = model.Brand is not null ? Brand.ModelToDTO(model.Brand) : new (),
+            Section = model.Section is not null ? Section.ModelToDTO(model.Section): new (),
+            Group = model.Group is not null ? Group.ModelToDTO(model.Group): new (),
+            Subgroup = model.Subgroup is not null ? Subgroup.ModelToDTO(model.Subgroup): new (),
+            CST = model.CST is not null ? CST.ModelToDTO(model.CST): new (),
+            TaxClassification = model.TaxClassification is not null ? TaxClassification.ModelToDTO(model.TaxClassification): new (),
+            NCM = model.NCM is not null ? NCM.ModelToDTO(model.NCM): new (),
+            CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest): new (),
+            SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit): new (),
+            PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit): new (),
         };
 
-        if (model.Brand is not null)
-        {
-            dto.BrandId = model.Brand.Id;
-            dto.Brand = Brand.ModelToDTO(model.Brand);
-        }
+        return dto;
+    
+    
+    }
 
-        if (model.Section is not null)
+    public static ProductDTO ShallowModelToDTO(Product model)
+    {
+        var dto = new ProductDTO
         {
-            dto.SectionId = model.Section.Id;
-            dto.Section = Section.ModelToDTO(model.Section);
-        }
-        
-        if (model.Group is not null)
-        {
-            dto.GroupId = model.Group.Id;
-            dto.Group = Group.ModelToDTO(model.Group);
-        }
-
-        if (model.Subgroup is not null)
-        {
-            dto.SubgroupId = model.Subgroup.Id;
-            dto.Subgroup = Subgroup.ModelToDTO(model.Subgroup);
-        }
-
-        if (model.CST is not null)
-        {
-            dto.CSTId = model.CST.Id;
-            dto.CST = CST.ModelToDTO(model.CST);
-        }
-
-        if (model.TaxClassification is not null)
-        {
-            dto.TaxClassificationId = model.TaxClassification.Id;
-            dto.TaxClassification = TaxClassification.ModelToDTO(model.TaxClassification);
-        }
-
-        if (model.NCM is not null)
-        {
-            dto.NCMId = model.NCM.Id;
-            dto.NCM = NCM.ModelToDTO(model.NCM);
-        }
-
-        if (model.Cest is not null)
-        {
-            dto.CestId = model.Cest.Id;
-            dto.CEST = CEST.ModelToDTO(model.Cest);
-        }
-        
-        if (model.SaleUnit is not null)
-        {
-            dto.SaleUnitId = model.SaleUnit.Id;
-            dto.SaleUnit = ProductUnit.ModelToDTO(model.SaleUnit);
-        }
-
-        if (model.PurchaseUnit is not null)
-        {
-            dto.PurchaseUnitId = model.PurchaseUnit.Id;
-            dto.PurchaseUnit = ProductUnit.ModelToDTO(model.PurchaseUnit);
-        }
+            Id = model.Id,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt,
+            ShortId = model.ShortId,
+            Description = model.Description,
+            DescriptionReduced = model.DescriptionReduced,
+            SaleQuantity = model.SaleQuantity,
+            PurchaseQuantity = model.PurchaseQuantity,
+            HasStock = model.HasStock,
+            IsFractioned = model.IsFractioned,
+            HasScaleIntegration = model.HasScaleIntegration,
+            HasPDVIntegration = model.HasPDVIntegration,
+            MaxDiscount = model.MaxDiscount,
+            InactivationDate = model.InactivationDate,
+            MinStock = model.MinStock,
+            MaxStock = model.MaxStock,
+            NetWeight = model.NetWeight,
+            GrossWeight = model.GrossWeight,
+            Image = model.Image,
+            // EANs = model.EANs != null ? model.EANs.ConvertAll(ean => EAN.ModelToDTO(ean)) : [],
+            // Prices = model.Prices is not null ? model.Prices.ConvertAll(eanDto => ProductPrice.ShallowModelToDTO(eanDto)) : [],
+            // Suppliers = model.Suppliers is not null ? model.Suppliers.ConvertAll(eanDto => ProductSupplier.ModelToDTO(eanDto)) : [],
+            BrandId = model.Brand?.Id ?? new (),
+            SectionId = model.Section?.Id ?? new (),
+            GroupId = model.Group?.Id ?? new (),
+            SubgroupId = model.Subgroup?.Id ?? new (),
+            CSTId = model.CST?.Id ?? new (),
+            TaxClassificationId = model.TaxClassification?.Id ?? new (),
+            NCMId = model.NCM?.Id ?? new (),
+            CestId = model.Cest?.Id ?? new(),
+            SaleUnitId = model.SaleUnit?.Id ?? new (),
+            PurchaseUnitId = model.PurchaseUnit?.Id ?? new ()
+        };
 
         return dto;
+    
+    
     }
 
     public void SetFromDTO(ProductDTO dto)
     {
+        Suppliers.RemoveAll(s =>
+            !dto.Suppliers.Any(d => d.Id == s.Id));
+        EANs.RemoveAll(s =>
+            !dto.EANs.Any(d => d.Id == s.Id));
+        Prices.RemoveAll(s =>
+            !dto.Prices.Any(d => d.Id == s.Id));
+
+        // Update existing + add new
+        foreach (var dtoA in dto.Suppliers)
+        {
+            var existing = Suppliers.FirstOrDefault(s => s.Id == dtoA.Id);
+
+            if (existing != null)
+                existing.SetFromDTO(dtoA);
+            else
+                Suppliers.Add(ProductSupplier.DTOToModel(dtoA));
+        }
+
+        foreach (var dtoA in dto.EANs)
+        {
+            var existing = EANs.FirstOrDefault(s => s.Id == dtoA.Id);
+
+            if (existing != null)
+                existing.SetFromDTO(dtoA);
+            else
+                EANs.Add(EAN.DTOToModel(dtoA));
+        }
+
+        foreach (var dtoA in dto.Prices)
+        {
+            var existing = Prices.FirstOrDefault(s => s.Id == dtoA.Id);
+
+            if (existing != null)
+                existing.SetFromDTO(dtoA);
+            else
+                Prices.Add(ProductPrice.DTOToModel(dtoA));
+        }
+
         Description = dto.Description;
         DescriptionReduced = dto.DescriptionReduced;
         SaleQuantity = dto.SaleQuantity;
@@ -212,56 +325,18 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         NetWeight = dto.NetWeight;
         GrossWeight = dto.GrossWeight;
         Image = dto.Image;
-        Prices = dto.Prices is not null ? dto.Prices.ConvertAll(eanDto => ProductPrice.DTOToModel(eanDto)) : [];
-
-        if (dto.Brand is not null)
-        {
-            BrandId = dto.Brand.Id;
-        }
-
-        if (dto.Section is not null)
-        {
-            SectionId = dto.Section.Id;
-        }
-        
-        if (dto.Group is not null)
-        {
-            GroupId = dto.Group.Id;
-        }
-
-        if (dto.Subgroup is not null)
-        {
-            SubgroupId = dto.Subgroup.Id;
-        }
-
-        if (dto.CST is not null)
-        {
-            CSTId = dto.CST.Id;
-        }
-
-        if (dto.TaxClassification is not null)
-        {
-            TaxClassificationId = dto.TaxClassification.Id;
-        }
-
-        if (dto.NCM is not null)
-        {
-            NCMId = dto.NCM.Id;
-        }
-
-        if (dto.CEST is not null)
-        {
-            CestId = dto.CEST.Id;
-        }
-        
-        if (dto.SaleUnit is not null)
-        {
-            SaleUnitId = dto.SaleUnit.Id;
-        }
-
-        if (dto.PurchaseUnit is not null)
-        {
-            PurchaseUnitId = dto.PurchaseUnit.Id;
-        }
+        // EANs = dto.EANs is not null ? dto.EANs.ConvertAll(e => EAN.DTOToModel(e)) : [];
+        // Prices = dto.Prices is not null ? dto.Prices.ConvertAll(eanDto => ProductPrice.DTOToModel(eanDto)) : [];
+        // Suppliers = dto.Suppliers is not null ? dto.Suppliers.ConvertAll(eanDto => ProductSupplier.DTOToModel(eanDto)) : [];
+        BrandId = dto.Brand?.Id ?? new ();
+        SectionId = dto.Section?.Id ?? new ();
+        GroupId = dto.Group?.Id ?? new ();
+        SubgroupId = dto.Subgroup?.Id ?? new ();
+        CSTId = dto.CST?.Id ?? new ();
+        TaxClassificationId = dto.TaxClassification?.Id ?? new ();
+        NCMId = dto.NCM?.Id ?? new ();
+        CestId = dto.CEST?.Id ?? new();
+        SaleUnitId = dto.SaleUnit?.Id ?? new ();
+        PurchaseUnitId = dto.PurchaseUnit?.Id ?? new ();
     }
 }

@@ -54,9 +54,29 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Product.FindAsync(dto.Id);
+            if (entity == null)
+                return ProductError.NotFound;
+
+            _context.Product.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting Product {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting Product {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IEnumerable<ProductDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -70,7 +90,6 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Product.Where(e => e.ShortId == id)
-                .Include(p => p.EANs)
                 .Include(p => p.Brand)
                 .Include(p => p.Section)
                 .Include(p => p.Group)
@@ -81,7 +100,12 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.CST)
                 .Include(p => p.TaxClassification)
                 .Include(p => p.NCM)
+                .Include(p => p.EANs)
                 .Include(p => p.Prices)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.Supplier)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.SupplierSaleUnit)
             .FirstOrDefaultAsync();
 
             if (entity is null)
@@ -147,7 +171,12 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Product.FindAsync(dto.Id);
+            var entity = await _context.Product
+                .Include(p => p.Suppliers)
+                .Include(p => p.EANs)
+                .Include(p => p.Prices)
+                .FirstOrDefaultAsync(p => p.ShortId == dto.ShortId);
+
             if (entity == null)
                 return ProductError.NotFound;
 

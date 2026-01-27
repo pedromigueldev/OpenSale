@@ -16,30 +16,30 @@ public enum TaxType
     NORMAL,
 }
 
-public class Supplier : PersonBaseModel
+public class Supplier : PersonBaseModel, IBaseModel<SupplierDTO, Supplier>
 {
     public TaxType TaxType { get;set;}
     public bool IsTransportCompany { get; set; }
-    public void FromDTO (SupplierDTO supplier)
-    {
-        SetBaseModelFromDTO(supplier);
-        TaxType = supplier.TaxType;
-        IsTransportCompany = supplier.IsTransportCompany;
-    }
-
-    public static SupplierDTO ToDTO (Supplier supplier)
-    {
-        var supplier1 = ToDTO<SupplierDTO, Supplier>(supplier);
-        supplier1.TaxType = supplier.TaxType;
-        supplier1.IsTransportCompany = supplier.IsTransportCompany;
-        return supplier1;
-    }
-
-    public static Supplier ToModel (SupplierDTO dto)
+    public static Supplier DTOToModel(SupplierDTO dto)
     {
         var supplier1 = ToModel<Supplier, SupplierDTO>(dto);
         supplier1.TaxType = dto.TaxType;
         supplier1.IsTransportCompany = dto.IsTransportCompany;
         return supplier1;
+    }
+
+    public static SupplierDTO ModelToDTO(Supplier model)
+    {
+        var supplier1 = ToDTO<SupplierDTO, Supplier>(model);
+        supplier1.TaxType = model.TaxType;
+        supplier1.IsTransportCompany = model.IsTransportCompany;
+        return supplier1;
+    }
+
+    public void SetFromDTO(SupplierDTO dto)
+    {
+        SetBaseModelFromDTO(dto);
+        TaxType = dto.TaxType;
+        IsTransportCompany = dto.IsTransportCompany;
     }
 }  

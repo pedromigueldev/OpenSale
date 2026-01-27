@@ -13,18 +13,22 @@
     <div class="row" style="width: 100%;">
         <div class="col-lg-12 col-md-12" style="border: 1px solid #ccc;border-radius: 4px; height: min-content">
             <FluentStack 
+                Width="100%"
                 Orientation="Orientation.Horizontal" 
                 VerticalAlignment="VerticalAlignment.Center" 
-                Width="100%" 
                 HorizontalAlignment="HorizontalAlignment.SpaceBetween">
-                <FluentLabel Typo="Typography.H4" class="mb-4 mt-3 ">
-                    Preços por loja.
-                </FluentLabel> 
-                <SearchDebounced 
-                    OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-                    @bind-Value="StoreViewModel.SearchString"
-                    Placeholder="Pesquisar lojas..."
-                 />
+                <FluentStack
+                    class="m-2 mt-3"
+                    Width="100%"
+                    VerticalAlignment="VerticalAlignment.Bottom" 
+                    HorizontalAlignment="HorizontalAlignment.Start"
+                >
+                    <SearchDebounced 
+                        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+                        @bind-Value="StoreViewModel.SearchString"
+                        Placeholder="Pesquisar lojas..."
+                    />
+                </FluentStack>
             </FluentStack>
             <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
                 GridTemplateColumns="1fr 8fr 1fr 2fr" ItemsProvider="StoreViewModel.GetDataAsync" TGridItem="StoreDTO"
@@ -32,7 +36,7 @@
                 OnRowClick="@OnRowClick"
                 >
                 <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-                <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Name)" Align="Align.Start"/>
+                <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
                 <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
                 <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
             </FluentDataGrid>

@@ -62,7 +62,7 @@ public abstract class PersonBaseModel : BaseModel
         {
             Id = model.Id,
             ShortId = model.ShortId,
-            City = new Model.City ()
+            City = new ()
             {
                 CityName = model.City
             },

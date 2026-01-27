@@ -48,5 +48,40 @@
 @code {
     private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
     private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
-    private async void ActionDelete(ProductDTO dto) {}
+    private async void ActionDelete(ProductDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir produto {dto.Description}?", parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Produto removido com sucesso!" : "Erro ao remover Produto.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
 }

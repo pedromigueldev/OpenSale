@@ -16,9 +16,9 @@ public class ProductViewModel(IService<ProductDTO> service) : IProductViewModel
         return await service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.DeleteAsync(dto);
     }
 
     public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
