@@ -53,9 +53,7 @@ builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>
 builder.Services.AddScoped<IService<CityDTO>, CityService>();
 
 // view models
-builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
-builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
-builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
+builder.Services.AddScoped<IViewModel<ClientDTO>, ClientViewModel>();
 builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
 builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
 builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();

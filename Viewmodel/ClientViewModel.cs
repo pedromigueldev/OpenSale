@@ -8,39 +8,29 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewModel
+public class ClientViewModel(IService<ClientDTO> service) : IViewModel<ClientDTO>
 {
-    private readonly IService<ClientDTO> _clientService = clientService;
-    private string _searchString = string.Empty;
-    private PersonType? _documentFilter = null;
-    public event PropertyChangedEventHandler? PropertyChanged;
-    public PersonType? DocumentFilter
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
+    public async Task<Either<ClientDTO, Error>> CreateAsync(ClientDTO dto)
     {
-        get => _documentFilter;
-        set
-        {
-            _documentFilter = value;
-            OnPropertyChanged(nameof(DocumentFilter));
-        }
+        return await service.CreateAsync(dto);
     }
 
-    public string SearchString
+    public async Task<Either<bool, Error>> DeleteAsync(ClientDTO dto)
     {
-        get => _searchString;
-        set
-        {
-            _searchString = value;
-            OnPropertyChanged(nameof(SearchString));
-        }
+        return await service.DeleteAsync(dto);
     }
 
-    public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;
-    public IQueryable<ClientDTO>? Clients { get; set; }
-    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
+    public async Task<Either<ClientDTO, Error>> EditAsync(ClientDTO dto)
+    {
+        return await service.UpdateAsync(dto);
+    }
 
     public async ValueTask<GridItemsProviderResult<ClientDTO>> GetDataAsync(GridItemsProviderRequest<ClientDTO> request)
     {
-        var baseQuery = await _clientService.GetFilteredQueryableAsync(
+        var baseQuery = await service.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
         );
 
@@ -50,9 +40,6 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
                 var totalCount = await iQueryable.CountAsync();
 
                 var clients = await iQueryable.ToListAsync();
-
-                if (DocumentFilter is not null)
-                    clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
 
                 var cli = request.ApplySorting(clients.AsQueryable())
                     .Skip(request.StartIndex)
@@ -67,10 +54,13 @@ public class ClientViewModel(IService<ClientDTO> clientService) : IClientViewMod
         );
     }
 
-    public async Task<Either<bool, Error>> DeleteClientAsync(ClientDTO dto) => await _clientService.DeleteAsync(dto);
- 
-    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
+    public async Task<Either<ClientDTO, Error>> LoadAsync(int id)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        return await service.GetByIdAsync(id);
+    }
+
+    public async Task<Either<IEnumerable<ClientDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
     }
 }
