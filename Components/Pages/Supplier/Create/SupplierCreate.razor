@@ -54,23 +54,10 @@
 
 @code {
     [Inject]
-    public ISupplierCreateViewModel ViewModel { get; set; } = default!;
+    public IViewModel<SupplierDTO> ViewModel { get; set; } = default!;
     private SupplierDTO NewEntity { get; set; } = new SupplierDTO() {
         PersonType = PersonType.LegalPerson,
     };
-    protected override void OnInitialized()
-    {
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-    }
-    public void Dispose()
-    {
-        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    }
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-
     private async Task OnValidSubmit()
     {
         var res = await ViewModel.CreateAsync(this.NewEntity);
@@ -83,18 +70,6 @@
         },
         async error =>
         {
-            if (error == Services.Error.DataBaseError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
-                return;
-            }
-
-            if (error == Services.Error.UnknownError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
-                return;
-            }
-
             if (error == SupplierError.DocumentExists)
             {
                 DialogParameters parameters = new()
@@ -114,11 +89,10 @@
                 return;
             }
             
-            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
             return;
         }
         );
-
     }
     private async Task OnInvalidSubmit()
     {
