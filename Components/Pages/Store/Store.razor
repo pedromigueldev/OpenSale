@@ -7,12 +7,7 @@
 
 <HeaderBar Title="Lojas" TActionContext="object">
     <Actions>
-        <FluentSearch @bind-Value="ViewModel.SearchString" @onkeyup="SearchKeyDown" AutoComplete="off"
-            Placeholder="Pesquisar lojas..." />
-        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())" Appearance="Appearance.Accent"
-            OnClick="RefreshData">
-            Procurar
-        </FluentButton>
+        <SearchDebounced @bind-Value="ViewModel.SearchString" OnDeboundEnd="@RefreshData" AutoComplete="off" Placeholder="Pesquisar lojas..." />
         <NavLink Href="store/create">
             <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
         </NavLink>
@@ -47,26 +42,12 @@
 
 @code {
     [Inject]
-    public IStoreViewModel ViewModel { get; set; } = default!;
+    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
-    protected override void OnInitialized() => ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-    public void Dispose() => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-    
     private async Task RefreshData()
     {
         await DataGrid.RefreshDataAsync();
-    }
-    private async Task SearchKeyDown(KeyboardEventArgs key)
-    {
-        if (key.Key == "Enter")
-        {
-            await RefreshData();
-        }
     }
     private async Task ActionDelete(StoreDTO dto)
     {
