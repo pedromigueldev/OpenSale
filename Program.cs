@@ -63,7 +63,7 @@ builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
 builder.Services.AddScoped<IStoreCreateViewModel, StoreCreateViewModel>();
 builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
-builder.Services.AddScoped<IBrandViewModel, BrandViewModel>();
+builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
 builder.Services.AddScoped<INCMViewModel, NCMViewModel>();
 builder.Services.AddScoped<INCMCreateViewModel, NCMCreateViewModel>();
 builder.Services.AddScoped<ICESTViewModel, CESTViewModel>();
