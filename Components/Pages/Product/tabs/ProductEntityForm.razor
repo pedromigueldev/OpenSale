@@ -1,0 +1,62 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.Product.Components
+@using OpenSale.Components.Pages.Product.tabs
+@using OpenSale.Model
+@inject NavigationManager Navigation
+
+<CascadingValue Value="Model">
+    <!-- Main Product Form -->
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+        @if (Top is not null)
+        {
+            @Top
+        }
+        <DataAnnotationsValidator />
+
+        <FluentTabs @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size">
+            <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="infromações">
+                <Content>
+                    <ProductGeneralInfo />
+                </Content>
+            </FluentTab>
+
+            <FluentTab Label="Impostos" Icon="@(new Icons.Regular.Size24.Wallet())" Id="impostos">
+                <Content>
+                    <ProductTax />
+                </Content>
+            </FluentTab>
+
+            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="preços">
+                <Content>
+                    <ProductPrice />
+                </Content>
+            </FluentTab>
+
+            <FluentTab Label="Fornecedores" Icon="@(new Icons.Regular.Size24.Box())" Id="fornecedores">
+                <Content>
+                    <ProductSupplier />
+                </Content>
+            </FluentTab>
+
+        </FluentTabs>
+    </EditForm>
+</CascadingValue>
+
+@code {
+    [Required][Parameter] public required ProductDTO Model { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
+    [Required][Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+    [Parameter] public RenderFragment? ExtraValidation { get; set; }
+    [Parameter] public RenderFragment? Top { get; set; }
+    [Parameter] public string ActiveTabId { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string?> ActiveTabIdChanged { get; set; }
+    private TabSize size = TabSize.Large;
+    public async Task HandleOnTabChange(FluentTab tab)
+    {
+        await ActiveTabIdChanged.InvokeAsync(tab.Id);
+        var uri = Navigation.GetUriWithQueryParameters(new Dictionary<string, object?> {["tab"] = tab.Id});
+        Navigation.NavigateTo(uri, replace: false, forceLoad: false);
+    }
+    
+}

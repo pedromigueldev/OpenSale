@@ -1,0 +1,42 @@
+using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
+using OpenSale.Model;
+using OpenSale.Services;
+
+namespace OpenSale.ViewModel;
+
+public class CityViewModel(IService<CityDTO> service) : IViewModel<CityDTO>
+{
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
+    public Task<Either<CityDTO, Error>> CreateAsync(CityDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<bool, Error>> DeleteAsync(CityDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<CityDTO, Error>> EditAsync(CityDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public ValueTask<GridItemsProviderResult<CityDTO>> GetDataAsync(GridItemsProviderRequest<CityDTO> request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<CityDTO, Error>> LoadAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IEnumerable<CityDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
+    }
+}

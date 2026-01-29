@@ -40,7 +40,7 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
 
     [MinLength(1, ErrorMessage = "Selecione pelo menos um Documento Fiscal Eletrônico.")]
     public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
-    public CSTDTO? CST { get; set; }
+    public CSTDTO? CST { get; set; } = new ();
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (CST is null || CSTId == Guid.Empty)

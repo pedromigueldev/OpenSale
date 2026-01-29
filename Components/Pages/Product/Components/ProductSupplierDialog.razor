@@ -1,0 +1,93 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.DTO
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@implements IDialogContentComponent<ProductSupplierDTO>
+@rendermode InteractiveServer
+
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
+
+    @* Header *@
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.Tag())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+
+    @* Body *@
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Orientation="Orientation.Vertical" Width="100%">
+            <div style="width: 100%;">
+                <FluentTextField @bind-Value="Content.ProductSupplierRefCode" Placeholder="Digite a referencia..." Label="Id de produto do fornecedor" />
+                <ValidationMessage For="@(() => Content.ProductSupplierRefCode)" class="text-danger small d-block mt-1" />
+            </div>
+            <div style="width: 100%;">
+                <ProductUnitSelector @bind-Value="Content.SupplierSaleUnit" Placeholder="Selecione unidade de compra..." Label="UNidade de compra" />
+                <ValidationMessage For="@(() => Content.SupplierSaleUnit)" class="text-danger small d-block mt-1" />
+            </div>
+            <div style="width: 100%;">
+                <FluentNumberField @bind-Value="Content.Multiplier" Placeholder="0" Label="Multiplicador" style="width: 100%;"/>
+                <ValidationMessage For="@(() => Content.Multiplier)" class="text-danger small d-block mt-1" />
+            </div>
+            <div style="width: 100%;">
+                <SupplierSelector @bind-Value="Content.Supplier" />
+                @* <FluentNumberField @bind-Value="Content.Supplier" Placeholder="0" Label="Multiplicador" style="width: 100%;"/> *@
+                <ValidationMessage For="@(() => Content.Supplier)" class="text-danger small d-block mt-1" />
+            </div>
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+            <FluentButton Appearance="Appearance.Neutral"
+                          OnClick="async () => await Dialog.CancelAsync()">
+                Cancelar
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Accent"
+                          Type="ButtonType.Submit">
+                Salvar
+            </FluentButton>
+        </FluentStack>
+    </FluentDialogFooter>
+
+</EditForm>
+
+@code {
+    [Parameter] public ProductSupplierDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    private async Task Save()
+    {
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task Invalid()
+    {
+        var ctx = new ValidationContext(Content);
+        var results = new List<ValidationResult>();
+        Validator.TryValidateObject(Content, ctx, results, true);
+
+        foreach (var error in results)
+        {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                error.ErrorMessage ?? string.Empty,
+                5000
+            );
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private decimal GetTaxRate()
+    {
+        return 0;
+    }
+
+}

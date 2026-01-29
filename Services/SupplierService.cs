@@ -50,7 +50,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             }
 
             return await entity
-                .Select(c => Supplier.ToDTO(c))
+                .Select(c => Supplier.ModelToDTO(c))
                 .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
@@ -71,7 +71,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var res = _context.Supplier.AsNoTracking().Select(C => Supplier.ToDTO(C)).AsQueryable();
+            var res = _context.Supplier.AsNoTracking().Select(C => Supplier.ModelToDTO(C)).AsQueryable();
             return Left(res);
         }
         catch (DbUpdateException ex)
@@ -102,7 +102,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
                     (c.Name != null && c.Name.Contains(filter.Search))
                 );
             }
-            return Left(query.Select(c => Supplier.ToDTO(c)));
+            return Left(query.Select(c => Supplier.ModelToDTO(c)));
         }
         catch (DbUpdateException ex)
         {
@@ -126,7 +126,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             if (entity is null)
                 return SupplierError.NotFound;
 
-            return Supplier.ToDTO(entity);
+            return Supplier.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {
@@ -148,7 +148,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             if (await _context.Supplier.AnyAsync(e => e.Document == dto.Document))
                 return SupplierError.DocumentExists;
 
-            var entity = Supplier.ToModel(dto);
+            var entity = Supplier.DTOToModel(dto);
 
             _context.Supplier.Add(entity);
             await _context.SaveChangesAsync();
@@ -175,9 +175,9 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             if (entity == null)
                 return SupplierError.NotFound;
 
-            entity.FromDTO(dto);
+            entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();
-            return Supplier.ToDTO(entity);
+            return Supplier.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {

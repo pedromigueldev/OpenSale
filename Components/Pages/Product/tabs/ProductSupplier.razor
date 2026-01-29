@@ -1,0 +1,125 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Pages.Product.Components
+@rendermode InteractiveServer
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<ProductSupplierDTO> ViewModel
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
+    HorizontalAlignment="HorizontalAlignment.Stretch">
+    <div class="row" style="width: 100%;">
+        <div class="col-lg-12 col-md-12" style="border: 1px solid #ccc;border-radius: 4px; height: min-content">
+            <FluentStack 
+                Orientation="Orientation.Horizontal" 
+                Width="100%" 
+                VerticalAlignment="VerticalAlignment.Center" 
+                HorizontalAlignment="HorizontalAlignment.SpaceBetween">
+                <FluentStack 
+                    class="m-2 mt-3"
+                    Width="100%"
+                    VerticalAlignment="VerticalAlignment.Bottom" 
+                    HorizontalAlignment="HorizontalAlignment.Start"
+                >
+                    <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">NOvo Fornecedor</FluentButton>
+                    <SearchDebounced 
+                        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+                        @bind-Value="ViewModel.SearchString"
+                        Placeholder="Pesquisar Fornecedores..."
+                    />
+                </FluentStack>
+            </FluentStack>
+            <FluentDataGrid 
+                @ref="DataGrid" 
+                RowSize="@DataGridRowSize.Medium" 
+                Id="Entitygrid"
+                style="height: min-content;" 
+                GridTemplateColumns="1fr 8fr 3fr 4fr 1fr 1fr 1fr" 
+                Items="@Items"
+                TGridItem="ProductSupplierDTO"
+                EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination"
+                ShowHover
+                ItemKey="(e => e.ShortId.ToString())"
+                >
+                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+                <PropertyColumn Sortable="true" Title="Nome do Fornecedor" Property="@(c => c!.Supplier.Name)" Align="Align.Start" />
+                <PropertyColumn Title="Referência" Property="@(c => c!.Code)" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Supplier.Document)" Align="Align.Start" />
+                <PropertyColumn Title="Multpl." Property="@(c => c!.Multiplier)" Align="Align.Start" />
+                <PropertyColumn Title="UN" Property="@(c => c!.SupplierSaleUnit.DescriptionReduced)" Align="Align.Start" />
+                <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
+                    <FluentButton OnClick="@(() => ActionEdit(context))">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                        Editar
+                    </FluentButton>
+                    <FluentButton OnClick="@(() => ActionDelete(context))">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                        Excluir
+                    </FluentButton>
+                </TemplateColumn>
+            </FluentDataGrid>
+
+            <FluentPaginator State="@ViewModel.Pagination" />
+        </div>
+    </div>
+</FluentStack>
+
+@code {
+    [CascadingParameter][Required] public required ProductDTO Model { get; set; }
+    private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
+    private FluentDataGrid<ProductSupplierDTO> DataGrid { get; set; } = default!;
+    DataGridSelectMode Mode = DataGridSelectMode.Multiple;
+    private IEnumerable<ProductSupplierDTO> _SelectedItems {get;set;} = [];
+    private bool _searchInitialized;
+    private IQueryable<ProductSupplierDTO> Items => Model.Suppliers.AsQueryable();
+    
+    private async Task ActionDelete (ProductSupplierDTO dto) {
+        Model.Suppliers.RemoveAll(s => s.Id == dto.Id);
+    }
+    
+    private async Task ActionCreate() {
+        DialogParameters parameters = new() {
+            Title = $"Relacionando fornecedor",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new ProductSupplierDTO() {
+            Product = Model,
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductSupplierDialog>(dto, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            Model.Suppliers.Add(dto);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionEdit(ProductSupplierDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Relacionando fornecedor",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        ProductSupplierDTO dtoUpdate = new ();
+        dtoUpdate.SetFromDTO(dto);
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductSupplierDialog>(dtoUpdate, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            dto.SetFromDTO(dtoUpdate);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}

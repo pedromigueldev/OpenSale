@@ -1,0 +1,258 @@
+@implements IDialogContentComponent<MarketingDTO>
+@inject IMarketingViewModel ViewModel
+
+<FluentDialogBody>
+     <div style="overflow-y:auto; overflow-x: hidden; height:250px; position:relative;">
+        <FluentStack
+            Orientation="Orientation.Vertical"
+            VerticalGap="0"
+            Style="
+                width: 100%;
+                height: auto;
+                position: sticky;
+                top: 0;
+                z-index: 2;
+                background: var(--neutral-layer-1);
+            "
+        >
+        <FluentTextField 
+            ValueChanged="FilterTree"
+            Placeholder="Buscar seções, grupos, subgrupos..."
+            Style="width: 100%; margin-bottom: 10px;">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+            @if (!string.IsNullOrWhiteSpace(SearchString))
+            {
+                <FluentButton Appearance="Appearance.Stealth" BackgroundColor="transparent" Slot="end"
+                            OnClick="@(async () => { SearchString = string.Empty; await FilterTree(); })">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Dismiss())" />
+                </FluentButton>
+            }
+        </FluentTextField>
+        @if (IsSubgrupoSelected)
+        {
+            var hierarchy = FindHierarchy(SelectedItem!.Id);
+            <FluentStack Orientation="Orientation.Horizontal">
+                <FluentLabel>
+                    <b>Seção:</b> @hierarchy.Section?.Text
+                </FluentLabel>
+
+                <FluentLabel>
+                    <b>Grupo:</b> @hierarchy.Group?.Text
+                </FluentLabel>
+
+                <FluentLabel>
+                    <b>Subgrupo:</b> @hierarchy.Subgrupo?.Text
+                </FluentLabel>
+            </FluentStack>
+        }
+        </FluentStack>
+        <FluentTreeView 
+            Items="@FilteredItems" 
+            @bind-SelectedItem="@SelectedItem"
+            OnExpandedChange="@((e) => AddExpanded(e.Id ?? "", e.Expanded))"
+            >
+            <ItemTemplate>
+                @context.Text
+            </ItemTemplate>
+        </FluentTreeView>
+    </div>
+</FluentDialogBody>
+
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" Disabled="!IsValid" OnClick="CloseDialog">
+        OK
+    </FluentButton>
+    <FluentButton  OnClick="@(async () => await Dialog!.CloseAsync(DialogResult.Cancel()))">
+        Cancelar
+    </FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter]
+    public MarketingDTO Content { get; set; } = default!;
+    [CascadingParameter]
+    public FluentDialog? Dialog { get; set; }
+    public bool IsValid => IsSubgrupoSelected;
+    private bool IsSubgrupoSelected =>
+        SelectedItem is not null &&
+        (SelectedItem.Items == null || !SelectedItem.Items.Any()) &&
+        SelectedItem.Text.StartsWith("Subgrupo");
+
+    private ITreeViewItem? SelectedItem;
+    private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
+    private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
+    private IEnumerable<ITreeViewItem>? Items = new List<ITreeViewItem>();
+    private IEnumerable<ITreeViewItem>? FilteredItems = new List<ITreeViewItem>();
+    private IList<ITreeViewItem> ExpandedItems { get; set; } = new List<ITreeViewItem>();
+    private string SearchString {get;set;} = string.Empty;
+    private HashSet<string> previouslyExpandedIds = new HashSet<string>();
+    protected override async Task OnInitializedAsync()
+    {
+        var items = await GetItemsAsync();
+        Items = items;
+        FilteredItems = items;
+    }
+
+    private async Task CloseDialog()
+    {
+        if (SelectedItem is null)
+            return;
+
+        var hierarchy = FindHierarchy(SelectedItem.Id);
+        if (hierarchy.Subgrupo is null || hierarchy.Group is null || hierarchy.Section is null)
+            return;
+
+        var result = new MarketingDTO
+        {
+            Subgroup = new SubgroupDTO
+            {
+                Id = Guid.Parse(hierarchy.Subgrupo.Id),
+                Description = hierarchy.Subgrupo.Text!.Replace("Subgrupo - ", "")
+            },
+            Group = new GroupDTO
+            {
+                Id = Guid.Parse(hierarchy.Group.Id),
+                Description = hierarchy.Group.Text!.Replace("Grupo - ", "")
+            },
+            Section = new SectionDTO
+            {
+                Id = Guid.Parse(hierarchy.Section.Id),
+                Description = hierarchy.Section.Text!.Replace("Seção - ", "")
+            }
+        };
+
+        await Dialog!.CloseAsync(DialogResult.Ok(result));
+    }
+
+    private (ITreeViewItem? Section, ITreeViewItem? Group, ITreeViewItem? Subgrupo) FindHierarchy(string subgrupoId)
+    {
+        foreach (var section in FilteredItems ?? [])
+        {
+            foreach (var group in section.Items ?? [])
+            {
+                var subgrupo = group.Items?.FirstOrDefault(s => s.Id == subgrupoId);
+                if (subgrupo != null)
+                    return (section, group, subgrupo);
+            }
+        }
+
+        return (null, null, null);
+    }
+
+    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
+    {
+        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
+
+        var list = sections.Match<IEnumerable<ITreeViewItem>>(
+        sections => sections.Select(section => new TreeViewItem
+        {
+            Id = section.Id.ToString(),
+            Text = $"Seção - {section.Description}",
+            IconCollapsed = IconCollapsed,
+            IconExpanded = IconExpanded,
+            Items = section.Groups.Select(group => new TreeViewItem
+            {
+                Id = group.Id.ToString(),
+                Text = $"Grupo - {group.Description}",
+                IconCollapsed = IconCollapsed,
+                IconExpanded = IconExpanded,
+                Items = group.Items.Select(subgroup => new TreeViewItem
+                {
+                    Id = subgroup.Id.ToString(),
+                    Text = $"Subgrupo - {subgroup.Description}",
+                }).ToArray()
+            }).ToArray(),
+        }),
+        error => new List<ITreeViewItem>()).ToArray();
+
+        return list;
+    }
+
+    private void AddExpanded (string id, bool expanded = true) {
+        var found = FindItemById(FilteredItems, id);
+        if (found is not null) {
+            if (expanded) {
+                ExpandedItems.Add(found);
+            } else {
+                ExpandedItems.Remove(ExpandedItems.Where(e => e.Id == id).First());
+            }
+        }
+    }
+
+    private ITreeViewItem? FindItemById(IEnumerable<ITreeViewItem>? items, string id)
+    {
+        if (items == null)
+            return null;
+            
+        foreach (var item in items)
+        {
+            if (item.Id == id)
+                return item;
+                
+            if (item.Items != null)
+            {
+                var found = FindItemById(item.Items, id);
+                if (found != null)
+                    return found;
+            }
+        }
+        
+        return null;
+    }  
+    private async Task FilterTree(string? search = null)
+    {
+        SearchString = search ?? "";
+        if (string.IsNullOrWhiteSpace(SearchString))
+        {
+            FilteredItems = Items;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var searchLower = SearchString.ToLowerInvariant();
+        
+        FilteredItems = FilterItemsRecursive(Items, searchLower);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private IEnumerable<ITreeViewItem> FilterItemsRecursive(IEnumerable<ITreeViewItem>? items, string searchTerm)
+    {
+        if (items == null)
+            return new List<ITreeViewItem>();
+
+        var filteredList = new List<ITreeViewItem>();
+
+        foreach (var item in items)
+        {
+            var matchesSearch = item.Text?.ToLowerInvariant().Contains(searchTerm) ?? false;
+            
+            var clonedItem = new TreeViewItem
+            {
+                Id = item.Id,
+                Text = item.Text!,
+                IconCollapsed = IconCollapsed,
+                IconExpanded = IconExpanded,
+                Items = item.Items
+            };
+            
+            if (matchesSearch)
+            {
+                filteredList.Add(clonedItem);
+            }
+            else
+            {
+                if (item.Items != null && item.Items.Any())
+                {
+                    var filteredChildren = FilterItemsRecursive(item.Items, searchTerm);
+                    if (filteredChildren.Any())
+                    {
+                        clonedItem.Items = filteredChildren.ToArray();
+                        filteredList.Add(clonedItem);
+                    }
+                }
+            }
+        }
+
+        return filteredList;
+    }
+}

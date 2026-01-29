@@ -1,4 +1,5 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
 @using OpenSale.DTO
 @using OpenSale.Model
 @using System.ComponentModel.DataAnnotations
@@ -10,7 +11,7 @@
 
 @* @inject DataService DataService *@
 
-<EditForm Model="@Content" OnValidSubmit="@Save">
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
@@ -24,25 +25,29 @@
 @* Body *@
 <FluentDialogBody>
         <DataAnnotationsValidator />
-        <ValidationSummary />
         
         <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
             
-            @* CST Dropdown *@
-            <FluentSelect 
-                    @ref="FluSelect"
-                    TOption="CSTDTO" 
-                    Width="100%" 
-                    Height="250px" 
-                    Items="@CSTOptions"
-                    OptionValue="@(t => t.Description)" 
-                    OptionText="@(t => t.Description)" 
-                    Label="CST:"
-                    Placeholder="Selecione um CST..."
-                    @bind-SelectedOption="_selectedCST"
-                    />
+            @* TABLE A AND B Dropdown *@
+            <div>
+                <TableASelector @bind-Value="tableADTO" />
+            </div>
 
-            @* <ValidationMessage For="@(() => Content.CSTId)" /> *@
+            <div>
+                <TableBSelector @bind-Value="tableBDTO" />
+            </div>
+
+            @if(tableADTO.Code != string.Empty && tableBDTO.Code != string.Empty) {
+                @* CST Dropdown *@
+                <div>
+                    <CSTSelector 
+                        @bind-Value="selectedCST" 
+                        TableACode="@tableADTO.Code" 
+                        TableBCode="@tableBDTO.Code" 
+                    />
+                </div>
+            }
+            <ValidationMessage For="@(() => Content.CSTId)" />
             
             @* Description *@
             <FluentTextField @bind-Value="@Content.Description" 
@@ -156,12 +161,9 @@
 @code {
     [Parameter]
     public TaxClassificationDTO Content { get; set; } = default!;
-
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
     private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
-    private List<CSTDTO> CSTOptions { get; set; } = new();
-    private string TaxIndicatorDescription { get; set; } = string.Empty;
     private string EFDDescription { get; set; } = string.Empty;
     private IEnumerable<EletronicFiscalDocument> SelectedEletronicFiscalDocuments
     {
@@ -169,62 +171,35 @@
         set => Content.EletronicFiscalDocument = value.ToList();
     }
 
-    private CSTDTO? _selectedCST
-    {
-        get => _selectedCSTValue;
-        set
-        {
-            _selectedCSTValue = value;
-            if (value != null)
-            {
-                Content.CSTId = value.Id;
-                Content.CST = value;
-            }
-            else
-            {
-                Content.CST = null;
+
+    private TableADTO tableADTO { get; set; } = new ();
+    private TableBDTO tableBDTO { get; set; } = new ();
+
+    private CSTDTO selectedCST { 
+        get => field; 
+        set {
+            field = value;
+            if (value.Id != Guid.Empty) {
+                Content.CST = field;
+                Content.CSTId = field.Id;
             }
         }
-    }
+    } = new ();
 
-    private CSTDTO? _selectedCSTValue;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadCSTOptions();
-        await base.OnInitializedAsync();
-    }
-
-    private async Task LoadCSTOptions()
-    {
-        var res = await CSTService.GetAllAsync(new QueryFilter());
-
-        res.Match(
-            left => 
-            {
-                CSTOptions = left.ToList();
-                
-                if (Content.CST != null)
-                    _selectedCST = CSTOptions.FirstOrDefault(c => c.Id == Content.CST.Id);
-            },
-            right => {
-                CSTOptions = [];
-                ToastService.ShowToast(
-                    ToastIntent.Error,
-                    right.Description,
-                    5000
-                );
-            }
-        );
-    }
-    private async Task OnCSTChanged(CSTDTO? e)
-    {
-        if (e is not null)
-        {
-            Content.CSTId = e.Id;
-            Content.CST = e;
-            await InvokeAsync(StateHasChanged);
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (Content.CST?.TableA?.Id == Guid.Empty || Content.CST?.TableB?.Id == Guid.Empty || _searchInitialized) {
+            return;
         }
+        
+        if (Content.CST?.TableA is not null)
+            tableADTO = Content.CST.TableA;
+        if (Content.CST?.TableB is not null)
+            tableBDTO = Content.CST.TableB;
+
+        await InvokeAsync(StateHasChanged);
+        _searchInitialized = true;
     }
 
     private async Task Save()
@@ -238,6 +213,26 @@
 
         if (isValid && !customValidationResults.Any())
             await Dialog.CloseAsync(Content);
+        else
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task Invalid() {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+            customValidationResults.ForEach(validation => {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "",
+                    5000
+                );
+            });
         else
             await InvokeAsync(StateHasChanged);
     }

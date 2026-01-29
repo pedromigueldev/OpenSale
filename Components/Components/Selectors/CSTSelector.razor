@@ -1,0 +1,74 @@
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject ICSTViewModel ViewModel
+@rendermode InteractiveServer
+
+<FluentSelect 
+    @ref="FluSelect"
+    TOption="CSTDTO"
+    Items="@Options"
+    OptionValue="@(t => t.Description)" 
+    OptionText="@(t => t.Description)" 
+    Label="CST:"
+    Placeholder="Selecione um CST..."
+    @bind-SelectedOption="_selected"
+    Width="100%"
+    AdditionalAttributes="@AdditionalAttributes"
+    />
+
+@code {
+    [Parameter] public CSTDTO Value { get; set; } = default!;
+    [Parameter] public string TableACode { get; set; } = string.Empty;
+    [Parameter] public string TableBCode { get; set; } = string.Empty;
+    [Parameter] public EventCallback<CSTDTO?> ValueChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+    private FluentSelect<CSTDTO> FluSelect { get; set; } = default!;
+    private List<CSTDTO> Options { get; set; } = new();
+    private CSTDTO? _selected
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ValueChanged.InvokeAsync(value);
+        }
+    } = default;
+
+    protected override async Task OnInitializedAsync()
+    {
+    }
+
+    private async Task LoadOptions (string search = "") {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter() {
+            Search = search
+        });
+        result.Match(
+            items => Options = items.ToList(),
+            error => ToastService.ShowToast(
+                            ToastIntent.Warning,
+                            error.Description,
+                            4000
+                            )
+        );
+    }
+
+    private bool _searchInitialized;
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (TableACode != string.Empty && TableBCode != string.Empty) {
+            await LoadOptions($"{TableACode}{TableBCode}");
+        }
+
+        if (Value is null || Options.Count == 0 || _searchInitialized)
+            return;
+
+        var existing = Options.FirstOrDefault(o => o.Id == Value.Id);
+
+        if (existing is not null && !ReferenceEquals(existing, _selected)) {
+            _selected = existing;
+        }
+
+        _searchInitialized = true;
+    }
+}

@@ -1,0 +1,62 @@
+@inject IDialogService DialogService
+@using OpenSale.Components.Pages.Marketing
+@rendermode InteractiveServer
+
+<FluentStack Orientation="Orientation.Vertical" Width="100%" VerticalGap="5">
+    <FluentLabel>Mercadologia:</FluentLabel>
+    @if (Value is null)
+    {
+        <FluentButton
+            OnClick="OpenDialog"
+            IconStart="@(new Icons.Regular.Size16.Search())"
+            Appearance="Appearance.Neutral"
+            AdditionalAttributes="@AdditionalAttributes"
+        >
+            Selecionar seção/grupo/subgrupo
+        </FluentButton>
+    }
+    else
+    {
+        <FluentButton OnClick="OpenDialog" Appearance="Appearance.Neutral" AdditionalAttributes="@AdditionalAttributes">
+            @GetButtonText()
+        </FluentButton>
+    }
+</FluentStack>
+
+@code {
+    [Parameter] public MarketingDTO Value { get; set; } = default!;
+    [Parameter] public EventCallback<MarketingDTO?> ValueChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private string GetButtonText()
+    {
+        if (Value == null) return "Selecionar";
+
+        if (Value.Section == null || Value.Group == null || Value.Subgroup == null)
+        {
+            return "Selecionar seção/grupo/subgrupo";
+        }
+
+        return $"Seção: {Value.Section.Description} | Grupo: {Value.Group.Description} | Subgrupo: {Value.Subgroup.Description}";
+    }
+
+    private async Task OpenDialog()
+    {
+        var dialog = await DialogService.ShowDialogAsync<MarketingSelectorDialog>(
+            Value ?? new MarketingDTO(),
+            new DialogParameters
+            {
+                Title = "Selecionar seção, grupo e subgrupo",
+                Width = "700px",
+                Height = "400px"
+            });
+
+        var result = await dialog.Result;
+
+        if (!result.Cancelled && result.Data is MarketingDTO selectedItem)
+        {
+            Value = selectedItem;
+            await ValueChanged.InvokeAsync(selectedItem);
+        }
+    }
+}

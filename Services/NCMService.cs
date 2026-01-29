@@ -15,7 +15,7 @@ public static class NCMError
         "NCMError.NotFound", "Entidade inexistente");
 }
 
-public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<NcmDTO>
+public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<NCMService> Logger) : IService<NcmDTO>
 {
     public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
@@ -166,18 +166,10 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<B
                 var search = filter.Search.Trim();
 
                 query = query.Where(c =>
-                    c.Description != null &&
                     EF.Functions.ILike(c.Description, $"%{search}%") ||
-                    EF.Functions.ILike(c.NCMId,  $"%{search}%") ||
-                    EF.Functions.ILike(c.Version,  $"%{search}%")
+                    EF.Functions.ILike(c.Version,  $"%{search}%") ||
+                    EF.Functions.ILike(c.NCMId,  $"{search}%")
                 );
-
-                if (int.TryParse(search, out var intValue))
-                {
-                    query = query.Where(c =>
-                        c.ShortId == intValue
-                    );
-                }
             }
             return Left(query.Select(c => NCM.ModelToDTO(c)));
         }

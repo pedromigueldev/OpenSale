@@ -29,8 +29,8 @@ public class CSTService (IDbContextFactory<ApiContext> ContextFactory, ILogger<C
             {
                 entity = entity.Where(c =>
                     c.ShortId.ToString().Contains(filter.Search) ||
-                    (c.CSTCode != null && c.CSTCode.Contains(filter.Search)) ||
-                    (c.Description != null && c.Description.Contains(filter.Search))
+                    (c.Description != null && c.Description.Contains(filter.Search)) ||
+                    (c.CSTCode != null && EF.Functions.ILike(c.CSTCode,  $"{filter.Search}%"))
                 );
             }
             

@@ -36,7 +36,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMsId");
 
-                    b.ToTable("CESTNCM");
+                    b.ToTable("CESTNCM", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
@@ -78,7 +78,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Brand");
+                    b.ToTable("Brand", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.CEST", b =>
@@ -92,7 +92,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("CEST");
+                    b.ToTable("CEST", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.CST", b =>
@@ -101,15 +101,25 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
-                        .HasMaxLength(2)
-                        .HasColumnType("character varying(2)");
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.ToTable("CST");
+                    b.Property<Guid?>("TableAId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TableBId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("TableAId");
+
+                    b.HasIndex("TableBId");
+
+                    b.ToTable("CST", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -135,7 +145,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("StateId");
 
-                    b.ToTable("City");
+                    b.ToTable("City", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Client", b =>
@@ -210,7 +220,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Client");
+                    b.ToTable("Client", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
@@ -232,7 +242,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("EAN");
+                    b.ToTable("EAN", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>
@@ -248,7 +258,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("SectionId");
 
-                    b.ToTable("Group");
+                    b.ToTable("Group", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.NCM", b =>
@@ -296,20 +306,20 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("NCM");
+                    b.ToTable("NCM", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<Guid>("BrandId")
+                    b.Property<Guid?>("BrandId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CSTId")
+                    b.Property<Guid?>("CSTId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CestId")
+                    b.Property<Guid?>("CestId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
@@ -323,7 +333,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("GrossWeight")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("GroupId")
+                    b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("HasPDVIntegration")
@@ -354,7 +364,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("MinStock")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("NCMId")
+                    b.Property<Guid?>("NCMId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("NetWeight")
@@ -363,24 +373,22 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("PurchaseQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("PurchaseUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid?>("PurchaseUnitId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("SaleQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("SaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SectionId")
+                    b.Property<Guid?>("SaleUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("SubgroupId")
+                    b.Property<Guid?>("SectionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TaxClassificationId")
+                    b.Property<Guid?>("SubgroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TaxClassificationId")
                         .HasColumnType("uuid");
 
                     b.HasIndex("BrandId");
@@ -393,13 +401,17 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMId");
 
+                    b.HasIndex("PurchaseUnitId");
+
+                    b.HasIndex("SaleUnitId");
+
                     b.HasIndex("SectionId");
 
                     b.HasIndex("SubgroupId");
 
                     b.HasIndex("TaxClassificationId");
 
-                    b.ToTable("Product");
+                    b.ToTable("Product", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
@@ -452,7 +464,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("ProductPrice");
+                    b.ToTable("ProductPrice", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductSupplier", b =>
@@ -465,18 +477,40 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ProductSupplierRefCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("SupplierSaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid>("SupplierSaleUnitId")
+                        .HasColumnType("uuid");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("ProductSupplier");
+                    b.HasIndex("SupplierSaleUnitId");
+
+                    b.ToTable("ProductSupplier", (string)null);
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ProductUnit", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("DescriptionReduced")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.ToTable("ProductUnit", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
@@ -487,7 +521,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Section");
+                    b.ToTable("Section", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
@@ -505,7 +539,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("State");
+                    b.ToTable("State", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -576,7 +610,7 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Store");
+                    b.ToTable("Store", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -592,7 +626,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("Subgroup");
+                    b.ToTable("Subgroup", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
@@ -666,7 +700,39 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Supplier");
+                    b.ToTable("Supplier", (string)null);
+                });
+
+            modelBuilder.Entity("OpenSale.Model.TableA", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.ToTable("TableA", (string)null);
+                });
+
+            modelBuilder.Entity("OpenSale.Model.TableB", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.ToTable("TableB", (string)null);
                 });
 
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
@@ -695,7 +761,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("CSTId");
 
-                    b.ToTable("TaxClassification");
+                    b.ToTable("TaxClassification", (string)null);
                 });
 
             modelBuilder.Entity("CESTNCM", b =>
@@ -713,6 +779,21 @@ namespace OpenSale.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenSale.Model.CST", b =>
+                {
+                    b.HasOne("OpenSale.Model.TableA", "TableA")
+                        .WithMany()
+                        .HasForeignKey("TableAId");
+
+                    b.HasOne("OpenSale.Model.TableB", "TableB")
+                        .WithMany()
+                        .HasForeignKey("TableBId");
+
+                    b.Navigation("TableA");
+
+                    b.Navigation("TableB");
+                });
+
             modelBuilder.Entity("OpenSale.Model.City", b =>
                 {
                     b.HasOne("OpenSale.Model.State", "State")
@@ -727,7 +808,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("EANs")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -750,51 +831,43 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.Brand", "Brand")
                         .WithMany()
-                        .HasForeignKey("BrandId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BrandId");
 
                     b.HasOne("OpenSale.Model.CST", "CST")
                         .WithMany()
-                        .HasForeignKey("CSTId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CSTId");
 
                     b.HasOne("OpenSale.Model.CEST", "Cest")
                         .WithMany()
-                        .HasForeignKey("CestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CestId");
 
                     b.HasOne("OpenSale.Model.Group", "Group")
                         .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("GroupId");
 
                     b.HasOne("OpenSale.Model.NCM", "NCM")
                         .WithMany()
-                        .HasForeignKey("NCMId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("NCMId");
+
+                    b.HasOne("OpenSale.Model.ProductUnit", "PurchaseUnit")
+                        .WithMany()
+                        .HasForeignKey("PurchaseUnitId");
+
+                    b.HasOne("OpenSale.Model.ProductUnit", "SaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SaleUnitId");
 
                     b.HasOne("OpenSale.Model.Section", "Section")
                         .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SectionId");
 
                     b.HasOne("OpenSale.Model.Subgroup", "Subgroup")
                         .WithMany()
-                        .HasForeignKey("SubgroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SubgroupId");
 
                     b.HasOne("OpenSale.Model.TaxClassification", "TaxClassification")
                         .WithMany()
-                        .HasForeignKey("TaxClassificationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TaxClassificationId");
 
                     b.Navigation("Brand");
 
@@ -806,6 +879,10 @@ namespace OpenSale.Migrations
 
                     b.Navigation("NCM");
 
+                    b.Navigation("PurchaseUnit");
+
+                    b.Navigation("SaleUnit");
+
                     b.Navigation("Section");
 
                     b.Navigation("Subgroup");
@@ -816,7 +893,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("Prices")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -846,9 +923,17 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OpenSale.Model.ProductUnit", "SupplierSaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SupplierSaleUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Product");
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("SupplierSaleUnit");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -876,6 +961,13 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Product", b =>
+                {
+                    b.Navigation("EANs");
+
+                    b.Navigation("Prices");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>

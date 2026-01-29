@@ -11,4 +11,13 @@ public class SupplierDTO : PersonBaseModelDTO
 
     [Required(ErrorMessage = "O campo 'Transportadora' é obrigatório.")]
     public bool IsTransportCompany { get; set; }
+
+    public void SetFromDTO(SupplierDTO dto)
+    {
+        SetBaseModelFromDTO(dto);
+        Id = dto.Id;
+        ShortId = dto.ShortId;
+        TaxType = dto.TaxType;
+        IsTransportCompany = dto.IsTransportCompany;
+    }
 }
