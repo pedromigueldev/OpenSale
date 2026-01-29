@@ -20,7 +20,7 @@
                     VerticalAlignment="VerticalAlignment.Bottom" 
                     HorizontalAlignment="HorizontalAlignment.Start"
                 >
-                    <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova Fornecedor</FluentButton>
+                    <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">NOvo Fornecedor</FluentButton>
                     <SearchDebounced 
                         OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
                         @bind-Value="ViewModel.SearchString"

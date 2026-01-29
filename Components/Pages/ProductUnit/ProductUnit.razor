@@ -15,7 +15,7 @@
         <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova unidade</FluentButton>
     </Actions>
     <BottomContent>
-        <p>Listando unidades cadastrados.</p>
+        <p>Listando unidades cadastradas.</p>
     </BottomContent>
 </HeaderBar>
 
@@ -64,7 +64,7 @@
                 res => {
                     ToastService.ShowToast(
                         res is not null ? ToastIntent.Success : ToastIntent.Error,
-                        res is not null ? "Marca criada com sucesso!" : "Erro ao criar unidade.",
+                        res is not null ? "Unidade criada com sucesso!" : "Erro ao criar unidade.",
                         5000
                     );
                 },
@@ -82,7 +82,7 @@
     private async Task ActionDelete(ProductUnitDTO dto)
     {
         DialogParameters parameters = new() {
-            Title = $"Exclusão de marca",
+            Title = $"Exclusão de unidade",
             TitleTypo = Typography.H2,
             Width = "500px",
             TrapFocus = true,
@@ -102,7 +102,7 @@
                 res => {
                     ToastService.ShowToast(
                         res ? ToastIntent.Success : ToastIntent.Error,
-                        res ? "Marca removida com sucesso!" : "Erro ao remover unidade.",
+                        res ? "Unidade removida com sucesso!" : "Erro ao remover unidade.",
                         5000
                     );
                 },

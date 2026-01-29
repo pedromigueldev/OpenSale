@@ -18,10 +18,10 @@ public sealed class NotEmptyGuidAttribute : ValidationAttribute
 public class ProductDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
-    [StringLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
+    [StringLength(80, ErrorMessage = "A descrição pode ter no máximo 80 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
-    [StringLength(200, ErrorMessage = "A descrição reduzida pode ter no máximo 200 caracteres.")]
+    [StringLength(20, ErrorMessage = "A descrição reduzida pode ter no máximo 20 caracteres.")]
     public string DescriptionReduced { get; set; } = string.Empty;
     public byte[] Image { get; set; } = [];
     public bool HasStock { get; set; }
@@ -213,11 +213,19 @@ public class ProductDTO : BaseDTO, IValidatableObject
             );
         }
 
-        if (SaleQuantity <= 0 && PurchaseQuantity <= 0)
+        if (SaleQuantity <= 0)
         {
             yield return new ValidationResult(
-                "Pelo menos uma das quantidades (venda ou compra) deve ser maior que zero.",
-                [nameof(SaleQuantity), nameof(PurchaseQuantity)]
+                "Quantidade de venda deve 1ser maior que zero.",
+                [nameof(SaleQuantity)]
+            );
+        }
+
+        if (PurchaseQuantity <= 0)
+        {
+            yield return new ValidationResult(
+                "Quantidades de compra deve 1ser maior que zero.",
+                [nameof(PurchaseQuantity)]
             );
         }
 

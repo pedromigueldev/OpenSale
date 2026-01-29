@@ -8,7 +8,7 @@ namespace OpenSale.Services;
 public static class ProductError
 {
     public static readonly Error SameEntity = new Error(
-        "ProductError.SameEntity", "Unidade já cadastrada.");
+        "ProductError.SameEntity", "Produto já cadastrado.");
 
     public static readonly Error NotFound = new Error(
         "ProductError.NotFound", "Entidade inexistente");
@@ -26,16 +26,37 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
             
             var entity = Product.DTOToModel(dto);
 
-            var eanStrings = entity.EANs.Select(e => e.EANString).ToList();
-            var existing = await _context.EAN
-                .Where(e => eanStrings.Contains(e.EANString))
+            var eanStrings = entity.EANs
                 .Select(e => e.EANString)
-                .ToListAsync();
+                .Distinct()
+                .ToList();
 
-            if (existing.Count != 0)
+            if (eanStrings.Count > 0)
             {
-                return new Error("ProductError.EANExists",
-                    $"EAN já cadastrado: {string.Join(", ", existing)}");
+                var conflicts = await _context.EAN
+                    .Where(e =>
+                        eanStrings.Contains(e.EANString) &&
+                        e.ProductId != entity.Id)
+                    .Select(e => new
+                    {
+                        e.EANString,
+                        ProductCode = e.Product.ShortId
+                    })
+                    .ToListAsync();
+
+                if (conflicts.Any())
+                {
+                    var message = string.Join(
+                        "\n",
+                        conflicts.Select(c =>
+                            $"EAN {c.EANString} → Produto {c.ProductCode}")
+                    );
+
+                    return new Error(
+                        "ProductError.EANExists",
+                        $"EAN já cadastrado em outro produto: \n{message}"
+                    );
+                }
             }
 
             await _context.Product.AddAsync(entity);
@@ -179,6 +200,39 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
 
             if (entity == null)
                 return ProductError.NotFound;
+
+            var eanStrings = dto.EANs
+                .Select(e => e.EANString)
+                .Distinct()
+                .ToList();
+
+            if (eanStrings.Count > 0)
+            {
+                var conflicts = await _context.EAN
+                    .Where(e =>
+                        eanStrings.Contains(e.EANString) &&
+                        e.ProductId != entity.Id)
+                    .Select(e => new
+                    {
+                        e.EANString,
+                        ProductCode = e.Product.ShortId
+                    })
+                    .ToListAsync();
+
+                if (conflicts.Any())
+                {
+                    var message = string.Join(
+                        "\n",
+                        conflicts.Select(c =>
+                            $"EAN {c.EANString} → Produto {c.ProductCode}")
+                    );
+
+                    return new Error(
+                        "ProductError.EANExists",
+                        $"EAN já cadastrado em outro produto: {message}"
+                    );
+                }
+            }
 
             entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();

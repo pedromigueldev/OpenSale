@@ -19,6 +19,7 @@ public class ProductSupplierDTO : BaseDTO
     [Required(ErrorMessage = "O multiplicador é obrigatório.")]
     [Range(0, 1000, ErrorMessage = "O multiplicador deve estar entre 0.01 e 1000.")]
     public decimal Multiplier { get; set; }
+    [Required(ErrorMessage = "A referência do prodrudo do fornecedor é obrigatória.")]
     public string ProductSupplierRefCode { get; set; } = string.Empty;
 
     public void SetFromDTO(ProductSupplierDTO dto)

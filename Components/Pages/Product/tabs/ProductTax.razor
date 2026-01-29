@@ -17,12 +17,6 @@
                 </FluentTab>
                 <FluentTab Label="Classificação tributária" Id="tab-1-ct">
                     <div class="row">
-                        @* <div class="col-6">
-                                                <TableASelector @bind-Value="TempVarA" /> 
-                                            </div>
-                                            <div class="col-6">
-                                                <TableBSelector @bind-Value="TempVarB" />
-                                            </div> *@
                         <div class="col-12">
                             <ProductCTListing @bind-Value="Model.TaxClassification" />
                             <ValidationMessage For="@(() => Model.TaxClassification)" />
