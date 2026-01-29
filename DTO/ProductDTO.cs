@@ -216,7 +216,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
         if (SaleQuantity <= 0)
         {
             yield return new ValidationResult(
-                "Quantidade de venda deve 1ser maior que zero.",
+                "Quantidade de venda deve ser maior que zero.",
                 [nameof(SaleQuantity)]
             );
         }
@@ -224,7 +224,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
         if (PurchaseQuantity <= 0)
         {
             yield return new ValidationResult(
-                "Quantidades de compra deve 1ser maior que zero.",
+                "Quantidades de compra deve ser maior que zero.",
                 [nameof(PurchaseQuantity)]
             );
         }
