@@ -6,7 +6,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
+public class CESTViewModel(IService<CESTDTO> service) : IViewModel<CESTDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState
@@ -51,6 +51,11 @@ public class CESTViewModel(IService<CESTDTO> service) : ICESTViewModel
                 GridItemsProviderResult.From<CESTDTO>([], 0)
             )
         );
+    }
+
+    public Task<Either<CESTDTO, Error>> LoadAsync(int id)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<Either<IEnumerable<CESTDTO>, Error>> SearchAsync(QueryFilter filter)

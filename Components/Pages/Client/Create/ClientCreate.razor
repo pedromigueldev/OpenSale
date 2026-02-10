@@ -13,7 +13,7 @@
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PersonForm Model="ViewModel.NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<PersonForm Model="Entity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Clientes → Criar" TActionContext="object">
             <Actions>
@@ -31,15 +31,15 @@
     <ExtraValidation>
         <!-- Credit Limit -->
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-            <FluentNumberField @bind-Value="ViewModel.NewClient.CreditLimit" Placeholder="Limite de Crédito"
+            <FluentNumberField @bind-Value="Entity.CreditLimit" Placeholder="Limite de Crédito"
                 Label="Limite de Crédito" style="width: 100%;" />
-            <ValidationMessage For="@(() => ViewModel.NewClient.CreditLimit)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Entity.CreditLimit)" class="text-danger small d-block mt-1" />
         </div>
         <!-- Contact Name -->
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-            <FluentTextField @bind-Value="ViewModel.NewClient.ContactName" Placeholder="Responsável" Label="Responsável"
+            <FluentTextField @bind-Value="Entity.ContactName" Placeholder="Responsável" Label="Responsável"
                 style="width: 100%;" />
-            <ValidationMessage For="@(() => ViewModel.NewClient.ContactName)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Entity.ContactName)" class="text-danger small d-block mt-1" />
         </div>
     </ExtraValidation>
 </PersonForm>
@@ -48,23 +48,11 @@
 
 @code {
     [Inject]
-    public IClientCreateViewModel ViewModel { get; set; } = default!;
-    protected override void OnInitialized()
-    {
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-    }
-    public void Dispose()
-    {
-        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    }
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-
+    public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
+    public ClientDTO Entity { get; set; } = new ();
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.CreateClientsAsync();
+        var res = await ViewModel.CreateAsync(Entity);
 
         res.Match(
         _ =>
@@ -74,18 +62,6 @@
         },
         async error =>
         {
-            if (error == Services.Error.DataBaseError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
-                return;
-            }
-
-            if (error == Services.Error.UnknownError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
-                return;
-            }
-
             if (error == ClientError.DocumentExists)
             {
                 DialogParameters parameters = new()
@@ -104,8 +80,7 @@
                 IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error.Description, parameters);
                 return;
             }
-            
-            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
             return;
         }
         );

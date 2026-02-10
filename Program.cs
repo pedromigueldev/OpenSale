@@ -53,20 +53,13 @@ builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>
 builder.Services.AddScoped<IService<CityDTO>, CityService>();
 
 // view models
-builder.Services.AddScoped<IClientViewModel, ClientViewModel>();
-builder.Services.AddScoped<IClientEditViewModel, ClientEditViewModel>();
-builder.Services.AddScoped<IClientCreateViewModel, ClientCreateViewModel>();
+builder.Services.AddScoped<IViewModel<ClientDTO>, ClientViewModel>();
 builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
-builder.Services.AddScoped<ISupplierCreateViewModel, SupplierCreateViewModel>();
-builder.Services.AddScoped<ISupplierEditViewModel, SupplierEditViewModel>();
-builder.Services.AddScoped<IStoreViewModel, StoreViewModel>();
-builder.Services.AddScoped<IStoreCreateViewModel, StoreCreateViewModel>();
-builder.Services.AddScoped<IStoreEditViewModel, StoreEditViewModel>();
+builder.Services.AddScoped<IViewModel<StoreDTO>, StoreViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
-builder.Services.AddScoped<IBrandViewModel, BrandViewModel>();
-builder.Services.AddScoped<INCMViewModel, NCMViewModel>();
-builder.Services.AddScoped<INCMCreateViewModel, NCMCreateViewModel>();
-builder.Services.AddScoped<ICESTViewModel, CESTViewModel>();
+builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
+builder.Services.AddScoped<IViewModel<NcmDTO>, NCMViewModel>();
+builder.Services.AddScoped<IViewModel<CESTDTO>, CESTViewModel>();
 builder.Services.AddScoped<ITaxClassificationViewModel, TaxClassificationViewModel>();
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IProductViewModel, ProductViewModel>();

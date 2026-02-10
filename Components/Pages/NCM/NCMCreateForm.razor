@@ -1,6 +1,6 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.ComponentModel.DataAnnotations
-@inject ICESTViewModel ViewModel
+@inject IViewModel<CESTDTO> ViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
 <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">

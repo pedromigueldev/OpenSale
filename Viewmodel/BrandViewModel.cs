@@ -2,11 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
+using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class BrandViewModel(IService<BrandDTO> service) : IBrandViewModel
+public class BrandViewModel(IService<BrandDTO> service) : IViewModel<BrandDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
@@ -48,5 +49,15 @@ public class BrandViewModel(IService<BrandDTO> service) : IBrandViewModel
                 GridItemsProviderResult.From<BrandDTO>([], 0)
             )
         );
+    }
+
+    public Task<Either<BrandDTO, Error>> LoadAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<IEnumerable<BrandDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -7,14 +7,14 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class NCMViewModel(IService<NcmDTO> service) : INCMViewModel
+public class NCMViewModel(IService<NcmDTO> service) : IViewModel<NcmDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
     {
-        throw new NotImplementedException();
+        return await service.CreateAsync(dto);
     }
 
     public async Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)

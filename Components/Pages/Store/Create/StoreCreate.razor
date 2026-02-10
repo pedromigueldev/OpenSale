@@ -18,7 +18,8 @@
         <HeaderBar Title="Lojas → Criar" TActionContext="object">
             <Actions>
                 <NavLink class="text-decoration-none" href="/store">
-                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
                     </FluentButton>
                 </NavLink>
                 <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar loja</FluentButton>
@@ -46,28 +47,14 @@
 
 @code {
     [Inject]
-    public IStoreCreateViewModel ViewModel { get; set; } = default!;
+    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
     private StoreDTO NewEntity { get; set; } = new StoreDTO() {
         PersonType = PersonType.LegalPerson,
         CRT = 1
     };
-    protected override void OnInitialized()
-    {
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-    }
-    public void Dispose()
-    {
-        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    }
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-
     private async Task OnValidSubmit()
     {
         var res = await ViewModel.CreateAsync(this.NewEntity);
-
         res.Match(
         _ =>
         {
@@ -76,18 +63,6 @@
         },
         async error =>
         {
-            if (error == Services.Error.DataBaseError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
-                return;
-            }
-
-            if (error == Services.Error.UnknownError)
-            {
-                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
-                return;
-            }
-
             if (error == StoreError.StoreExists)
             {
                 DialogParameters parameters = new()
@@ -106,8 +81,7 @@
                 IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>(error.Description, parameters);
                 return;
             }
-            
-            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
             return;
         }
         );
