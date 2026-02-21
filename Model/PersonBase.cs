@@ -58,6 +58,9 @@ public abstract class PersonBaseModel : BaseModel
         where TDTO : PersonBaseModelDTO, new()
         where TModel : PersonBaseModel
     {
+        if (model is null)
+            return new ();
+            
         return new TDTO ()
         {
             Id = model.Id,

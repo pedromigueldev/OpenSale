@@ -1,0 +1,203 @@
+@using System.Timers
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@inject IToastService ToastService
+@inject IViewModel<StoreDTO> ViewModel
+@inject IProductViewModel productViewModel
+@rendermode InteractiveServer
+
+<FluentCard class="p-3">
+    <FluentLabel Class="mb-3" Typo="Typography.H4">
+        Selecione mais de uma loja para replicar o preço.
+    </FluentLabel>
+    <SearchDebounced
+        @bind-Value="ViewModel.SearchString"
+        OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
+        Style="width:100%"
+        Placeholder="Pesquisar lojas..." />
+
+    <FluentStack Style="overflow-y: scroll; height: 550px" class="p-0">
+        <FluentDataGrid @ref="DataGrid"
+                        Id="Entitygrid"
+                        GridTemplateColumns="1fr 4fr 2fr 2fr 2fr 1fr"
+                        GenerateHeader="GenerateHeaderOption.Sticky"
+                        RowSize="DataGridRowSize.Medium"
+                        ItemsProvider="ViewModel.GetDataAsync"
+                        TGridItem="StoreDTO"
+                        EmptyContent="@EmptyLabel"
+                        Pagination="ViewModel.Pagination"
+                        ShowHover="true">
+            <SelectColumn SelectFromEntireRow="false"
+                          TGridItem="StoreDTO"
+                          SelectMode="DataGridSelectMode.Multiple"
+                          Selectable="@(e => e.Name != string.Empty)"
+                          SelectedItems="@_selectedItems"
+                          SelectedItemsChanged="@OnSelectionChanged" />
+            <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+            <TemplateColumn Title="P1" Align="Align.End">
+                @{
+                    var price1 = GetPriceForStore(context);
+                    <text>@price1?.SalePrice.ToString("C")</text>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="P2" Align="Align.End">
+                @{
+                    var price2 = GetPriceForStore(context);
+                    <text>@price2?.SalePrice2.ToString("C")</text>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="P3" Align="Align.End">
+                @{
+                    var price3 = GetPriceForStore(context);
+                    <text>@price3?.SalePrice3.ToString("C")</text>
+                }
+            </TemplateColumn>
+            <TemplateColumn Title="Ação">
+                <FluentButton Appearance="Appearance.Accent" OnClick="@(() => SelectSingle(context))">
+                    Mostrar
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid> 
+    </FluentStack>
+
+    <FluentPaginator State="@ViewModel.Pagination" class="p-1" />
+</FluentCard>
+
+@code {
+    [Parameter] public ProductDTO Content { get; set; } = new();
+    [Parameter] public EventCallback<ProductDTO> ContentChanged { get; set; }
+
+    [Parameter] public List<StoreDTO> Value { get; set; } = default!;
+    [Parameter] public EventCallback<List<StoreDTO>?> ValueChanged { get; set; }
+
+    [Parameter] public ProductPriceDTO? Prices { get; set; }
+    [Parameter] public EventCallback<ProductPriceDTO?> PricesChanged { get; set; }
+
+    private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
+    private List<StoreDTO> _selectedItems = new();
+    private Guid _lastProductId;
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+    private Dictionary<Guid, ProductPriceDTO> _priceLookup = new();
+    private IEnumerable<StoreDTO> SelectedItems
+    {
+        get => _selectedItems;
+        set
+        {
+            _selectedItems = value?.ToList() ?? new();
+            Value = _selectedItems;
+            _ = ValueChanged.InvokeAsync(Value);
+        }
+    }
+    protected override void OnParametersSet()
+    {
+        if (Value != null && !ReferenceEquals(Value, _selectedItems))
+        {
+            _selectedItems = Value.ToList();
+
+            if (_selectedItems.Any())
+            {
+                var firstStore = _selectedItems.First();
+                var price = Content?.Prices?.FirstOrDefault(p => p.StoreId == firstStore.Id);
+                if (price != null && price != Prices)
+                {
+                    Prices = price;
+                    _ = PricesChanged.InvokeAsync(Prices);
+                }
+                else if (price == null)
+                {
+                    Prices = null;
+                    _ = PricesChanged.InvokeAsync(Prices);
+                }
+            }
+            else
+            {
+                Prices = null;
+                _ = PricesChanged.InvokeAsync(Prices);
+            }
+
+            StateHasChanged();
+        }
+
+        if (Content?.Prices != null)
+        {
+            _priceLookup = Content.Prices.ToDictionary(p => p.StoreId, p => p);
+        }
+        else
+        {
+            _priceLookup.Clear();
+        }
+    }
+
+    private async Task OnSelectionChanged(IEnumerable<StoreDTO> items)
+    {
+        _selectedItems = items.ToList();
+        Value = _selectedItems;
+        await ValueChanged.InvokeAsync(Value);
+
+        if (_selectedItems.Any())
+        {
+            var firstStore = _selectedItems.First();
+            var price = Content?.Prices?.FirstOrDefault(p => p.StoreId == firstStore.Id);
+            if (price != null && price != Prices)
+            {
+                Prices = price;
+                await PricesChanged.InvokeAsync(Prices);
+            }
+            else if (price == null)
+            {
+                Prices = null;
+                await PricesChanged.InvokeAsync(Prices);
+            }
+        }
+        else
+        {
+            Prices = null;
+            await PricesChanged.InvokeAsync(Prices);
+        }
+    }
+
+    private async Task SelectSingle(StoreDTO store)
+    {
+        SelectedItems = new List<StoreDTO> { store };
+
+        if (Content?.Prices == null)
+            return;
+
+        var price = Content.Prices.FirstOrDefault(p => p.StoreId == store.Id);
+        if (price == null)
+        {
+            price = new ProductPriceDTO
+            {
+                StoreId = store.Id,
+                Cost = 0,
+                Markup = 0,
+                SalePrice = 0,
+                MinQuantitySale2 = 0,
+                Markup2 = 0,
+                SalePrice2 = 0,
+                MinQuantitySale3 = 0,
+                Markup3 = 0,
+                SalePrice3 = 0
+            };
+            Content.Prices.Add(price);
+        }
+
+        Prices = price;
+        await PricesChanged.InvokeAsync(Prices);
+    }
+
+    private async Task ClearSelectionAsync()
+    {
+        SelectedItems = new List<StoreDTO>();
+        Prices = null;
+        await PricesChanged.InvokeAsync(Prices);
+        if (DataGrid is not null)
+            await DataGrid.RefreshDataAsync();
+    }
+
+
+    private ProductPriceDTO? GetPriceForStore(StoreDTO store)
+    {
+        _priceLookup.TryGetValue(store.Id, out var price);
+        return price;
+    }
+}

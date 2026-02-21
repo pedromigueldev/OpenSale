@@ -1,0 +1,24 @@
+@inject IViewModel<StoreDTO> viewModel
+
+<FluentAutocomplete TOption="StoreDTO"
+                    AutoComplete="off"
+                    Autofocus="true"
+                    Label="Select a StoreDTO"
+                    Width="100%"
+                    style="padding-bottom: 8px;"
+                    Placeholder="Selecione lojas para pesquisar"
+                    OnOptionsSearch="@OnSearchAsync"
+                    OptionText="@(item => item.Name)"
+                    @bind-SelectedOptions="@SelectedItems" />
+
+@code
+{
+    IEnumerable<StoreDTO> SelectedItems = Array.Empty<StoreDTO>();
+    private async Task OnSearchAsync(OptionsSearchEventArgs<StoreDTO> e)
+    {
+        var allCountries = await viewModel.SearchAsync(new() {
+            Search = e.Text
+        });
+        allCountries.Match((res) => e.Items = res, (e) => {});
+    }
+}

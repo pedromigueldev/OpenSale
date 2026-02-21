@@ -50,8 +50,8 @@ public class ProductViewModel(IService<ProductDTO> service) : IProductViewModel
 
     public async Task<Either<ProductDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
 
-    public Task<Either<IEnumerable<ProductDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductDTO>, Error>> SearchAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        return await service.GetAllAsync(filter);
     }
 }

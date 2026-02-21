@@ -17,6 +17,11 @@ public sealed class NotEmptyGuidAttribute : ValidationAttribute
 
 public class ProductDTO : BaseDTO, IValidatableObject
 {
+    public override bool Equals(object? obj) => 
+        obj is ProductDTO other && Id == other.Id;
+    public override int GetHashCode() => 
+        Id.GetHashCode();
+
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [StringLength(80, ErrorMessage = "A descrição pode ter no máximo 80 caracteres.")]
     public string Description { get; set; } = string.Empty;
@@ -107,9 +112,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
     
     public List<EANDTO> EANs { get; set; } = [];
     
-    public BrandDTO Brand
+    public BrandDTO? Brand
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -118,9 +123,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public SectionDTO Section
+    public SectionDTO? Section
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -129,9 +134,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public GroupDTO Group
+    public GroupDTO? Group
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -140,9 +145,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public SubgroupDTO Subgroup
+    public SubgroupDTO? Subgroup
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -151,9 +156,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public CSTDTO CST
+    public CSTDTO? CST
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -162,9 +167,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public TaxClassificationDTO TaxClassification
+    public TaxClassificationDTO? TaxClassification
     { 
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -179,9 +184,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         } 
     }
     
-    public NcmDTO NCM
+    public NcmDTO? NCM
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -190,9 +195,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public CESTDTO CEST
+    public CESTDTO? CEST
     {
-        get => field!;
+        get => field;
         set
         {
             field = value;
@@ -202,7 +207,11 @@ public class ProductDTO : BaseDTO, IValidatableObject
     }
     
     public List<ProductPriceDTO> Prices = [];
-    
+    public ProductPriceDTO? FirstPrice => Prices.FirstOrDefault();
+    public decimal? Price1 => FirstPrice?.SalePrice;
+    public decimal? Price2 => FirstPrice?.SalePrice2;
+    public decimal? Price3 => FirstPrice?.SalePrice3;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (GrossWeight > 0 && NetWeight > GrossWeight)

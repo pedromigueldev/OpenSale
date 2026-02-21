@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
@@ -100,9 +101,60 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         }
     }
 
-    public Task<Either<IEnumerable<ProductDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        { 
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = _context.Product
+                .Include(p => p.Prices)
+                    .ThenInclude(p => p.Store)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var hasValidGuid = Guid.TryParse(filter.Search, out Guid storeId);
+
+                entity = entity.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Contains(filter.Search)) ||
+                    (hasValidGuid && c.Prices.Any(s => s.StoreId == storeId)) ||
+                    c.EANs.Any(e => e.EANString.Contains(filter.Search))
+                );
+            }
+            
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                var param = Expression.Parameter(typeof(Product), "x");
+                var property = Expression.PropertyOrField(param, filter.SortBy);
+                var selector = Expression.Lambda(property, param);
+
+                string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
+
+                var method = typeof(Queryable).GetMethods()
+                    .First(m => m.Name == methodName && m.GetParameters().Length == 2)
+                    .MakeGenericMethod(typeof(Product), property.Type);
+
+                entity = (IQueryable<Product>)method.Invoke(null, [entity, selector])!;
+            }
+
+            return await entity
+                .Select(c => Product.ModelToDTO(c))
+                .Skip(filter.Page - 1)
+                .Take(filter.PageSize)
+                .ToListAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error listing PRODUCT.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all PRODUCT");
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<ProductDTO, Error>> GetByIdAsync(int id)
@@ -151,7 +203,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Product.AsNoTracking().AsQueryable();
+            var query = _context.Product.Include(p => p.Prices).Include(p => p.Brand).AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -193,6 +245,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Product
+                .Include(p => p.Brand)
                 .Include(p => p.Suppliers)
                 .Include(p => p.EANs)
                 .Include(p => p.Prices)
@@ -219,7 +272,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     })
                     .ToListAsync();
 
-                if (conflicts.Any())
+                if (conflicts.Count != 0)
                 {
                     var message = string.Join(
                         "\n",

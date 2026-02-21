@@ -126,6 +126,7 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
             OfferPrice3 = model.OfferPrice3,
             SalePrice3 = model.SalePrice3,
             MinQuantitySale3 = model.MinQuantitySale3,
+            Store = Store.ModelToDTO(model.Store)
         };
     }
 

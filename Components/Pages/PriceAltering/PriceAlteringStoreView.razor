@@ -1,0 +1,101 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@inject IViewModel<StoreDTO> ViewModel
+@inject IToastService ToastService
+@inject NavigationManager Navigation
+
+@if (Content == null || Content.Id == Guid.Empty)
+{
+    <div class="alert alert-info">
+        Selecione um produto para visualizar os preços por loja
+    </div>
+}
+<FluentDataGrid @ref="DataGrid"
+                Id="Entitygrid"
+                GridTemplateColumns="1fr 3fr 1fr 1fr 1fr 1fr"
+                RowSize="DataGridRowSize.Medium"
+                ItemsProvider="GetStoresWithPricesAsync"
+                TGridItem="StoreDTO"
+                EmptyContent="@EmptyLabel"
+                Pagination="@ViewModel.Pagination"
+                Style="height: min-content;
+                    position: relative;
+                    z-index: 0;
+                ">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+
+    <TemplateColumn Title="Preço 1" Align="Align.End">
+        @{
+            var price1 = GetPriceForStore(context);
+            <text>@price1?.SalePrice.ToString("C")</text>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Preço 2" Align="Align.End">
+        @{
+            var price2 = GetPriceForStore(context);
+            <text>@price2?.SalePrice2.ToString("C")</text>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Preço 3" Align="Align.End">
+        @{
+            var price3 = GetPriceForStore(context);
+            <text>@price3?.SalePrice3.ToString("C")</text>
+        }
+    </TemplateColumn>
+
+    @* New action column *@
+    <TemplateColumn Title="Ação" Align="Align.Center">
+        <FluentButton Appearance="Appearance.Lightweight" 
+                        Icon="@(new Icons.Regular.Size20.ArrowRight())"
+                        OnClick="@(() => NavigateToPrices(context))">
+            Editar Preços
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    [CascadingParameter] public ProductDTO? Content { get; set; }
+    private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+
+    private Dictionary<Guid, ProductPriceDTO> _priceLookup = new();
+
+    protected override void OnParametersSet()
+    {
+        if (Content?.Prices != null)
+        {
+            _priceLookup = Content.Prices.ToDictionary(p => p.StoreId, p => p);
+        }
+        else
+        {
+            _priceLookup.Clear();
+        }
+    }
+
+    private ProductPriceDTO? GetPriceForStore(StoreDTO store)
+    {
+        _priceLookup.TryGetValue(store.Id, out var price);
+        return price;
+    }
+
+    private async ValueTask<GridItemsProviderResult<StoreDTO>> GetStoresWithPricesAsync(GridItemsProviderRequest<StoreDTO> request)
+    {
+        try
+        {
+            var result = await ViewModel.GetDataAsync(request);
+            return result;
+        }
+        catch (Exception ex)
+        {   
+            ToastService?.ShowError($"Erro ao carregar lojas: {ex.Message}");
+            return GridItemsProviderResult.From(new List<StoreDTO>(), 0);
+        }
+    }
+
+    private void NavigateToPrices(StoreDTO store)
+    {
+        Navigation.NavigateTo($"/products/price/?tab=precos&storeId={store.ShortId}",  replace: false, forceLoad: false);
+    }
+}

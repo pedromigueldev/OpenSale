@@ -1,0 +1,51 @@
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject IProductViewModel ViewModel
+@rendermode InteractiveServer
+
+<FluentAutocomplete TOption="ProductDTO"
+    Multiple="false"
+    AutoComplete="off"
+    Autofocus="true"
+    Width="380px"
+    Placeholder="Nome, EAN ou ID interno"
+    OnOptionsSearch="@OnSearchAsync"
+    OptionText="@(item => item.Description)"
+    @bind-SelectedOption="_selected"
+    />
+
+@code {
+    [Parameter] public ProductDTO? Value { get; set; }
+    [Parameter] public EventCallback<ProductDTO?> ValueChanged { get; set; }
+        private ProductDTO? _selected
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ValueChanged.InvokeAsync(value);
+        }
+    } = default;
+
+    private async Task OnSelectedChanged()
+    {
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<ProductDTO> e)
+    {
+        var products = await ViewModel.SearchAsync(new (){
+            PageSize = 10,
+            Search = e.Text
+        });
+        
+        products.Match((el) => e.Items = el, (err) => {
+            ToastService.ShowToast(
+                ToastIntent.Warning,
+                err.Description,
+                4000
+            );
+        });
+    }
+}
