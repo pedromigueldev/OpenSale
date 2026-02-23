@@ -2,7 +2,7 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Services
 @using System.ComponentModel
-@inject INCMViewModel ViewModel
+@inject IViewModel<NcmDTO> ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject FileProcessingQueue ProcessingQueue
@@ -70,7 +70,7 @@
         if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
         {
             if (file.RecordsProcessed % 10 == 0) {
-                _ = DataGrid.RefreshDataAsync();
+                await DataGrid.RefreshDataAsync();
             }
         }
 
@@ -85,7 +85,7 @@
                 if (file.UpdatedFields > 0)
                     ToastService.ShowToast(ToastIntent.Upload, $"Atualizados {file.UpdatedFields}.", 5000);
                     
-                _ = DataGrid.RefreshDataAsync();
+                await DataGrid.RefreshDataAsync();
             }
         }
 
@@ -93,7 +93,7 @@
             if (file.ProcessedFailed) {
                 if (!string.IsNullOrWhiteSpace(file.ErrorMessage)) {
                     ToastService.ShowToast(ToastIntent.Error, $"{file.ErrorMessage}.", 5000);
-                    _ = DataGrid.RefreshDataAsync();
+                    await DataGrid.RefreshDataAsync();
                     return;
                 }
             }
@@ -165,6 +165,5 @@
         {
             ProcessingQueue.Enqueue(file);
         }
-
     }
 }

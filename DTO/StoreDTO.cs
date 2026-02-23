@@ -6,4 +6,10 @@ public class StoreDTO : PersonBaseModelDTO
     [Required(ErrorMessage = "O campo 'CRT' é obrigatório.")]
     [Range(1, 3, ErrorMessage = "O campo 'CRT' deve ser um número inteiro entre 1 e 3.")]
     public int CRT { get; set; }
+
+    public void SetFromDTO (StoreDTO dto)
+    {
+        this.SetBaseModelFromDTO(dto);
+        CRT = dto.CRT;
+    }
 }

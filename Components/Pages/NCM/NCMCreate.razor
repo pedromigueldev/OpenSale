@@ -4,7 +4,7 @@
 @rendermode InteractiveServer
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject INCMCreateViewModel ViewModel
+@inject IViewModel<NcmDTO> ViewModel
 @inject NavigationManager Navigation
 <NCMCreateForm Model="newNCM" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
@@ -41,18 +41,6 @@
         },
         async error =>
         {
-            if (error == Services.Error.DataBaseError)
-            {
-                ToastService.ShowToast(ToastIntent.Error, "Temporariamente indisponível", 5000);
-                return;
-            }
-
-            if (error == Services.Error.UnknownError)
-            {
-                ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
-                return;
-            }
-
             if (error == NCMError.NCMExists)
             {
                 DialogParameters parameters = new()
@@ -72,7 +60,7 @@
                 return;
             }
             
-            ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
             return;
         }
         );

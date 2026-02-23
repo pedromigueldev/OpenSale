@@ -1,4 +1,4 @@
-@page "/client/edit/{ClientId:int}"
+@page "/client/edit/{EntityId:int}"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Components
 @using OpenSale.Model
@@ -9,7 +9,7 @@
 
 <PageTitle>Editar Cliente</PageTitle>
 
-<PersonForm Model="ViewModel.NewClient" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+<PersonForm Model="Entity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     <Top>
         <HeaderBar Title="Clientes → Editar" TActionContext="object">
             <Actions>
@@ -29,15 +29,15 @@
     </Top>
     <ExtraValidation>
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-            <FluentNumberField @bind-Value="ViewModel.NewClient.CreditLimit" Placeholder="Limite de Crédito"
+            <FluentNumberField @bind-Value="Entity.CreditLimit" Placeholder="Limite de Crédito"
                 Label="Limite de Crédito" style="width: 100%;" />
-            <ValidationMessage For="@(() => ViewModel.NewClient.CreditLimit)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Entity.CreditLimit)" class="text-danger small d-block mt-1" />
         </div>
 
         <div class="col-12 col-sm-6 col-md-4 col-lg-2">
-            <FluentTextField @bind-Value="ViewModel.NewClient.ContactName" Placeholder="Responsável" Label="Responsável"
+            <FluentTextField @bind-Value="Entity.ContactName" Placeholder="Responsável" Label="Responsável"
                 style="width: 100%;" />
-            <ValidationMessage For="@(() => ViewModel.NewClient.ContactName)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Entity.ContactName)" class="text-danger small d-block mt-1" />
         </div>
     </ExtraValidation>
 
@@ -45,46 +45,43 @@
 
 @code {
     [Inject]
-    public IClientEditViewModel ViewModel { get; set; } = default!;
+    public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
     [Parameter]
-    public required int ClientId { get; set; }
-
+    public int EntityId { get; set; }
+    private ClientDTO Entity { get; set ;} = new ();
+    private bool initialized { get; set; }
     protected override async Task OnInitializedAsync()
     {
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        (await ViewModel.LoadClientAsync(ClientId)).IfRight(error => {
-            if (error == Services.Error.DataBaseError)
-                ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
+        if (!initialized) {
+            var res = await ViewModel.LoadAsync(EntityId);
+            res.Match(
+                entity => Entity.SetFromDTO(entity),
+                error =>  {
+                    ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Cliente.", 5000);
 
-            if (error == Services.Error.UnknownError)
-                ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+                    if (error == Services.Error.DataBaseError)
+                        ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
 
-            if (error == Services.ClientError.NotFound) {
-                ToastService.ShowToast(ToastIntent.Success, "Cleinte não encontrado...", 5000);
-                Navigation.NavigateTo("/client");
-            }
+                    if (error == Services.Error.UnknownError)
+                        ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
 
-        });
+                    if (error == Services.ClientError.NotFound) {
+                        ToastService.ShowToast(ToastIntent.Success, "Cliente não encontrado...", 5000);
+                        Navigation.NavigateTo("/client");
+                    }
+                }
+            );
+        }
     }
-    
-    public void Dispose()
-    {
-        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-    }
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        StateHasChanged();
-    }
-
     private async Task OnValidSubmit()
     {
-        var updated = await ViewModel.EditClientAsync(ClientId);
+        var res = await ViewModel.EditAsync(Entity);
 
-        updated.Match(
+        res.Match(
             res =>
                 ToastService.ShowToast(
-                    res ? ToastIntent.Success : ToastIntent.Error,
-                    res ? "Cliente atualizado com sucesso!" : "Erro ao atualizar cliente.",
+                    ToastIntent.Success,
+                    "Cliente atualizado com sucesso!",
                     5000
                 ),
             error =>

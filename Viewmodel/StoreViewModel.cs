@@ -8,21 +8,14 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class StoreViewModel(IService<StoreDTO> storeService) : IStoreViewModel
+public class StoreViewModel(IService<StoreDTO> service) : IViewModel<StoreDTO>
 {
-    public string SearchString
-    {   get; set
-        {
-            field = value;
-            OnPropertyChanged(nameof(SearchString));
-        }
-    } = string.Empty;
-    public event PropertyChangedEventHandler? PropertyChanged;
+    public string SearchString { get; set; } = string.Empty;
     public IQueryable<StoreDTO>? Entities { get; set; }
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
     public async ValueTask<GridItemsProviderResult<StoreDTO>> GetDataAsync(GridItemsProviderRequest<StoreDTO> request)
     {
-        var baseQuery = await storeService.GetFilteredQueryableAsync(
+        var baseQuery = await service.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
         );
 
@@ -32,9 +25,6 @@ public class StoreViewModel(IService<StoreDTO> storeService) : IStoreViewModel
                 var totalCount = await iQueryable.CountAsync();
 
                 var entities = await iQueryable.ToListAsync();
-
-                // if (DocumentFilter is not null)
-                //     clients = clients.Where(e => e.PersonType == DocumentFilter).ToList();
 
                 var cli = request.ApplySorting(entities.AsQueryable())
                     .Skip(request.StartIndex)
@@ -48,9 +38,25 @@ public class StoreViewModel(IService<StoreDTO> storeService) : IStoreViewModel
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto) => await storeService.DeleteAsync(dto);
-    protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null!)
+    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto) => await service.DeleteAsync(dto);
+
+    public async Task<Either<StoreDTO, Error>> CreateAsync(StoreDTO dto)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        return await service.CreateAsync(dto);
+    }
+
+    public async Task<Either<StoreDTO, Error>> EditAsync(StoreDTO dto)
+    {
+        return await service.UpdateAsync(dto);
+    }
+
+    public async Task<Either<IEnumerable<StoreDTO>, Error>> SearchAsync(QueryFilter filter)
+    {
+        return await service.GetAllAsync(filter);
+    }
+
+    public async Task<Either<StoreDTO, Error>> LoadAsync(int id)
+    {
+        return await service.GetByIdAsync(id);
     }
 }

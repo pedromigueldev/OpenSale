@@ -8,46 +8,27 @@ public class Store : PersonBaseModel, IBaseModel<StoreDTO, Store>
     public int CRT { get; set; }
     public static Store DTOToModel(StoreDTO dto)
     {
-        return new Store
+        
+        var store = new Store
         {
-            Id = dto.Id,
-            ShortId = dto.ShortId,
-            CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt,
-
-            Name = dto.Name,
-            Document = dto.Document,
-            Email = dto.Email,
-            Phone = dto.Phone,
-
             CRT = dto.CRT
         };
+
+        store.SetBaseModelFromDTO(dto);
+        return store;
     }
 
     public static StoreDTO ModelToDTO(Store model)
     {
-        return new StoreDTO
-        {
-            Id = model.Id,
-            ShortId = model.ShortId,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
+        var storeDTO = PersonBaseModel.ToDTO<StoreDTO, Store>(model);
+        storeDTO.CRT = model.CRT;
 
-            Name = model.Name,
-            Document = model.Document,
-            Email = model.Email,
-            Phone = model.Phone,
-
-            CRT = model.CRT
-        };
+        return storeDTO;
     }
 
     public void SetFromDTO(StoreDTO dto)
     {
-        Name = dto.Name;
-        Document = dto.Document;
-        Email = dto.Email;
-        Phone = dto.Phone;
+        SetBaseModelFromDTO(dto);
         CRT = dto.CRT;
     }
 }

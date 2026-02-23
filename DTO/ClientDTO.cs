@@ -11,4 +11,11 @@ public class ClientDTO : PersonBaseModelDTO
     [Required(ErrorMessage = "O campo 'Limite de Crédito' é obrigatório.")]
     [Range(0, double.MaxValue, ErrorMessage = "O campo 'Limite de Crédito' deve ser maior ou igual a zero.")]
     public decimal CreditLimit { get; set; }
+
+    public void SetFromDTO(ClientDTO dto)
+    {
+        this.SetBaseModelFromDTO(dto);
+        this.ContactName = dto.ContactName;
+        this.CreditLimit = dto.CreditLimit;
+    }
 }

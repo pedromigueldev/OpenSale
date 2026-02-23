@@ -46,7 +46,7 @@
 
 @code {
     [Inject]
-    public IStoreEditViewModel ViewModel { get; set; } = default!;
+    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
     [Parameter]
     public int EntityId { get; set; }
     private StoreDTO NewEntity { get; set; } = new StoreDTO() {
@@ -56,24 +56,27 @@
     {
         var res = await ViewModel.LoadAsync(EntityId);
         res.Match(
-            entity => NewEntity = entity,
+            entity => NewEntity.SetFromDTO(entity),
             error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar loja.", 5000)
         );
     }
 
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.EditAsync(this.NewEntity, EntityId);
+        var res = await ViewModel.EditAsync(NewEntity);
         res.Match(
             success => {
-                if (success) {
-                    ToastService.ShowToast(ToastIntent.Success, "Loja editada com sucesso!", 5000);
-                    Navigation.NavigateTo("/store");
-                } else {
-                    ToastService.ShowToast(ToastIntent.Error, "Erro ao editar loja.", 5000);
-                }
+                ToastService.ShowToast(ToastIntent.Success, "Loja editada com sucesso!", 5000);
+                Navigation.NavigateTo("/store");
             },
-            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao editar loja.", 5000)
+            error => {
+                if (error == StoreError.NotFound) {
+                    ToastService.ShowToast(ToastIntent.Error, "Loja não encontrada. Reinicie e tente novamente", 5000);    
+                    return;
+                }
+
+                ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
+            }
         );
     }
     private async Task OnInvalidSubmit()

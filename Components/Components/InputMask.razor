@@ -6,23 +6,41 @@
     @attributes="AdditionalAttributes" 
     class="@CssClass" 
     value="@CurrentValue" 
-    @oninput="EventCallback.Factory.CreateBinder<string>(this, __value => CurrentValueAsString = __value, CurrentValueAsString ?? string.Empty)" 
+    @oninput="OnInput" 
     @onkeyup="OnKeyUp"
     @onfocusout="OnBlur"
 /> 
 
 @code {
     Guid guid { get; set; }
+    
+    private string _lastKnownValue = string.Empty;
 
     [Parameter] 
     public EventCallback<KeyboardEventArgs> OnKeyUp { get; set; }
+    
     [Parameter] 
     public EventCallback OnBlur { get; set; }
 
     protected override void OnInitialized()
     {
         guid = Guid.NewGuid();
+        _lastKnownValue = CurrentValue ?? string.Empty;
     }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        await Task.CompletedTask;
+    }
+
+    private async Task OnBlurr(FocusEventArgs e)
+    {
+        var rawValue = await JSRuntime.InvokeAsync<string>("getUnmaskedValue", guid.ToString());
+        CurrentValue = rawValue ?? string.Empty;
+        
+        await OnBlur.InvokeAsync(e);
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -32,7 +50,14 @@
                 await JSRuntime.InvokeVoidAsync("mask", guid.ToString(), mask.ToString());
             }
         }
+        if (CurrentValue != _lastKnownValue)
+        {
+            await JSRuntime.InvokeVoidAsync("updateMaskValue", guid.ToString(), CurrentValue ?? string.Empty);
+            
+            _lastKnownValue = CurrentValue ?? string.Empty;
+        }
     }
+
     protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)
     {
         result = value ?? string.Empty;
