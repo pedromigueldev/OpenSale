@@ -107,8 +107,23 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         { 
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = _context.Product
+                .Include(p => p.Brand)
+                .Include(p => p.Section)
+                .Include(p => p.Group)
+                .Include(p => p.Subgroup)
+                .Include(p => p.SaleUnit)
+                .Include(p => p.PurchaseUnit)
+                .Include(p => p.Cest)
+                .Include(p => p.CST)
+                .Include(p => p.TaxClassification)
+                .Include(p => p.NCM)
+                .Include(p => p.EANs)
                 .Include(p => p.Prices)
                     .ThenInclude(p => p.Store)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.Supplier)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.SupplierSaleUnit)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -246,9 +261,21 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Product
                 .Include(p => p.Brand)
-                .Include(p => p.Suppliers)
+                .Include(p => p.Section)
+                .Include(p => p.Group)
+                .Include(p => p.Subgroup)
+                .Include(p => p.SaleUnit)
+                .Include(p => p.PurchaseUnit)
+                .Include(p => p.Cest)
+                .Include(p => p.CST)
+                .Include(p => p.TaxClassification)
+                .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Prices)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.Supplier)
+                .Include(p => p.Suppliers)
+                    .ThenInclude(p => p.SupplierSaleUnit)
                 .FirstOrDefaultAsync(p => p.ShortId == dto.ShortId);
 
             if (entity == null)

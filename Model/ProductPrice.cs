@@ -135,8 +135,11 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
        =============================== */
     public void SetFromDTO(ProductPriceDTO dto)
     {
-        StoreId = dto.StoreId;
-        ProductId = dto.ProductId;
+        if(dto.StoreId != Guid.Empty)
+            StoreId = dto.StoreId;
+            
+        if(dto.ProductId != Guid.Empty)
+            ProductId = dto.ProductId;
 
         Cost = dto.Cost;
         Markup = dto.Markup;
