@@ -1,4 +1,5 @@
 @inject IViewModel<StoreDTO> viewModel
+@inject IToastService ToastService
 
 <FluentAutocomplete TOption="StoreDTO"
                     AutoComplete="off"
@@ -19,6 +20,12 @@
         var allCountries = await viewModel.SearchAsync(new() {
             Search = e.Text
         });
-        allCountries.Match((res) => e.Items = res, (e) => {});
+        allCountries.Match((res) => e.Items = res, (e) => {
+            ToastService.ShowToast(
+                ToastIntent.Warning,
+                e.Description,
+                4000
+            );
+        });
     }
 }
