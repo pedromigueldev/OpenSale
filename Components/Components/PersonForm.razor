@@ -275,6 +275,9 @@
             SelectedState = result.State;
             Model.Neighborhood = result.Neighborhood;
             Model.StreetName = result.Street;
+            Model.City = new () {
+                CityName = result.City
+            };
         }
 
         StateHasChanged();

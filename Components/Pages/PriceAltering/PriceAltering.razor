@@ -1,0 +1,95 @@
+@page "/products/price"
+@using Microsoft.AspNetCore.WebUtilities
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.PriceAltering.Components
+@using OpenSale.Components.Pages.Product.Components
+@inject IProductViewModel ViewModel
+@inject IViewModel<StoreDTO> StoreViewModel
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@implements IDisposable
+@rendermode InteractiveServer
+
+<HeaderBar Title="Produto → Preços" TActionContext="object">
+    <Actions>
+        <ProductSelector @bind-Value="productDTO" />
+    </Actions>
+    <BottomContent>
+        <p>Editando preços de produto.</p>
+    </BottomContent>
+</HeaderBar>
+
+<CascadingValue Value="productDTO">
+    <FluentTabs
+        @bind-ActiveTabId="ActiveTabId"
+        OnTabChange="HandleOnTabChange"
+        Size="TabSize.Large">
+        <FluentTab Label="Lojas"
+                   Icon="@(new Icons.Regular.Size24.ProductionCheckmark())"
+                   Id="lojas"
+                   RenderContentWhenNotActive="true">
+            <Content>
+                <PriceAlteringStoreView />
+            </Content>
+        </FluentTab>
+        <FluentTab Label="Preços"
+                   Icon="@(new Icons.Regular.Size24.Wallet())"
+                   Id="precos"
+                   RenderContentWhenNotActive="true">
+            <Content>
+                <PriceAlteringMain InitialStoreId="@_storeId" />
+            </Content>
+        </FluentTab>
+    </FluentTabs>
+</CascadingValue>
+
+@code {
+    private ProductDTO productDTO { get; set; } = new();
+    private string ActiveTabId { get; set; } = "lojas";
+    private string? _storeId;
+
+    protected override void OnInitialized()
+    {
+        UpdateFromQuery(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateFromQuery(e.Location);
+        StateHasChanged();
+    }
+
+    private void UpdateFromQuery(string url)
+    {
+        var uri = Navigation.ToAbsoluteUri(url);
+        var query = QueryHelpers.ParseQuery(uri.Query);
+
+        if (query.TryGetValue("tab", out var tabValue))
+        {
+            var tab = tabValue.ToString();
+            if (tab == "lojas" || tab == "precos")
+                ActiveTabId = tab;
+        }
+
+        _storeId = query.TryGetValue("storeId", out var storeIdValue)
+            ? storeIdValue.ToString()
+            : null;
+    }
+
+    private async Task HandleOnTabChange(FluentTab tab)
+    {
+        if (tab != null && !string.IsNullOrEmpty(tab.Id))
+        {
+            var newUrl = Navigation.GetUriWithQueryParameter("tab", tab.Id);
+            Navigation.NavigateTo(newUrl, replace: false, forceLoad: false);
+        }
+        await Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

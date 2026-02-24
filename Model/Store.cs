@@ -18,8 +18,11 @@ public class Store : PersonBaseModel, IBaseModel<StoreDTO, Store>
         return store;
     }
 
-    public static StoreDTO ModelToDTO(Store model)
+    public static StoreDTO ModelToDTO(Store? model)
     {
+        if (model is null)
+            return new ();
+
         var storeDTO = PersonBaseModel.ToDTO<StoreDTO, Store>(model);
         storeDTO.CRT = model.CRT;
 

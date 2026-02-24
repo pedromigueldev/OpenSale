@@ -67,11 +67,8 @@
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
     private FluentDataGrid<ProductSupplierDTO> DataGrid { get; set; } = default!;
-    DataGridSelectMode Mode = DataGridSelectMode.Multiple;
     private IEnumerable<ProductSupplierDTO> _SelectedItems {get;set;} = [];
-    private bool _searchInitialized;
     private IQueryable<ProductSupplierDTO> Items => Model.Suppliers.AsQueryable();
-    
     private async Task ActionDelete (ProductSupplierDTO dto) {
         Model.Suppliers.RemoveAll(s => s.Id == dto.Id);
     }

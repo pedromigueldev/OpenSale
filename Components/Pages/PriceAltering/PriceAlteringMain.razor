@@ -1,0 +1,370 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.PriceAltering.Components
+@using OpenSale.Components.Pages.Product.Components
+@using System.ComponentModel.DataAnnotations
+@inject IViewModel<StoreDTO> StoreViewModel
+@inject IProductViewModel ViewModel
+@inject IViewModel<StoreDTO> StoreViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<FluentStack 
+    VerticalAlignment="VerticalAlignment.Center" 
+    HorizontalAlignment="HorizontalAlignment.SpaceBetween"
+    VerticalGap="0"
+    HorizontalGap="0"
+>
+    <div class="row" style="width: 100%;">
+        <div class="col-lg-5 col-md-12 p-3">
+            @if (Content == null || Content.Id == Guid.Empty)
+            {
+                <div class="alert alert-info">
+                    Selecione um produto para editar os preços.
+                </div>
+            }
+            else
+            {
+                @if (prices is not null)
+                {
+                    <EditForm Model="prices" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid" style="width: 100%">
+                        <DataAnnotationsValidator />
+
+                        <FluentStack Gap="16" Orientation="Orientation.Vertical" style="width: 100%">
+                            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade</FluentLabel>
+                            <FluentGrid>
+                                <FluentGridItem ColumnSpan="12">
+                                    <FluentGrid>
+                                        <FluentGridItem ColumnSpan="12">
+                                            <FluentNumberField @bind-Value="prices.Cost"
+                                                            Min="0"
+                                                            Step="0.01"
+                                                            Required="true"
+                                                            Style="width: 100%">
+                                                Custo
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentNumberField @bind-Value="prices.Markup"
+                                                            Min="0"
+                                                            Step="0.01"
+                                                            Style="width: 100%">
+                                                Markup
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentNumberField 
+                                                id="myPopoverButtonl"
+                                                @bind-Value="prices.SalePrice"
+                                                @onfocusin="() => prec1Vis = true"
+                                                TValue="decimal"
+                                                Style="width: 100%">
+                                                Preço Venda
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+                                    </FluentGrid>
+                                </FluentGridItem>
+
+                                <FluentPopover Style="width: 300px;" VerticalThreshold="170" AnchorId="myPopoverButtonl" @bind-Open="prec1Vis"
+                                    AutoFocus="false">
+                                    <Header>
+                                        <div class="d-flex justify-content-between">
+                                            Sugestão de Preço  
+                                            <FluentButton 
+                                                IconEnd="@(new Icons.Regular.Size16.Dismiss())" 
+                                                Appearance="Appearance.Stealth" 
+                                                OnClick="(() => prec1Vis = false)" />
+                                        </div>
+                                    </Header>
+                                    <Body>
+                                        <PriceSuggestionCard
+                                            Title="Sugestão de Preço"
+                                            Cost="prices.Cost"
+                                            Markup="prices.Markup"
+                                            SalePrice="prices.SalePrice"
+                                            TaxRate="0" 
+                                            OnApplySuggestion="@(price => {
+                                                this.prices.SalePrice = price;
+                                                prec1Vis = false;
+                                            })" />
+                                    </Body>
+                                </FluentPopover>
+                            </FluentGrid>
+
+                            <FluentDivider />
+
+                            @* Tier 2 *@
+                            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade (Nível 2)</FluentLabel>
+
+                            <FluentGrid>
+                                <FluentGridItem ColumnSpan="8">
+                                    <FluentGrid>
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField @bind-Value="prices.MinQuantitySale2" Min="0" Style="width: 100%">
+                                                Quantidade mínima
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField @bind-Value="prices.Markup2" Min="0" Step="0.01" Style="width: 100%">
+                                                Markup
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField
+                                                id="myPopoverButton2"
+                                                @bind-Value="prices.SalePrice2"
+                                                @onfocusin="() => prec2Vis = true"
+                                                Min="0"
+                                                Step="0.01"
+                                                Style="width: 100%">
+                                                Preço Venda
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+                                    </FluentGrid>
+                                </FluentGridItem>
+                                <FluentPopover Style="width: 300px;"
+                                            VerticalThreshold="170"
+                                            AnchorId="myPopoverButton2"
+                                            AutoFocus="false"
+                                            @bind-Open="prec2Vis">
+                                    <Header>
+                                        <div class="d-flex justify-content-between">
+                                            Sugestão Nível 2 
+                                            <FluentButton 
+                                                IconEnd="@(new Icons.Regular.Size16.Dismiss())" 
+                                                Appearance="Appearance.Stealth" 
+                                                OnClick="(() => prec2Vis = false)" />
+                                        </div>    
+                                    </Header>
+                                    <Body>
+                                        <PriceSuggestionCard
+                                            Title="Sugestão Nível 2"
+                                            Cost="prices.Cost"
+                                            Markup="prices.Markup2"
+                                            SalePrice="prices.SalePrice2"
+                                            TaxRate="0"
+                                            OnApplySuggestion="price => {
+                                                this.prices.SalePrice = price;
+                                                prec2Vis = false;
+                                            }" />
+                                    </Body>
+                                </FluentPopover>
+                            </FluentGrid>
+
+                            <FluentDivider />
+
+                            @* Tier 3 *@
+                            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade (Nível 3)</FluentLabel>
+                            <FluentGrid>
+                                <FluentGridItem ColumnSpan="8">
+                                    <FluentGrid>
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField @bind-Value="prices.MinQuantitySale3" Min="0" Style="width: 100%">
+                                                Quantidade mínima
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField @bind-Value="prices.Markup3" Min="0" Step="0.01" Style="width: 100%">
+                                                Markup
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="3">
+                                            <FluentNumberField
+                                                id="myPopoverButton3"
+                                                @bind-Value="prices.SalePrice3"
+                                                @onfocusin="() => prec3Vis = true"
+                                                Min="0"
+                                                Step="0.01"
+                                                Style="width: 100%">
+                                                Preço Venda
+                                            </FluentNumberField>
+                                        </FluentGridItem>
+                                    </FluentGrid>
+                                </FluentGridItem>
+                                <FluentPopover 
+                                            Style="width: 300px;"
+                                            VerticalThreshold="170"
+                                            AnchorId="myPopoverButton3"
+                                            AutoFocus="false"
+                                            @bind-Open="prec3Vis">
+                                    <Header>
+                                        <div class="d-flex justify-content-between">
+                                            Sugestão Nível 3  
+                                            <FluentButton 
+                                                IconEnd="@(new Icons.Regular.Size16.Dismiss())" 
+                                                Appearance="Appearance.Stealth" 
+                                                OnClick="(() => prec3Vis = false)" />
+                                        </div>
+                                    </Header>
+                                    <Body>
+                                        <PriceSuggestionCard
+                                            Title="Sugestão Nível 3"
+                                            Cost="prices.Cost"
+                                            Markup="prices.Markup3"
+                                            SalePrice="prices.SalePrice3"
+                                            TaxRate="0"
+                                            OnApplySuggestion="price => {
+                                                this.prices.SalePrice = price;
+                                                prec3Vis = false;
+                                            }" />
+                                    </Body>
+                                </FluentPopover>
+                            </FluentGrid>
+                        </FluentStack>
+                        <div class="w-full pt-3">
+                            <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent" Style="width: 100%">
+                                Salvar Preço
+                            </FluentButton>
+                        </div>
+                    </EditForm>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        Selecione uma loja para começar a editar os preços.
+                    </div>
+                }
+            }
+        </div>
+        <div class="col-lg-7 col-md-12 p-2">
+            <PAStoreListing 
+                @bind-Value="@stores"
+                @bind-Content="@Content"
+                @bind-Prices="@prices"
+            />
+        </div>
+    </div>
+</FluentStack>
+
+@code {
+    [CascadingParameter] public ProductDTO Content { get; set; } = new();
+    [Parameter] public string? InitialStoreId { get; set; }   // <-- new parameter
+
+    private ProductPriceDTO? prices { get; set; }
+    private List<StoreDTO>? stores { get; set; }
+    bool prec1Vis, prec2Vis, prec3Vis;
+
+    private string? _previousStoreId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrEmpty(InitialStoreId) && InitialStoreId != _previousStoreId)
+        {
+            _previousStoreId = InitialStoreId;
+            await SelectStoreById(InitialStoreId);
+        }
+    }
+
+    private async Task SelectStoreById(string storeId)
+    {
+        var storeResult = await StoreViewModel.LoadAsync(int.TryParse(storeId, out int value) ? value: 0);
+        await storeResult.Match(
+            async store =>
+            {
+                var price = Content.Prices.FirstOrDefault(p => p.StoreId == store.Id);
+                if (price == null)
+                {
+                    price = new ProductPriceDTO
+                    {
+                        StoreId = store.Id,
+                        Cost = 0,
+                        Markup = 0,
+                        SalePrice = 0,
+                        MinQuantitySale2 = 0,
+                        Markup2 = 0,
+                        SalePrice2 = 0,
+                        MinQuantitySale3 = 0,
+                        Markup3 = 0,
+                        SalePrice3 = 0
+                    };
+                    Content.Prices.Add(price);
+                }
+                prices = price;
+                stores = new List<StoreDTO> { store };
+                await InvokeAsync(StateHasChanged);
+            },
+            async error =>
+            {
+                ToastService.ShowError("Loja não encontrada.");
+                await InvokeAsync(StateHasChanged);
+            }
+        );
+    }
+
+    private async Task Save()
+    {
+        if (stores == null || stores.Count == 0)
+        {
+            ToastService.ShowWarning("Selecione pelo menos uma loja.");
+            return;
+        }
+
+        if (prices == null)
+        {
+            return;
+        }
+
+        foreach (var store in stores)
+        {
+            var existingPrice = Content.Prices.FirstOrDefault(p => p.StoreId == store.Id);
+            if (existingPrice != null)
+            {
+                existingPrice.Cost = prices.Cost;
+                existingPrice.Markup = prices.Markup;
+                existingPrice.SalePrice = prices.SalePrice;
+                existingPrice.MinQuantitySale2 = prices.MinQuantitySale2;
+                existingPrice.Markup2 = prices.Markup2;
+                existingPrice.SalePrice2 = prices.SalePrice2;
+                existingPrice.MinQuantitySale3 = prices.MinQuantitySale3;
+                existingPrice.Markup3 = prices.Markup3;
+                existingPrice.SalePrice3 = prices.SalePrice3;
+            }
+            else
+            {
+                // Cria um novo preço para a loja
+                var newPrice = new ProductPriceDTO
+                {
+                    StoreId = store.Id,
+                    Cost = prices.Cost,
+                    Markup = prices.Markup,
+                    SalePrice = prices.SalePrice,
+                    MinQuantitySale2 = prices.MinQuantitySale2,
+                    Markup2 = prices.Markup2,
+                    SalePrice2 = prices.SalePrice2,
+                    MinQuantitySale3 = prices.MinQuantitySale3,
+                    Markup3 = prices.Markup3,
+                    SalePrice3 = prices.SalePrice3
+                };
+                Content.Prices.Add(newPrice);
+            }
+        }
+
+        // Agora salva o produto completo
+        var result = await ViewModel.EditAsync(Content);
+
+        result.Match(
+            _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
+            _ => ToastService.ShowError("Erro ao salvar os preços.")
+        );
+    }
+
+    private async Task Invalid()
+    {
+        var ctx = new ValidationContext(Content);
+        foreach (var error in Content.Validate(ctx))
+        {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                error.ErrorMessage ?? string.Empty,
+                5000
+            );
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+}

@@ -126,6 +126,7 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
             OfferPrice3 = model.OfferPrice3,
             SalePrice3 = model.SalePrice3,
             MinQuantitySale3 = model.MinQuantitySale3,
+            Store = Store.ModelToDTO(model.Store)
         };
     }
 
@@ -134,8 +135,11 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
        =============================== */
     public void SetFromDTO(ProductPriceDTO dto)
     {
-        StoreId = dto.StoreId;
-        ProductId = dto.ProductId;
+        if(dto.StoreId != Guid.Empty)
+            StoreId = dto.StoreId;
+            
+        if(dto.ProductId != Guid.Empty)
+            ProductId = dto.ProductId;
 
         Cost = dto.Cost;
         Markup = dto.Markup;

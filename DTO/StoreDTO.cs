@@ -12,4 +12,9 @@ public class StoreDTO : PersonBaseModelDTO
         this.SetBaseModelFromDTO(dto);
         CRT = dto.CRT;
     }
+
+    public override bool Equals(object? obj) => 
+        obj is StoreDTO other && Id == other.Id;
+    public override int GetHashCode() => 
+        Id.GetHashCode();
 }
