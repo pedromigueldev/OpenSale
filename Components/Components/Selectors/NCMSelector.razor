@@ -3,25 +3,24 @@
 @inject IViewModel<NcmDTO> ViewModel
 @rendermode InteractiveServer
 
-<FluentSelect 
-    @ref="FluSelect"
-    TOption="NcmDTO"
-    Items="@Options"
-    OptionValue="@(t => t.Description)" 
-    OptionText="@(t => t.Description)" 
+<FluentAutocomplete TOption="NcmDTO"
     Label="NCM:"
-    Placeholder="Selecione um NCM..."
-    @bind-SelectedOption="_selected"
+    Multiple="false"
+    AutoComplete="off"
     Width="100%"
+    Placeholder="Selecione um NCM..."
+    OnOptionsSearch="@OnSearchAsync"
+    OptionText="@(item => item.Description)"
+    @bind-SelectedOption="_selected"
     AdditionalAttributes="@AdditionalAttributes"
-    />
+/>
 
 @code {
-    [Parameter] public NcmDTO Value { get; set; } = default!;
+    [Parameter] public NcmDTO? Value { get; set; }
     [Parameter] public EventCallback<NcmDTO?> ValueChanged { get; set; }
-    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
-    private FluentSelect<NcmDTO> FluSelect { get; set; } = default!;
-    private List<NcmDTO> Options { get; set; } = new();
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
     private NcmDTO? _selected
     {
         get => field;
@@ -33,28 +32,29 @@
         }
     } = default;
 
-    protected override async Task OnInitializedAsync()
-    {
-        var result = await ViewModel.SearchAsync(new Model.QueryFilter());
-        result.Match(
-            items => Options = items.ToList(),
-            error => ToastService.ShowToast(
-                            ToastIntent.Warning,
-                            error.Description,
-                            4000
-                            )
-        );
-    }
-
     protected override void OnParametersSet()
     {
-        if (Value is null || Options.Count == 0)
-            return;
-
-        var existing = Options.FirstOrDefault(o => o.Id == Value.Id);
-
-        if (existing is not null && !ReferenceEquals(existing, _selected)) {
-            _selected = existing;
+        if (Value is not null && !Equals(Value, _selected))
+        {
+            _selected = Value;
         }
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<NcmDTO> e)
+    {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        {
+            PageSize = 10,
+            Search = e.Text.ToUpperInvariant()
+        });
+
+        result.Match(
+            items => e.Items = items,
+            error => ToastService.ShowToast(
+                ToastIntent.Warning,
+                error.Description,
+                4000
+            )
+        );
     }
 }

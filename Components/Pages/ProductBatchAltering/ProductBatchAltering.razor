@@ -1,0 +1,89 @@
+@page "/products/edit/batch"
+@using OpenSale.Components.Components.MarketingSelector
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.PriceAltering
+@using OpenSale.Components.Pages.TaxClassification
+@rendermode InteractiveServer
+@inject IProductViewModel ViewModel
+
+<HeaderBar Title="Alterações em lote" TActionContext="object">
+    <Actions>
+        <NavLink Href="product/create">
+            <FluentButton Appearance="Appearance.Accent">Filtrar produtos</FluentButton>
+        </NavLink> 
+    </Actions>
+    <BottomContent>
+        <p>Filtre para alterar um lote de produtos.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentAccordion>
+    <FluentAccordionItem Heading="Filter(s)" Expanded="true">
+        <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
+        <FluentGrid Spacing="2" Justify="JustifyContent.FlexStart" AlignItems="AlignItems.End" Style="padding: 8px;">
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="CESTDTO" Label="CEST:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="GroupDTO" Label="Grupo:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+            <FluentGridItem xs="12" sm="6" md="3">
+                <GenSelector TOption="SubgroupDTO" Label="Subgrupo:" OptionText="@(s => s.Description)"/>
+            </FluentGridItem>
+        </FluentGrid>
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.End">
+            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())"
+                          Disabled="loading"
+                          OnClick="ClearFilters"
+                          >
+                Clear
+            </FluentButton>
+            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
+                          Appearance="Appearance.Accent"
+                          Loading="loading"
+                          OnClick="() => DataGrid.RefreshDataAsync()">
+                Search
+            </FluentButton>
+        </FluentStack>
+    </FluentAccordionItem>
+</FluentAccordion>
+<br />
+
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns="1fr 1fr 2fr 7fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductDTO"
+    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <SelectColumn SelectMode="DataGridSelectMode.Multiple"/>
+
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome reduz." Property="@(c => c!.DescriptionReduced)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="CST" Property="@(c => (c.CST != null ? c.CST.Description : ""))" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="CEST" Property="@(c => (c.CEST != null ? c.CEST.Description : ""))" Align="Align.Start" />
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    bool loading = true;
+    SectionDTO? section { get; set; }
+    PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    string? _stateFilter = "NY";
+    private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
+    private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
+    public void ClearFilters()
+    {
+        _stateFilter = null;
+    }
+}

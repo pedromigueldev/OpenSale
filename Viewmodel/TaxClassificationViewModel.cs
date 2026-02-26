@@ -6,7 +6,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) : ITaxClassificationViewModel
+public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) : IViewModel<TaxClassificationDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState { ItemsPerPage = 15 };

@@ -1,0 +1,60 @@
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject IViewModel<GroupDTO> ViewModel
+@rendermode InteractiveServer
+
+<FluentAutocomplete TOption="GroupDTO"
+    Label="Grupo:"
+    Multiple="false"
+    AutoComplete="off"
+    Width="100%"
+    Placeholder="Selecione um grupo..."
+    OnOptionsSearch="@OnSearchAsync"
+    OptionText="@(item => item.Description)"
+    @bind-SelectedOption="_selected"
+    AdditionalAttributes="@AdditionalAttributes"
+/>
+
+@code {
+    [Parameter] public GroupDTO? Value { get; set; }
+    [Parameter] public EventCallback<GroupDTO?> ValueChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private GroupDTO? _selected
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ValueChanged.InvokeAsync(value);
+        }
+    } = default;
+
+    protected override void OnParametersSet()
+    {
+        if (Value is not null && !Equals(Value, _selected))
+        {
+            _selected = Value;
+        }
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<GroupDTO> e)
+    {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        {
+            PageSize = 10,
+            Search = e.Text.ToUpperInvariant()
+        });
+
+        result.Match(
+            items => e.Items = items,
+            error => ToastService.ShowToast(
+                ToastIntent.Warning,
+                error.Description,
+                4000
+            )
+        );
+    }
+}

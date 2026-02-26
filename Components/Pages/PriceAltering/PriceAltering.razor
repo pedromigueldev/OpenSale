@@ -20,6 +20,69 @@
     </BottomContent>
 </HeaderBar>
 
+@if (productDTO is not null && productDTO.Id != Guid.Empty)
+{
+    <div >
+        <FluentCard Style="padding: 8px">
+            <FluentStack Orientation="Orientation.Horizontal"
+                         HorizontalGap="16"
+                         VerticalAlignment="VerticalAlignment.Center">
+
+                @* Image on the left *@
+                @if (productDTO.Image?.Length > 0)
+                {
+                    <img src="@($"data:image/png;base64,{Convert.ToBase64String(productDTO.Image)}")"
+                         style="width:90px;
+                                height:90px;
+                                object-fit:cover;
+                                border-radius:8px;" />
+                }
+                else
+                {
+                    <div style="width:100px;
+                                height:100px;
+                                background:#f3f3f3;
+                                border-radius:8px;
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                font-size:12px;
+                                color:#888;">
+                        Sem imagem
+                    </div>
+                }
+
+                <FluentStack VerticalGap="12"
+                             Orientation="Orientation.Vertical">
+
+                    <FluentLabel Typo="Typography.H3">
+                        @productDTO.Description
+                    </FluentLabel>
+
+                    <FluentStack Orientation="Orientation.Horizontal" Gap="12">
+                        <FluentBadge Appearance="Appearance.Accent">
+                            Marca: @(productDTO.Brand?.Description ?? "-")
+                        </FluentBadge>
+
+                        <FluentBadge>
+                            Seção: @(productDTO.Section?.Description ?? "-")
+                        </FluentBadge>
+
+                        <FluentBadge>
+                            Grupo: @(productDTO.Group?.Description ?? "-")
+                        </FluentBadge>
+
+                        <FluentBadge>
+                            Subgrupo: @(productDTO.Subgroup?.Description ?? "-")
+                        </FluentBadge>
+                    </FluentStack>
+
+                </FluentStack>
+            </FluentStack>
+        </FluentCard>
+    </div>
+}
+
 <CascadingValue Value="productDTO">
     <FluentTabs
         @bind-ActiveTabId="ActiveTabId"
