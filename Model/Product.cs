@@ -144,6 +144,118 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         }
     } = null!;
 
+    public void SetFromEditDto(ProductBatchAlteringDTO dto)
+    {
+        // Update collections (merge logic)
+        // Suppliers
+        if (dto.Suppliers != null)
+        {
+            Suppliers.RemoveAll(s => !dto.Suppliers.Any(d => d.Id == s.Id));
+            foreach (var dtoItem in dto.Suppliers)
+            {
+                var existing = Suppliers.FirstOrDefault(s => s.Id == dtoItem.Id);
+                if (existing != null)
+                    existing.SetFromDTO(dtoItem);
+                else
+                    Suppliers.Add(ProductSupplier.DTOToModel(dtoItem));
+            }
+        }
+
+        // EANs
+        if (dto.EANFactor > 0)
+        {
+            foreach (var item in EANs) item.Factor = dto.EANFactor;
+        }
+
+        // Prices
+        if (dto.Prices != null)
+        {
+            Prices.RemoveAll(p => !dto.Prices.Any(d => d.Id == p.Id));
+            foreach (var dtoItem in dto.Prices)
+            {
+                var existing = Prices.FirstOrDefault(p => p.Id == dtoItem.Id);
+                if (existing != null)
+                    existing.SetFromDTO(dtoItem);
+                else
+                    Prices.Add(ProductPrice.DTOToModel(dtoItem));
+            }
+        }
+
+        // Scalar properties – update only when DTO provides a non‑null value
+        if (dto.hasState1.HasValue)
+            HasStock = dto.HasStock;
+
+        if (dto.hasState2.HasValue)
+            IsFractioned = dto.IsFractioned;
+
+        if (dto.hasState3.HasValue)
+            HasScaleIntegration = dto.HasScaleIntegration;
+
+        if (dto.hasState4.HasValue)
+            HasPDVIntegration = dto.HasPDVIntegration;
+
+        if (dto.MinStock.HasValue)
+            MinStock = dto.MinStock.Value;
+
+        if (dto.MaxStock.HasValue)
+            MaxStock = dto.MaxStock.Value;
+
+        if (dto.SaleQuantity.HasValue)
+            SaleQuantity = dto.SaleQuantity.Value;
+
+        if (dto.PurchaseQuantity.HasValue)
+            PurchaseQuantity = dto.PurchaseQuantity.Value;
+
+        if (dto.NetWeight.HasValue)
+            NetWeight = dto.NetWeight.Value;
+
+        if (dto.GrossWeight.HasValue)
+            GrossWeight = dto.GrossWeight.Value;
+
+        if (dto.MaxDiscount.HasValue)
+            MaxDiscount = dto.MaxDiscount.Value;
+
+        if (dto.InactivationDate.HasValue)
+            InactivationDate = dto.InactivationDate.Value;
+
+        if (dto.Description is not null)
+            Description = dto.Description;
+
+        if (dto.DescriptionReduced is not null)
+            DescriptionReduced = dto.DescriptionReduced;
+
+        // Foreign keys – update only when the corresponding navigation property is provided
+        if (dto.Brand != null)
+            BrandId = dto.Brand.Id;
+
+        if (dto.Section != null)
+            SectionId = dto.Section.Id;
+
+        if (dto.Group != null)
+            GroupId = dto.Group.Id;
+
+        if (dto.Subgroup != null)
+            SubgroupId = dto.Subgroup.Id;
+
+        if (dto.CST != null)
+            CSTId = dto.CST.Id;
+
+        if (dto.TaxClassification != null)
+            TaxClassificationId = dto.TaxClassification.Id;
+
+        if (dto.NCM != null)
+            NCMId = dto.NCM.Id;
+
+        if (dto.CEST != null)
+            CestId = dto.CEST.Id;
+
+        if (dto.SaleUnit != null)
+            SaleUnitId = dto.SaleUnit.Id;
+
+        if (dto.PurchaseUnit != null)
+            PurchaseUnitId = dto.PurchaseUnit.Id;
+    }
+
     public static Product DTOToModel(ProductDTO dto)
     {
         var model = new Product

@@ -53,4 +53,9 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
             async error => GridItemsProviderResult.From<ProductDTO>([], 0)
         );
     }
+
+    public async ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEdit(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO)
+    {
+        return await service.EditProduct(selectedProducts, productBatchAlteringDTO);
+    }
 }

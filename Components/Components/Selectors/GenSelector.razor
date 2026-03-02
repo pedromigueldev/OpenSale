@@ -1,6 +1,16 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @inject IToastService ToastService
 @inject IViewModel<TOption> ViewModel
+<style>
+    fluent-option {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        min-height: max-content !important;
+        padding: 8px;
+        max-width: 800px;
+    }
+</style>
 
 <FluentAutocomplete 
     TOption="TOption"
@@ -14,6 +24,7 @@
     SelectedOption="Value"
     SelectedOptionChanged="OnSelectedChanged"
     AdditionalAttributes="@AdditionalAttributes"
+    OptionClass="break-option"
 />
 
 @code {

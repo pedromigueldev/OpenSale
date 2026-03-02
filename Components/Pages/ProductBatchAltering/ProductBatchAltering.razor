@@ -1,19 +1,38 @@
 @page "/products/edit/batch"
+@using Microsoft.IdentityModel.Tokens
 @using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.PriceAltering
+@using OpenSale.Components.Pages.ProductBatchAltering.tabs
 @using OpenSale.Components.Pages.TaxClassification
 @using OpenSale.Model
 @rendermode InteractiveServer
+
+@inject IToastService ToastService
 @inject IProductBatchAlteringViewModel ViewModel
 
+<style>
+    fluent-accordion-item::part(heading) {
+        background-color: var(--navbar-accent);
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+</style>
 <HeaderBar Title="Alterações em lote" TActionContext="object">
     <Actions>
-        <NavLink Href="product/create">
-            <FluentButton Appearance="Appearance.Accent">
-                Filtrar produtos
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.End">
+
+            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())"
+                          OnClick="ClearFilters">
+                Limpar
             </FluentButton>
-        </NavLink> 
+            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
+                          Appearance="Appearance.Accent"
+                          OnClick="RefreshGrid">
+                Aplicar filtros
+            </FluentButton>
+        </FluentStack>
     </Actions>
     <BottomContent>
         <p>Filtre para alterar um lote de produtos.</p>
@@ -43,60 +62,51 @@
                 <GenSelector TOption="SubgroupDTO" Label="Subgrupo:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" />
             </FluentGridItem>
         </FluentGrid>
-        <FluentStack Orientation="Orientation.Horizontal"
-                     HorizontalAlignment="HorizontalAlignment.End">
+        <br />
+        <FluentDataGrid style="height: min-content;"
+                        @ref="DataGrid"
+                        RowSize="@DataGridRowSize.Medium"
+                        GridTemplateColumns="1fr 1fr 2fr 10fr 1fr"
+                        ItemsProvider="GetFilteredDataAsync"
+                        TGridItem="ProductDTO"
+                        EmptyContent="EmptyLabel"
+                        Pagination="@ViewModel.Pagination">
 
-            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())"
-                          OnClick="ClearFilters">
-                Clear
-            </FluentButton>
-            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
-                          Appearance="Appearance.Accent"
-                          OnClick="RefreshGrid">
-                Search
-            </FluentButton>
-        </FluentStack>
+            <SelectColumn SelectMode="DataGridSelectMode.Multiple" @bind-SelectedItems="SelectedProducts" />
+
+            <PropertyColumn Sortable="true" Title="ID"
+                            Property="@(c => c!.ShortId)" />
+
+            <PropertyColumn Sortable="true" Title="Nome reduz."
+                            Property="@(c => c!.DescriptionReduced)" />
+
+            <PropertyColumn Sortable="true" Title="Nome"
+                            Property="@(c => c!.Description)" />
+
+            <PropertyColumn Sortable="true" Title="CST"
+                            Property="@(c => c.CST != null ? c.CST.Description : "")" />
+
+            <PropertyColumn Sortable="true" Title="CEST"
+                            Property="@(c => c.CEST != null ? c.CEST.Description : "")" />
+
+        </FluentDataGrid>
+
+        <FluentPaginator State="@ViewModel.Pagination" />
     </FluentAccordionItem>
 </FluentAccordion>
-<br />
-<FluentDataGrid style="height: min-content;"
-                @ref="DataGrid"
-                RowSize="@DataGridRowSize.Medium"
-                GridTemplateColumns="1fr 1fr 2fr 10fr 1fr"
-                ItemsProvider="GetFilteredDataAsync"
-                TGridItem="ProductDTO"
-                EmptyContent="EmptyLabel"
-                Pagination="@ViewModel.Pagination">
+<FluentDivider style="margin-top: 8px;"/>
 
-    <SelectColumn SelectMode="DataGridSelectMode.Multiple" @bind-SelectedItems="SelectedProducts" />
-
-    <PropertyColumn Sortable="true" Title="ID"
-                    Property="@(c => c!.ShortId)" />
-
-    <PropertyColumn Sortable="true" Title="Nome reduz."
-                    Property="@(c => c!.DescriptionReduced)" />
-
-    <PropertyColumn Sortable="true" Title="Nome"
-                    Property="@(c => c!.Description)" />
-
-    <PropertyColumn Sortable="true" Title="CST"
-                    Property="@(c => c.CST != null ? c.CST.Description : "")" />
-
-    <PropertyColumn Sortable="true" Title="CEST"
-                    Property="@(c => c.CEST != null ? c.CEST.Description : "")" />
-
-</FluentDataGrid>
-
-<FluentPaginator State="@ViewModel.Pagination" />
+<div style="display: @(SelectedProducts.Count() > 0 ? "visible": "none")">
+    <ProductBatchEntityForm Model="NewEntity" Batch="SelectedProducts" OnValidSubmit="OnValidSubmit"/>
+</div>
 
 @code {
+    private ProductBatchAlteringDTO NewEntity { get; set; } = new ();
     private IEnumerable<ProductDTO> SelectedProducts { get; set; } = new List<ProductDTO>();
     private ProductBatchFilter _stateFilter { get; set; } = new();
-
     private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
-
     private RenderFragment EmptyLabel =>
-        @<h5>Não há produtos cadastrados...</h5>;
+        @<h5>Não há produtos que satisfaçam o filtro...</h5>;
 
     private void ClearFilters()
     {
@@ -119,5 +129,25 @@
         };
         
         return await ViewModel.GetFilteredDataAsync(productRequest, _stateFilter);
+    }
+
+    private async void OnValidSubmit() {
+        Either<List<ProductDTO>, Services.Error> res = await ViewModel.ProductBatchEdit(SelectedProducts, NewEntity);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    !res.IsNullOrEmpty() ? ToastIntent.Success : ToastIntent.Error,
+                    !res.IsNullOrEmpty() ? "Produtos editados com sucesso!" : "Erro ao editar Produtos.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
     }
 }
