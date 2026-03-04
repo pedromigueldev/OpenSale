@@ -34,13 +34,11 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
-                .Where(p => selectedIds.Contains(p.Id))   // ✅ This translates to SQL IN
+                .Where(p => selectedIds.Contains(p.Id)) 
                 .ToListAsync();
 
             foreach (var prod in entity)
-            {
                 prod.SetFromEditDto(productBatchAlteringDTO);
-            }
 
             await _context.SaveChangesAsync();
             return entity.Select(Product.ModelToDTO).ToList();

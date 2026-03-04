@@ -7,23 +7,12 @@
 @rendermode InteractiveServer
 
 <FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
-    HorizontalAlignment="HorizontalAlignment.Stretch">
+    HorizontalAlignment="HorizontalAlignment.Stretch" class=" mb-3">
     <div class="row w-full">
-        <div class="col-lg-6 col-md-12 mb-3">
+        <div class="col-lg-6 col-md-12">
 
             <!-- Product Details Panel -->
             <div class="row g-2">
-                <div class="col-sm-12 col-md-7">
-                    <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto"
-                        Style="width: 100%" />
-                    <FluentValidationMessage For="@(() => Model.Description)" />
-                </div>
-                <div class="col-sm-12 col-md-5 ">
-                    <FluentTextField Name="reducedName" @bind-Value="Model.DescriptionReduced" Label="Nome Reduzido"
-                        Style="width: 100%" />
-                    <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
-                </div>
-
                 <div class="col-sm-12 col-md-6">
                     <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda"
                         placeholder="Ex: UN, KG, LT" />

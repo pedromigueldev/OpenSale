@@ -1,23 +1,41 @@
-@using System.ComponentModel.DataAnnotations
 @inject IToastService ToastService
 @inject IViewModel<GroupDTO> ViewModel
-@rendermode InteractiveServer
 
-<FluentAutocomplete TOption="GroupDTO"
-    Label="Grupo:"
-    Multiple="false"
+<FluentAutocomplete 
+    TOption="GroupDTO"
+    Label="Grupo: "
+    Multiple="@Multiple"
     AutoComplete="off"
-    Width="100%"
-    Placeholder="Selecione um grupo..."
+    Width="@Width"
+    Placeholder="@Placeholder"
+    OptionText="@OptionText"
     OnOptionsSearch="@OnSearchAsync"
-    OptionText="@(item => item.Description)"
-    @bind-SelectedOption="_selected"
+    SelectedOption="Value"
+    SelectedOptionChanged="OnSelectedChanged"
     AdditionalAttributes="@AdditionalAttributes"
+    OptionClass="break-option"
 />
 
 @code {
+    [Parameter, EditorRequired]
+    public Func<GroupDTO, string?> OptionText { get; set; } = default!;
+    [Parameter] public string Placeholder { get; set; } = "Selecione...";
+    [Parameter] public string Width { get; set; } = "100%";
+    [Parameter] public bool Multiple { get; set; } = false;
+    [Parameter] public int PageSize { get; set; } = 10;
+
     [Parameter] public GroupDTO? Value { get; set; }
     [Parameter] public EventCallback<GroupDTO?> ValueChanged { get; set; }
+    [Parameter, EditorRequired]
+    public SectionDTO? sectionDTO { get; set; }
+    [Parameter] public EventCallback<SectionDTO?> sectionDTOChanged { get; set; }
+
+    private async Task OnSelectedChanged(GroupDTO? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
 
@@ -26,17 +44,11 @@
         get => field;
         set
         {
-            field = value;
-            if (value is not null)
+            if (!EqualityComparer<GroupDTO?>.Default.Equals(field, value))
+            {
+                field = value;
                 ValueChanged.InvokeAsync(value);
-        }
-    } = default;
-
-    protected override void OnParametersSet()
-    {
-        if (Value is not null && !Equals(Value, _selected))
-        {
-            _selected = Value;
+            }
         }
     }
 
@@ -44,8 +56,9 @@
     {
         var result = await ViewModel.SearchAsync(new Model.QueryFilter
         {
-            PageSize = 10,
-            Search = e.Text.ToUpperInvariant()
+            PageSize = PageSize,
+            Search = e.Text?.ToUpperInvariant(),
+            HasFK = sectionDTO?.Id ?? new Guid ()
         });
 
         result.Match(

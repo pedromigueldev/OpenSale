@@ -56,13 +56,20 @@
                 <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />
             </FluentGridItem>
             <FluentGridItem xs="12" sm="6" md="3">
-                <GenSelector TOption="GroupDTO" Label="Grupo:" OptionText="@(s => s.Description)" '@bind-Value="_stateFilter.GroupDTO" />
+                <GroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.GroupDTO" @bind-sectionDTO="_stateFilter.SectionDTO" />
             </FluentGridItem>
             <FluentGridItem xs="12" sm="6" md="3">
-                <GenSelector TOption="SubgroupDTO" Label="Subgrupo:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" />
+                <SubgroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" @bind-groupDTO="_stateFilter.GroupDTO" />
             </FluentGridItem>
         </FluentGrid>
         <br />
+        <FluentDivider/>
+        <FluentDivider class="mb-2"/>
+        <div class="mx-2 mb-2">
+            <FluentLabel Typo="Typography.H4">
+                Produtos filtrados:
+            </FluentLabel>
+        </div>
         <FluentDataGrid style="height: min-content;"
                         @ref="DataGrid"
                         RowSize="@DataGridRowSize.Medium"

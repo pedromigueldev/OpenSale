@@ -7,4 +7,5 @@ public class QueryFilter
     public int PageSize { get; set; } = 20;
     public string? SortBy { get; set; } = "ShortId";
     public bool Desc { get; set; }
+    public Guid HasFK { get; set; }
 }

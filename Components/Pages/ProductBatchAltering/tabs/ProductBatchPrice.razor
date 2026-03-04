@@ -2,6 +2,7 @@
 @using Castle.Components.DictionaryAdapter.Xml
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Pages.Product.Components
+@using OpenSale.Components.Pages.ProductBatchAltering.Components
 @inject IToastService ToastService
 @inject IViewModel<StoreDTO> StoreViewModel
 @inject IViewModel<ProductPriceDTO> ViewModel
@@ -62,7 +63,8 @@
         var new_prices = new ProductPriceDTO();
         new_prices.SetFromDTO(prices);
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductPricingDialog>(new_prices, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductBatchPricingDialog>(new_prices, parameters);
+        
         var result = await dialog.Result;
 
         if (!result.Cancelled) {
@@ -87,17 +89,18 @@
             }
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductPricingDialog>(prices, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductBatchPricingDialog>(prices, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled) {
+            if (Model.Prices is null) Model.Prices = [];
             Model.Prices.Add(prices);
             await DataGrid.RefreshDataAsync();
         }
     }
 
     private async Task OnRowClick(FluentDataGridRow<StoreDTO> store) {
-        var item = Model.Prices.FirstOrDefault(e =>  
+        var item = Model.Prices?.FirstOrDefault(e =>  
             (e.ProductId == Model.Id && e.StoreId == store.Item!.Id)
         );
 

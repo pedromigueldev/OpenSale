@@ -69,7 +69,7 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = _context.Group.AsNoTracking().AsQueryable();
+            var entity = _context.Group.AsNoTracking().Where(p => p.SectionId != Guid.Empty).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -78,7 +78,10 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                     (c.Description != null && c.Description.Contains(filter.Search))
                 );
             }
-            
+
+            if (filter.HasFK != Guid.Empty)
+                entity = entity.Where(p => p.SectionId == filter.HasFK);
+                
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {
                 var param = Expression.Parameter(typeof(Group), "x");

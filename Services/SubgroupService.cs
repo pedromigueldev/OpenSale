@@ -76,7 +76,7 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = _context.Subgroup.AsNoTracking().AsQueryable();
+            var entity = _context.Subgroup.AsNoTracking().Where(p => p.GroupId != Guid.Empty).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -85,6 +85,9 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
                     (c.Description != null && c.Description.Contains(filter.Search))
                 );
             }
+
+            if (filter.HasFK != Guid.Empty)
+                entity = entity.Where(p => p.GroupId == filter.HasFK);
             
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {

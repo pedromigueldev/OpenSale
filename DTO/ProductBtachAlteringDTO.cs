@@ -34,7 +34,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
     public Guid GroupId { get; set; }
     public Guid SubgroupId { get; set; }
     public DateTime? InactivationDate { get; set; }
-    public List<ProductSupplierDTO> Suppliers { get; set; } = [];
+    public List<ProductSupplierDTO>? Suppliers { get; set; }
     public ProductUnitDTO? SaleUnit 
     { 
         get => field; 
@@ -57,7 +57,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public List<EANDTO>? EANs { get; set; } = [];
+    public List<EANDTO>? EANs { get; set; }
     public int EANFactor { get; set; } = 0;
     
     public BrandDTO? Brand
@@ -154,7 +154,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public List<ProductPriceDTO>? Prices = [];
+    public List<ProductPriceDTO>? Prices;
     public ProductPriceDTO? FirstPrice => Prices?.FirstOrDefault();
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;

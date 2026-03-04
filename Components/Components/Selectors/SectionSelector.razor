@@ -3,17 +3,7 @@
 @inject IViewModel<SectionDTO> ViewModel
 @rendermode InteractiveServer
 
-<FluentAutocomplete TOption="SectionDTO"
-    Label="Seção:"
-    Multiple="false"
-    AutoComplete="off"
-    Width="100%"
-    Placeholder="Selecione uma seção..."
-    OnOptionsSearch="@OnSearchAsync"
-    OptionText="@(item => item.Description)"
-    @bind-SelectedOption="_selected"
-    AdditionalAttributes="@AdditionalAttributes"
-/>
+<GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_selected" />
 
 @code {
     [Parameter] public SectionDTO? Value { get; set; }
@@ -38,23 +28,5 @@
         {
             _selected = Value;
         }
-    }
-
-    private async Task OnSearchAsync(OptionsSearchEventArgs<SectionDTO> e)
-    {
-        var result = await ViewModel.SearchAsync(new Model.QueryFilter
-        {
-            PageSize = 10,
-            Search = e.Text.ToUpperInvariant()
-        });
-
-        result.Match(
-            items => e.Items = items,
-            error => ToastService.ShowToast(
-                ToastIntent.Warning,
-                error.Description,
-                4000
-            )
-        );
     }
 }
