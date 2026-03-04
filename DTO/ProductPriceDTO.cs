@@ -4,6 +4,27 @@ namespace OpenSale.DTO;
 
 public class ProductPriceDTO : BaseDTO, IValidatableObject
 {
+    public bool IsEmpty()
+    {
+        bool hasValidPriceSet1 = Cost > 0 && Markup > 0 && SalePrice > 0;
+        bool hasValidPriceSet2 = Cost > 0 && Markup2 > 0 && SalePrice2 > 0;
+        bool hasValidPriceSet3 = Cost > 0 && Markup3 > 0 && SalePrice3 > 0;
+
+        if (hasValidPriceSet1 || hasValidPriceSet2 || hasValidPriceSet3)
+            return false;
+
+        bool storeIdEmpty = StoreId == Guid.Empty;
+        bool productIdEmpty = ProductId == Guid.Empty;
+
+        bool productNull = Product == null;
+        bool storeNull = Store == null;
+
+        return storeIdEmpty &&
+               productIdEmpty &&
+               productNull &&
+               storeNull;
+    }
+    
     [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]
     public Guid StoreId { get; set; }
 
@@ -46,15 +67,21 @@ public class ProductPriceDTO : BaseDTO, IValidatableObject
 
     [Range(0, double.MaxValue)]
     public decimal MinQuantitySale3 { get; set; }
-    public ProductDTO? Product { get => field; 
-        set {
+    public ProductDTO? Product
+    {
+        get => field;
+        set
+        {
             field = value;
             if (value is not null)
                 ProductId = value.Id;
         }
     }
-    public StoreDTO? Store { get => field; 
-        set {
+    public StoreDTO? Store
+    {
+        get => field;
+        set
+        {
             field = value;
             if (value is not null)
                 StoreId = value.Id;

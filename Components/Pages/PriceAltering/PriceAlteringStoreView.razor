@@ -11,7 +11,7 @@
 }
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="1fr 3fr 1fr 1fr 1fr 1fr"
+                GridTemplateColumns="1fr 2fr 1fr 1fr 1fr 1fr 1fr"
                 RowSize="DataGridRowSize.Medium"
                 ItemsProvider="GetStoresWithPricesAsync"
                 TGridItem="StoreDTO"
@@ -21,9 +21,15 @@
                     position: relative;
                     z-index: 0;
                 ">
-    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
 
+    <TemplateColumn Title="Custo" Align="Align.End">
+        @{
+            var price1 = GetPriceForStore(context);
+            <text>@price1?.Cost.ToString("C")</text>
+        }
+    </TemplateColumn>
     <TemplateColumn Title="Preço 1" Align="Align.End">
         @{
             var price1 = GetPriceForStore(context);
@@ -42,7 +48,6 @@
             <text>@price3?.SalePrice3.ToString("C")</text>
         }
     </TemplateColumn>
-
     @* New action column *@
     <TemplateColumn Title="Ação" Align="Align.Center">
         <FluentButton Appearance="Appearance.Lightweight" 

@@ -1,7 +1,8 @@
 @page "/tc"
+@using OpenSale.Services
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject ITaxClassificationViewModel ViewModel
+@inject IViewModel<TaxClassificationDTO> ViewModel
 @rendermode InteractiveServer
 
 <HeaderBar Title="Classificação tributária" TActionContext="object">

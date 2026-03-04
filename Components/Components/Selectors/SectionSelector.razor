@@ -1,0 +1,32 @@
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject IViewModel<SectionDTO> ViewModel
+@rendermode InteractiveServer
+
+<GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_selected" />
+
+@code {
+    [Parameter] public SectionDTO? Value { get; set; }
+    [Parameter] public EventCallback<SectionDTO?> ValueChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private SectionDTO? _selected
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ValueChanged.InvokeAsync(value);
+        }
+    } = default;
+
+    protected override void OnParametersSet()
+    {
+        if (Value is not null && !Equals(Value, _selected))
+        {
+            _selected = Value;
+        }
+    }
+}

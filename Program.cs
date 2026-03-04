@@ -51,24 +51,29 @@ builder.Services.AddScoped<IService<TableBDTO>, TableBService>();
 builder.Services.AddScoped<IService<ProductPriceDTO>, ProductPriceService>();
 builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>();
 builder.Services.AddScoped<IService<CityDTO>, CityService>();
+builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 
 // view models
-builder.Services.AddScoped<IViewModel<ClientDTO>, ClientViewModel>();
-builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
-builder.Services.AddScoped<IViewModel<StoreDTO>, StoreViewModel>();
-builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
-builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
-builder.Services.AddScoped<IViewModel<NcmDTO>, NCMViewModel>();
-builder.Services.AddScoped<IViewModel<CESTDTO>, CESTViewModel>();
-builder.Services.AddScoped<ITaxClassificationViewModel, TaxClassificationViewModel>();
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IProductViewModel, ProductViewModel>();
 builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
+builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
+builder.Services.AddScoped<IProductBatchAlteringViewModel, ProductBatchAlteringViewModel>();
+builder.Services.AddScoped<IViewModel<ClientDTO>, ClientViewModel>();
+builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
+builder.Services.AddScoped<IViewModel<StoreDTO>, StoreViewModel>();
+builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
+builder.Services.AddScoped<IViewModel<NcmDTO>, NCMViewModel>();
+builder.Services.AddScoped<IViewModel<CESTDTO>, CESTViewModel>();
+builder.Services.AddScoped<IViewModel<TaxClassificationDTO>, TaxClassificationViewModel>();
 builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
 builder.Services.AddScoped<IViewModel<TableBDTO>, TableBViewModel>();
 builder.Services.AddScoped<IViewModel<ProductPriceDTO>, ProductPriceViewModel>();
 builder.Services.AddScoped<IViewModel<CityDTO>,CityViewModel>();
 builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewModel>();
+builder.Services.AddScoped<IViewModel<SectionDTO>, SectionViewModel>();
+builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
+builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
 
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));

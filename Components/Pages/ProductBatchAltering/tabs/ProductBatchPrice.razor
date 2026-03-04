@@ -1,0 +1,113 @@
+@using System.ComponentModel.DataAnnotations
+@using Castle.Components.DictionaryAdapter.Xml
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Pages.Product.Components
+@using OpenSale.Components.Pages.ProductBatchAltering.Components
+@inject IToastService ToastService
+@inject IViewModel<StoreDTO> StoreViewModel
+@inject IViewModel<ProductPriceDTO> ViewModel
+@inject IDialogService DialogService
+@rendermode InteractiveServer
+
+<FluentDivider />
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0" HorizontalAlignment="HorizontalAlignment.Center">
+    <div class="row" style="width: 100%;">
+        <div class="col-lg-12 col-md-12 p-0">
+            <FluentStack 
+                Width="100%"
+                Orientation="Orientation.Horizontal" 
+                VerticalAlignment="VerticalAlignment.Center" 
+                HorizontalAlignment="HorizontalAlignment.SpaceBetween">
+                <FluentStack
+                    class="m-2 mt-3"
+                    Width="100%"
+                    VerticalAlignment="VerticalAlignment.Bottom" 
+                    HorizontalAlignment="HorizontalAlignment.Start"
+                >
+                    <SearchDebounced 
+                        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+                        @bind-Value="StoreViewModel.SearchString"
+                        Placeholder="Pesquisar lojas..."
+                    />
+                </FluentStack>
+            </FluentStack>
+            <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+                GridTemplateColumns="1fr 8fr 1fr 2fr" ItemsProvider="StoreViewModel.GetDataAsync" TGridItem="StoreDTO"
+                EmptyContent="EmptyLabel" Pagination="@StoreViewModel.Pagination" ShowHover
+                OnRowClick="@OnRowClick"
+                >
+                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+                <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
+                <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+            </FluentDataGrid>
+
+            <FluentPaginator State="@StoreViewModel.Pagination" />
+        </div>
+    </div>
+</FluentStack>
+
+@code {
+    [CascadingParameter][Required] public required ProductBatchAlteringDTO Model { get; set; }
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+    private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
+    private async Task EditPrices(ProductPriceDTO prices) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de preços",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+        };
+
+        var new_prices = new ProductPriceDTO();
+        new_prices.SetFromDTO(prices);
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductBatchPricingDialog>(new_prices, parameters);
+        
+        var result = await dialog.Result;
+
+        if (!result.Cancelled) {
+            prices.SetFromDTO(new_prices);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task CreatePrices(StoreDTO store) {
+        DialogParameters parameters = new() {
+            Title = $"Criação de preços",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+        };
+
+        var prices = new ProductPriceDTO {
+            Store = store,
+            Product = new () {
+                Id = Model.Id
+            }
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductBatchPricingDialog>(prices, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled) {
+            if (Model.Prices is null) Model.Prices = [];
+            Model.Prices.Add(prices);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task OnRowClick(FluentDataGridRow<StoreDTO> store) {
+        var item = Model.Prices?.FirstOrDefault(e =>  
+            (e.ProductId == Model.Id && e.StoreId == store.Item!.Id)
+        );
+
+        if (item is not null) {
+            await EditPrices(item);
+        } else {
+            await CreatePrices(store.Item!);
+        }
+    }
+}

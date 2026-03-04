@@ -81,8 +81,11 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
             {
                 entity = entity.Where(c =>
                     c.ShortId.ToString().Contains(filter.Search) ||
-                    (c.Description != null && c.Description.Contains(filter.Search)) || 
-                    EF.Functions.ILike(c.CST.Code,  $"{filter.Search}%")
+                    (c.Description != null && c.Description.Contains(filter.Search)) ||
+                    EF.Functions.ILike(
+                        (c.CST.TableA!.Code ?? "") + (c.CST.TableB!.Code ?? ""),
+                        $"{filter.Search}%"
+                    )
                 );
             }
             

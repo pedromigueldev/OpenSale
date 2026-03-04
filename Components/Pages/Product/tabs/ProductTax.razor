@@ -1,3 +1,4 @@
+@using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.Product.Components
 @using System.ComponentModel.DataAnnotations
 <FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
@@ -18,8 +19,8 @@
                 <FluentTab Label="Classificação tributária" Id="tab-1-ct">
                     <div class="row">
                         <div class="col-12">
-                            <ProductCTListing @bind-Value="Model.TaxClassification" />
-                            <ValidationMessage For="@(() => Model.TaxClassification)" />
+                            <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
+                            <ValidationMessage For="@(() => Model.TaxClassification)" /> 
                         </div>
                     </div>
                 </FluentTab>

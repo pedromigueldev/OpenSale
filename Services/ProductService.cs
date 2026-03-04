@@ -190,6 +190,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Prices)
+                    .ThenInclude(p => p.Store)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)

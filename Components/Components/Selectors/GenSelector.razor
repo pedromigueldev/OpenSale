@@ -1,0 +1,84 @@
+@typeparam TOption where TOption : notnull, BaseDTO
+@inject IToastService ToastService
+@inject IViewModel<TOption> ViewModel
+<style>
+    fluent-option {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        min-height: max-content !important;
+        padding: 8px;
+        max-width: 800px;
+    }
+</style>
+
+<FluentAutocomplete 
+    TOption="TOption"
+    Label="@Label"
+    Multiple="@Multiple"
+    AutoComplete="off"
+    Width="@Width"
+    Placeholder="@Placeholder"
+    OptionText="@OptionText"
+    OnOptionsSearch="@OnSearchAsync"
+    SelectedOption="Value"
+    SelectedOptionChanged="OnSelectedChanged"
+    AdditionalAttributes="@AdditionalAttributes"
+    OptionClass="break-option"
+/>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Func<TOption, string?> OptionText { get; set; } = default!;
+
+    [Parameter] public string Placeholder { get; set; } = "Selecione...";
+    [Parameter] public string Width { get; set; } = "100%";
+    [Parameter] public bool Multiple { get; set; } = false;
+    [Parameter] public int PageSize { get; set; } = 10;
+
+    [Parameter] public TOption? Value { get; set; }
+    [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
+
+    private async Task OnSelectedChanged(TOption? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private TOption? _selected
+    {
+        get => field;
+        set
+        {
+            if (!EqualityComparer<TOption?>.Default.Equals(field, value))
+            {
+                field = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<TOption> e)
+    {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        {
+            PageSize = PageSize,
+            Search = e.Text?.ToUpperInvariant()
+        });
+
+        result.Match(
+            items => e.Items = items,
+            error => ToastService.ShowToast(
+                ToastIntent.Warning,
+                error.Description,
+                4000
+            )
+        );
+    }
+}

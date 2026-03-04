@@ -1,5 +1,6 @@
 
 using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;
 

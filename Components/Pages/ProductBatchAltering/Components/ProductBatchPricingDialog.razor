@@ -1,0 +1,285 @@
+@using OpenSale.Components.Pages.Product.Components
+@using OpenSale.DTO
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@implements IDialogContentComponent<ProductPriceDTO>
+@rendermode InteractiveServer
+
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
+
+    @* Header *@
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.Tag())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+
+    @* Body *@
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentStack Gap="16" Orientation="Orientation.Vertical">
+
+            @* Store / Product *@
+            <FluentGrid>
+                <FluentGridItem ColumnSpan="6">
+                    @* <FluentTextField @bind-Value="Content.StoreId"
+                                     Label="Loja"
+                                     ReadOnly="true" /> *@
+                    <ValidationMessage For="@(() => Content.StoreId)" />
+                </FluentGridItem>
+
+                <FluentGridItem ColumnSpan="6">
+                    @* <FluentTextField @bind-Value="Content.ProductId"
+                                     Label="Produto"
+                                     ReadOnly="true" /> *@
+                    <ValidationMessage For="@(() => Content.ProductId)" />
+                </FluentGridItem>
+            </FluentGrid>
+
+            <FluentDivider />
+
+            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade</FluentLabel>
+            <FluentGrid>
+                @* Inputs *@
+                <FluentGridItem ColumnSpan="8">
+                    <FluentGrid>
+                        <FluentGridItem ColumnSpan="4">
+                            <FluentNumberField @bind-Value="Content.Cost"
+                                               Min="0"
+                                               Step="0.01"
+                                               Required="true"
+                                               Disabled="@OnlyMarkup">
+                                Custo
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="4">
+                            <FluentNumberField @bind-Value="Content.Markup"
+                                               Min="0"
+                                               Step="0.01">
+                                Markup
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="4">
+                            <FluentNumberField id="myPopoverButtonl"
+                                               @bind-Value="Content.SalePrice"
+                                               @onfocusin="() => prec1Vis = true"
+                                               TValue="decimal"
+                                               Disabled="@OnlyMarkup">
+                                Preço Venda
+                            </FluentNumberField>
+                        </FluentGridItem>
+                    </FluentGrid>
+                </FluentGridItem>
+
+                <FluentPopover Style="width: 300px;" VerticalThreshold="170" AnchorId="myPopoverButtonl" @bind-Open="prec1Vis"
+                               AutoFocus="false">
+                    <Header>
+                        <div class="d-flex justify-content-between">
+                            Sugestão de Preço
+                            <FluentButton IconEnd="@(new Icons.Regular.Size16.Dismiss())"
+                                          Appearance="Appearance.Stealth"
+                                          OnClick="(() => prec1Vis = false)" />
+                        </div>
+                    </Header>
+                    <Body>
+                        <PriceSuggestionCard Title="Sugestão de Preço"
+                                             Cost="Content.Cost"
+                                             Markup="Content.Markup"
+                                             SalePrice="Content.SalePrice"
+                                             TaxRate="@GetTaxRate()"
+                                             OnApplySuggestion="price => {
+                                                 Content.SalePrice = price;
+                                                 prec1Vis = false;
+                                             }" />
+                    </Body>
+                </FluentPopover>
+            </FluentGrid>
+
+            <FluentDivider />
+
+            @* Tier 2 *@
+            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade (Nível 2)</FluentLabel>
+
+            <FluentGrid>
+                <FluentGridItem ColumnSpan="8">
+                    <FluentGrid>
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField @bind-Value="Content.MinQuantitySale2"
+                                               Min="0"
+                                               Disabled="@OnlyMarkup">
+                                Quantidade mínima
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField @bind-Value="Content.Markup2"
+                                               Min="0"
+                                               Step="0.01">
+                                Markup
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField id="myPopoverButton2"
+                                               @bind-Value="Content.SalePrice2"
+                                               @onfocusin="() => prec2Vis = true"
+                                               Min="0"
+                                               Step="0.01"
+                                               Disabled="@OnlyMarkup">
+                                Preço Venda
+                            </FluentNumberField>
+                        </FluentGridItem>
+                    </FluentGrid>
+                </FluentGridItem>
+                <FluentPopover Style="width: 300px;"
+                               VerticalThreshold="170"
+                               AnchorId="myPopoverButton2"
+                               AutoFocus="false"
+                               @bind-Open="prec2Vis">
+                    <Header>
+                        <div class="d-flex justify-content-between">
+                            Sugestão Nível 2
+                            <FluentButton IconEnd="@(new Icons.Regular.Size16.Dismiss())"
+                                          Appearance="Appearance.Stealth"
+                                          OnClick="(() => prec2Vis = false)" />
+                        </div>
+                    </Header>
+                    <Body>
+                        <PriceSuggestionCard Title="Sugestão Nível 2"
+                                             Cost="Content.Cost"
+                                             Markup="Content.Markup2"
+                                             SalePrice="Content.SalePrice2"
+                                             TaxRate="@GetTaxRate()"
+                                             OnApplySuggestion="price => {
+                                                 Content.SalePrice2 = price;
+                                                 prec2Vis = false;
+                                             }" />
+                    </Body>
+                </FluentPopover>
+            </FluentGrid>
+
+            <FluentDivider />
+
+            @* Tier 3 *@
+            <FluentLabel Typo="Typography.EmailHeader">Preço por Quantidade (Nível 3)</FluentLabel>
+            <FluentGrid>
+                <FluentGridItem ColumnSpan="8">
+                    <FluentGrid>
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField @bind-Value="Content.MinQuantitySale3"
+                                               Min="0"
+                                               Disabled="@OnlyMarkup">
+                                Quantidade mínima
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField @bind-Value="Content.Markup3"
+                                               Min="0"
+                                               Step="0.01">
+                                Markup
+                            </FluentNumberField>
+                        </FluentGridItem>
+
+                        <FluentGridItem ColumnSpan="3">
+                            <FluentNumberField id="myPopoverButton3"
+                                               @bind-Value="Content.SalePrice3"
+                                               @onfocusin="() => prec3Vis = true"
+                                               Min="0"
+                                               Step="0.01"
+                                               Disabled="@OnlyMarkup">
+                                Preço Venda
+                            </FluentNumberField>
+                        </FluentGridItem>
+                    </FluentGrid>
+                </FluentGridItem>
+                <FluentPopover Style="width: 300px;"
+                               VerticalThreshold="170"
+                               AnchorId="myPopoverButton3"
+                               AutoFocus="false"
+                               @bind-Open="prec3Vis">
+                    <Header>
+                        <div class="d-flex justify-content-between">
+                            Sugestão Nível 3
+                            <FluentButton IconEnd="@(new Icons.Regular.Size16.Dismiss())"
+                                          Appearance="Appearance.Stealth"
+                                          OnClick="(() => prec3Vis = false)" />
+                        </div>
+                    </Header>
+                    <Body>
+                        <PriceSuggestionCard Title="Sugestão Nível 3"
+                                             Cost="Content.Cost"
+                                             Markup="Content.Markup3"
+                                             SalePrice="Content.SalePrice3"
+                                             TaxRate="@GetTaxRate()"
+                                             OnApplySuggestion="price => {
+                                                 Content.SalePrice3 = price;
+                                                 prec3Vis = false;
+                                             }" />
+                    </Body>
+                </FluentPopover>
+            </FluentGrid>
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+            <FluentButton Appearance="Appearance.Neutral"
+                          OnClick="async () => await Dialog.CancelAsync()">
+                Cancelar
+            </FluentButton>
+
+            <FluentButton Appearance="Appearance.Accent"
+                          Type="ButtonType.Submit">
+                Salvar
+            </FluentButton>
+        </FluentStack>
+    </FluentDialogFooter>
+
+</EditForm>
+
+@code {
+    [Parameter] public ProductPriceDTO Content { get; set; } = default!;
+    [Parameter] public bool OnlyMarkup { get; set; } = true;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    bool prec1Vis, prec2Vis, prec3Vis;
+
+    private async Task Save()
+    {
+        var ctx = new ValidationContext(Content);
+        var results = new List<ValidationResult>();
+
+        Validator.TryValidateObject(Content, ctx, results, true);
+        results.AddRange(Content.Validate(ctx));
+
+        if (!results.Any())
+            await Dialog.CloseAsync(Content);
+    }
+
+    private async Task Invalid()
+    {
+        var ctx = new ValidationContext(Content);
+        foreach (var error in Content.Validate(ctx))
+        {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                error.ErrorMessage ?? string.Empty,
+                5000
+            );
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private decimal GetTaxRate()
+    {
+        return 0;
+    }
+}
