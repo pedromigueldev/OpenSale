@@ -8,3 +8,5 @@ Certs/
 Output/
 .claude
 .claude/settings.json
+.claude/settings.json
+/.claude
