@@ -8,8 +8,9 @@ namespace OpenSale.ViewModel;
 
 public class ProductBatchAlteringViewModel(IProductBatchAlteringService service) : IProductBatchAlteringViewModel
 {
+    public bool SelectAll { get; set; }
     public string SearchString { get; set; } = string.Empty;
-    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 4 };
     public async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(
         GridItemsProviderRequest<Product> request,
         ProductBatchFilter filter)
@@ -56,6 +57,11 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
 
     public async ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEdit(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO)
     {
-        return await service.EditProduct(selectedProducts, productBatchAlteringDTO);
+        return await service.EditProduct(selectedProducts, productBatchAlteringDTO, false);
+    }
+
+    public async ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEditAllAsync(ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO)
+    {
+        return await service.EditAllProductsAsync(filter, productBatchAlteringDTO);
     }
 }

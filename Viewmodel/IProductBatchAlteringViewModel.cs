@@ -7,8 +7,11 @@ namespace OpenSale.ViewModel;
 
 public interface IProductBatchAlteringViewModel
 {
+    public bool SelectAll { get; set; }
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
     ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(GridItemsProviderRequest<Product> request, ProductBatchFilter filter);
     ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEdit(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO);
+    ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEditAllAsync( ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO);
+
 }
