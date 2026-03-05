@@ -68,48 +68,48 @@
             </FluentAccordionItem>
         </FluentAccordion>
         <br />
-        <FluentDivider class="mb-2"/>
-        <FluentStack class="mx-2 mb-2" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalGap="12">
-            <FluentLabel Typo="Typography.H4">
-                Produtos filtrados:
-            </FluentLabel>
-            <FluentCheckbox @bind-Value="ViewModel.SelectAll" Label="Selecionar todos os produtos do filtro" />
-        </FluentStack>
-
-        <FluentDataGrid style="height: min-content;"
-            @ref="DataGrid"
-            RowSize="@DataGridRowSize.Medium"
-            GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr" : "1fr 10fr")"
-            ItemsProvider="GetFilteredDataAsync"
-            TGridItem="ProductDTO"
-            EmptyContent="EmptyLabel"
-            Pagination="@ViewModel.Pagination">
-
-            @if (!ViewModel.SelectAll)
-            {
-                <SelectColumn
+        <FluentDivider class=""/>
+        <br />
+        <FluentAccordion>
+            <FluentAccordionItem Heading="Produtos filtrados:" Expanded="true">
+                <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
+                <FluentCheckbox @bind-Value="ViewModel.SelectAll" Label="Selecionar todos os produtos do filtro" slot="end"/>
+                <FluentDataGrid style="height: min-content;"
+                    @ref="DataGrid"
+                    RowSize="@DataGridRowSize.Medium"
+                    GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr" : "1fr 10fr")"
+                    ItemsProvider="GetFilteredDataAsync"
                     TGridItem="ProductDTO"
-                    SelectMode="DataGridSelectMode.Multiple"
-                    @bind-SelectedItems="SelectedProducts"
-                />
-            }
+                    EmptyContent="EmptyLabel"
+                    Pagination="@ViewModel.Pagination">
+
+                    @if (!ViewModel.SelectAll)
+                    {
+                        <SelectColumn
+                            TGridItem="ProductDTO"
+                            SelectMode="DataGridSelectMode.Multiple"
+                            @bind-SelectedItems="SelectedProducts"
+                        />
+                    }
 
 
-            <PropertyColumn Sortable="true" Title="Codigo"
-                            Property="@(c => c!.ShortId)" />
-            <PropertyColumn Sortable="true" Title="Nome"
-                            Property="@(c => c!.Description)" />
+                    <PropertyColumn Sortable="true" Title="Codigo"
+                                    Property="@(c => c!.ShortId)" />
+                    <PropertyColumn Sortable="true" Title="Nome"
+                                    Property="@(c => c!.Description)" />
 
-        </FluentDataGrid>
+                </FluentDataGrid>
 
-        <FluentPaginator State="@ViewModel.Pagination" />
+                <FluentPaginator State="@ViewModel.Pagination" />
+            </FluentAccordionItem>
+        </FluentAccordion>
     </div>
-    <div style="display: @(SelectedProducts.Count() > 0 || ViewModel.SelectAll ? "block" : "none")">
-        <ProductBatchEntityForm Model="NewEntity" Batch="SelectedProducts" OnValidSubmit="OnValidSubmit"/>
-    </div>
+    <ProductBatchEntityForm Model="NewEntity" Batch="SelectedProducts" OnValidSubmit="OnValidSubmit" @bind-IsBusy="@_isSaving" />
+    <br />
 </FluentStack>
 
 @code {
+    private bool _isSaving { get; set; } = false;
     private ProductBatchAlteringDTO NewEntity { get; set; } = new ();
     private IEnumerable<ProductDTO> SelectedProducts { get; set; } = new List<ProductDTO>();
     private ProductBatchFilter _stateFilter { get; set; } = new();
@@ -141,9 +141,27 @@
         return await ViewModel.GetFilteredDataAsync(productRequest, _stateFilter);
     }
 
-    private async Task OnValidSubmit() {
-        if (ViewModel.SelectAll) await SaveAll();
-        else await SaveSelected();
+    private async Task OnValidSubmit()
+    {
+        if (_isSaving) return;
+        if (SelectedProducts.Count() <= 0 || !ViewModel.SelectAll) {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                "Não é possivel editar. Selecione algum produto...",
+                5000
+            );
+            return;
+        }
+        _isSaving = true;
+        try
+        {
+            if (ViewModel.SelectAll) await SaveAll();
+            else await SaveSelected();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
     }
 
     private async Task SaveAll () {

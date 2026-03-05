@@ -10,7 +10,7 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
 {
     public bool SelectAll { get; set; }
     public string SearchString { get; set; } = string.Empty;
-    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 4 };
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
     public async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(
         GridItemsProviderRequest<Product> request,
         ProductBatchFilter filter)

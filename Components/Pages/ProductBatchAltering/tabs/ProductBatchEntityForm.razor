@@ -13,9 +13,14 @@
 
         <FluentTabs @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size">
             <div slot="end">
-                <FluentButton IconStart="@(new Icons.Regular.Size16.SaveMultiple())" Appearance="Appearance.Accent" Type="ButtonType.Submit">
-                    Salvar
-                </FluentButton>
+                <FluentButton IconStart="@(new Icons.Regular.Size16.SaveMultiple())" 
+              Appearance="Appearance.Accent" 
+              Type="ButtonType.Submit"
+              Loading="@(IsBusy ?? false)"
+              Disabled="@(IsBusy ?? false)"
+              >
+                Salvar
+            </FluentButton>
             </div>
             <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="infromações">
                 <Content>
@@ -49,6 +54,8 @@
     [Parameter] public string ActiveTabId { get; set; } = string.Empty;
     [Parameter] public EventCallback<string?> ActiveTabIdChanged { get; set; }
     private TabSize size = TabSize.Large;
+    [Parameter] public bool? IsBusy { get; set; } = false;
+    [Parameter] public EventCallback<bool> IsBusyChanged { get; set; } 
     public async Task HandleOnTabChange(FluentTab tab)
     {
         await ActiveTabIdChanged.InvokeAsync(tab.Id);
