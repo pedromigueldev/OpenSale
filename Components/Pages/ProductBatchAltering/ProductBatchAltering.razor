@@ -144,7 +144,9 @@
     private async Task OnValidSubmit()
     {
         if (_isSaving) return;
-        if (SelectedProducts.Count() <= 0 || !ViewModel.SelectAll) {
+
+        if (!ViewModel.SelectAll && SelectedProducts.IsNullOrEmpty())
+        {
             ToastService.ShowToast(
                 ToastIntent.Error,
                 "Não é possivel editar. Selecione algum produto...",
@@ -152,6 +154,7 @@
             );
             return;
         }
+
         _isSaving = true;
         try
         {
