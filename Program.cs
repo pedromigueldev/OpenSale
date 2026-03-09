@@ -51,6 +51,7 @@ builder.Services.AddScoped<IService<TableBDTO>, TableBService>();
 builder.Services.AddScoped<IService<ProductPriceDTO>, ProductPriceService>();
 builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>();
 builder.Services.AddScoped<IService<CityDTO>, CityService>();
+builder.Services.AddScoped<IService<StockDTO>, StockService>();
 builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 
 // view models
@@ -74,6 +75,7 @@ builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewMo
 builder.Services.AddScoped<IViewModel<SectionDTO>, SectionViewModel>();
 builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
 builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
+builder.Services.AddScoped<IViewModel<StockDTO>, StockViewModel>();
 
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));

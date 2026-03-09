@@ -1,0 +1,69 @@
+@page "/stock"
+@inject IViewModel<StockDTO> ViewModel
+@inject IToastService ToastService
+
+<HeaderBar Title="Estoques">
+    <Actions>
+        <SearchDebounced Placeholder="Pesquisar por loja..." AutoComplete="off" />
+        <NavLink Href="client/create">
+            <FluentButton Appearance="Appearance.Accent">Novo estoque</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent> 
+        <p>Listando estoques por loja</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid @ref="DataGrid"
+                Id="Entitygrid"
+                GridTemplateColumns="2fr 10fr 2fr"
+                RowSize="DataGridRowSize.Medium"
+                TGridItem="StockDTO"
+                ItemsProvider="ViewModel.GetDataAsync"
+                EmptyContent="@EmptyLabel"
+                Pagination="@ViewModel.Pagination"
+                Style="height: min-content;
+                    position: relative;
+                    z-index: 0;
+                ">
+    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
+    @* <TemplateColumn Title="Custo" Align="Align.End">
+        @{
+            var price1 = GetPriceForStore(context);
+            <text>@price1?.Cost.ToString("C")</text>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Preço 1" Align="Align.End">
+        @{
+            var price1 = GetPriceForStore(context);
+            <text>@price1?.SalePrice.ToString("C")</text>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Preço 2" Align="Align.End">
+        @{
+            var price2 = GetPriceForStore(context);
+            <text>@price2?.SalePrice2.ToString("C")</text>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Preço 3" Align="Align.End">
+        @{
+            var price3 = GetPriceForStore(context);
+            <text>@price3?.SalePrice3.ToString("C")</text>
+q        }
+    </TemplateColumn> *@
+    @* New action column *@
+    <TemplateColumn Title="Ação" Align="Align.Center">
+        <FluentButton Appearance="Appearance.Lightweight" 
+                        Icon="@(new Icons.Regular.Size20.ArrowRight())"
+                        @* OnClick="@(() => NavigateToPrices(context))" *@
+                        >
+            Editar Preços
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+@code {
+    private FluentDataGrid<StockDTO> DataGrid { get; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+}
