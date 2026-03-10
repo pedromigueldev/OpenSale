@@ -41,7 +41,8 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
             CreatedAt = model.CreatedAt,
             Id = model.Id,
             ShortId = model.ShortId,
-            UpdatedAt = model.UpdatedAt
+            UpdatedAt = model.UpdatedAt,
+            Store = Store.ModelToDTO(model.Store)
         };
     }
 

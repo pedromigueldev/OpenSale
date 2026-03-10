@@ -1,22 +1,50 @@
 @page "/stock"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
+@using System.ComponentModel
+@using System.Globalization
 @inject IViewModel<StockDTO> ViewModel
 @inject IToastService ToastService
+@inject IDialogService DialogService
+@rendermode InteractiveServer
+
+<style>
+    fluent-accordion-item::part(heading) {
+        background-color: var(--navbar-accent);
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+</style>
 
 <HeaderBar Title="Estoques">
     <Actions>
         <SearchDebounced Placeholder="Pesquisar por loja..." AutoComplete="off" />
-        <NavLink Href="client/create">
-            <FluentButton Appearance="Appearance.Accent">Novo estoque</FluentButton>
-        </NavLink>
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockDTO()))">
+            Novo estoque
+        </FluentButton>
     </Actions>
     <BottomContent> 
         <p>Listando estoques por loja</p>
     </BottomContent>
 </HeaderBar>
 
+<FluentStack Orientation="Orientation.Vertical" Width="100%">
+    <FluentAccordion Style="width: 100%">
+        <FluentAccordionItem Heading="Filtros" Expanded="true">
+            <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
+            <FluentStack slot="end">
+                <FluentButton >Limpar filtro</FluentButton>
+                <FluentButton Appearance="Appearance.Accent" >Aplicar filtro</FluentButton>
+            </FluentStack>
+            <GenSelector TOption="StoreDTO" Label="Loja:" OptionText="@(s => s.Name)" @bind-Value="storefilter" />
+        </FluentAccordionItem>
+    </FluentAccordion>
+</FluentStack>
+
+
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="2fr 10fr 2fr"
+                GridTemplateColumns="2fr 5fr 5fr 2fr"
                 RowSize="DataGridRowSize.Medium"
                 TGridItem="StockDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
@@ -28,37 +56,25 @@
                 ">
     <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
-    @* <TemplateColumn Title="Custo" Align="Align.End">
-        @{
-            var price1 = GetPriceForStore(context);
-            <text>@price1?.Cost.ToString("C")</text>
-        }
+    <TemplateColumn Title="Loja" Align="Align.Start">
+        <FluentLabel>
+            @context.Store?.Name
+        </FluentLabel>
     </TemplateColumn>
-    <TemplateColumn Title="Preço 1" Align="Align.End">
-        @{
-            var price1 = GetPriceForStore(context);
-            <text>@price1?.SalePrice.ToString("C")</text>
-        }
-    </TemplateColumn>
-    <TemplateColumn Title="Preço 2" Align="Align.End">
-        @{
-            var price2 = GetPriceForStore(context);
-            <text>@price2?.SalePrice2.ToString("C")</text>
-        }
-    </TemplateColumn>
-    <TemplateColumn Title="Preço 3" Align="Align.End">
-        @{
-            var price3 = GetPriceForStore(context);
-            <text>@price3?.SalePrice3.ToString("C")</text>
-q        }
-    </TemplateColumn> *@
     @* New action column *@
     <TemplateColumn Title="Ação" Align="Align.Center">
-        <FluentButton Appearance="Appearance.Lightweight" 
-                        Icon="@(new Icons.Regular.Size20.ArrowRight())"
-                        @* OnClick="@(() => NavigateToPrices(context))" *@
-                        >
-            Editar Preços
+        <FluentButton OnClick="@(async () => {
+            var dto = new StockDTO() {
+                Id = context.Id,
+                Description = context.Description,
+                StoreId = context.StoreId
+            };
+            await DialogWithAction(Action.Edit, dto);
+        })">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" />
+        </FluentButton>
+        <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
         </FluentButton>
     </TemplateColumn>
 </FluentDataGrid>
@@ -66,4 +82,82 @@ q        }
 @code {
     private FluentDataGrid<StockDTO> DataGrid { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+    StoreDTO? storefilter { get; set; }
+
+    enum Action {
+        [Description("Editar")]
+        Edit,
+        [Description("Criar")]
+        Create,
+        [Description("Deletar")]
+        Delete,
+    }
+
+    private async Task DialogWithAction(Action action, StockDTO dto) {
+        TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
+        DialogParameters parameters = new() {
+            Title = $"{textInfo.ToTitleCase(action.GetDescription() ?? "")} estoque",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = action switch {
+            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockCreateDialog>(dto, parameters),
+            var e when e == Action.Delete => await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a marca {dto.Description}?", parameters),
+            _ => throw new InvalidOperationException() 
+        };
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            
+            if (action == Action.Delete) {
+                var resp = await ViewModel.DeleteAsync(dto);
+
+                resp.Match(
+                    res => {
+                        ToastService.ShowToast(
+                            res ? ToastIntent.Success : ToastIntent.Error,
+                            res ? $"{action.GetDescription()} estoque bem sucessedido!" : $"{action.GetDescription()} estoque deu errrado!",
+                            5000
+                        );
+                    },
+                    error =>
+                        ToastService.ShowToast(
+                            ToastIntent.Error,
+                            error.Description,
+                            5000
+                        )
+                );
+
+                return;
+            }
+
+            var res = action switch {
+                var e when e == Action.Create => await ViewModel.CreateAsync(dto),
+                var e when e == Action.Edit => await ViewModel.EditAsync(dto),
+                _ => throw new InvalidOperationException()
+            };
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? $"{action.GetDescription()} estoque bem sucessedido!" : $"{action.GetDescription()} estoque deu errrado!",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
 }

@@ -90,7 +90,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Stock.AsNoTracking().AsQueryable();
+            var query = _context.Stock.AsNoTracking().Include(s => s.Store).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
