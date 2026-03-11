@@ -18,7 +18,11 @@
 
 <HeaderBar Title="Estoques">
     <Actions>
-        <SearchDebounced Placeholder="Pesquisar por loja..." AutoComplete="off" />
+        <SearchDebounced 
+            Placeholder="Pesquisar por loja..." AutoComplete="off" 
+            @bind-Value="ViewModel.SearchString"
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+        />
         <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockDTO()))">
             Novo estoque
         </FluentButton>
@@ -28,7 +32,7 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentStack Orientation="Orientation.Vertical" Width="100%">
+@* <FluentStack Orientation="Orientation.Vertical" Width="100%">
     <FluentAccordion Style="width: 100%">
         <FluentAccordionItem Heading="Filtros" Expanded="true">
             <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
@@ -39,7 +43,7 @@
             <GenSelector TOption="StoreDTO" Label="Loja:" OptionText="@(s => s.Name)" @bind-Value="storefilter" />
         </FluentAccordionItem>
     </FluentAccordion>
-</FluentStack>
+</FluentStack> *@
 
 
 <FluentDataGrid @ref="DataGrid"
@@ -93,6 +97,8 @@
         Delete,
     }
 
+    
+
     private async Task DialogWithAction(Action action, StockDTO dto) {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
         DialogParameters parameters = new() {
@@ -124,14 +130,15 @@
                             5000
                         );
                     },
-                    error =>
+                    error => {
                         ToastService.ShowToast(
                             ToastIntent.Error,
                             error.Description,
                             5000
-                        )
-                );
-
+                        );
+                    }
+                );   
+                await DataGrid.RefreshDataAsync();
                 return;
             }
 
