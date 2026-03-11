@@ -546,6 +546,9 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
+                    b.Property<DateTime?>("DateFlow")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -556,6 +559,36 @@ namespace OpenSale.Migrations
                     b.HasIndex("StoreId");
 
                     b.ToTable("Stock");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<DateTime?>("DateFlow")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Direction")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Observation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("StockId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StockId");
+
+                    b.ToTable("StockFlows");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -959,6 +992,25 @@ namespace OpenSale.Migrations
                         .HasForeignKey("StoreId");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.Stock", "Stock")
+                        .WithMany()
+                        .HasForeignKey("StockId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Stock");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>

@@ -1,0 +1,203 @@
+@page "/stock-manegement"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
+@using System.ComponentModel
+@using System.Globalization
+@using OpenSale.Model
+@using OpenSale.Services
+@inject IViewModel<StockFlowsDTO> ViewModel
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IService<StockFlowsDTO> StockFlowsService
+@rendermode InteractiveServer
+
+<style>
+    fluent-accordion-item::part(heading) {
+        background-color: var(--navbar-accent);
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+</style>
+
+<HeaderBar Title="Estoques → Gerencimento">
+    <Actions>
+        <SearchDebounced
+            Placeholder="Produto, loja ou estoque..." AutoComplete="off"
+            @bind-Value="ViewModel.SearchString"
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+        />
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockFlowsDTO()))">
+            Nova movimentação
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await SaveStockFlows())">
+            Salvar movimentações
+        </FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando incrementos e decrementos dos estoques</p>
+    </BottomContent>
+</HeaderBar>
+
+<EditForm Model="Content">
+    <DataAnnotationsValidator />
+    <FluentGrid Spacing="2">
+
+        <FluentGridItem lg="3" xs="12">
+            <GenSelector TOption="StockDTO" Label="Estoque:" OptionText="@(s => s.Description)" @bind-Value="Content.Stock" Style="width: 100%" />
+            <ValidationMessage For="@(() => Content.StockId)" class="text-danger small d-block mt-1" />
+        </FluentGridItem>
+
+        <FluentGridItem lg="3" xs="12">
+            <FluentDatePicker Label="Data de movimentações" @bind-Value="Content.DateFlow" style="width: 100%"/>
+            <ValidationMessage For="@(() => Content.DateFlow)" class="text-danger small d-block mt-1" />
+        </FluentGridItem>
+
+        <FluentGridItem lg="3" xs="12" sm="6">
+            <FluentSelectEnum TEnum="FlowDirection" @bind-Value="Content.Direction" Label="Entrada ou saída" Style="width: 100%" />
+            <ValidationMessage For="@(() => Content.Direction)" class="text-danger small d-block mt-1" />
+        </FluentGridItem>
+
+        <FluentGridItem lg="12" xs="12">
+            <FluentTextArea @bind-Value="@Content.Observation" Placeholder="Observações (opcional)" Rows="3" Style="width: 100%">Observação:</FluentTextArea>
+        </FluentGridItem>
+
+    </FluentGrid>
+</EditForm>
+<FluentSpacer Width="100" />
+<FluentLabel Typo="Typography.H3">Movimentação</FluentLabel>
+<FluentSpacer Width="100" />
+<FluentDataGrid @ref="DataGrid"
+                Id="Entitygrid"
+                GridTemplateColumns="1.5fr 4fr 3fr 2fr 1fr 2fr"
+                RowSize="DataGridRowSize.Medium"
+                TGridItem="StockFlowsDTO"
+                ItemsProvider="ProductsProvider"
+                EmptyContent="@EmptyLabel"
+                Pagination="@ViewModel.Pagination"
+                Style="height: min-content;
+                    position: relative;
+                    z-index: 0;
+                ">
+    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" /> 
+    <PropertyColumn Sortable="true" Title="Produto" Property="@(c => c!.Product != null ? c.Product.DescriptionReduced : string.Empty)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Estoque" Property="@(c => c!.Stock != null ? c.Stock.Description : string.Empty)" Align="Align.Start" />
+    <TemplateColumn Title="Direção" Align="Align.Start">
+        <FluentLabel>
+            @(context.Direction == FlowDirection.Inflow ? "Entrada" : "Saída")
+        </FluentLabel>
+    </TemplateColumn>
+    <PropertyColumn Sortable="true" Title="Quantidade" Property="@(c => c!.Quantity)" Align="Align.Start" />
+    <TemplateColumn Title="Ação" Align="Align.Center">
+        <FluentButton OnClick="@(async () => {
+            await DialogWithAction(Action.Edit, context);
+        })">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" />
+        </FluentButton>
+        <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+@code {
+    private FluentDataGrid<StockFlowsDTO> DataGrid { get; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Adicione movimentações de estoque...</h5>;
+    private List<StockFlowsDTO> added_products = [];
+    private ValueTask<GridItemsProviderResult<StockFlowsDTO>> ProductsProvider(GridItemsProviderRequest<StockFlowsDTO> request)
+    {
+        var items = added_products.AsQueryable();
+        return ValueTask.FromResult(GridItemsProviderResult.From(
+            items: items.Skip(request.StartIndex).Take(request.Count ?? int.MaxValue).ToList(),
+            totalItemCount: items.Count()
+        ));
+    }
+    private StockFlowsDTO Content { get; set; } = new ();
+
+    enum Action {
+        [Description("Editar")]
+        Edit,
+        [Description("Criar")]
+        Create,
+        [Description("Deletar")]
+        Delete,
+    }
+
+    private async Task DialogWithAction(Action action, StockFlowsDTO dto) {
+        TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
+        DialogParameters parameters = new() {
+            Title = $"{textInfo.ToTitleCase(action.GetDescription() ?? "")} movimentação",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = action switch {
+            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockManagementDialog>(dto, parameters),
+            var e when e == Action.Delete => await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a movimentação do produto {dto.Product?.DescriptionReduced}?", parameters),
+            _ => throw new InvalidOperationException()
+        };
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+
+            if (action == Action.Delete) {
+                added_products.RemoveAt(dto.ShortId);
+                await DataGrid.RefreshDataAsync();
+                return;
+            }
+
+            var res = action switch {
+                var e when e == Action.Create => await CreateNewElement(dto),
+                var e when e == Action.Edit => true,
+                _ => throw new InvalidOperationException()
+            };
+
+            dto.SetFromDTO(Content);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task<bool> CreateNewElement (StockFlowsDTO dto) {
+        var last = added_products.LastOrDefault();
+        if (last is not null)
+            dto.ShortId = last.ShortId + 1;
+        added_products.Add(dto);
+        await DataGrid.RefreshDataAsync();
+        return true;
+    }
+
+    private async Task SaveStockFlows()
+    {
+        if (added_products.Count == 0)
+        {
+            ToastService.ShowToast(ToastIntent.Warning, "Não há movimentações para salvar.");
+            return;
+        }
+
+        int successCount = 0;
+        int errorCount = 0;
+
+        foreach (StockFlowsDTO stockFlow in added_products)
+        {
+            var result = await ViewModel.CreateAsync(stockFlow);
+
+            if (result.IsRight)
+                errorCount++;
+            else
+                successCount++;
+        }
+
+        if (successCount > 0)
+        {
+            ToastService.ShowToast(ToastIntent.Success, $"{successCount} movimentações salvas com sucesso!");
+            added_products.Clear();
+            await DataGrid.RefreshDataAsync();
+        }
+
+        if (errorCount > 0)
+            ToastService.ShowToast(ToastIntent.Error, $"{errorCount} movimentações falharam ao salvar.");
+    }
+}

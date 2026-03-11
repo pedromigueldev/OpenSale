@@ -331,6 +331,9 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 
     public static ProductDTO ShallowModelToDTO(Product model)
     {
+        if (model is null)
+            return new ();
+            
         var dto = new ProductDTO
         {
             Id = model.Id,

@@ -9,4 +9,5 @@ public class StockDTO : BaseDTO
     [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]
     public Guid? StoreId { get; set; }
     public virtual StoreDTO? Store { get; set; }
+    public DateTime? DateFlow { get; set; }
 }

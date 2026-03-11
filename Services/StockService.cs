@@ -75,14 +75,66 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public Task<Either<IEnumerable<StockDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = _context.Stock
+                .Include(s => s.Store)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                entity = entity.Where(s =>
+                    s.ShortId.ToString().Contains(filter.Search) ||
+                    (s.Description != null && s.Description.Contains(filter.Search))
+                );
+            }
+
+            return await entity
+                .Select(s => Stock.ModelToDTO(s))
+                .Skip(filter.Page - 1)
+                .Take(filter.PageSize)
+                .ToListAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error listing Stock.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all Stock");
+            return Error.UnknownError;
+        }
     }
 
-    public Task<Either<StockDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<StockDTO, Error>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Stock.Where(e => e.ShortId == id)
+                .Include(s => s.Store)
+                .FirstOrDefaultAsync();
+
+            if (entity is null)
+                return StockError.NotFound;
+
+            return Stock.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning Stock of id {id}", id);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving Stock of id {id}", id);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IQueryable<StockDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)

@@ -1,0 +1,86 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Model
+@implements IDialogContentComponent<StockFlowsDTO>
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSwap())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+
+<EditForm Model="Content" OnValidSubmit="SaveAsync">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <GenSelector TOption="ProductDTO" Label="Produto:" OptionText="@(p => p.DescriptionReduced)" @bind-Value="Content.Product" />
+            <ValidationMessage For="@(() => Content.ProductId)" class="text-danger small d-block mt-1" />
+
+            <FluentNumberField @bind-Value="@Content.Quantity" Placeholder="0.00">Quantidade:</FluentNumberField>
+            <ValidationMessage For="@(() => Content.Quantity)" class="text-danger small d-block mt-1" />
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        @* ← type="submit" para disparar o OnValidSubmit *@
+        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public StockFlowsDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    ProductDTO? productDTO {
+        get {
+            return field;
+        }
+        set {
+            field = value;
+            if (value is not null)
+                this.Content.ProductId = value.Id;
+        }
+    } = null;
+
+    StockDTO? stockDTO {
+        get {
+            return field;
+        }
+        set {
+            field = value;
+            if (value is not null)
+                this.Content.StockId = value.Id;
+        }
+    } = null;
+
+    protected override void OnParametersSet()
+    {
+        if (Content.Product is not null)
+        {
+            productDTO = Content.Product;
+        }
+        if (Content.Stock is not null)
+        {
+            stockDTO = Content.Stock;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+}
