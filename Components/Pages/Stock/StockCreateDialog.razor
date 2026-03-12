@@ -1,0 +1,61 @@
+@using OpenSale.Components.Components.Selectors
+@implements IDialogContentComponent<StockDTO>
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+
+<EditForm Model="Content" OnValidSubmit="SaveAsync">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <GenSelector TOption="StoreDTO" Label="Loja:" OptionText="@(s => s.Name)" @bind-Value="storeDTO" />
+            <ValidationMessage For="@(() => Content.StoreId)" class="text-danger small d-block mt-1" />
+            <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do estoque">Descrição:</FluentTextField>
+            <ValidationMessage For="@(() => Content.Description)" class="text-danger small d-block mt-1" />
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        @* ← type="submit" para disparar o OnValidSubmit *@
+        <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public StockDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    StoreDTO? storeDTO { 
+        get {
+            return field;
+        }
+        set {
+            field = value;
+            if (value is not null)
+                this.Content.StoreId = value.Id;
+        }
+    } = null;
+
+    private async Task SaveAsync()
+    {
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+}

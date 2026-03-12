@@ -1,0 +1,145 @@
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Context;
+using OpenSale.DTO;
+using OpenSale.Model;
+
+namespace OpenSale.Services;
+
+/// <summary>
+/// Specific errors for Stock operations
+/// </summary>
+public static class StockError
+{
+    public static readonly Error StockExists = new Error(
+        "StockError.SameEntity", "Local de estoque já cadastrado.");
+
+    public static readonly Error NotFound = new Error(
+        "StockError.NotFound", "Entidade inexistente");
+}
+
+/// <summary>
+/// Service for managing Stock entities
+/// </summary>
+public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockDTO>
+{
+    public async Task<Either<StockDTO, Error>> CreateAsync(StockDTO dto)
+    {
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+
+            if (await _context.Stock.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
+                return StockError.StockExists;
+
+            var entity = Stock.DTOToModel(dto);
+
+            _context.Stock.Add(entity);
+            await _context.SaveChangesAsync();
+
+            return dto;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error creating stock: {dto}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating stock: {dto}", dto);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> DeleteAsync(StockDTO dto)
+    {
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Stock.FindAsync(dto.Id);
+            if (entity == null)
+                return false;
+
+            _context.Stock.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting Stock {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting Stock {}", dto);
+            return Error.UnknownError;
+        }
+    }
+
+    public Task<Either<IEnumerable<StockDTO>, Error>> GetAllAsync(QueryFilter filter)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<StockDTO, Error>> GetByIdAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IQueryable<StockDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    {
+        try
+        {
+            var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.Stock.AsNoTracking().Include(s => s.Store).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                query = query.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
+                );
+            }
+            return Left(query.Select(c => Stock.ModelToDTO(c)));
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning queryable stocks.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all stocks");
+            return Error.UnknownError;
+        }
+    }
+
+    public Task<Either<IQueryable<StockDTO>, Error>> GetQueryableAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<StockDTO, Error>> UpdateAsync(StockDTO dto)
+    {
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Stock.FindAsync(dto.Id);
+            if (entity == null)
+                return StockError.NotFound;
+
+            entity.SetFromDTO(dto);
+            await _context.SaveChangesAsync();
+            return Stock.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating Stock {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating Stock {}", dto);
+            return Error.UnknownError;
+        }
+    }
+}
