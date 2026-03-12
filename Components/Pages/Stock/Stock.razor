@@ -126,7 +126,7 @@
                     res => {
                         ToastService.ShowToast(
                             res ? ToastIntent.Success : ToastIntent.Error,
-                            res ? $"{action.GetDescription()} estoque bem sucessedido!" : $"{action.GetDescription()} estoque deu errrado!",
+                            res ? $"{action.GetDescription()} estoque bem sucedido!" : $"Erro ao {action.GetDescription()} estoque!",
                             5000
                         );
                     },
@@ -152,7 +152,7 @@
                 res => {
                     ToastService.ShowToast(
                         res is not null ? ToastIntent.Success : ToastIntent.Error,
-                        res is not null ? $"{action.GetDescription()} estoque bem sucessedido!" : $"{action.GetDescription()} estoque deu errrado!",
+                        res is not null ? $"{action.GetDescription()} estoque bem sucedido!" : $"Erro ao {action.GetDescription()} estoque!",
                         5000
                     );
                 },
