@@ -29,9 +29,6 @@
         <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockFlowsDTO()))">
             Nova movimentação
         </FluentButton>
-        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await SaveStockFlows())">
-            Salvar movimentações
-        </FluentButton>
     </Actions>
     <BottomContent>
         <p>Listando incrementos e decrementos dos estoques</p>
@@ -41,9 +38,16 @@
 <EditForm Model="Content">
     <DataAnnotationsValidator />
     <FluentGrid Spacing="2">
+        @code {
+            private StoreDTO? _bufferStore { get; set; }
+        }
+        <FluentGridItem lg="3" xs="12">
+            <GenSelector Label="Filtrar loja:" Placeholder="Filtre uma loja" OptionText="@(s => s == null ? string.Empty : s.Name)" @bind-Value="_bufferStore" Style="width: 100%" />
+            <ValidationMessage For="@(() => Content.StockId)" class="text-danger small d-block mt-1" />
+        </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12">
-            <GenSelector TOption="StockDTO" Label="Estoque:" OptionText="@(s => s.Description)" @bind-Value="Content.Stock" Style="width: 100%" />
+            <GenDependentSelector Label="Estoque:" OptionText="@(s => s.Description)" @bind-Value="Content.Stock" Style="width: 100%" @bind-dependOn="_bufferStore" />
             <ValidationMessage For="@(() => Content.StockId)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
@@ -63,9 +67,14 @@
 
     </FluentGrid>
 </EditForm>
-<FluentSpacer Width="100" />
-<FluentLabel Typo="Typography.H3">Movimentação</FluentLabel>
-<FluentSpacer Width="100" />
+
+<FluentStack Orientation="Orientation.Horizontal" Width="100%" HorizontalAlignment="HorizontalAlignment.SpaceBetween" Style="margin-block: 16px;">
+    <FluentLabel Typo="Typography.H3">Movimentação</FluentLabel> 
+    <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await SaveStockFlows())">
+                Salvar movimentações
+    </FluentButton>
+</FluentStack>
+
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
                 GridTemplateColumns="1.5fr 4fr 3fr 2fr 1fr 2fr"

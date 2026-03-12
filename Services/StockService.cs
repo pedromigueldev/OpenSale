@@ -93,6 +93,9 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 );
             }
 
+            if (filter.HasFK != Guid.Empty)
+                entity = entity.Where(p => p.StoreId == filter.HasFK);
+
             return await entity
                 .Select(s => Stock.ModelToDTO(s))
                 .Skip(filter.Page - 1)
