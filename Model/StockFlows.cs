@@ -9,7 +9,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
     private Stock? _stock;
 
     public decimal Quantity { get; set; }
-    public DateTime? DateFlow { get; set; }
+    public DateTime? FlowDate { get; set; }
     public FlowDirection Direction { get; set; }
     public string Observation { get; set; } = string.Empty;
 
@@ -50,7 +50,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
             ProductId = dto.ProductId,
             StockId = dto.StockId,
             Observation = dto.Observation ?? string.Empty,
-            DateFlow = dto.DateFlow
+            FlowDate = dto.FlowDate
         };
     }
 
@@ -69,7 +69,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
             UpdatedAt = model.UpdatedAt,
             Product = Product.ShallowModelToDTO(model.Product),
             Stock = Stock.ModelToDTO(model.Stock),
-            DateFlow = model.DateFlow
+            FlowDate = model.FlowDate
         };
     }
 
@@ -80,6 +80,6 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
         ProductId = dto.ProductId;
         StockId = dto.StockId;
         Observation = dto.Observation ?? string.Empty;
-        DateFlow = dto.DateFlow;
+        FlowDate = dto.FlowDate;
     }
 }

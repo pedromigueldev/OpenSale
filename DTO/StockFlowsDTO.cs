@@ -5,7 +5,7 @@ namespace OpenSale.DTO;
 
 public class StockFlowsDTO : BaseDTO
 {
-    public DateTime? DateFlow { 
+    public DateTime? FlowDate { 
         get => field; 
         set => field = value?.ToUniversalTime();
     }
@@ -52,8 +52,8 @@ public class StockFlowsDTO : BaseDTO
             Stock = dto.Stock;
         if (dto.Product is not null)
             Product = dto.Product;
-        if (dto.DateFlow is not null)
-            DateFlow = dto.DateFlow;
+        if (dto.FlowDate is not null)
+            FlowDate = dto.FlowDate;
         if (dto.Quantity > 0)
             Quantity = dto.Quantity;
 

@@ -546,12 +546,12 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<DateTime?>("DateFlow")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("FlowDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("StoreId")
                         .HasColumnType("uuid");
@@ -565,11 +565,11 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<DateTime?>("DateFlow")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<int>("Direction")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FlowDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Observation")
                         .IsRequired()
