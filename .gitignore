@@ -10,3 +10,5 @@ Output/
 .claude/settings.json
 .claude/settings.json
 /.claude
+/.vs
+OpenSale.csproj.user
