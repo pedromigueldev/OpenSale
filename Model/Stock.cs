@@ -7,6 +7,7 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
 {
     private Store? _store;
 
+    public DateTime? FlowDate { get; set; }
     public string Description { get; set; } = string.Empty;
 
     [ForeignKey("Store")]
@@ -28,12 +29,16 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
         return new Stock
         {
             Description = dto.Description,
-            StoreId = dto.StoreId
+            StoreId = dto.StoreId,
+            FlowDate = dto.FlowDate
         };
     }
 
     public static StockDTO ModelToDTO(Stock model)
     {
+        if (model is null)
+            return new ();
+        
         return new StockDTO
         {
             Description = model.Description,
@@ -42,7 +47,8 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
             Id = model.Id,
             ShortId = model.ShortId,
             UpdatedAt = model.UpdatedAt,
-            Store = Store.ModelToDTO(model.Store)
+            Store = Store.ModelToDTO(model.Store),
+            FlowDate = model.FlowDate
         };
     }
 
@@ -50,5 +56,6 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
     {
         Description = dto.Description ?? string.Empty;
         StoreId = dto.StoreId;
+        FlowDate = dto.FlowDate;
     }
 }

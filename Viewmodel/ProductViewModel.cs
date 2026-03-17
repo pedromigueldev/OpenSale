@@ -6,7 +6,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ProductViewModel(IService<ProductDTO> service) : IProductViewModel
+public class ProductViewModel(IService<ProductDTO> service) : IViewModel<ProductDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };

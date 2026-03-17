@@ -53,13 +53,10 @@ public class StockViewModel(IService<StockDTO> service) : IViewModel<StockDTO>
         );
     }
 
-    public Task<Either<StockDTO, Error>> LoadAsync(int id)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<Either<StockDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
 
-    public Task<Either<IEnumerable<StockDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockDTO>, Error>> SearchAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        return await service.GetAllAsync(filter);
     }
 }
