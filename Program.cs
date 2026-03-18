@@ -1,4 +1,4 @@
-global using LanguageExt;
+﻿global using LanguageExt;
 global using static LanguageExt.Prelude;
 using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
@@ -8,6 +8,9 @@ using OpenSale.Services;
 using OpenSale.DTO;
 using OpenSale.ViewModel;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
+using OpenSale.Components.Account;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -82,6 +85,30 @@ builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
+builder.Services.AddCascadingAuthenticationState();
+
+builder.Services.AddScoped<IdentityRedirectManager>();
+
+builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+    })
+    .AddIdentityCookies();
+
+builder.Services.AddIdentityCore<IdentityUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = true;
+        options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+    })
+    .AddEntityFrameworkStores<ApiContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddSingleton<IEmailSender<IdentityUser>, IdentityNoOpEmailSender>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -131,4 +158,6 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapControllers();
+
+app.MapAdditionalIdentityEndpoints();;
 app.Run();

@@ -1,0 +1,20 @@
+﻿@inherits LayoutComponentBase
+@layout OpenSale.Components.Layout.MainLayout
+
+<AuthorizeView>
+    <HeaderBar Title="@($"Usuário: {@context.User.Identity?.Name}")">
+        <Actions>
+        </Actions>
+        <BottomContent>
+            <p>Configurações de usuário.</p>
+        </BottomContent>
+    </HeaderBar>
+</AuthorizeView>
+
+<div>
+    <div class="row">
+        <div class="col-lg-9">
+            @Body
+        </div>
+    </div>
+</div>
