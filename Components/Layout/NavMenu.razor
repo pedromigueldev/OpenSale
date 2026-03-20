@@ -13,7 +13,7 @@
             </label>
             <nav class="sitenav" aria-labelledby="main-menu">
                 <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Width="250" Title="Navigation menu">
-                    <FluentNavGroup Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" Tooltip="Seção de usuário" Icon="@(new Icons.Regular.Size24.Person())">
+                    <FluentNavGroup class="user-navgroup" Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" Tooltip="Seção de usuário" Icon="@(new Icons.Regular.Size24.Person())">
                         <FluentNavLink Match="NavLinkMatch.All" Href="Account/Manage" Icon="@(new Icons.Regular.Size20.Person())">Perfil</FluentNavLink>
                         <FluentNavLink Href="Account/Manage/Email" Icon="@(new Icons.Regular.Size20.Mail())">Email</FluentNavLink>
                         <FluentNavLink Href="Account/Manage/ChangePassword" Icon="@(new Icons.Regular.Size20.LockClosed())">Alterar Senha</FluentNavLink>

@@ -19,6 +19,7 @@
     padding: 20px;
     width: unset;
   }
+
 }
 
 ::deep * > .positioning-region {
@@ -28,4 +29,23 @@
 
 ::deep #main-menu {
   transition: all 180ms cubic-bezier(0.68, 0, 0.08, 1.04) ;
+}
+
+::deep .user-navgroup > .fluent-nav-link .positioning-region {
+  border-radius: 12px;
+  padding: 12px 0;
+  border: 2px solid rgba(42, 88, 204, 0.5);
+  transform: scale(1.02);
+  transition: all 0.3s ease;
+}
+
+::deep .user-navgroup:hover > .fluent-nav-link .positioning-region {
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5), 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: scale(1.03);
+}
+
+::deep .user-navgroup .heading {
+  font-weight: 600;
+  font-size: 1.1em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }

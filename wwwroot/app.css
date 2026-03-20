@@ -2,6 +2,7 @@
 
 :root {
   --navbar-accent: #bcdbff;
+    interpolate-size: allow-keywords;
 }
 body {
     --body-font: "Segoe UI Variable", "Segoe UI", sans-serif;
