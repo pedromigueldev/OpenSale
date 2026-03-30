@@ -1,9 +1,12 @@
 @using System.ComponentModel.DataAnnotations
-
-
+@using OpenSale.ViewModel
+@inject OpenSale.ViewModel.IUserViewModel UserViewModel
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
+@inject IToastService ToastService
 @rendermode InteractiveServer
+
 <AuthorizeView>
-    <Authorized>
+    <Authorized Context="authContext">
         <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
             <DataAnnotationsValidator />
             <FluentStack Orientation="Orientation.Vertical" >
@@ -24,32 +27,34 @@
 
 @code {
     private InputModel Model { get; set; } = new();
-
     private async Task OnValidSubmit()
     {
-        if (string.IsNullOrWhiteSpace(currentEmail)) return;
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-        if (!string.IsNullOrWhiteSpace(Input.NewEmail) &&
-            Input.NewEmail.Equals(currentEmail, StringComparison.OrdinalIgnoreCase))
-        {
-            ToastService.ShowToast(ToastIntent.Error, "O novo email deve ser diferente do email atual.", 5000);
-            return;
-        }
+        if (string.IsNullOrWhiteSpace(Model.Phone) || string.IsNullOrEmpty(user.Identity?.Name)) return;
 
-        var userResult = await UserViewModel.GetByUserNameAsync(currentEmail);
+        var userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
+
         await userResult.Match(
             async userDto =>
             {
-                userDto.Email = Input.NewEmail ?? string.Empty;
+                if (!string.IsNullOrEmpty(Model.Phone) && Model.Phone.Equals(userDto.PhoneNumber)) 
+                {
+                    ToastService.ShowToast(ToastIntent.Info, "O número de telefone informado é o mesmo que já está cadastrado.", 5000);
+                    return;
+                }
+                userDto.PhoneNumber = Model.Phone ?? string.Empty;
+                userDto.PhoneNumberConfirmed = true;
                 var result = await UserViewModel.EditAsync(userDto);
                 result.Match(
                     _ =>
                     {
-                        currentEmail = userDto.Email;
-                        ToastService.ShowToast(ToastIntent.Success, "Email atualizado com sucesso!", 5000);
+                        ToastService.ShowToast(ToastIntent.Success, "Telefone atualizado com sucesso!", 5000);
                     },
                     error => ToastService.ShowToast(ToastIntent.Error, error.Description)
                 );
+                StateHasChanged();
             },
             error =>
             {

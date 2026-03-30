@@ -1,14 +1,14 @@
 @inject IJSRuntime JSRuntime
 @inherits InputBase<string>
 
-<FluentTextField 
-    id="@guid.ToString()"  
-    @attributes="AdditionalAttributes" 
-    class="@CssClass" 
-    value="@CurrentValue" 
-    @oninput="OnInput" 
+<FluentTextField
+    id="@guid.ToString()"
+    @attributes="AdditionalAttributes"
+    class="@CssClass"
+    value="@CurrentValue"
+    @oninput="OnInput"
     @onkeyup="OnKeyUp"
-    @onfocusout="OnBlur"
+    @onfocusout="HandleFocusOut"
 /> 
 
 @code {
@@ -33,11 +33,11 @@
         await Task.CompletedTask;
     }
 
-    private async Task OnBlurr(FocusEventArgs e)
+    private async Task HandleFocusOut(FocusEventArgs e)
     {
         var rawValue = await JSRuntime.InvokeAsync<string>("getUnmaskedValue", guid.ToString());
         CurrentValue = rawValue ?? string.Empty;
-        
+
         await OnBlur.InvokeAsync(e);
     }
 

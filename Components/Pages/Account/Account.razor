@@ -22,7 +22,7 @@
                         <AccountChangeEmail />
                         <AccountChangePhone />
                         <AccountChangePass />
-                        <AccountChangePasskeys />
+                        @* <AccountChangePasskeys /> *@
                     </FluentStack>
                 </div>
 
@@ -47,7 +47,7 @@
                                 <FluentTextField Value="@userData.UserName" Disabled Style="width: 100%" Class="mb-3" />
 
                                 <FluentLabel Typo="Typography.H6" Class="info-label">Telefone</FluentLabel>
-                                <FluentTextField Value="@(userData.PhoneNumber ?? "Não cadastrado")" Disabled Style="width: 100%" Class="mb-3" />
+                                <InputMask data-mask="(00) 00000-0000" @bind-Value="userData.PhoneNumber" Disabled Style="width: 100%" Class="mb-3" />
 
                                 <FluentDivider Class="my-3" />
 
