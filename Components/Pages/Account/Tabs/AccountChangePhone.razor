@@ -7,21 +7,23 @@
 
 <AuthorizeView>
     <Authorized Context="authContext">
-        <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
-            <DataAnnotationsValidator />
-            <FluentStack Orientation="Orientation.Vertical" >
-                <FluentLabel Typo="Typography.H4">
-                    Número de telefone
-                </FluentLabel>
-                <div Style="width: 100%">
-                    <InputMask Placeholder="Digite um numero de telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000" style="width: 100%;" />
-                </div>
-                <FluentSpacer />
-                <div style="width: 100%; display: flex">
-                    <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
-                </div>
-            </FluentStack>
-        </EditForm>
+        <FluentCard Class="p-3">
+            <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
+                <DataAnnotationsValidator />
+                <FluentStack Orientation="Orientation.Vertical" >
+                    <FluentLabel Typo="Typography.H4">
+                        Número de telefone
+                    </FluentLabel>
+                    <div Style="width: 100%">
+                        <InputMask Placeholder="Digite um numero de telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000" style="width: 100%;" />
+                    </div>
+                    <FluentSpacer />
+                    <div style="width: 100%; display: flex">
+                        <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
+                    </div>
+                </FluentStack>
+            </EditForm>
+        </FluentCard>
     </Authorized>
 </AuthorizeView>
 

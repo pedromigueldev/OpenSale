@@ -7,23 +7,25 @@
 
 <AuthorizeView>
     <Authorized Context="authContext">
-        <EditForm Model="Input" OnValidSubmit="OnValidSubmit" style="width: 100%">
-            <DataAnnotationsValidator />
-            <FluentStack Orientation="Orientation.Vertical" Style="width: 100%">
-                <FluentLabel Typo="Typography.H4">
-                    Email
-                </FluentLabel>
-                <div Style="width: 100%">
-                    <FluentTextField 
-                        Placeholder="Digite seu novo email"
-                        @bind-Value="Input.NewEmail" Label="Novo email" Style="width: 100%"/>
-                </div>
-                <FluentValidationMessage For="() => Input.NewEmail" />
-                <div style="width: 100%; display: flex">
-                    <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
-                </div>
-            </FluentStack>
-        </EditForm>
+        <FluentCard Class="p-3">
+            <EditForm Model="Input" OnValidSubmit="OnValidSubmit" style="width: 100%">
+                <DataAnnotationsValidator />
+                <FluentStack Orientation="Orientation.Vertical" Style="width: 100%">
+                    <FluentLabel Typo="Typography.H4">
+                        Email
+                    </FluentLabel>
+                    <div Style="width: 100%">
+                        <FluentTextField 
+                            Placeholder="Digite seu novo email"
+                            @bind-Value="Input.NewEmail" Label="Novo email" Style="width: 100%"/>
+                    </div>
+                    <FluentValidationMessage For="() => Input.NewEmail" />
+                    <div style="width: 100%; display: flex">
+                        <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
+                    </div>
+                </FluentStack>
+            </EditForm>
+        </FluentCard>
     </Authorized>
 </AuthorizeView>
 

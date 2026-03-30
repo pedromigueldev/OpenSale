@@ -16,20 +16,19 @@
         <div class="container-fluid mt-4">
             <div class="row g-2">
                 <!-- Painel Esquerdo - Formulários de Alteração -->
-                <div class="col-lg-7 card p-3">
-                    <FluentLabel Typo="Typography.H3" Class="mb-3">Alterar Dados</FluentLabel>
+                <div Class="col-lg-7 mb-3">
+                    <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Alterar Dados</FluentLabel>
                     <FluentStack HorizontalGap="0" Orientation="Orientation.Vertical">
                         <AccountChangeEmail />
                         <AccountChangePhone />
                         <AccountChangePass />
-                        @* <AccountChangePasskeys /> *@
                     </FluentStack>
                 </div>
 
                 <!-- Painel Direito - Informações Cadastradas -->
                 <div class="col-lg-5">
-                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Class="card p-4">
-                        <FluentLabel Typo="Typography.H3" Class="mb-3">Informações da Conta</FluentLabel>
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Class=" p-4">
+                        <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Informações da Conta</FluentLabel>
 
                         @if (errorMessage != null)
                         {
@@ -100,9 +99,6 @@
 </AuthorizeView>
 
 <style>
-    hr.dashed {
-        border-top: 3px dashed #bbb;
-    }
     .user-info-section {
         display: flex;
         flex-direction: column;
