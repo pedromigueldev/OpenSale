@@ -5,9 +5,10 @@ using System.Globalization;
 using System.Reflection;
 using OpenSale.Context;
 using EFCore.BulkExtensions;
+using Microsoft.AspNetCore.Identity;
+using OpenSale.DTO;
 
 namespace OpenSale.Services;
-
 public class Seed
 {
     public static async Task InitializeCityFromCsvAsync(ApiContext db)
@@ -185,10 +186,54 @@ public class Seed
             Console.WriteLine("TableA already populated. Skipping seed.");
         else
             await LoadTableASeed(db);
-        
+
         if (await db.TableB.AnyAsync())
             Console.WriteLine("TableB already populated. Skipping seed.");
         else
             await LoadTableBSeed(db);
+    }
+
+    public static async Task InitializeDefaultUserAsync(IServiceProvider serviceProvider)
+    {
+        var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+        // Check if admin user already exists
+        var existingUser = await userManager.FindByEmailAsync("stubsuporte@suporte.com");
+        if (existingUser != null)
+        {
+            Console.WriteLine("Default admin user already exists. Skipping seed.");
+            return;
+        }
+
+        // Create Admin role if it doesn't exist
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            var adminRole = new IdentityRole("Admin");
+            await roleManager.CreateAsync(adminRole);
+            Console.WriteLine("Admin role created.");
+        }
+
+        // Create default user
+        var user = new IdentityUser
+        {
+            Email = "stubsuporte@suporte.com",
+            UserName = "stubsuporte@suporte.com",
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(user, "sen.Stubsuporte.idk!0");
+
+        if (result.Succeeded)
+        {
+            // Add user to Admin role
+            await userManager.AddToRoleAsync(user, "Admin");
+            Console.WriteLine("Default admin user created successfully.");
+        }
+        else
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            Console.WriteLine($"Error creating default admin user: {errors}");
+        }
     }
 }

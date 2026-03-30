@@ -1,0 +1,577 @@
+using LanguageExt;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Context;
+using OpenSale.DTO;
+using OpenSale.Model;
+
+namespace OpenSale.Services;
+
+public static class UserError
+{
+    public static readonly Error NotFound = new Error(
+        "UserError.NotFound", "User not found");
+
+    public static readonly Error UserExists = new Error(
+        "UserError.Exists", "User already exists");
+
+    public static readonly Error PasswordMismatch = new Error(
+        "UserError.PasswordMismatch", "Incorrect password");
+
+    public static readonly Error InvalidToken = new Error(
+        "UserError.InvalidToken", "Invalid token");
+
+    public static readonly Error RoleNotFound = new Error(
+        "UserError.RoleNotFound", "Role not found");
+}
+
+public class UserService(
+    UserManager<IdentityUser> userManager,
+    RoleManager<IdentityRole> roleManager,
+    SignInManager<IdentityUser> signInManager,
+    ILogger<UserService> logger) : IUserService
+{
+    public async Task<Either<IQueryable<UserDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    {
+        try
+        {
+            var query = userManager.Users.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var search = filter.Search.Trim();
+
+                query = query.Where(c =>
+                    c.Email != null && EF.Functions.ILike(c.Email, $"%{search}%") ||
+                    c.PhoneNumber != null && EF.Functions.ILike(c.PhoneNumber, $"%{search}%") ||
+                    c.UserName != null && EF.Functions.ILike(c.UserName, $"%{search}%")
+                );
+            }
+            var result = new List<UserDTO>();
+            foreach (var user in query)
+            {
+                var dto = await ToDTOAsync(user);
+                if (dto != null)
+                    result.Add(dto);
+            }
+
+            return Left(result.AsQueryable());
+        }
+        catch (DbUpdateException ex)
+        {
+            logger.LogError(ex, "Database error returning queryable Product.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving all Product");
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<IEnumerable<UserDTO>, Error>> GetAllAsync(QueryFilter filter)
+    {
+        try
+        {
+            var users = userManager.Users.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                users = users.Where(u =>
+                    u.Email != null && u.Email.Contains(filter.Search) ||
+                    u.UserName != null && u.UserName.Contains(filter.Search) ||
+                    u.PhoneNumber != null && u.PhoneNumber.Contains(filter.Search));
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                users = filter.SortBy.ToLower() switch
+                {
+                    "email" => filter.Desc ? users.OrderByDescending(u => u.Email) : users.OrderBy(u => u.Email),
+                    "username" => filter.Desc ? users.OrderByDescending(u => u.UserName) : users.OrderBy(u => u.UserName),
+                    "phonenumber" => filter.Desc ? users.OrderByDescending(u => u.PhoneNumber) : users.OrderBy(u => u.PhoneNumber),
+                    _ => users
+                };
+            }
+
+            var userList = await users
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .ToListAsync();
+
+            var result = new List<UserDTO>();
+            foreach (var user in userList)
+            {
+                var dto = await ToDTOAsync(user);
+                if (dto != null)
+                    result.Add(dto);
+            }
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving all users");
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<int, Error>> GetTotalCountAsync(string? search = null)
+    {
+        try
+        {
+            var users = userManager.Users.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                users = users.Where(u =>
+                    u.Email != null && u.Email.Contains(search) ||
+                    u.UserName != null && u.UserName.Contains(search) ||
+                    u.PhoneNumber != null && u.PhoneNumber.Contains(search));
+            }
+
+            return await users.CountAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving user count");
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<UserDTO, Error>> GetByIdAsync(string id)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(id);
+            if (user == null)
+                return UserError.NotFound;
+
+            var dto = await ToDTOAsync(user);
+            return dto;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving user {UserId}", id);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<UserDTO, Error>> GetByEmailAsync(string email)
+    {
+        try
+        {
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+                return UserError.NotFound;
+
+            var dto = await ToDTOAsync(user);
+            return dto;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving user by email {Email}", email);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<UserDTO, Error>> GetByUserNameAsync(string userName)
+    {
+        try
+        {
+            var user = await userManager.FindByNameAsync(userName);
+            if (user == null)
+                return UserError.NotFound;
+
+            var dto = await ToDTOAsync(user);
+            return dto;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving user by username {UserName}", userName);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<UserDTO, Error>> CreateAsync(UserDTO dto, string password)
+    {
+        try
+        {
+            if (await userManager.FindByEmailAsync(dto.Email) != null)
+                return UserError.UserExists;
+
+            if (await userManager.FindByNameAsync(dto.UserName) != null)
+                return UserError.UserExists;
+
+            var user = new IdentityUser
+            {
+                Email = dto.Email,
+                UserName = dto.UserName,
+                PhoneNumber = dto.PhoneNumber,
+                EmailConfirmed = dto.EmailConfirmed,
+                PhoneNumberConfirmed = dto.PhoneNumberConfirmed,
+                TwoFactorEnabled = dto.TwoFactorEnabled,
+                LockoutEnabled = dto.LockoutEnabled
+            };
+
+            var result = await userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                logger.LogError("Error creating user: {Errors}", errors);
+                return new Error("UserError.CreateFailed", errors);
+            }
+
+            // Add roles if specified
+            if (dto.Roles.Any())
+            {
+                foreach (var role in dto.Roles)
+                {
+                    if (await roleManager.RoleExistsAsync(role))
+                    {
+                        await userManager.AddToRoleAsync(user, role);
+                    }
+                }
+            }
+
+            var createdDto = await ToDTOAsync(user);
+            return createdDto;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error creating user {UserName}", dto.UserName);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<UserDTO, Error>> UpdateAsync(UserDTO dto)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(dto.Id.ToString());
+            if (user == null)
+                return UserError.NotFound;
+
+            user.Email = dto.Email;
+            user.UserName = dto.UserName;
+            user.PhoneNumber = dto.PhoneNumber;
+            user.EmailConfirmed = dto.EmailConfirmed;
+            user.PhoneNumberConfirmed = dto.PhoneNumberConfirmed;
+            user.TwoFactorEnabled = dto.TwoFactorEnabled;
+            user.LockoutEnabled = dto.LockoutEnabled;
+            user.LockoutEnd = dto.LockoutEnd;
+
+            var result = await userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                logger.LogError("Error updating user: {Errors}", errors);
+                return new Error("UserError.UpdateFailed", errors);
+            }
+
+            var updatedDto = await ToDTOAsync(user);
+            return updatedDto;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error updating user {UserId}", dto.Id);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> DeleteAsync(string id)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(id);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                logger.LogError("Error deleting user: {Errors}", errors);
+                return new Error("UserError.DeleteFailed", errors);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error deleting user {UserId}", id);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (!result.Succeeded)
+                return UserError.PasswordMismatch;
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error changing password for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> ResetPasswordAsync(string userId, string token, string newPassword)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.ResetPasswordAsync(user, token, newPassword);
+            if (!result.Succeeded)
+                return UserError.InvalidToken;
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error resetting password for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> AddToRoleAsync(string userId, string role)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            if (!await roleManager.RoleExistsAsync(role))
+                return UserError.RoleNotFound;
+
+            var result = await userManager.AddToRoleAsync(user, role);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                return new Error("UserError.AddToRoleFailed", errors);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error adding user {UserId} to role {Role}", userId, role);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> RemoveFromRoleAsync(string userId, string role)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.RemoveFromRoleAsync(user, role);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                return new Error("UserError.RemoveFromRoleFailed", errors);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error removing user {UserId} from role {Role}", userId, role);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<IEnumerable<string>, Error>> GetRolesAsync(string userId)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var roles = await userManager.GetRolesAsync(user);
+            return roles.ToList();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error getting roles for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> ConfirmEmailAsync(string userId, string token)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.ConfirmEmailAsync(user, token);
+            if (!result.Succeeded)
+                return UserError.InvalidToken;
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error confirming email for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<string, Error>> GenerateEmailConfirmationTokenAsync(string userId)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+            return token;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error generating email confirmation token for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<string, Error>> GeneratePasswordResetTokenAsync(string userId)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            return token;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error generating password reset token for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    private async Task<UserDTO> ToDTOAsync(IdentityUser user)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+
+        return new UserDTO
+        {
+            Id = Guid.Parse(user.Id),
+            Email = user.Email ?? string.Empty,
+            UserName = user.UserName ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
+            EmailConfirmed = user.EmailConfirmed,
+            PhoneNumberConfirmed = user.PhoneNumberConfirmed,
+            TwoFactorEnabled = user.TwoFactorEnabled,
+            LockoutEnabled = user.LockoutEnabled,
+            LockoutEnd = user.LockoutEnd,
+            IsActive = !user.LockoutEnabled || user.LockoutEnd < DateTimeOffset.UtcNow,
+            Roles = roles.ToList(),
+            AccessFailedCount = user.AccessFailedCount
+        };
+    }
+
+    public async Task<Either<IEnumerable<PasskeyDTO>, Error>> GetPasskeysAsync(string userId)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var passkeys = await userManager.GetPasskeysAsync(user);
+            return passkeys.Select(p => new PasskeyDTO
+            {
+                Name = p.Name ?? "Unnamed passkey",
+                CredentialId = p.CredentialId,
+                CreatedAt = p.CreatedAt
+            }).ToList();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error retrieving passkeys for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<PasskeyDTO, Error>> AddPasskeyAsync(string userId, string credentialJson)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var attestationResult = await signInManager.PerformPasskeyAttestationAsync(credentialJson);
+            if (!attestationResult.Succeeded)
+            {
+                return new Error("PasskeyError.AttestationFailed", attestationResult.Failure?.Message ?? "Attestation failed");
+            }
+
+            var addPasskeyResult = await userManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
+            if (!addPasskeyResult.Succeeded)
+            {
+                var errors = string.Join(", ", addPasskeyResult.Errors.Select(e => e.Description));
+                return new Error("PasskeyError.AddFailed", errors);
+            }
+
+            return new PasskeyDTO
+            {
+                Name = attestationResult.Passkey.Name ?? "Unnamed passkey",
+                CredentialId = attestationResult.Passkey.CredentialId,
+                CreatedAt = attestationResult.Passkey.CreatedAt
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error adding passkey for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<bool, Error>> RemovePasskeyAsync(string userId, byte[] credentialId)
+    {
+        try
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user == null)
+                return UserError.NotFound;
+
+            var result = await userManager.RemovePasskeyAsync(user, credentialId);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                return new Error("PasskeyError.RemoveFailed", errors);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error removing passkey for user {UserId}", userId);
+            return Error.UnknownError;
+        }
+    }
+}

@@ -1,0 +1,67 @@
+@using System.ComponentModel.DataAnnotations
+
+
+@rendermode InteractiveServer
+<AuthorizeView>
+    <Authorized>
+        <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
+            <DataAnnotationsValidator />
+            <FluentStack Orientation="Orientation.Vertical" >
+                <FluentLabel Typo="Typography.H4">
+                    Número de telefone
+                </FluentLabel>
+                <div Style="width: 100%">
+                    <InputMask Placeholder="Digite um numero de telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000" style="width: 100%;" />
+                </div>
+                <FluentSpacer />
+                <div style="width: 100%; display: flex">
+                    <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
+                </div>
+            </FluentStack>
+        </EditForm>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private InputModel Model { get; set; } = new();
+
+    private async Task OnValidSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(currentEmail)) return;
+
+        if (!string.IsNullOrWhiteSpace(Input.NewEmail) &&
+            Input.NewEmail.Equals(currentEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            ToastService.ShowToast(ToastIntent.Error, "O novo email deve ser diferente do email atual.", 5000);
+            return;
+        }
+
+        var userResult = await UserViewModel.GetByUserNameAsync(currentEmail);
+        await userResult.Match(
+            async userDto =>
+            {
+                userDto.Email = Input.NewEmail ?? string.Empty;
+                var result = await UserViewModel.EditAsync(userDto);
+                result.Match(
+                    _ =>
+                    {
+                        currentEmail = userDto.Email;
+                        ToastService.ShowToast(ToastIntent.Success, "Email atualizado com sucesso!", 5000);
+                    },
+                    error => ToastService.ShowToast(ToastIntent.Error, error.Description)
+                );
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, error.Description);
+                return Task.CompletedTask;
+            }
+        );
+    }
+    
+    private class InputModel
+    {
+        [RegularExpression(@"^\(?\d{2}\)?\s?\d{4,5}-?\d{4}$", ErrorMessage = "O campo 'Telefone' deve estar no formato (99) 99999-9999.")]
+        public string Phone { get; set; } = string.Empty;
+    }
+}

@@ -11,6 +11,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.Components.Account;
+using Microsoft.Extensions.DependencyInjection;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -58,6 +59,10 @@ builder.Services.AddScoped<IService<StockDTO>, StockService>();
 builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 builder.Services.AddScoped<IService<StockFlowsDTO>, StockFlowsService>();
 
+// identity services
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IRoleService, RoleService>();
+
 // view models
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IViewModel<ProductDTO>, ProductViewModel>();
@@ -82,6 +87,10 @@ builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
 builder.Services.AddScoped<IViewModel<StockDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 
+// identity view models
+builder.Services.AddScoped<IUserViewModel, UserViewModel>();
+builder.Services.AddScoped<IRoleViewModel, RoleViewModel>();
+
 
 builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
 
@@ -103,8 +112,10 @@ builder.Services.AddIdentityCore<IdentityUser>(options =>
         options.SignIn.RequireConfirmedAccount = true;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApiContext>()
     .AddSignInManager()
+    .AddRoleManager<RoleManager<IdentityRole>>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<IdentityUser>, IdentityNoOpEmailSender>();
@@ -133,7 +144,8 @@ using (var scope = app.Services.CreateScope())
         await Seed.InitializeStateFromCsvAsync(dbContext);
         await Seed.InitializeCityFromCsvAsync(dbContext);
         await Seed.InitializeTablesFromCsvAsync(dbContext);
-        
+        await Seed.InitializeDefaultUserAsync(services);
+
         timer.Stop();
         Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
     }

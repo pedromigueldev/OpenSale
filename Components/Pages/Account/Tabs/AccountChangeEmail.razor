@@ -1,0 +1,90 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.ViewModel
+@inject OpenSale.ViewModel.IUserViewModel UserViewModel
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<AuthorizeView>
+    <Authorized Context="authContext">
+        <EditForm Model="Input" OnValidSubmit="OnValidSubmit" style="width: 100%">
+            <DataAnnotationsValidator />
+            <FluentStack Orientation="Orientation.Vertical" Style="width: 100%">
+                <FluentLabel Typo="Typography.H4">
+                    Email
+                </FluentLabel>
+                <div Style="width: 100%">
+                    <FluentTextField 
+                        Placeholder="Digite seu novo email"
+                        @bind-Value="Input.NewEmail" Label="Novo email" Style="width: 100%"/>
+                </div>
+                <FluentValidationMessage For="() => Input.NewEmail" />
+                <div style="width: 100%; display: flex">
+                    <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
+                </div>
+            </FluentStack>
+        </EditForm>
+    </Authorized>
+</AuthorizeView>
+
+<FluentToastProvider />
+
+@code {
+    private string? currentEmail;
+    private InputModel Input { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        currentEmail = user.Identity?.Name;
+
+        Either<UserDTO, Services.Error>? userResult = await UserViewModel.GetByUserNameAsync(currentEmail ?? string.Empty);
+        userResult.Match(
+            userDto => currentEmail = userDto.Email,
+            error => ToastService.ShowToast(ToastIntent.Error, error.Description)
+        );
+    }
+
+    private async Task OnValidSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(currentEmail)) return;
+
+        if (!string.IsNullOrWhiteSpace(Input.NewEmail) &&
+            Input.NewEmail.Equals(currentEmail, StringComparison.OrdinalIgnoreCase))
+        {
+            ToastService.ShowToast(ToastIntent.Error, "O novo email deve ser diferente do email atual.", 5000);
+            return;
+        }
+
+        var userResult = await UserViewModel.GetByUserNameAsync(currentEmail);
+        await userResult.Match(
+            async userDto =>
+            {
+                userDto.Email = Input.NewEmail ?? string.Empty;
+                var result = await UserViewModel.EditAsync(userDto);
+                result.Match(
+                    _ =>
+                    {
+                        currentEmail = userDto.Email;
+                        ToastService.ShowToast(ToastIntent.Success, "Email atualizado com sucesso!", 5000);
+                    },
+                    error => ToastService.ShowToast(ToastIntent.Error, error.Description)
+                );
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, error.Description);
+                return Task.CompletedTask;
+            }
+        );
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [DataType(DataType.EmailAddress)]
+        [EmailAddress]
+        public string? NewEmail { get; set; }
+    }
+}
