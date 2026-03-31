@@ -26,9 +26,9 @@ public static class UserError
 }
 
 public class UserService(
-    UserManager<IdentityUser> userManager,
+    UserManager<User> userManager,
     RoleManager<IdentityRole> roleManager,
-    SignInManager<IdentityUser> signInManager,
+    SignInManager<User> signInManager,
     ILogger<UserService> logger) : IUserService
 {
     public async Task<Either<IQueryable<UserDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
@@ -203,7 +203,7 @@ public class UserService(
             if (await userManager.FindByNameAsync(dto.UserName) != null)
                 return UserError.UserExists;
 
-            var user = new IdentityUser
+            var user = new User
             {
                 Email = dto.Email,
                 UserName = dto.UserName,
@@ -211,7 +211,8 @@ public class UserService(
                 EmailConfirmed = dto.EmailConfirmed,
                 PhoneNumberConfirmed = dto.PhoneNumberConfirmed,
                 TwoFactorEnabled = dto.TwoFactorEnabled,
-                LockoutEnabled = dto.LockoutEnabled
+                LockoutEnabled = dto.LockoutEnabled,
+                IsActive = dto.IsActive
             };
 
             var result = await userManager.CreateAsync(user, password);
@@ -248,18 +249,25 @@ public class UserService(
     {
         try
         {
-            var user = await userManager.FindByIdAsync(dto.Id.ToString());
+            User? user = await userManager.FindByIdAsync(dto.Id.ToString());
             if (user == null)
                 return UserError.NotFound;
 
-            user.Email = dto.Email;
-            user.UserName = dto.UserName;
-            user.PhoneNumber = dto.PhoneNumber;
+            if (!string.IsNullOrWhiteSpace(dto.Email))
+                user.Email = dto.Email;
+
+            if (!string.IsNullOrWhiteSpace(dto.UserName))
+                user.UserName = dto.UserName;
+
+            if (!string.IsNullOrWhiteSpace(dto.PhoneNumber))
+                user.PhoneNumber = dto.PhoneNumber;
+
             user.EmailConfirmed = dto.EmailConfirmed;
             user.PhoneNumberConfirmed = dto.PhoneNumberConfirmed;
             user.TwoFactorEnabled = dto.TwoFactorEnabled;
             user.LockoutEnabled = dto.LockoutEnabled;
             user.LockoutEnd = dto.LockoutEnd;
+            user.IsActive = dto.IsActive;
 
             var result = await userManager.UpdateAsync(user);
             if (!result.Succeeded)
@@ -267,6 +275,27 @@ public class UserService(
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error updating user: {Errors}", errors);
                 return new Error("UserError.UpdateFailed", errors);
+            }
+
+            // Update roles if specified
+            if (dto.Roles.Count != 0)
+            {
+                var currentRoles = await userManager.GetRolesAsync(user);
+                var rolesToRemove = currentRoles.Except(dto.Roles).ToList();
+                var rolesToAdd = dto.Roles.Except(currentRoles).ToList();
+
+                foreach (var role in rolesToRemove)
+                {
+                    await userManager.RemoveFromRoleAsync(user, role);
+                }
+
+                foreach (var role in rolesToAdd)
+                {
+                    if (await roleManager.RoleExistsAsync(role))
+                    {
+                        await userManager.AddToRoleAsync(user, role);
+                    }
+                }
             }
 
             var updatedDto = await ToDTOAsync(user);
@@ -472,7 +501,7 @@ public class UserService(
         }
     }
 
-    private async Task<UserDTO> ToDTOAsync(IdentityUser user)
+    private async Task<UserDTO> ToDTOAsync(User user)
     {
         var roles = await userManager.GetRolesAsync(user);
 
@@ -487,7 +516,7 @@ public class UserService(
             TwoFactorEnabled = user.TwoFactorEnabled,
             LockoutEnabled = user.LockoutEnabled,
             LockoutEnd = user.LockoutEnd,
-            IsActive = !user.LockoutEnabled || user.LockoutEnd < DateTimeOffset.UtcNow,
+            IsActive = user.IsActive,
             Roles = roles.ToList(),
             AccessFailedCount = user.AccessFailedCount
         };

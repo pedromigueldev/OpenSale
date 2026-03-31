@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace OpenSale.Context;
 
-public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<IdentityUser>(options)
+public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<User>(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

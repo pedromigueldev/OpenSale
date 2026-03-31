@@ -20,7 +20,7 @@ public static class RoleError
 
 public class RoleService(
     RoleManager<IdentityRole> roleManager,
-    UserManager<IdentityUser> userManager,
+    UserManager<User> userManager,
     ILogger<RoleService> logger) : IRoleService
 {
     public async Task<Either<IEnumerable<RoleDTO>, Error>> GetAllAsync(QueryFilter filter)

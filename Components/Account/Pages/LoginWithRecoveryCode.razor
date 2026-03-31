@@ -6,9 +6,10 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
 @using OpenSale.Context
+@using OpenSale.Model
 
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<LoginWithRecoveryCode> Logger
 
@@ -38,7 +39,7 @@
 
 @code {
     private string? message;
-    private IdentityUser user = default!;
+    private User user = default!;
 
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
