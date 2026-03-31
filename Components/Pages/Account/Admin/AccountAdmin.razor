@@ -1,33 +1,28 @@
 @page "/Account/Admin"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject IUserViewModel ViewModel
 @rendermode InteractiveServer
 
-<AuthorizeView>
-    <HeaderBar Title="Painel do ADMIN">
-        <Actions>
-            <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">
-                Criar novo usuário
-            </FluentButton>
-        </Actions>
-        <BottomContent>
-            <p>Configurações de usuário.</p>
-        </BottomContent>
-    </HeaderBar>
-</AuthorizeView>
+<HeaderBar Title="Painel do ADMIN">
+    <Actions>
+        <SearchDebounced @bind-Value="ViewModel.SearchString"
+                         OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" Placeholder="Pesquisar usuários..."
+                         AutoComplete="off" />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">
+            Criar novo usuário
+        </FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Configurações de usuário.</p>
+    </BottomContent>
+</HeaderBar>
 
-<FluentDataGrid
-        @ref="DataGrid"
-        RowSize="@DataGridRowSize.Medium"
-        Id="Entitygrid"
-        style="height: min-content;"
-        GridTemplateColumns=" 1fr 1fr 1fr auto auto auto"
-        ItemsProvider="ViewModel.GetDataAsync"
-        TGridItem="UserDTO"
-        EmptyContent="EmptyLabel"
-        Pagination="@ViewModel.Pagination"
-    >
+<FluentDataGrid @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid" style="height: min-content;"
+                GridTemplateColumns=" 1fr 1fr 1fr auto auto auto" ItemsProvider="ViewModel.GetDataAsync" TGridItem="UserDTO"
+                EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Title="Nome" Property="@(c => c!.UserName)" Align="Align.Start" />
     <PropertyColumn Title="Email" Property="@(c => c!.Email)" Align="Align.Start" />
     <TemplateColumn Title="Cargos" Align="Align.Start">
@@ -49,19 +44,19 @@
         }
     </TemplateColumn>
     <TemplateColumn Title="Ações" Align="Align.Center">
-    <FluentButton OnClick="() => ActionEdit(context)">
-        <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-        Editar
-    </FluentButton>
-    <FluentButton OnClick="() => ActionToggleIsActive(context)">
-        <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
-        @(context.IsActive ? "Desativar" : "Ativar")
-    </FluentButton>
-    <FluentButton OnClick="() => ActionDelete(context)">
-        <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-        Excluir
-    </FluentButton>
-</TemplateColumn>
+        <FluentButton OnClick="() => ActionEdit(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton OnClick="() => ActionToggleIsActive(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
+            @(context.IsActive ? "Desativar" : "Ativar")
+        </FluentButton>
+        <FluentButton OnClick="() => ActionDelete(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
 </FluentDataGrid>
 
 <FluentPaginator State="@ViewModel.Pagination" />

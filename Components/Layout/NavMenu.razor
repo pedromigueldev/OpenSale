@@ -25,7 +25,7 @@
                             <FluentNavLink Href="Account/Manage/ExternalLogins" Icon="@(new Icons.Regular.Size20.ArrowSwap())">Logins Externos</FluentNavLink> *@
                         </FluentNavGroup>
                     } else {
-                        <FluentNavLink class="user-navgroup" Tooltip="Seção de usuário" Match="NavLinkMatch.All" Href="Account/Admin" Icon="@(new Icons.Regular.Size20.Person())">@context.User.Identity?.Name?.Split("@")[0].ToUpper()</FluentNavLink>
+                        <FluentNavLink class="user-navgroup" Tooltip="Seção de usuário" Match="NavLinkMatch.All" Href="Account" Icon="@(new Icons.Regular.Size20.Person())">@context.User.Identity?.Name?.Split("@")[0].ToUpper()</FluentNavLink>
                     }
 
                     <FluentNavLink class="fluent-nav" Href="/" Match="NavLinkMatch.All"

@@ -208,10 +208,10 @@ public class UserService(
                 Email = dto.Email,
                 UserName = dto.UserName,
                 PhoneNumber = dto.PhoneNumber,
-                EmailConfirmed = dto.EmailConfirmed,
-                PhoneNumberConfirmed = dto.PhoneNumberConfirmed,
-                TwoFactorEnabled = dto.TwoFactorEnabled,
-                LockoutEnabled = dto.LockoutEnabled,
+                EmailConfirmed = true,
+                PhoneNumberConfirmed = true,
+                TwoFactorEnabled = false,
+                LockoutEnabled = false,
                 IsActive = dto.IsActive
             };
 
