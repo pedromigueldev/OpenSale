@@ -22,7 +22,7 @@
         RowSize="@DataGridRowSize.Medium"
         Id="Entitygrid"
         style="height: min-content;"
-        GridTemplateColumns=" 1fr 1fr 1fr auto auto"
+        GridTemplateColumns=" 1fr 1fr 1fr auto auto auto"
         ItemsProvider="ViewModel.GetDataAsync"
         TGridItem="UserDTO"
         EmptyContent="EmptyLabel"
@@ -41,17 +41,21 @@
     <TemplateColumn Title="Status" Align="Align.Center">
         @if (context.IsActive)
         {
-            <FluentBadge Appearance="Appearance.Filled">Ativo</FluentBadge>
+            <FluentBadge Appearance="Appearance.Accent">Ativo</FluentBadge>
         }
         else
         {
-            <FluentBadge Appearance="Appearance.Neutral">Inativo</FluentBadge>
+            <FluentBadge Appearance="Appearance.Lightweight">Inativo</FluentBadge>
         }
     </TemplateColumn>
     <TemplateColumn Title="Ações" Align="Align.Center">
     <FluentButton OnClick="() => ActionEdit(context)">
         <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
         Editar
+    </FluentButton>
+    <FluentButton OnClick="() => ActionToggleIsActive(context)">
+        <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
+        @(context.IsActive ? "Desativar" : "Ativar")
     </FluentButton>
     <FluentButton OnClick="() => ActionDelete(context)">
         <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
@@ -146,6 +150,27 @@
             // Refresh the grid
             await DataGrid.RefreshDataAsync();
         }
+    }
+
+    private async Task ActionToggleIsActive(UserDTO userDto)
+    {
+        userDto.IsActive = !userDto.IsActive;
+
+        var editResult = await ViewModel.EditAsync(userDto);
+
+        editResult.Match(
+            user =>
+            {
+                ToastService.ShowToast(ToastIntent.Success, $"Usuário {user.UserName} {(user.IsActive ? "ativado" : "desativado")} com sucesso!", 5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, $"Erro ao atualizar usuário: {error.Description}", 5000);
+            }
+        );
+
+        // Refresh the grid
+        await DataGrid.RefreshDataAsync();
     }
 
     private async Task ActionDelete(UserDTO userDto)
