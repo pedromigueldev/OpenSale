@@ -1,0 +1,74 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.ViewModel
+@inject OpenSale.ViewModel.IUserViewModel UserViewModel
+@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<AuthorizeView>
+    <Authorized Context="authContext">
+        <FluentCard Class="p-3">
+            <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
+                <DataAnnotationsValidator />
+                <FluentStack Orientation="Orientation.Vertical" >
+                    <FluentLabel Typo="Typography.H4">
+                        Número de telefone
+                    </FluentLabel>
+                    <div Style="width: 100%">
+                        <InputMask Placeholder="Digite um numero de telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000" style="width: 100%;" />
+                    </div>
+                    <FluentSpacer />
+                    <div style="width: 100%; display: flex">
+                        <FluentButton Style="margin-left: auto" Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar alterações</FluentButton>
+                    </div>
+                </FluentStack>
+            </EditForm>
+        </FluentCard>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private InputModel Model { get; set; } = new();
+    private async Task OnValidSubmit()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (string.IsNullOrWhiteSpace(Model.Phone) || string.IsNullOrEmpty(user.Identity?.Name)) return;
+
+        var userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
+
+        await userResult.Match(
+            async userDto =>
+            {
+                if (!string.IsNullOrEmpty(Model.Phone) && Model.Phone.Equals(userDto.PhoneNumber)) 
+                {
+                    ToastService.ShowToast(ToastIntent.Info, "O número de telefone informado é o mesmo que já está cadastrado.", 5000);
+                    return;
+                }
+                userDto.PhoneNumber = Model.Phone ?? string.Empty;
+                userDto.PhoneNumberConfirmed = true;
+                var result = await UserViewModel.EditAsync(userDto);
+                result.Match(
+                    _ =>
+                    {
+                        ToastService.ShowToast(ToastIntent.Success, "Telefone atualizado com sucesso!", 5000);
+                    },
+                    error => ToastService.ShowToast(ToastIntent.Error, error.Description)
+                );
+                StateHasChanged();
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, error.Description);
+                return Task.CompletedTask;
+            }
+        );
+    }
+    
+    private class InputModel
+    {
+        [RegularExpression(@"^\(?\d{2}\)?\s?\d{4,5}-?\d{4}$", ErrorMessage = "O campo 'Telefone' deve estar no formato (99) 99999-9999.")]
+        public string Phone { get; set; } = string.Empty;
+    }
+}

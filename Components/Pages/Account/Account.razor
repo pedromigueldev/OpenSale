@@ -1,0 +1,193 @@
+@page "/Account"
+@using OpenSale.Components.Pages.Account.Tabs
+@using OpenSale.Context
+@using OpenSale.DTO
+@using System.Security.Claims
+@inject IUserViewModel ViewModel
+
+<AuthorizeView>
+    <Authorized>
+        <HeaderBar Title="@($"Usuário: {@context.User.Identity?.Name}")">
+            <BottomContent>
+                <p>Configurações de conta de usuário.</p>
+            </BottomContent>
+        </HeaderBar>
+
+        <div class="container-fluid mt-4">
+            <div class="row g-2">
+                <!-- Painel Esquerdo - Formulários de Alteração -->
+                <div Class="col-lg-7 mb-3">
+                    <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Alterar Dados</FluentLabel>
+                    <FluentStack HorizontalGap="0" Orientation="Orientation.Vertical">
+                        <AccountChangeEmail />
+                        <AccountChangePhone />
+                        <AccountChangePass />
+                    </FluentStack>
+                </div>
+
+                <!-- Painel Direito - Informações Cadastradas -->
+                <div class="col-lg-5">
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Class=" p-4">
+                        <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Informações da Conta</FluentLabel>
+
+                        @if (errorMessage != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @errorMessage
+                            </div>
+                        }
+                        else if (userData != null)
+                        {
+                            <div class="user-info-section">
+                                <FluentLabel Typo="Typography.H6" Class="info-label">Email</FluentLabel>
+                                <FluentTextField Value="@userData.Email" Disabled Style="width: 100%" Class="mb-3" />
+
+                                <FluentLabel Typo="Typography.H6" Class="info-label">Nome de Usuário</FluentLabel>
+                                <FluentTextField Value="@userData.UserName" Disabled Style="width: 100%" Class="mb-3" />
+
+                                <FluentLabel Typo="Typography.H6" Class="info-label">Telefone</FluentLabel>
+                                <InputMask data-mask="(00) 00000-0000" @bind-Value="userData.PhoneNumber" Disabled Style="width: 100%" Class="mb-3" />
+
+                                <FluentDivider Class="my-3" />
+
+                                <FluentLabel Typo="Typography.H6" Class="info-label">Status da Conta</FluentLabel>
+                                <div class="status-section">
+                                    <div class="status-item">
+                                        <span class="status-icon @(userData.EmailConfirmed ? "success" : "warning")">
+                                            @(userData.EmailConfirmed ? "✓" : "⚠")
+                                        </span>
+                                        <span class="status-text">Email @(userData.EmailConfirmed ? "confirmado" : "não confirmado")</span>
+                                    </div>
+
+                                    <div class="status-item">
+                                        <span class="status-icon @(userData.TwoFactorEnabled ? "success" : "neutral")">
+                                            @(userData.TwoFactorEnabled ? "✓" : "○")
+                                        </span>
+                                        <span class="status-text">Autenticação de dois fatores @(userData.TwoFactorEnabled ? "ativada" : "desativada")</span>
+                                    </div>
+
+                                    <div class="status-item">
+                                        <span class="status-icon @(userData.IsActive ? "success" : "error")">
+                                            @(userData.IsActive ? "✓" : "✗")
+                                        </span>
+                                        <span class="status-text">Conta @(userData.IsActive ? "ativa" : "inativa")</span>
+                                    </div>
+                                </div>
+
+                                @if (userData.Roles != null && userData.Roles.Count > 0)
+                                {
+                                    <FluentDivider Class="my-3" />
+                                    <FluentLabel Typo="Typography.H6" Class="info-label">Perfis</FluentLabel>
+                                    <div class="roles-section">
+                                        @foreach (var role in userData.Roles)
+                                        {
+                                            <FluentBadge Appearance="Appearance.Lightweight" Color="Color.Info">@role</FluentBadge>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <FluentLabel Typo="Typography.Body">Carregando informações do usuário...</FluentLabel>
+                        }
+                    </FluentStack>
+                </div>
+            </div>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+<style>
+    .user-info-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: var(--neutral-fill-secondary);
+        margin-bottom: 0.25rem;
+    }
+
+    .status-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .status-icon.success {
+        background-color: #d4f7d4;
+        color: #107c10;
+    }
+
+    .status-icon.warning {
+        background-color: #fff4ce;
+        color: #9a6400;
+    }
+
+    .status-icon.error {
+        background-color: #fde7e9;
+        color: #a80000;
+    }
+
+    .status-icon.neutral {
+        background-color: #f3f2f1;
+        color: #605e5c;
+    }
+
+    .status-text {
+        font-size: 0.875rem;
+    }
+
+    .roles-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+</style>
+
+@code {
+    private UserDTO? userData;
+    private string? errorMessage;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUserDataAsync();
+    }
+
+    private async Task LoadUserDataAsync()
+    {
+        var email = HttpContext.User.FindFirstValue(ClaimTypes.Email);
+        if (!string.IsNullOrEmpty(email))
+        {
+            var result = await ViewModel.GetByEmailAsync(email);
+
+            result.Match(
+                data => userData = data,
+                error => errorMessage = $"Erro ao carregar usuário: {error.Description}"
+            );
+        }
+    }
+}

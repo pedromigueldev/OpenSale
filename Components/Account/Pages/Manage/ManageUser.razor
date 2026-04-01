@@ -1,0 +1,635 @@
+@page "/Account/Manage/ManageUser"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Http.Features
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using OpenSale.Context
+
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+@inject IUserStore<IdentityUser> UserStore
+@inject IEmailSender<IdentityUser> EmailSender
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject ILogger<ManageUser> Logger
+
+<PageTitle>Manage User</PageTitle>
+
+<StatusMessage />
+
+<div class="manage-user-container">
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-4" id="manageUserTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab">Profile</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab">Email</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="password-tab" data-bs-toggle="tab" data-bs-target="#password" type="button" role="tab">Password</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="twofa-tab" data-bs-toggle="tab" data-bs-target="#twofa" type="button" role="tab">Two-Factor Auth</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="external-tab" data-bs-toggle="tab" data-bs-target="#external" type="button" role="tab">External Logins</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="personaldata-tab" data-bs-toggle="tab" data-bs-target="#personaldata" type="button" role="tab">Personal Data</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="delete-tab" data-bs-toggle="tab" data-bs-target="#delete" type="button" role="tab">Delete Account</button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="manageUserTabContent">
+
+        <!-- Profile Tab -->
+        <div class="tab-pane fade show active" id="profile" role="tabpanel">
+            <h4>Profile</h4>
+            <div class="row">
+                <div class="col-xl-6">
+                    <EditForm Model="ProfileInput" FormName="profile" OnValidSubmit="OnProfileSubmitAsync" method="post">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" role="alert" />
+                        <div class="form-floating mb-3">
+                            <input type="text" value="@username" id="username" class="form-control" placeholder="Choose your username." disabled />
+                            <label for="username" class="form-label">Username</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <InputText @bind-Value="ProfileInput.PhoneNumber" id="ProfileInput.PhoneNumber" class="form-control" placeholder="Enter your phone number" />
+                            <label for="ProfileInput.PhoneNumber" class="form-label">Phone number</label>
+                            <ValidationMessage For="() => ProfileInput.PhoneNumber" class="text-danger" />
+                        </div>
+                        <button type="submit" class="w-100 btn btn-lg btn-primary">Save Profile</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Tab -->
+        <div class="tab-pane fade" id="email" role="tabpanel">
+            <h4>Manage Email</h4>
+            <StatusMessage Message="@emailMessage"/>
+            <div class="row">
+                <div class="col-xl-6">
+                    <form @onsubmit="OnSendEmailVerificationAsync" @formname="send-verification" id="send-verification-form" method="post">
+                        <AntiforgeryToken />
+                    </form>
+                    <EditForm Model="EmailInput" FormName="change-email" OnValidSubmit="OnEmailSubmitAsync" method="post">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" role="alert" />
+                        @if (isEmailConfirmed)
+                        {
+                            <div class="form-floating mb-3 input-group">
+                                <input type="text" value="@email" id="email" class="form-control" placeholder="Enter your email" disabled />
+                                <div class="input-group-append">
+                                    <span class="h-100 input-group-text text-success font-weight-bold">✓</span>
+                                </div>
+                                <label for="email" class="form-label">Email</label>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="form-floating mb-3">
+                                <input type="text" value="@email" id="email-current" class="form-control" placeholder="Enter your email" disabled />
+                                <label for="email-current" class="form-label">Email</label>
+                                <button type="submit" class="btn btn-link" form="send-verification-form">Send verification email</button>
+                            </div>
+                        }
+                        <div class="form-floating mb-3">
+                            <InputText @bind-Value="EmailInput.NewEmail" id="EmailInput.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Enter a new email" />
+                            <label for="EmailInput.NewEmail" class="form-label">New email</label>
+                            <ValidationMessage For="() => EmailInput.NewEmail" class="text-danger" />
+                        </div>
+                        <button type="submit" class="w-100 btn btn-lg btn-primary">Change email</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <!-- Password Tab -->
+        <div class="tab-pane fade" id="password" role="tabpanel">
+            <h4>@(hasPassword ? "Change Password" : "Set Password")</h4>
+            <StatusMessage Message="@passwordMessage"/>
+            <div class="row">
+                <div class="col-xl-6">
+                    @if (hasPassword)
+                    {
+                        <EditForm Model="PasswordInput" FormName="change-password" OnValidSubmit="OnPasswordSubmitAsync" method="post">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger" role="alert" />
+                            <div class="form-floating mb-3">
+                                <InputText type="password" @bind-Value="PasswordInput.OldPassword" id="PasswordInput.OldPassword" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Enter the old password" />
+                                <label for="PasswordInput.OldPassword" class="form-label">Old password</label>
+                                <ValidationMessage For="() => PasswordInput.OldPassword" class="text-danger" />
+                            </div>
+                            <div class="form-floating mb-3">
+                                <InputText type="password" @bind-Value="PasswordInput.NewPassword" id="PasswordInput.NewPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Enter the new password" />
+                                <label for="PasswordInput.NewPassword" class="form-label">New password</label>
+                                <ValidationMessage For="() => PasswordInput.NewPassword" class="text-danger" />
+                            </div>
+                            <div class="form-floating mb-3">
+                                <InputText type="password" @bind-Value="PasswordInput.ConfirmPassword" id="PasswordInput.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirm the new password" />
+                                <label for="PasswordInput.ConfirmPassword" class="form-label">Confirm password</label>
+                                <ValidationMessage For="() => PasswordInput.ConfirmPassword" class="text-danger" />
+                            </div>
+                            <button type="submit" class="w-100 btn btn-lg btn-primary">Update password</button>
+                        </EditForm>
+                    }
+                    else
+                    {
+                        <p class="text-info">
+                            You do not have a local username/password for this site. Add a local
+                            account so you can log in without an external login.
+                        </p>
+                        <EditForm Model="PasswordInput" FormName="set-password" OnValidSubmit="OnPasswordSubmitAsync" method="post">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger" role="alert" />
+                            <div class="form-floating mb-3">
+                                <InputText type="password" @bind-Value="PasswordInput.NewPassword" id="PasswordInput.NewPassword" class="form-control" autocomplete="new-password" placeholder="Enter the new password" />
+                                <label for="PasswordInput.NewPassword" class="form-label">New password</label>
+                                <ValidationMessage For="() => PasswordInput.NewPassword" class="text-danger" />
+                            </div>
+                            <div class="form-floating mb-3">
+                                <InputText type="password" @bind-Value="PasswordInput.ConfirmPassword" id="PasswordInput.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm the new password" />
+                                <label for="PasswordInput.ConfirmPassword" class="form-label">Confirm password</label>
+                                <ValidationMessage For="() => PasswordInput.ConfirmPassword" class="text-danger" />
+                            </div>
+                            <button type="submit" class="w-100 btn btn-lg btn-primary">Set password</button>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Two-Factor Authentication Tab -->
+        <div class="tab-pane fade" id="twofa" role="tabpanel">
+            <h4>Two-Factor Authentication (2FA)</h4>
+            @if (canTrack)
+            {
+                if (is2faEnabled)
+                {
+                    @if (recoveryCodesLeft == 0)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>You have no recovery codes left.</strong>
+                            <p>You must <a href="Account/Manage/GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+                        </div>
+                    }
+                    else if (recoveryCodesLeft == 1)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>You have 1 recovery code left.</strong>
+                            <p>You can <a href="Account/Manage/GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                        </div>
+                    }
+                    else if (recoveryCodesLeft <= 3)
+                    {
+                        <div class="alert alert-warning">
+                            <strong>You have @recoveryCodesLeft recovery codes left.</strong>
+                            <p>You should <a href="Account/Manage/GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <strong>You have @recoveryCodesLeft recovery codes left.</strong>
+                        </div>
+                    }
+
+                    @if (isMachineRemembered)
+                    {
+                        <form style="display: inline-block" @formname="forget-browser" @onsubmit="OnForgetBrowserAsync" method="post">
+                            <AntiforgeryToken />
+                            <button type="submit" class="btn btn-primary">Forget this browser</button>
+                        </form>
+                    }
+
+                    <a href="Account/Manage/Disable2fa" class="btn btn-primary">Disable 2FA</a>
+                    <a href="Account/Manage/GenerateRecoveryCodes" class="btn btn-primary">Reset recovery codes</a>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <p>Two-factor authentication is not enabled. Enable 2FA to add an extra layer of security to your account.</p>
+                        <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Enable 2FA</a>
+                    </div>
+                }
+
+                <h5 class="mt-4">Authenticator App</h5>
+                @if (!hasAuthenticator)
+                {
+                    <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Add authenticator app</a>
+                }
+                else
+                {
+                    <a href="Account/Manage/EnableAuthenticator" class="btn btn-primary">Set up authenticator app</a>
+                    <a href="Account/Manage/ResetAuthenticator" class="btn btn-primary">Reset authenticator app</a>
+                }
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <strong>Privacy and cookie policy have not been accepted.</strong>
+                    <p>You must accept the policy before you can enable two factor authentication.</p>
+                </div>
+            }
+        </div>
+
+        <!-- External Logins Tab -->
+        <div class="tab-pane fade" id="external" role="tabpanel">
+            <h4>External Logins</h4>
+            @if (currentLogins?.Count > 0)
+            {
+                <h5>Registered Logins</h5>
+                <table class="table">
+                    <tbody>
+                        @foreach (var login in currentLogins)
+                        {
+                            <tr>
+                                <td>@login.ProviderDisplayName</td>
+                                <td>
+                                    @if (showRemoveButton)
+                                    {
+                                        <form @formname="@($"remove-login-{login.LoginProvider}")" @onsubmit="OnRemoveLoginAsync" method="post">
+                                            <AntiforgeryToken />
+                                            <div>
+                                                <input type="hidden" name="@nameof(RemoveLoginProvider)" value="@login.LoginProvider" />
+                                                <input type="hidden" name="@nameof(RemoveProviderKey)" value="@login.ProviderKey" />
+                                                <button type="submit" class="btn btn-primary" title="Remove this @login.ProviderDisplayName login from your account">Remove</button>
+                                            </div>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        @: &nbsp;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (otherLogins?.Count > 0)
+            {
+                <h5>Add another service to log in</h5>
+                <hr />
+                <form class="form-horizontal" action="Account/Manage/LinkExternalLogin" method="post">
+                    <AntiforgeryToken />
+                    <div>
+                        <p>
+                            @foreach (var provider in otherLogins)
+                            {
+                                <button type="submit" class="btn btn-primary" name="Provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">
+                                    @provider.DisplayName
+                                </button>
+                            }
+                        </p>
+                    </div>
+                </form>
+            }
+            @if (currentLogins?.Count == 0 && otherLogins?.Count == 0)
+            {
+                <p class="text-info">No external authentication services are configured.</p>
+            }
+        </div>
+
+        <!-- Personal Data Tab -->
+        <div class="tab-pane fade" id="personaldata" role="tabpanel">
+            <h4>Personal Data</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <p>Your account contains personal data that you have given us. This page allows you to download or delete that data.</p>
+                    <p>
+                        <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
+                    </p>
+                    <form action="Account/Manage/DownloadPersonalData" method="post">
+                        <AntiforgeryToken />
+                        <button class="btn btn-primary" type="submit">Download</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Account Tab -->
+        <div class="tab-pane fade" id="delete" role="tabpanel">
+            <h4>Delete Account</h4>
+            <div class="alert alert-warning" role="alert">
+                <p>
+                    <strong>Deleting this data will permanently remove your account, and this cannot be recovered.</strong>
+                </p>
+            </div>
+            <StatusMessage Message="@deleteMessage" />
+            <div>
+                <EditForm Model="DeleteInput" FormName="delete-user" OnValidSubmit="OnDeleteSubmitAsync" method="post">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" role="alert" />
+                    @if (requirePassword)
+                    {
+                        <div class="form-floating mb-3">
+                            <InputText type="password" @bind-Value="DeleteInput.Password" id="DeleteInput.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Please enter your password." />
+                            <label for="DeleteInput.Password" class="form-label">Password</label>
+                            <ValidationMessage For="() => DeleteInput.Password" class="text-danger" />
+                        </div>
+                    }
+                    <button class="w-100 btn btn-lg btn-danger" type="submit">Delete data and close my account</button>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IdentityUser? user;
+    private string? username;
+    private string? email;
+    private bool isEmailConfirmed;
+    private bool hasPassword;
+    private bool canTrack;
+    private bool hasAuthenticator;
+    private int recoveryCodesLeft;
+    private bool is2faEnabled;
+    private bool isMachineRemembered;
+    private bool requirePassword;
+    private string? emailMessage;
+    private string? passwordMessage;
+    private string? deleteMessage;
+
+    private IList<UserLoginInfo>? currentLogins;
+    private IList<AuthenticationScheme>? otherLogins;
+    private bool showRemoveButton;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private ProfileInputModel ProfileInput { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "change-email")]
+    private EmailInputModel EmailInput { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private PasswordInputModel PasswordInput { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private DeleteInputModel DeleteInput { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private string? RemoveLoginProvider { get; set; }
+
+    [SupplyParameterFromForm]
+    private string? RemoveProviderKey { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ProfileInput ??= new();
+        EmailInput ??= new();
+        PasswordInput ??= new();
+        DeleteInput ??= new();
+
+        user = await UserManager.GetUserAsync(HttpContext.User);
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        username = await UserManager.GetUserNameAsync(user);
+        var phoneNumber = await UserManager.GetPhoneNumberAsync(user);
+        ProfileInput.PhoneNumber ??= phoneNumber;
+
+        email = await UserManager.GetEmailAsync(user);
+        isEmailConfirmed = await UserManager.IsEmailConfirmedAsync(user);
+        EmailInput.NewEmail ??= email;
+
+        hasPassword = await UserManager.HasPasswordAsync(user);
+
+        canTrack = HttpContext.Features.Get<ITrackingConsentFeature>()?.CanTrack ?? true;
+        hasAuthenticator = await UserManager.GetAuthenticatorKeyAsync(user) is not null;
+        is2faEnabled = await UserManager.GetTwoFactorEnabledAsync(user);
+        isMachineRemembered = await SignInManager.IsTwoFactorClientRememberedAsync(user);
+        recoveryCodesLeft = await UserManager.CountRecoveryCodesAsync(user);
+
+        currentLogins = await UserManager.GetLoginsAsync(user);
+        otherLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync())
+            .Where(auth => currentLogins.All(ul => auth.Name != ul.LoginProvider))
+            .ToList();
+
+        string? passwordHash = null;
+        if (UserStore is IUserPasswordStore<IdentityUser> userPasswordStore)
+        {
+            passwordHash = await userPasswordStore.GetPasswordHashAsync(user, HttpContext.RequestAborted);
+        }
+
+        showRemoveButton = passwordHash is not null || currentLogins.Count > 1;
+        requirePassword = await UserManager.HasPasswordAsync(user);
+    }
+
+    // Profile Form
+    private async Task OnProfileSubmitAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        var phoneNumber = await UserManager.GetPhoneNumberAsync(user);
+        if (ProfileInput.PhoneNumber != phoneNumber)
+        {
+            var setPhoneResult = await UserManager.SetPhoneNumberAsync(user, ProfileInput.PhoneNumber);
+            if (!setPhoneResult.Succeeded)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set phone number.", HttpContext);
+                return;
+            }
+        }
+
+        await SignInManager.RefreshSignInAsync(user);
+        RedirectManager.RedirectToCurrentPageWithStatus("Your profile has been updated", HttpContext);
+    }
+
+    // Email Form
+    private async Task OnEmailSubmitAsync()
+    {
+        if (EmailInput.NewEmail is null || EmailInput.NewEmail == email)
+        {
+            emailMessage = "Your email is unchanged.";
+            return;
+        }
+
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        var code = await UserManager.GenerateChangeEmailTokenAsync(user, EmailInput.NewEmail);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ConfirmEmailChange").AbsoluteUri,
+            new Dictionary<string, object?> { ["userId"] = userId, ["email"] = EmailInput.NewEmail, ["code"] = code });
+
+        await EmailSender.SendConfirmationLinkAsync(user, EmailInput.NewEmail, HtmlEncoder.Default.Encode(callbackUrl));
+
+        emailMessage = "Confirmation link to change email sent. Please check your email.";
+    }
+
+    private async Task OnSendEmailVerificationAsync()
+    {
+        if (email is null || user is null)
+        {
+            return;
+        }
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
+            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code });
+
+        await EmailSender.SendConfirmationLinkAsync(user, email, HtmlEncoder.Default.Encode(callbackUrl));
+
+        emailMessage = "Verification email sent. Please check your email.";
+    }
+
+    // Password Form
+    private async Task OnPasswordSubmitAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        if (hasPassword)
+        {
+            var changePasswordResult = await UserManager.ChangePasswordAsync(user, PasswordInput.OldPassword, PasswordInput.NewPassword);
+            if (!changePasswordResult.Succeeded)
+            {
+                passwordMessage = $"Error: {string.Join(",", changePasswordResult.Errors.Select(error => error.Description))}";
+                return;
+            }
+            Logger.LogInformation("User changed their password successfully.");
+        }
+        else
+        {
+            var addPasswordResult = await UserManager.AddPasswordAsync(user, PasswordInput.NewPassword!);
+            if (!addPasswordResult.Succeeded)
+            {
+                passwordMessage = $"Error: {string.Join(",", addPasswordResult.Errors.Select(error => error.Description))}";
+                return;
+            }
+        }
+
+        await SignInManager.RefreshSignInAsync(user);
+        RedirectManager.RedirectToCurrentPageWithStatus(hasPassword ? "Your password has been changed" : "Your password has been set.", HttpContext);
+    }
+
+    // Forget Browser
+    private async Task OnForgetBrowserAsync()
+    {
+        await SignInManager.ForgetTwoFactorClientAsync();
+        RedirectManager.RedirectToCurrentPageWithStatus(
+            "The current browser has been forgotten. When you login again from this browser you will be prompted for your 2fa code.",
+            HttpContext);
+    }
+
+    // Remove External Login
+    private async Task OnRemoveLoginAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        var result = await UserManager.RemoveLoginAsync(user, RemoveLoginProvider!, RemoveProviderKey!);
+        if (!result.Succeeded)
+        {
+            RedirectManager.RedirectToCurrentPageWithStatus("Error: The external login was not removed.", HttpContext);
+        }
+        else
+        {
+            await SignInManager.RefreshSignInAsync(user);
+            RedirectManager.RedirectToCurrentPageWithStatus("The external login was removed.", HttpContext);
+        }
+    }
+
+    // Delete Account Form
+    private async Task OnDeleteSubmitAsync()
+    {
+        if (user is null)
+        {
+            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            return;
+        }
+
+        if (requirePassword && !await UserManager.CheckPasswordAsync(user, DeleteInput.Password))
+        {
+            deleteMessage = "Error: Incorrect password.";
+            return;
+        }
+
+        var result = await UserManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException("Unexpected error occurred deleting user.");
+        }
+
+        await SignInManager.SignOutAsync();
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        Logger.LogInformation("User with ID '{UserId}' deleted themselves.", userId);
+
+        RedirectManager.RedirectTo("/");
+    }
+
+    // Input Models
+    private sealed class ProfileInputModel
+    {
+        [Phone]
+        [Display(Name = "Phone number")]
+        public string? PhoneNumber { get; set; }
+    }
+
+    private sealed class EmailInputModel
+    {
+        [Required]
+        [EmailAddress]
+        [Display(Name = "New email")]
+        public string? NewEmail { get; set; }
+    }
+
+    private sealed class PasswordInputModel
+    {
+        [DataType(DataType.Password)]
+        public string OldPassword { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "New password")]
+        public string NewPassword { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm new password")]
+        [Compare("NewPassword", ErrorMessage = "The new password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+
+    private sealed class DeleteInputModel
+    {
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+    }
+}
