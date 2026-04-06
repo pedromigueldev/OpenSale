@@ -12,11 +12,6 @@
             Placeholder="Pesquisar grupos similares..."
             OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
         />
-        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
-            Appearance="Appearance.Accent"
-            OnClick="(async () => await DataGrid.RefreshDataAsync())" >
-            Procurar
-        </FluentButton>
         <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo grupo similar</FluentButton>
     </Actions>
     <BottomContent>

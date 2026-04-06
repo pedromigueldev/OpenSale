@@ -211,6 +211,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;
     public decimal? Price3 => FirstPrice?.SalePrice3;
+    public Guid? SimilarId { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

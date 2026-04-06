@@ -118,6 +118,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.TaxClassification)
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
+                .Include(p => p.Similar)
                 .Include(p => p.Prices)
                     .ThenInclude(p => p.Store)
                 .Include(p => p.Suppliers)

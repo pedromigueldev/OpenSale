@@ -35,6 +35,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public virtual List<EAN> EANs { get; set; } = [];
     public List<ProductPrice> Prices { get; set; } = [];
     public List<ProductSupplier> Suppliers { get; set; } = [];
+    public virtual Similar? Similar { get; set; }
+    [ForeignKey("Similar")] public Guid? SimilarId { get; set; }
     public virtual Brand Brand
     {
         get => field;
@@ -282,7 +284,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NCMId = dto.NCM?.Id ?? new(),
             CestId = dto.CEST?.Id ?? new(),
             SaleUnitId = dto.SaleUnit?.Id ?? new(),
-            PurchaseUnitId = dto.PurchaseUnit?.Id ?? new()
+            PurchaseUnitId = dto.PurchaseUnit?.Id ?? new(),
+            SimilarId = dto.SimilarId
         };
 
         return model;
@@ -324,6 +327,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
             PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit) : null,
+            SimilarId = model.SimilarId
         };
 
         return dto;
@@ -367,7 +371,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NCMId = model.NCM?.Id ?? new(),
             CestId = model.Cest?.Id ?? new(),
             SaleUnitId = model.SaleUnit?.Id ?? new(),
-            PurchaseUnitId = model.PurchaseUnit?.Id ?? new()
+            PurchaseUnitId = model.PurchaseUnit?.Id ?? new(),
+            SimilarId = model.SimilarId
         };
 
         return dto;
@@ -461,5 +466,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 
         if (dto.PurchaseUnit != null && dto.PurchaseUnit.Id != Guid.Empty)
             PurchaseUnitId = dto.PurchaseUnit.Id;
+
+        SimilarId = dto.SimilarId;
     }
 }
