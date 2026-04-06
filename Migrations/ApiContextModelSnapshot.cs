@@ -603,6 +603,9 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("SectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SimilarId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("SubgroupId")
                         .HasColumnType("uuid");
 
@@ -624,6 +627,8 @@ namespace OpenSale.Migrations
                     b.HasIndex("SaleUnitId");
 
                     b.HasIndex("SectionId");
+
+                    b.HasIndex("SimilarId");
 
                     b.HasIndex("SubgroupId");
 
@@ -740,6 +745,17 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("Section");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Similar", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("Similar");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
@@ -1230,6 +1246,10 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("SectionId");
 
+                    b.HasOne("OpenSale.Model.Similar", null)
+                        .WithMany("Products")
+                        .HasForeignKey("SimilarId");
+
                     b.HasOne("OpenSale.Model.Subgroup", "Subgroup")
                         .WithMany()
                         .HasForeignKey("SubgroupId");
@@ -1372,6 +1392,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Section", b =>
                 {
                     b.Navigation("Groups");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Similar", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>

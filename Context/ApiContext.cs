@@ -123,4 +123,5 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<Model.State> State { get; set; } = null!;
     public DbSet<TableA> TableA { get; set; } = null!;
     public DbSet<TableB> TableB { get; set; } = null!;
+    public DbSet<Similar> Similar { get; set; } = null!;
 }
