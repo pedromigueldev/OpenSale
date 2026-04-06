@@ -1,10 +1,11 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.PriceAltering.Components
 @using OpenSale.Components.Pages.Product.Components
+@using OpenSale.ViewModel
 @using System.ComponentModel.DataAnnotations
 @inject IViewModel<StoreDTO> StoreViewModel
 @inject IViewModel<ProductDTO> ViewModel
-@inject IViewModel<StoreDTO> StoreViewModel
+@inject IProductBatchAlteringViewModel BatchAlteringViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -344,13 +345,74 @@
             }
         }
 
-        // Agora salva o produto completo
-        var result = await ViewModel.EditAsync(Content);
+        var pViewModel = ViewModel as ProductViewModel;
+        if (Content.SimilarId.HasValue && Content.SimilarId.Value != Guid.Empty && pViewModel is not null)
+        {
+            var storeIds = stores.Select(s => s.Id).ToList();
+            if (storeIds is null) return;
+            var similarResult = await pViewModel.ShowSimilarProductsDialogAsync(Content, storeIds);
 
-        result.Match(
-            _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
-            _ => ToastService.ShowError("Erro ao salvar os preços.")
-        );
+            await similarResult.Match(
+                async similarProductsResult =>
+                {
+                    if (similarProductsResult.ApplyToSimilarProducts)
+                    {
+                        ToastService.ShowInfo($"Preços serão aplicados aos produtos similares também.");
+                        var similar = await pViewModel.SearchAsync(new () {
+                            HasFK = Content.SimilarId.Value
+                        });
+
+                        similar.Match(
+                            async similars => {
+                                var result = await BatchAlteringViewModel.ProductBatchEdit(similars, new () {
+                                    Prices = stores.Select(s => new ProductPriceDTO {
+                                        StoreId = s.Id,
+                                        Cost = prices.Cost,
+                                        Markup = prices.Markup,
+                                        SalePrice = prices.SalePrice,
+                                        MinQuantitySale2 = prices.MinQuantitySale2,
+                                        Markup2 = prices.Markup2,
+                                        SalePrice2 = prices.SalePrice2,
+                                        MinQuantitySale3 = prices.MinQuantitySale3,
+                                        Markup3 = prices.Markup3,
+                                        SalePrice3 = prices.SalePrice3
+                                    }).ToList()
+                                });
+
+                                result.Match(
+                                    _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
+                                    _ => ToastService.ShowError("Erro ao salvar os preços dos similares.")
+                                );
+                            },
+                            _ => ToastService.ShowError("Erro ao verificar similares.")
+                        );
+
+
+                    } else {
+                        var result = await ViewModel.EditAsync(Content);
+                        result.Match(
+                            _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
+                            _ => ToastService.ShowError("Erro ao salvar os preços.")
+                        );
+                    }
+
+                    await InvokeAsync(StateHasChanged);
+                },
+                async error =>
+                {
+                    ToastService.ShowError($"Erro: {error.Description}");
+                    await InvokeAsync(StateHasChanged);
+                }
+            );
+        }
+        else
+        {
+            var result = await ViewModel.EditAsync(Content);
+            result.Match(
+                _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
+                _ => ToastService.ShowError("Erro ao salvar os preços.")
+            );
+        }
     }
 
     private async Task Invalid()

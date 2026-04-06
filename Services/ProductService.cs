@@ -128,6 +128,9 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .AsNoTracking()
                 .AsQueryable();
 
+            if (filter.HasFK != Guid.Empty)
+                entity = entity.Where(p => p.SimilarId == filter.HasFK);
+
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 var hasValidGuid = Guid.TryParse(filter.Search, out Guid storeId);
