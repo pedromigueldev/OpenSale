@@ -8,7 +8,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class ProductViewModel(IService<ProductDTO> service, IDialogService DialogService) : IViewModel<ProductDTO>
+public class ProductViewModel(IService<ProductDTO> service, IDialogService DialogService, IProductBatchAlteringViewModel BatchAlteringViewModel) : IViewModel<ProductDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
@@ -25,7 +25,61 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
     public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
     {
-        return await service.UpdateAsync(dto);
+        if (!dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty)
+            return await service.UpdateAsync(dto);
+
+        var productStores = dto.Prices.Select(p => p.StoreId).Distinct().ToList();
+        if (productStores is null) return new Error("Produto sem lojas associadas", "O produto deve ter pelo menos uma loja associada para mostrar os produtos similares.");
+
+        var similarResult = await ShowSimilarProductsDialogAsync(dto, productStores);
+
+        return await similarResult.Match(
+            async alterSimilar =>
+            {
+                if (alterSimilar.ApplyToSimilarProducts)
+                {
+                    var similar = await SearchAsync(new()
+                    {
+                        HasFK = dto.SimilarId.Value
+                    });
+
+                    return await similar.Match(
+                        async similars =>
+                        {
+                            var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
+                            {
+                                Prices = [.. dto.Prices.Select(p =>
+                                    new ProductPriceDTO()
+                                    {
+                                        StoreId = p.StoreId,
+                                        Cost = p.Cost,
+                                        Markup = p.Markup,
+                                        SalePrice = p.SalePrice,
+                                        MinQuantitySale2 = p.MinQuantitySale2,
+                                        Markup2 = p.Markup2,
+                                        SalePrice2 = p.SalePrice2,
+                                        MinQuantitySale3 = p.MinQuantitySale3,
+                                        Markup3 = p.Markup3,
+                                        SalePrice3 = p.SalePrice3
+                                    }
+                                )]
+                            });
+
+                            return await batchResult.Match(
+                                async _ => await service.UpdateAsync(dto),
+                                error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao alterar produtos similares.", error.Description))
+                            );
+                        },
+                        error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao verificar similares.", error.Description))
+                    );
+                }
+                else
+                {
+                    return await service.UpdateAsync(dto);
+                }
+            },
+            error => Task.FromResult<Either<ProductDTO, Error>>(new Error(error.Description, error.Description))
+        );
     }
 
     public async ValueTask<GridItemsProviderResult<ProductDTO>> GetDataAsync(GridItemsProviderRequest<ProductDTO> request)
@@ -59,7 +113,8 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
     public async Task<Either<SimilarProductsResult, Error>> ShowSimilarProductsDialogAsync(ProductDTO product, List<Guid> storeIds)
     {
-        DialogParameters parameters = new() {
+        DialogParameters parameters = new()
+        {
             Title = $"Produtos Similares",
             TitleTypo = Typography.H2,
             Width = "500px",
