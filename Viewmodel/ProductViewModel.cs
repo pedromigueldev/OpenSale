@@ -30,21 +30,20 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
         var productStores = dto.Prices.Select(p => p.StoreId).Distinct().ToList();
         if (productStores is null) return new Error("Produto sem lojas associadas", "O produto deve ter pelo menos uma loja associada para mostrar os produtos similares.");
+        var similar = await SearchAsync(new()
+        {
+            HasFK = dto.SimilarId.Value
+        });
 
-        var similarResult = await ShowSimilarProductsDialogAsync(dto, productStores);
+        return await similar.Match(
+            async similars => {
 
-        return await similarResult.Match(
-            async alterSimilar =>
-            {
-                if (alterSimilar.ApplyToSimilarProducts)
-                {
-                    var similar = await SearchAsync(new()
+                var similarResult = await ShowSimilarProductsDialogAsync(dto, productStores, [..similars]);
+                return await similarResult.Match(
+                    async alterSimilar =>
                     {
-                        HasFK = dto.SimilarId.Value
-                    });
-
-                    return await similar.Match(
-                        async similars =>
+                        if(!alterSimilar.ApplyToSimilarProducts.HasValue) return new Error("Resultado inválido", "Operação cancelada.");
+                        if (alterSimilar.ApplyToSimilarProducts.Value)
                         {
                             var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
                             {
@@ -69,16 +68,16 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
                                 async _ => await service.UpdateAsync(dto),
                                 error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao alterar produtos similares.", error.Description))
                             );
-                        },
-                        error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao verificar similares.", error.Description))
-                    );
-                }
-                else
-                {
-                    return await service.UpdateAsync(dto);
-                }
+                        }
+                        else
+                        {
+                            return await service.UpdateAsync(dto);
+                        }
+                    },
+                    error => Task.FromResult<Either<ProductDTO, Error>>(new Error(error.Description, error.Description))
+                );
             },
-            error => Task.FromResult<Either<ProductDTO, Error>>(new Error(error.Description, error.Description))
+            error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao buscar produtos similares.", error.Description))
         );
     }
 
@@ -111,7 +110,7 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
         return await service.GetAllAsync(filter);
     }
 
-    public async Task<Either<SimilarProductsResult, Error>> ShowSimilarProductsDialogAsync(ProductDTO product, List<Guid> storeIds)
+    public async Task<Either<SimilarProductsResult, Error>> ShowSimilarProductsDialogAsync(ProductDTO product, List<Guid> storeIds, List<ProductDTO> similars)
     {
         DialogParameters parameters = new()
         {
@@ -124,15 +123,9 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
         var dialogResult = new SimilarProductsResult
         {
-            ApplyToSimilarProducts = false,
-            StoreIds = storeIds
+            StoreIds = storeIds,
+            SimilarProducts = similars,
         };
-
-        // TODO: Load similar products based on product.SimilarId
-        // For now, passing empty list - you'll implement the business logic later
-        var similarProducts = new List<ProductDTO>();
-
-        parameters.Add("SimilarProducts", similarProducts);
 
         IDialogReference dialog = await DialogService.ShowDialogAsync<SimilarProductsDialog>(dialogResult, parameters);
         var result = await dialog.Result;
@@ -142,7 +135,6 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
             return similarResult;
         }
 
-        // User canceled - return result with ApplyToSimilarProducts = false
         return dialogResult;
     }
 }

@@ -17,16 +17,16 @@
             Este produto possui produtos similares vinculados. Deseja aplicar as alterações de preço também aos produtos similares para as lojas selecionadas?
         </FluentLabel>
 
-        @if (SimilarProducts != null && SimilarProducts.Any())
+        @if (Content.SimilarProducts != null && Content.SimilarProducts.Any())
         {
             <FluentDivider />
 
-            <FluentLabel Typo="Typography.EmailHeader">
-                Produtos Similares (@SimilarProducts.Count)
+            <FluentLabel Typo="Typography.H6">
+                (@Content.SimilarProducts.Count) produtos Similares
             </FluentLabel>
 
             <FluentStack Gap="8" Orientation="Orientation.Vertical" Style="max-height: 200px; overflow-y: auto;">
-                @foreach (var product in SimilarProducts)
+                @foreach (var product in Content.SimilarProducts)
                 {
                     <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Center">
                         <FluentCheckbox Disabled="true" Checked="true" />
@@ -41,7 +41,7 @@
 <FluentDialogFooter>
     <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
         <FluentButton Appearance="Appearance.Neutral"
-                      OnClick="async () => await Dialog.CancelAsync()">
+                      OnClick="@ApplyOnlyToProduct">
             Não, apenas este produto
         </FluentButton>
 
@@ -54,12 +54,16 @@
 
 @code {
     [Parameter] public SimilarProductsResult Content { get; set; } = default!;
-    [Parameter] public List<ProductDTO>? SimilarProducts { get; set; }
     [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
 
     private async Task ApplyToSimilar()
     {
         Content.ApplyToSimilarProducts = true;
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task ApplyOnlyToProduct () {
+        Content.ApplyToSimilarProducts = false;
         await Dialog.CloseAsync(Content);
     }
 }
