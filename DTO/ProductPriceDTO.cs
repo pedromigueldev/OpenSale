@@ -135,4 +135,32 @@ public class ProductPriceDTO : BaseDTO, IValidatableObject
         SalePrice3 = dto.SalePrice3;
         MinQuantitySale3 = dto.MinQuantitySale3;
     }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not ProductPriceDTO other)
+            return false;
+
+        return Cost == other.Cost &&
+               Markup == other.Markup &&
+               OfferPrice == other.OfferPrice &&
+               SalePrice == other.SalePrice &&
+               Markup2 == other.Markup2 &&
+               OfferPrice2 == other.OfferPrice2 &&
+               SalePrice2 == other.SalePrice2 &&
+               MinQuantitySale2 == other.MinQuantitySale2 &&
+               Markup3 == other.Markup3 &&
+               OfferPrice3 == other.OfferPrice3 &&
+               SalePrice3 == other.SalePrice3 &&
+               MinQuantitySale3 == other.MinQuantitySale3;
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(
+            Cost, Markup, OfferPrice, SalePrice,
+            HashCode.Combine(Markup2, OfferPrice2, SalePrice2, MinQuantitySale2),
+            HashCode.Combine(Markup3, OfferPrice3, SalePrice3, MinQuantitySale3)
+        );
+    }
 }

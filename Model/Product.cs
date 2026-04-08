@@ -161,6 +161,9 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
                 var existing = dto.Prices.Find(p => p.StoreId == item.StoreId);
                 if (existing != null)
                 {
+                    if (existing.Cost > 0)
+                        item.Cost = existing.Cost;
+
                     if (existing.Markup > 0)
                         item.Markup = existing.Markup;
                     if (existing.Markup2 > 0)

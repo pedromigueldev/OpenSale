@@ -25,11 +25,15 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
     public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
     {
-        if (!dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty)
+        return await service.UpdateAsync(dto);
+    }
+    public async Task<Either<ProductDTO, Error>> EditVerifySimilarAsync(ProductDTO dto, List<StoreDTO> storesToChange)
+    {
+        if (!dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty || storesToChange == null || storesToChange.Count == 0)
             return await service.UpdateAsync(dto);
-
-        var productStores = dto.Prices.Select(p => p.StoreId).Distinct().ToList();
-        if (productStores is null) return new Error("Produto sem lojas associadas", "O produto deve ter pelo menos uma loja associada para mostrar os produtos similares.");
+        var filteredPrices = dto.Prices.Where(p => storesToChange.Any(s => s.Id == p.StoreId)).ToList();
+        var productStores = filteredPrices.Select(p => p.StoreId).Distinct().ToList();
+        if (productStores is null || productStores.Count == 0) return new Error("Produto sem lojas associadas", "O produto deve ter pelo menos uma loja associada para mostrar os produtos similares.");
         var similar = await SearchAsync(new()
         {
             HasFK = dto.SimilarId.Value
@@ -47,7 +51,7 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
                         {
                             var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
                             {
-                                Prices = [.. dto.Prices.Select(p =>
+                                Prices = [.. filteredPrices.Select(p =>
                                     new ProductPriceDTO()
                                     {
                                         StoreId = p.StoreId,

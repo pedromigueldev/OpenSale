@@ -67,6 +67,7 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 // view models
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<IViewModel<ProductDTO>, ProductViewModel>();
+builder.Services.AddScoped<ProductViewModel, ProductViewModel>();
 builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
 builder.Services.AddScoped<IProductBatchAlteringViewModel, ProductBatchAlteringViewModel>();

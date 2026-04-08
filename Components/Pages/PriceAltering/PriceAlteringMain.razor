@@ -4,7 +4,7 @@
 @using OpenSale.ViewModel
 @using System.ComponentModel.DataAnnotations
 @inject IViewModel<StoreDTO> StoreViewModel
-@inject IViewModel<ProductDTO> ViewModel
+@inject ProductViewModel ViewModel
 @inject IProductBatchAlteringViewModel BatchAlteringViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
@@ -251,7 +251,7 @@
     bool prec1Vis, prec2Vis, prec3Vis;
 
     private string? _previousStoreId;
-
+    
     protected override async Task OnParametersSetAsync()
     {
         if (!string.IsNullOrEmpty(InitialStoreId) && InitialStoreId != _previousStoreId)
@@ -345,7 +345,7 @@
             }
         }
 
-        var result = await ViewModel.EditAsync(Content);
+        var result = await ViewModel.EditVerifySimilarAsync(Content, stores);
         result.Match(
             _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
             error => ToastService.ShowError(error.Description)
