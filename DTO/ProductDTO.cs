@@ -216,6 +216,17 @@ public class ProductDTO : BaseDTO, IValidatableObject
                 field = null;
         }
     }
+
+    public SimilarDTO? Similar
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                SimilarId = value.Id;
+        }
+    }
     
     public List<ProductPriceDTO> Prices = [];
     public ProductPriceDTO? FirstPrice => Prices.FirstOrDefault();

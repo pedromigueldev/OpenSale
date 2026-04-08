@@ -354,7 +354,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
             PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit) : null,
-            SimilarId = model.SimilarId
+            SimilarId = model.SimilarId,
+            Similar = model.Similar is not null ? Similar.ModelToDTO(model.Similar) : null
         };
 
         return dto;

@@ -42,7 +42,7 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
                 SalePrice3 = price.SalePrice3
             };
 
-        var similarSearch = await SearchAsync(new() { HasFK = dto.SimilarId.Value });
+        var similarSearch = await SearchAsync(new() { HasFK = dto.SimilarId!.Value });
 
         return await similarSearch.Match<Task<Either<ProductDTO, Error>>>(
             async similars =>
