@@ -4,7 +4,7 @@
 @using OpenSale.ViewModel
 @using System.ComponentModel.DataAnnotations
 @inject IViewModel<StoreDTO> StoreViewModel
-@inject ProductViewModel ViewModel
+@inject IViewModel<ProductDTO> ViewModel
 @inject IProductBatchAlteringViewModel BatchAlteringViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
@@ -345,7 +345,7 @@
             }
         }
 
-        var result = await ViewModel.EditVerifySimilarAsync(Content, stores);
+        var result = await ViewModel.EditAsync(Content);
         result.Match(
             _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
             error => ToastService.ShowError(error.Description)

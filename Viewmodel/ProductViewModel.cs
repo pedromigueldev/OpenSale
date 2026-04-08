@@ -23,65 +23,58 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
         return await service.DeleteAsync(dto);
     }
 
+    private async Task<Either<ProductDTO, Error>> UpdateSimilarRoutine(ProductDTO dto, ProductDTO loadedProduct)
+    {
+        var pricesAlteredTest = 
+            from price in dto.Prices
+            where !price.Equals(loadedProduct.Prices.FirstOrDefault(o => o.Id == price.Id))
+            select new ProductPriceDTO()
+            {
+                StoreId = price.StoreId,
+                Cost = price.Cost,
+                Markup = price.Markup,
+                SalePrice = price.SalePrice,
+                MinQuantitySale2 = price.MinQuantitySale2,
+                Markup2 = price.Markup2,
+                SalePrice2 = price.SalePrice2,
+                MinQuantitySale3 = price.MinQuantitySale3,
+                Markup3 = price.Markup3,
+                SalePrice3 = price.SalePrice3
+            };
+
+        var similarSearch = await SearchAsync(new() { HasFK = dto.SimilarId.Value });
+
+        return await similarSearch.Match<Task<Either<ProductDTO, Error>>>(
+            async similars =>
+            {
+                var similarDialogResult = await ShowSimilarProductsDialogAsync([.. similars]);
+                if (!similarDialogResult.ApplyToSimilarProducts.HasValue) return new Error("Resultado inválido", "Operação cancelada.");
+                if (similarDialogResult.ApplyToSimilarProducts.Value)
+                {
+                    var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
+                    {
+                        Prices = [.. pricesAlteredTest]
+                    });
+
+                    return await batchResult.Match<Task<Either<ProductDTO, Error>>>(
+                        async _ => await service.UpdateAsync(dto),
+                        async error => new Error("Erro ao alterar produtos similares.", error.Description)
+                    );
+                }
+                else return await service.UpdateAsync(dto);
+            },
+            async error => new Error("Erro ao buscar produtos similares.", error.Description)
+        );
+    }
+
     public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
     {
-        return await service.UpdateAsync(dto);
-    }
-    public async Task<Either<ProductDTO, Error>> EditVerifySimilarAsync(ProductDTO dto, List<StoreDTO> storesToChange)
-    {
-        if (!dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty || storesToChange == null || storesToChange.Count == 0)
-            return await service.UpdateAsync(dto);
-        var filteredPrices = dto.Prices.Where(p => storesToChange.Any(s => s.Id == p.StoreId)).ToList();
-        var productStores = filteredPrices.Select(p => p.StoreId).Distinct().ToList();
-        if (productStores is null || productStores.Count == 0) return new Error("Produto sem lojas associadas", "O produto deve ter pelo menos uma loja associada para mostrar os produtos similares.");
-        var similar = await SearchAsync(new()
-        {
-            HasFK = dto.SimilarId.Value
-        });
-
-        return await similar.Match(
-            async similars => {
-
-                var similarResult = await ShowSimilarProductsDialogAsync(dto, productStores, [..similars]);
-                return await similarResult.Match(
-                    async alterSimilar =>
-                    {
-                        if(!alterSimilar.ApplyToSimilarProducts.HasValue) return new Error("Resultado inválido", "Operação cancelada.");
-                        if (alterSimilar.ApplyToSimilarProducts.Value)
-                        {
-                            var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
-                            {
-                                Prices = [.. filteredPrices.Select(p =>
-                                    new ProductPriceDTO()
-                                    {
-                                        StoreId = p.StoreId,
-                                        Cost = p.Cost,
-                                        Markup = p.Markup,
-                                        SalePrice = p.SalePrice,
-                                        MinQuantitySale2 = p.MinQuantitySale2,
-                                        Markup2 = p.Markup2,
-                                        SalePrice2 = p.SalePrice2,
-                                        MinQuantitySale3 = p.MinQuantitySale3,
-                                        Markup3 = p.Markup3,
-                                        SalePrice3 = p.SalePrice3
-                                    }
-                                )]
-                            });
-
-                            return await batchResult.Match(
-                                async _ => await service.UpdateAsync(dto),
-                                error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao alterar produtos similares.", error.Description))
-                            );
-                        }
-                        else
-                        {
-                            return await service.UpdateAsync(dto);
-                        }
-                    },
-                    error => Task.FromResult<Either<ProductDTO, Error>>(new Error(error.Description, error.Description))
-                );
-            },
-            error => Task.FromResult<Either<ProductDTO, Error>>(new Error("Erro ao buscar produtos similares.", error.Description))
+        var loadResult = await LoadAsync(dto.ShortId);
+        return await loadResult.Match<Task<Either<ProductDTO, Error>>>(
+            async loadedProduct => !dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty
+                ? await service.UpdateAsync(dto)
+                : await UpdateSimilarRoutine(dto, loadedProduct),
+            async error => new Error("Erro ao carregar produto para verificação de similares.", error.Description)
         );
     }
 
@@ -114,7 +107,7 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
         return await service.GetAllAsync(filter);
     }
 
-    public async Task<Either<SimilarProductsResult, Error>> ShowSimilarProductsDialogAsync(ProductDTO product, List<Guid> storeIds, List<ProductDTO> similars)
+    public async Task<SimilarProductsResult> ShowSimilarProductsDialogAsync(List<ProductDTO> similars)
     {
         DialogParameters parameters = new()
         {
@@ -127,7 +120,6 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
         var dialogResult = new SimilarProductsResult
         {
-            StoreIds = storeIds,
             SimilarProducts = similars,
         };
 
