@@ -6,7 +6,7 @@
 @rendermode InteractiveServer
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject IProductViewModel ViewModel
+@inject IViewModel<ProductDTO> ViewModel
 @inject NavigationManager Navigation
 
 <ProductEntityForm Model="newEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">

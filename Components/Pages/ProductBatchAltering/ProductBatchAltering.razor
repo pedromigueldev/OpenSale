@@ -7,10 +7,12 @@
 @using OpenSale.Components.Pages.ProductBatchAltering.tabs
 @using OpenSale.Components.Pages.TaxClassification
 @using OpenSale.Model
+@using OpenSale.Services
 @rendermode InteractiveServer
 
 @inject IToastService ToastService
 @inject IProductBatchAlteringViewModel ViewModel
+@inject IViewModel<ProductDTO> ProductViewModel
 
 <style>
     fluent-accordion-item::part(heading) {
@@ -77,7 +79,7 @@
                 <FluentDataGrid style="height: min-content;"
                     @ref="DataGrid"
                     RowSize="@DataGridRowSize.Medium"
-                    GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr" : "1fr 10fr")"
+                    GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
                     ItemsProvider="GetFilteredDataAsync"
                     TGridItem="ProductDTO"
                     EmptyContent="EmptyLabel"
@@ -98,6 +100,23 @@
                     <PropertyColumn Sortable="true" Title="Nome"
                                     Property="@(c => c!.Description)" />
 
+                    <TemplateColumn>
+                        @if (context.SimilarId is not null && context.Similar is not null){
+                            var similarId = context.Similar.Id;
+                            var isSelected = ViewModel.Similars.Any(s => s.Id == similarId);
+
+                            if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
+                                SelectedProducts = SelectedProducts.Append(context);
+                                StateHasChanged();
+                            }
+
+                            <FluentCheckbox
+                                ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
+                                Value="@isSelected"
+                                Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
+                            />
+                        }
+                    </TemplateColumn>
                 </FluentDataGrid>
 
                 <FluentPaginator State="@ViewModel.Pagination" />
@@ -116,6 +135,41 @@
     private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
     private RenderFragment EmptyLabel =>
         @<h5>Não há produtos que satisfaçam o filtro...</h5>;
+    private Dictionary<Guid, bool> _similarCheckboxes = new();
+
+    private async Task HandleSimilarCheckboxChange(bool isChecked, SimilarDTO similar)
+    {
+        var similarSearch = await ProductViewModel.SearchAsync(new() { HasFK = similar.Id });
+        if (isChecked) {
+            ViewModel.Similars.Add(similar);
+        }
+        else {
+            ViewModel.Similars.RemoveAll(e => e.Id == similar.Id);
+        }
+
+        similarSearch.Match(
+            similars => {
+                if (isChecked) {
+                    SelectedProducts = SelectedProducts.Concat(similars).ToList();
+                }
+                else {
+                    var temp = SelectedProducts.ToList();
+                    temp.RemoveAll(e => similars.Any(p => p.Id == e.Id));
+                    SelectedProducts = temp;
+                }
+            },
+            error => {
+                ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    );
+            }
+        );
+
+        StateHasChanged();
+        await InvokeAsync(RefreshGrid);
+    }
 
     private void ClearFilters()
     {

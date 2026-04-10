@@ -8,6 +8,7 @@ namespace OpenSale.ViewModel;
 public interface IProductBatchAlteringViewModel
 {
     public bool SelectAll { get; set; }
+    public List<SimilarDTO> Similars { get; set; }
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
     ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(GridItemsProviderRequest<Product> request, ProductBatchFilter filter);

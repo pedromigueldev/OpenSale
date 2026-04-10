@@ -1,10 +1,11 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.PriceAltering.Components
 @using OpenSale.Components.Pages.Product.Components
+@using OpenSale.ViewModel
 @using System.ComponentModel.DataAnnotations
 @inject IViewModel<StoreDTO> StoreViewModel
-@inject IProductViewModel ViewModel
-@inject IViewModel<StoreDTO> StoreViewModel
+@inject IViewModel<ProductDTO> ViewModel
+@inject IProductBatchAlteringViewModel BatchAlteringViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -250,7 +251,7 @@
     bool prec1Vis, prec2Vis, prec3Vis;
 
     private string? _previousStoreId;
-
+    
     protected override async Task OnParametersSetAsync()
     {
         if (!string.IsNullOrEmpty(InitialStoreId) && InitialStoreId != _previousStoreId)
@@ -344,12 +345,10 @@
             }
         }
 
-        // Agora salva o produto completo
         var result = await ViewModel.EditAsync(Content);
-
         result.Match(
             _ => ToastService.ShowSuccess("Preços salvos com sucesso!"),
-            _ => ToastService.ShowError("Erro ao salvar os preços.")
+            error => ToastService.ShowError(error.Description)
         );
     }
 

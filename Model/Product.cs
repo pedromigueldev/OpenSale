@@ -35,6 +35,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public virtual List<EAN> EANs { get; set; } = [];
     public List<ProductPrice> Prices { get; set; } = [];
     public List<ProductSupplier> Suppliers { get; set; } = [];
+    public virtual Similar? Similar { get; set; }
+    [ForeignKey("Similar")] public Guid? SimilarId { get; set; }
     public virtual Brand Brand
     {
         get => field;
@@ -156,11 +158,38 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         {
             foreach (var item in Prices)
             {
-                var existing = dto.Prices.FirstOrDefault(p => p.StoreId == item.StoreId);
+                var existing = dto.Prices.Find(p => p.StoreId == item.StoreId);
                 if (existing != null)
                 {
+                    if (existing.Cost > 0)
+                        item.Cost = existing.Cost;
+
                     if (existing.Markup > 0)
                         item.Markup = existing.Markup;
+                    if (existing.Markup2 > 0)
+                        item.Markup2 = existing.Markup2;
+                    if (existing.Markup3 > 0)
+                        item.Markup3 = existing.Markup3;
+
+                    if (existing.MinQuantitySale2 > 0)
+                        item.MinQuantitySale2 = existing.MinQuantitySale2;
+                    if (existing.MinQuantitySale3 > 0)
+                        item.MinQuantitySale3 = existing.MinQuantitySale3;
+
+                    if (existing.SalePrice > 0)
+                        item.SalePrice = existing.SalePrice;
+                    if (existing.SalePrice2 > 0)
+                        item.SalePrice2 = existing.SalePrice2;
+                    if (existing.SalePrice3 > 0)
+                        item.SalePrice3 = existing.SalePrice3;
+
+                    if (existing.OfferPrice > 0)
+                        item.OfferPrice = existing.OfferPrice;
+                    if (existing.OfferPrice2 > 0)
+                        item.OfferPrice2 = existing.OfferPrice2;
+                    if (existing.OfferPrice3 > 0)
+                        item.OfferPrice3 = existing.OfferPrice3;
+
                 }
                 else
                 {
@@ -282,7 +311,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NCMId = dto.NCM?.Id ?? new(),
             CestId = dto.CEST?.Id ?? new(),
             SaleUnitId = dto.SaleUnit?.Id ?? new(),
-            PurchaseUnitId = dto.PurchaseUnit?.Id ?? new()
+            PurchaseUnitId = dto.PurchaseUnit?.Id ?? new(),
+            SimilarId = dto.SimilarId
         };
 
         return model;
@@ -324,6 +354,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
             PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit) : null,
+            SimilarId = model.SimilarId,
+            Similar = model.Similar is not null ? Similar.ModelToDTO(model.Similar) : null
         };
 
         return dto;
@@ -367,7 +399,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             NCMId = model.NCM?.Id ?? new(),
             CestId = model.Cest?.Id ?? new(),
             SaleUnitId = model.SaleUnit?.Id ?? new(),
-            PurchaseUnitId = model.PurchaseUnit?.Id ?? new()
+            PurchaseUnitId = model.PurchaseUnit?.Id ?? new(),
+            SimilarId = model.SimilarId
         };
 
         return dto;
@@ -461,5 +494,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 
         if (dto.PurchaseUnit != null && dto.PurchaseUnit.Id != Guid.Empty)
             PurchaseUnitId = dto.PurchaseUnit.Id;
+
+        SimilarId = dto.SimilarId;
     }
 }

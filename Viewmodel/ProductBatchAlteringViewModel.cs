@@ -10,7 +10,9 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
 {
     public bool SelectAll { get; set; }
     public string SearchString { get; set; } = string.Empty;
-    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 20 };
+    public List<SimilarDTO> Similars { get; set; } = [];
+
     public async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(
         GridItemsProviderRequest<Product> request,
         ProductBatchFilter filter)
@@ -43,7 +45,7 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
                 var totalCount = await iQueryable.CountAsync();
 
                 var items = await request
-                    .ApplySorting(iQueryable)
+                    .ApplySorting(iQueryable.Include(p => p.Similar))
                     .Skip(request.StartIndex)
                     .Take(request.Count ?? Pagination.ItemsPerPage)
                     .Select(p => Product.ModelToDTO(p))

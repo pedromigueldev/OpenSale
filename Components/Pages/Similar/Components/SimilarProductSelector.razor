@@ -1,0 +1,90 @@
+@inject IToastService ToastService
+@inject IViewModel<ProductDTO> ViewModel
+<style>
+    fluent-option {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        min-height: max-content !important;
+        padding: 8px;
+        max-width: 800px;
+    }
+</style>
+
+<FluentAutocomplete 
+    TOption="ProductDTO"
+    Label="@Label"
+    Multiple="false"
+    AutoComplete="off"
+    Width="@Width"
+    Placeholder="@Placeholder"
+    OptionText="@OptionText"
+    OnOptionsSearch="@OnSearchAsync"
+    SelectedOption="Value"
+    SelectedOptionChanged="OnSelectedChanged"
+    SelectedOptions="Values"
+    SelectedOptionsChanged="OnMultipleSelectedChanged"
+    AdditionalAttributes="@AdditionalAttributes"
+    OptionClass="break-option"
+    MaxAutoHeight="300px"
+/>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Func<ProductDTO, string?> OptionText { get; set; } = default!;
+
+    [Parameter] public string Placeholder { get; set; } = "Selecione...";
+    [Parameter] public string Width { get; set; } = "100%";
+    [Parameter] public ProductDTO? Value { get; set; }
+    [Parameter] public EventCallback<ProductDTO?> ValueChanged { get; set; }
+    [Parameter] public IEnumerable<ProductDTO>? Values { get; set; }
+    [Parameter] public EventCallback<IEnumerable<ProductDTO>?> ValuesChanged { get; set; }
+
+    private async Task OnSelectedChanged(ProductDTO? value)
+    {
+        Value = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+    private async Task OnMultipleSelectedChanged(IEnumerable<ProductDTO>? value)
+    {
+        Values = value;
+        await ValuesChanged.InvokeAsync(value);
+    }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private ProductDTO? _selected
+    {
+        get => field;
+        set
+        {
+            if (!EqualityComparer<ProductDTO?>.Default.Equals(field, value))
+            {
+                field = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<ProductDTO> e)
+    {
+        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        {
+            PageSize = 20,
+            Search = e.Text?.ToUpperInvariant()
+        });
+
+        result.Match(
+            items => e.Items = items.Where(p => p.SimilarId == null).ToList(),
+            error => ToastService.ShowToast(
+                ToastIntent.Warning,
+                error.Description,
+                4000
+            )
+        );
+    }
+}

@@ -23,8 +23,11 @@
     OnOptionsSearch="@OnSearchAsync"
     SelectedOption="Value"
     SelectedOptionChanged="OnSelectedChanged"
+    SelectedOptions="Values"
+    SelectedOptionsChanged="OnMultipleSelectedChanged"
     AdditionalAttributes="@AdditionalAttributes"
     OptionClass="break-option"
+    MaxAutoHeight="300px"
 />
 
 @code {
@@ -41,11 +44,18 @@
 
     [Parameter] public TOption? Value { get; set; }
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
+    [Parameter] public IEnumerable<TOption>? Values { get; set; }
+    [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
 
     private async Task OnSelectedChanged(TOption? value)
     {
         Value = value;
         await ValueChanged.InvokeAsync(value);
+    }
+    private async Task OnMultipleSelectedChanged(IEnumerable<TOption>? value)
+    {
+        Values = value;
+        await ValuesChanged.InvokeAsync(value);
     }
 
     [Parameter(CaptureUnmatchedValues = true)]

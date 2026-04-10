@@ -1,6 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @inject IToastService ToastService
-@inject IProductViewModel ViewModel
+@inject IViewModel<ProductDTO> ViewModel
 @rendermode InteractiveServer
 
 <FluentAutocomplete TOption="ProductDTO"

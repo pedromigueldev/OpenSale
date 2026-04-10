@@ -205,13 +205,34 @@ public class ProductDTO : BaseDTO, IValidatableObject
                 CestId = value.Id;
         }
     }
+
+    public Guid? SimilarId
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value == Guid.Empty)
+                field = null;
+        }
+    }
+
+    public SimilarDTO? Similar
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                SimilarId = value.Id;
+        }
+    }
     
     public List<ProductPriceDTO> Prices = [];
     public ProductPriceDTO? FirstPrice => Prices.FirstOrDefault();
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;
     public decimal? Price3 => FirstPrice?.SalePrice3;
-
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (GrossWeight > 0 && NetWeight > GrossWeight)
@@ -281,5 +302,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
         SaleUnit = dto.SaleUnit;
         PurchaseUnit = dto.PurchaseUnit;
         Suppliers = dto.Suppliers;
+        SimilarId = dto.SimilarId;
     }
 }

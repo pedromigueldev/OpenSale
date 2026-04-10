@@ -12,18 +12,12 @@
                 <FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" />
             </label>
             <nav class="sitenav" aria-labelledby="main-menu">
-                <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Width="250" Title="Navigation menu">
+                <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Title="Navigation menu">
                     <FluentNavGroup class="user-navgroup" Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" Tooltip="Seção de usuário" Icon="@(new Icons.Regular.Size24.Person())">
                         <FluentNavLink Match="NavLinkMatch.All" Href="Account" Icon="@(new Icons.Regular.Size20.Person())">Perfil</FluentNavLink>
                         @if (context.User.IsInRole("Admin")) {
                             <FluentNavLink Match="NavLinkMatch.All" Href="Account/Admin" Icon="@(new Icons.Regular.Size20.People())">Usuários</FluentNavLink>
                         }
-                        @* <FluentNavLink Href="Account/Manage/Email" Icon="@(new Icons.Regular.Size20.Mail())">Email</FluentNavLink>
-                        <FluentNavLink Href="Account/Manage/ChangePassword" Icon="@(new Icons.Regular.Size20.LockClosed())">Alterar Senha</FluentNavLink>
-                        <FluentNavLink Href="Account/Manage/TwoFactorAuthentication" Icon="@(new Icons.Regular.Size20.Shield())">Autenticação 2FA</FluentNavLink>
-                        <FluentNavLink Href="Account/Manage/Passkeys" Icon="@(new Icons.Regular.Size20.PersonPasskey())">Passkeys</FluentNavLink>
-                        <FluentNavLink Href="Account/Manage/PersonalData" Icon="@(new Icons.Regular.Size20.Document())">Dados Pessoais</FluentNavLink>
-                        <FluentNavLink Href="Account/Manage/ExternalLogins" Icon="@(new Icons.Regular.Size20.ArrowSwap())">Logins Externos</FluentNavLink> *@
                     </FluentNavGroup>
 
                     <FluentNavLink class="fluent-nav" Href="/" Match="NavLinkMatch.All"
@@ -43,6 +37,7 @@
                         <FluentNavLink Href="brand" Icon="@(new Icons.Regular.Size20.DocumentBorder())">Marca</FluentNavLink>
                         <FluentNavLink Href="products/price" Icon="@(new Icons.Regular.Size24.Money())">Preço</FluentNavLink>
                         <FluentNavLink Href="products/edit/batch" Icon="@(new Icons.Regular.Size24.Box())">Lote</FluentNavLink>
+                        <FluentNavLink Href="similar" Icon="@(new Icons.Regular.Size20.EqualCircle())">Similar</FluentNavLink>
                     </FluentNavGroup>
                     <FluentNavGroup Title="Estoque" Tooltip="Seção de estoque" Icon="@(new Icons.Regular.Size24.Box())">
                         <FluentNavLink Href="stock" Icon="@(new Icons.Regular.Size20.Box())">Local de Estoque</FluentNavLink>

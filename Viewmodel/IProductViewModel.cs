@@ -14,4 +14,5 @@ public interface IProductViewModel
     Task<Either<bool, Error>> DeleteAsync(ProductDTO dto);
     Task<Either<ProductDTO, Error>> LoadAsync(int id);
     ValueTask<GridItemsProviderResult<ProductDTO>> GetDataAsync(GridItemsProviderRequest<ProductDTO> request);
+    Task<Either<SimilarProductsResult, Error>> ShowSimilarProductsDialogAsync(ProductDTO product, List<Guid> storeIds);
 }
