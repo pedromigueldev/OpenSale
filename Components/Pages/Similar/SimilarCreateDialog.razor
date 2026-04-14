@@ -30,14 +30,12 @@
             <FluentDataGrid
                 Items="@Content.Products.AsQueryable()" TGridItem="ProductDTO"
                 GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"
-                GridTemplateColumns=" 4fr 1fr" EmptyContent="EmptyLabel"
+                GridTemplateColumns="1fr 5fr 1fr" EmptyContent="EmptyLabel"
                 Virtualize="true" DisplayMode="DataGridDisplayMode.Table"
                 Style="max-height: 300px; overflow-y: auto;"
                 >
-                <PropertyColumn Property="@(p => p.Description)" />
-                @* <TemplateColumn Title="" Align="Align.End">
-                    x @context.Factor
-                </TemplateColumn> *@
+                <PropertyColumn Property="@(p => p.ShortId.ToString().PadLeft(10, '0'))" />
+                <PropertyColumn Property="@(p => p.Description)"  Align="Align.Start"/>
                 <TemplateColumn Title="" Align="Align.End">
                     <FluentButton Style="border-radius: 100%;"
                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"

@@ -225,6 +225,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
             field = value;
             if (value is not null)
                 SimilarId = value.Id;
+            else SimilarId = Guid.Empty;
         }
     }
     
@@ -302,6 +303,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
         SaleUnit = dto.SaleUnit;
         PurchaseUnit = dto.PurchaseUnit;
         Suppliers = dto.Suppliers;
-        SimilarId = dto.SimilarId;
+        Similar = dto.Similar;
     }
 }
