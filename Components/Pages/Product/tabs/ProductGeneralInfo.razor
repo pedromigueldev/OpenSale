@@ -3,6 +3,7 @@
 @using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.Product.Components
+@inject IDialogService DialogService
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -93,6 +94,20 @@
                     <FluentValidationMessage For="@(() => Model.CestId)" />
                 </div>
                 <div class="col-6">
+                    <FluentStack Orientation="Orientation.Vertical" Width="100%" VerticalGap="5">
+                        <FluentLabel>Grupo similar:</FluentLabel>
+                        <FluentButton  
+                            Disabled=@(Model.Similar is null)
+                            Appearance="Appearance.Neutral" 
+                            class="text-truncate"
+                            style="width: 100%"
+                            OnClick="RemoveSimilarAssociation"
+                            >
+                            @(Model.Similar is not null ? Model.Similar.Description.ToUpper() : "Não há grupo similar associado")
+                        </FluentButton>
+                    </FluentStack>
+                </div>
+                <div class="col-12">
                     <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.BrandId)" />
                 </div>
@@ -281,5 +296,20 @@
         var res = Model.EANs.Find(e => e.EANString == barcode);
         if (res is not null)
             Model.EANs.Remove(res);
+    }
+
+    private async Task RemoveSimilarAssociation () {
+        DialogParameters parameters = new () {
+            Title = "Remover associação",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            PreventScroll = true
+        };
+
+        var dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"""Deseja remover associação do produto "{Model.DescriptionReduced}" dos similares "{Model.Similar!.Description}"?""",parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            Model.Similar = null;
+        }
     }
 }
