@@ -96,7 +96,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
             {
                 entry.State = EntityState.Modified;
                 entry.Entity.UpdatedAt = DateTime.UtcNow;
-                entry.Entity.Status = Status.INACTIVE;
+                entry.Entity.Status = Status.DELETED;
             }
         }
     }
@@ -124,4 +124,5 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<TableA> TableA { get; set; } = null!;
     public DbSet<TableB> TableB { get; set; } = null!;
     public DbSet<Similar> Similar { get; set; } = null!;
+    public DbSet<Encarte> Encarte { get; set; } = null!;
 }
