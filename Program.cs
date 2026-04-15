@@ -59,6 +59,7 @@ builder.Services.AddScoped<IService<StockDTO>, StockService>();
 builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 builder.Services.AddScoped<IService<StockFlowsDTO>, StockFlowsService>();
 builder.Services.AddScoped<IService<SimilarDTO>, SimilarService>();
+builder.Services.AddScoped<IService<EncarteDTO>, EncarteService>();
 
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();
@@ -89,6 +90,7 @@ builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
 builder.Services.AddScoped<IViewModel<StockDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 builder.Services.AddScoped<IViewModel<SimilarDTO>, SimilarViewModel>();
+builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();

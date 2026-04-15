@@ -1,4 +1,8 @@
+using OpenSale.DTO;
+
 namespace OpenSale.Model;
+public abstract record Base;
+public record Filter<T>(Guid Id) : Base where T : BaseDTO;
 
 public class QueryFilter
 {
@@ -7,5 +11,5 @@ public class QueryFilter
     public int PageSize { get; set; } = 20;
     public string? SortBy { get; set; } = "ShortId";
     public bool Desc { get; set; }
-    public Guid HasFK { get; set; }
+    public Base? HasFK { get; set; }
 }

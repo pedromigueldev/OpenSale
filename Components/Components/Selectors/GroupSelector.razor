@@ -1,3 +1,4 @@
+@using OpenSale.Model
 @inject IToastService ToastService
 @inject IViewModel<GroupDTO> ViewModel
 
@@ -58,7 +59,7 @@
         {
             PageSize = PageSize,
             Search = e.Text?.ToUpperInvariant(),
-            HasFK = sectionDTO?.Id ?? new Guid ()
+            HasFK = new Filter<SectionDTO>(sectionDTO?.Id ?? new Guid ())
         });
 
         result.Match(

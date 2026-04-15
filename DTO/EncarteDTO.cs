@@ -14,6 +14,21 @@ public class EncarteDTO : BaseDTO, IValidatableObject
     [StringLength(40, MinimumLength = 3, ErrorMessage = "A descrição deve ter entre 3 e 40 caracteres.")]
     public string? Description { get; set; }
 
+    public Guid? StoreId { get; set; }
+
+    public StoreDTO? Store
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                StoreId = value.Id;
+            else
+                StoreId = null;
+        }
+    }
+
     public List<EncarteItemDTO> Items { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -34,6 +49,8 @@ public class EncarteDTO : BaseDTO, IValidatableObject
         StartDate = dto.StartDate;
         EndDate = dto.EndDate;
         Description = dto.Description;
+        StoreId = dto.StoreId;
+        Store = dto.Store;
         Items = dto.Items;
         CreatedAt = dto.CreatedAt;
         UpdatedAt = dto.UpdatedAt;

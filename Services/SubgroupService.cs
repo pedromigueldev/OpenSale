@@ -86,8 +86,11 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
                 );
             }
 
-            if (filter.HasFK != Guid.Empty)
-                entity = entity.Where(p => p.GroupId == filter.HasFK);
+            entity = filter.HasFK is not null ? filter.HasFK switch
+            {
+                Filter<GroupDTO>(var Id) => entity.Where(p => p.GroupId == Id),
+                _ => entity.Where((p) => false)
+            } : entity;
             
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {

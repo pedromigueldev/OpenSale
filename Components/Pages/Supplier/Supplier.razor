@@ -6,7 +6,7 @@
 @inject IToastService ToastService
 @inject IViewModel<SupplierDTO> ViewModel
 
-<HeaderBar Title="Fornecedores" TActionContext="object">
+<HeaderBar Title="Fornecedores">
     <Actions>
         <SearchDebounced OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" @bind-Value="ViewModel.SearchString" AutoComplete="off"
             Placeholder="Pesquisar fornecedores..." />

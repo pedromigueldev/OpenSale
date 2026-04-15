@@ -1,4 +1,5 @@
 @using OpenSale.Components.Pages
+@using OpenSale.Model
 @typeparam TOption where TOption : notnull, BaseDTO
 @typeparam TDep where TDep : notnull, BaseDTO
 @inject IToastService ToastService
@@ -69,12 +70,12 @@
     }
 
     private async Task OnSearchAsync(OptionsSearchEventArgs<TOption> e)
-    {
+    {            
         var result = await ViewModel.SearchAsync(new Model.QueryFilter
         {
             PageSize = PageSize,
             Search = e.Text?.ToUpperInvariant(),
-            HasFK = dependOn?.Id ?? new Guid ()
+            HasFK = new Filter<TDep>(dependOn?.Id ?? Guid.Empty)
         });
 
         result.Match(

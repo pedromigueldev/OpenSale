@@ -128,8 +128,12 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (filter.HasFK != Guid.Empty)
-                entity = entity.Where(p => p.SimilarId == filter.HasFK);
+            entity = filter.HasFK is not null ? filter.HasFK switch
+            {
+                Filter<StoreDTO>(var Id) => entity.Where(p => p.Prices.Any( p2 => p2.Id == Id)),
+                Filter<SimilarDTO>(var Id) => entity.Where(p => p.SimilarId == Id),
+                _ => entity.Where((p) => false)
+            } : entity;
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {

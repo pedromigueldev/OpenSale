@@ -1,7 +1,95 @@
 @page "/encarte"
+@inject IDialogService DialogService
+@inject IViewModel<EncarteDTO> ViewModel
+@inject IToastService ToastService
+@rendermode InteractiveServer
+<HeaderBar Title="Encarte"  >
+    <Actions>
+        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
+            <FluentSpacer></FluentSpacer>
+            <SearchDebounced
+                @bind-Value="ViewModel.SearchString"
+                @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+                Placeholder="Pesquisar encartes..."
+                OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            />
+            <NavLink Href="encarte/create">
+                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+                    Adicionar encarte
+                </FluentButton>
+            </NavLink>
+        </FluentStack>
+    </Actions>
+    <BottomContent>
+        Listagem de encartes ativos...
+    </BottomContent>
+</HeaderBar>
 
+<FluentDataGrid
+    style="height: min-content;" @ref="DataGrid"
+    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    GridTemplateColumns="1fr 4fr 1fr auto"
+    ItemsProvider="ViewModel.GetDataAsync"
+    TGridItem="EncarteDTO"
+    EmptyContent="EmptyLabel"
+    Pagination="@ViewModel.Pagination">
 
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c!.Items.Count)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentButton>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
+    private RenderFragment EmptyLabel => @<h5>Não há encartes cadastrados...</h5>;
+    private FluentDataGrid<EncarteDTO> DataGrid { get; set; } = default!;
 
+    private async Task ActionCreate() {
+        DialogParameters parameters = new() {
+            Title = $"Criação de grupo similar",
+            TitleTypo = Typography.H2,
+            Width = "700px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new EncarteDTO();
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<EncarteDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await ViewModel.CreateAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "Encarte criado com sucesso!" : "Erro ao criar Encarte.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
 }

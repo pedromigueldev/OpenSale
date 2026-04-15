@@ -1,0 +1,97 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.Encarte.Components
+@using OpenSale.Components.Pages.Similar.Components
+@implements IDialogContentComponent<EncarteDTO>
+@rendermode InteractiveServer
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+@* Footer *@
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@(Content.Items.Count < 2 || string.IsNullOrWhiteSpace(Content.Description))">Salvar</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+</FluentDialogFooter>
+
+@* Body *@
+<FluentDialogBody>
+    <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+        <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
+        <EncarteSelector Width="650px" Label="Selecione produtos:" OptionText="@(s => s.Description)" @bind-Value="Products" />
+
+        @* Selected Products List *@
+        <FluentLabel Typo="Typography.Body" Strong>Produtos selecionados:</FluentLabel>
+        <FluentStack Style="max-height: 200px; overflow-y: auto">
+            <FluentDataGrid
+                Items="@Content.Items.AsQueryable()" TGridItem="EncarteItemDTO"
+                GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"
+                GridTemplateColumns="1fr 5fr 1fr" EmptyContent="EmptyLabel"
+                Virtualize="true" DisplayMode="DataGridDisplayMode.Table"
+                Style="max-height: 300px; overflow-y: auto;"
+                >
+                <PropertyColumn Property="@(p => p.Product.ShortId.ToString().PadLeft(10, '0'))" />
+                <PropertyColumn Property="@(p => p.Product.Description.ToString())"  Align="Align.Start"/>
+                <TemplateColumn Title="" Align="Align.End">
+                    <FluentButton Style="border-radius: 100%;"
+                        IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                        BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
+                        @onclick="() => RemoveProduct(context)" />
+                </TemplateColumn>
+            </FluentDataGrid>
+        </FluentStack>
+    </FluentStack>
+</FluentDialogBody>
+
+@code {
+    private RenderFragment EmptyLabel => @<b>Selecione no mínimo 2 produtos.</b>;
+    [Parameter]
+    public EncarteDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    private ProductDTO? _Product { get; set; }
+    private ProductDTO? Products {
+        get {
+            return _Product;
+        }
+        set {
+            if (value != null)
+            {
+                _Product = null;
+                var existingProduct = Content.Items.Find(p => p.Id == value.Id);
+                if (existingProduct == null)
+                    Content.Items.Add(new () {
+                        Id = value.Id,
+                        Product = value,
+                    });
+                else Content.Items.Remove(existingProduct);
+            }
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (Content.Items.Count < 2 || string.IsNullOrWhiteSpace(Content.Description))
+        {
+            return;
+        }
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private void RemoveProduct(EncarteItemDTO product)
+    {
+        Content.Items.Remove(product);
+    }
+}

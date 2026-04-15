@@ -5,6 +5,7 @@
     background-color: var(--bs-body-bg);
     display: flex;
     flex-direction: column;
+    padding-bottom: 1rem;
 }
 
 .header-main {

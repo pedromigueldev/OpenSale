@@ -19,6 +19,7 @@ public class EncarteItemDTO : BaseDTO, IValidatableObject
             field = value;
             if (value is not null)
                 ProductId = value.Id;
+            else ProductId = Guid.Empty;
         }
     }
 
