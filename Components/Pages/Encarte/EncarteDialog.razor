@@ -35,8 +35,12 @@
                 Virtualize="true" DisplayMode="DataGridDisplayMode.Table"
                 Style="max-height: 300px; overflow-y: auto;"
                 >
-                <PropertyColumn Property="@(p => p.Product.ShortId.ToString().PadLeft(10, '0'))" />
-                <PropertyColumn Property="@(p => p.Product.Description.ToString())"  Align="Align.Start"/>
+                <TemplateColumn Title="ID" Align="Align.Start">
+                    @context.Product?.ShortId.ToString().PadLeft(10, '0')
+                </TemplateColumn>
+                <TemplateColumn Title="Descrição" Align="Align.Start">
+                    @context.Product?.Description
+                </TemplateColumn>
                 <TemplateColumn Title="" Align="Align.End">
                     <FluentButton Style="border-radius: 100%;"
                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
