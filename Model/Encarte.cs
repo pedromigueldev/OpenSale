@@ -22,8 +22,8 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
             StartDate = dto.StartDate,
             EndDate = dto.EndDate,
             Description = dto.Description,
-            StoreId = dto.StoreId,
-            Store = dto.Store is not null ? Store.DTOToModel(dto.Store) : new (),
+            StoreId = dto.StoreId.IfNone(Guid.Empty),
+            Store = dto.Store.Map(Store.DTOToModel).IfNone(new Store ()),
             Items = [.. dto.Items.Select(EncarteItem.DTOToModel)]
         };
     }
@@ -38,8 +38,8 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
             UpdatedAt = model.UpdatedAt,
             StartDate = model.StartDate,
             EndDate = model.EndDate,
-            Description = model.Description,
-            StoreId = model.StoreId,
+            Description = model.Description ?? "",
+            StoreId = Optional(model.StoreId),
             Store = Store.ModelToDTO(model.Store),
             Items = [.. model.Items.Select(EncarteItem.ModelToDTO)]
         };
@@ -54,8 +54,8 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
         StartDate = dto.StartDate;
         EndDate = dto.EndDate;
         Description = dto.Description;
-        StoreId = dto.StoreId;
-        Store = dto.Store is not null ? Store.DTOToModel(dto.Store) : new ();
+        StoreId = dto.StoreId.IfNone(Guid.Empty);
+        Store = dto.Store.Map(Store.DTOToModel).IfNone(new Store ());
         Items = [.. dto.Items.Select(EncarteItem.DTOToModel)];
     }
 }

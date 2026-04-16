@@ -7,25 +7,21 @@ public class EncarteDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Data Início' é obrigatório.")]
     public DateTime StartDate { get; set; } = DateTime.Now;
-
     [Required(ErrorMessage = "O campo 'Data Fim' é obrigatório.")]
     public DateTime EndDate { get; set; }
-
     [StringLength(40, MinimumLength = 3, ErrorMessage = "A descrição deve ter entre 3 e 40 caracteres.")]
-    public string? Description { get; set; }
-
-    public Guid? StoreId { get; set; }
-
-    public StoreDTO? Store
+    public string Description { get; set; } = string.Empty;
+    public Option<Guid> StoreId { get; set; }
+    public Option<StoreDTO> Store
     {
         get => field;
         set
         {
             field = value;
-            if (value is not null)
-                StoreId = value.Id;
-            else
-                StoreId = null;
+            StoreId = value.Match(
+                Some: v => Some(v.Id),
+                None: () => None
+            );
         }
     }
 

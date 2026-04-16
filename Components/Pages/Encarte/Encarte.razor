@@ -34,9 +34,9 @@
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination">
 
-    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c!.Items.Count)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Center">
         <FluentButton>
             <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
