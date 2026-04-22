@@ -1,0 +1,94 @@
+@using System.Timers;
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Model;
+@inject IToastService ToastService
+@inject IViewModel<ProductDTO> ProductViewModel
+@rendermode InteractiveServer
+
+<div Style="padding: 16px;" class="col-lg-8">
+    <FluentLabel Typo="Typography.H4" Style="padding-bottom: 8px" Strong>Seleção de Produtos</FluentLabel>
+
+    @if (Store is null)
+    {
+        <FluentLabel Typo="Typography.Body" Style="color: var(--neutral-stroke-d)">
+            Selecione uma loja primeiro para ver os produtos disponíveis.
+        </FluentLabel>
+    }
+    else
+    {
+        @if (SelectedProducts.Any())
+        {
+            var count = SelectedProducts.Count();
+            <FluentLabel Typo="Typography.Subject"  Style="margin-block: 16px">Produtos Selecionados (@count)</FluentLabel>
+            <FluentStack Orientation="Orientation.Vertical" Gap="8" Style="max-height: 500px; overflow-y: auto;">
+                @foreach (var product in SelectedProducts)
+                {
+                    var item = SelectedItems.FirstOrDefault(x => x.ProductId == product.Id);
+
+                    if (item is null) {
+                        item = new () {
+                            Product = product
+                        };
+                    };
+                    
+                        <FluentStack Orientation="Orientation.Horizontal" Width="100%" VerticalAlignment="VerticalAlignment.Center" Gap="12">
+                            <FluentStack Style="flex: 1;" Orientation="Orientation.Vertical" Gap="4">
+                                <FluentLabel Weight="FontWeight.Bolder">@product.Description</FluentLabel>
+                                <FluentLabel Typo="Typography.Body" Style="color: var(--neutral-foreground-d); font-size: 0.875rem;">
+                                    Preço atual: <b>@(product.Price1?.ToString("C") ?? "-")</b>
+                                </FluentLabel>
+                            </FluentStack>
+
+                            <FluentNumberField
+                                @bind-Value="@item.Price"
+                                Label="Preço do Encarte:"
+                                Placeholder="0,00"
+                                Min="0"
+                                Step="0.01"
+                                Style="width: 150px;"
+                                Required="true"
+                            />
+
+                            <FluentButton
+                                Appearance="Appearance.Neutral"
+                                IconStart="@(new Icons.Regular.Size16.Delete())"
+                                Color="Color.Error"
+                                OnClick="() => SelectedProducts.Remove(SelectedProducts.First(product.Equals))"
+                                Title="Remover produto"
+                            />
+                        </FluentStack>
+                        <FluentDivider />
+                }
+            </FluentStack>
+        }
+    }
+
+</div>
+
+@code {
+    [Parameter] public StoreDTO? Store { get; set; } = new ();
+    [Parameter] public List<EncarteItemDTO> SelectedItems { get; set; } = new();
+    [Parameter] public EventCallback<List<EncarteItemDTO>> OnSelectionChanged { get; set; }
+    private Guid LastID { get; set; } = Guid.Empty;
+    private HashSet<ProductDTO> SelectedProducts { get; set; } = new ();
+    private ProductDTO? selection { 
+        get => field; set {
+            field = value;
+            if (value is not null && SelectedProducts.Any(value.Equals) is false) {
+                SelectedProducts.Add(value);
+            }
+
+            OnSelectionChanged
+                .InvokeAsync(SelectedProducts.Select((p) => new EncarteItemDTO() { Product = p }).ToList());
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        if (Store is null) return;
+        if (LastID == Store.Id) return;
+        LastID = Store.Id;
+        SelectedProducts.Clear();
+    }
+}

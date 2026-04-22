@@ -12,20 +12,253 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20251204204219_test")]
-    partial class test
+    [Migration("20260422114231_EncarteStores")]
+    partial class EncarteStores
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.10")
+                .HasAnnotation("ProductVersion", "10.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.HasSequence("BaseModelSequence");
+
+            modelBuilder.Entity("CESTNCM", b =>
+                {
+                    b.Property<Guid>("CestsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("NCMsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CestsId", "NCMsId");
+
+                    b.HasIndex("NCMsId");
+
+                    b.ToTable("CESTNCM");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex");
+
+                    b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ProviderKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
+                {
+                    b.Property<byte[]>("CredentialId")
+                        .HasMaxLength(1024)
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("CredentialId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserPasskeys", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LoginProvider")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
 
             modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
                 {
@@ -69,22 +302,7 @@ namespace OpenSale.Migrations
                     b.ToTable("Brand");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.CST", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<string>("CSTCode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.ToTable("CST");
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Cest", b =>
+            modelBuilder.Entity("OpenSale.Model.CEST", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
@@ -95,7 +313,34 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Cest");
+                    b.ToTable("CEST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.CST", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("CSTCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("TableAId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TableBId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("TableAId");
+
+                    b.HasIndex("TableBId");
+
+                    b.ToTable("CST");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -221,6 +466,45 @@ namespace OpenSale.Migrations
                     b.ToTable("EAN");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Encarte", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.ToTable("Encarte");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.EncarteItem", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("EncarteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("EncarteId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("EncarteItem");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -260,8 +544,9 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("InitialTerm")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
+                    b.Property<string>("NCMId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Origin")
                         .IsRequired()
@@ -284,30 +569,17 @@ namespace OpenSale.Migrations
                     b.ToTable("NCM");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.NCMCest", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<int>("CestId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("NCMId")
-                        .HasColumnType("integer");
-
-                    b.ToTable("NCMCest");
-                });
-
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<Guid>("BrandId")
+                    b.Property<Guid?>("BrandId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CSTId")
+                    b.Property<Guid?>("CSTId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CestId")
+                    b.Property<Guid?>("CestId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
@@ -321,7 +593,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("GrossWeight")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("GroupId")
+                    b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("HasPDVIntegration")
@@ -352,7 +624,7 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("MinStock")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("NCMId")
+                    b.Property<Guid?>("NCMId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("NetWeight")
@@ -361,24 +633,25 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("PurchaseQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("PurchaseUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid?>("PurchaseUnitId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("SaleQuantity")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("SaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("SectionId")
+                    b.Property<Guid?>("SaleUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("SubgroupId")
+                    b.Property<Guid?>("SectionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TaxClassificationId")
+                    b.Property<Guid?>("SimilarId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SubgroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TaxClassificationId")
                         .HasColumnType("uuid");
 
                     b.HasIndex("BrandId");
@@ -391,7 +664,13 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMId");
 
+                    b.HasIndex("PurchaseUnitId");
+
+                    b.HasIndex("SaleUnitId");
+
                     b.HasIndex("SectionId");
+
+                    b.HasIndex("SimilarId");
 
                     b.HasIndex("SubgroupId");
 
@@ -463,18 +742,40 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ProductSupplierRefCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("SupplierSaleUnit")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid>("SupplierSaleUnitId")
+                        .HasColumnType("uuid");
 
                     b.HasIndex("ProductId");
 
                     b.HasIndex("SupplierId");
 
+                    b.HasIndex("SupplierSaleUnitId");
+
                     b.ToTable("ProductSupplier");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ProductUnit", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("DescriptionReduced")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.ToTable("ProductUnit");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
@@ -486,6 +787,17 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("Section");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Similar", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("Similar");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
@@ -504,6 +816,55 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("State");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("FlowDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Stock");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("Direction")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("FlowDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Observation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("StockId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StockId");
+
+                    b.ToTable("StockFlows");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -527,6 +888,9 @@ namespace OpenSale.Migrations
 
                     b.Property<string>("Email")
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("EncarteId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("IERG")
                         .IsRequired()
@@ -573,6 +937,8 @@ namespace OpenSale.Migrations
                     b.Property<string>("ZipCode")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.HasIndex("EncarteId");
 
                     b.ToTable("Store");
                 });
@@ -667,6 +1033,38 @@ namespace OpenSale.Migrations
                     b.ToTable("Supplier");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.TableA", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.ToTable("TableA");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.TableB", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.ToTable("TableB");
+                });
+
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -674,8 +1072,13 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("CSTId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("EletronicFiscalDocument")
-                        .HasColumnType("integer");
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<int[]>("EletronicFiscalDocument")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<decimal>("TaxBaseReduction")
                         .HasColumnType("numeric");
@@ -691,6 +1094,138 @@ namespace OpenSale.Migrations
                     b.ToTable("TaxClassification");
                 });
 
+            modelBuilder.Entity("CESTNCM", b =>
+                {
+                    b.HasOne("OpenSale.Model.CEST", null)
+                        .WithMany()
+                        .HasForeignKey("CestsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.NCM", null)
+                        .WithMany()
+                        .HasForeignKey("NCMsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Microsoft.AspNetCore.Identity.IdentityPasskeyData", "Data", b1 =>
+                        {
+                            b1.Property<byte[]>("IdentityUserPasskeyCredentialId");
+
+                            b1.Property<byte[]>("AttestationObject")
+                                .IsRequired();
+
+                            b1.Property<byte[]>("ClientDataJson")
+                                .IsRequired();
+
+                            b1.Property<DateTimeOffset>("CreatedAt");
+
+                            b1.Property<bool>("IsBackedUp");
+
+                            b1.Property<bool>("IsBackupEligible");
+
+                            b1.Property<bool>("IsUserVerified");
+
+                            b1.Property<string>("Name");
+
+                            b1.Property<byte[]>("PublicKey")
+                                .IsRequired();
+
+                            b1.Property<long>("SignCount");
+
+                            b1.PrimitiveCollection<string>("Transports");
+
+                            b1.HasKey("IdentityUserPasskeyCredentialId");
+
+                            b1.ToTable("AspNetUserPasskeys");
+
+                            b1
+                                .ToJson("Data")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("IdentityUserPasskeyCredentialId");
+                        });
+
+                    b.Navigation("Data")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OpenSale.Model.CST", b =>
+                {
+                    b.HasOne("OpenSale.Model.TableA", "TableA")
+                        .WithMany()
+                        .HasForeignKey("TableAId");
+
+                    b.HasOne("OpenSale.Model.TableB", "TableB")
+                        .WithMany()
+                        .HasForeignKey("TableBId");
+
+                    b.Navigation("TableA");
+
+                    b.Navigation("TableB");
+                });
+
             modelBuilder.Entity("OpenSale.Model.City", b =>
                 {
                     b.HasOne("OpenSale.Model.State", "State")
@@ -704,6 +1239,21 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany("EANs")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.EncarteItem", b =>
+                {
+                    b.HasOne("OpenSale.Model.Encarte", null)
+                        .WithMany("Items")
+                        .HasForeignKey("EncarteId");
+
                     b.HasOne("OpenSale.Model.Product", "Product")
                         .WithMany()
                         .HasForeignKey("ProductId")
@@ -728,51 +1278,47 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.Brand", "Brand")
                         .WithMany()
-                        .HasForeignKey("BrandId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BrandId");
 
                     b.HasOne("OpenSale.Model.CST", "CST")
                         .WithMany()
-                        .HasForeignKey("CSTId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CSTId");
 
-                    b.HasOne("OpenSale.Model.Cest", "Cest")
+                    b.HasOne("OpenSale.Model.CEST", "Cest")
                         .WithMany()
-                        .HasForeignKey("CestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CestId");
 
                     b.HasOne("OpenSale.Model.Group", "Group")
                         .WithMany()
-                        .HasForeignKey("GroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("GroupId");
 
                     b.HasOne("OpenSale.Model.NCM", "NCM")
                         .WithMany()
-                        .HasForeignKey("NCMId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("NCMId");
+
+                    b.HasOne("OpenSale.Model.ProductUnit", "PurchaseUnit")
+                        .WithMany()
+                        .HasForeignKey("PurchaseUnitId");
+
+                    b.HasOne("OpenSale.Model.ProductUnit", "SaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SaleUnitId");
 
                     b.HasOne("OpenSale.Model.Section", "Section")
                         .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SectionId");
+
+                    b.HasOne("OpenSale.Model.Similar", "Similar")
+                        .WithMany("Products")
+                        .HasForeignKey("SimilarId");
 
                     b.HasOne("OpenSale.Model.Subgroup", "Subgroup")
                         .WithMany()
-                        .HasForeignKey("SubgroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SubgroupId");
 
                     b.HasOne("OpenSale.Model.TaxClassification", "TaxClassification")
                         .WithMany()
-                        .HasForeignKey("TaxClassificationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TaxClassificationId");
 
                     b.Navigation("Brand");
 
@@ -784,7 +1330,13 @@ namespace OpenSale.Migrations
 
                     b.Navigation("NCM");
 
+                    b.Navigation("PurchaseUnit");
+
+                    b.Navigation("SaleUnit");
+
                     b.Navigation("Section");
+
+                    b.Navigation("Similar");
 
                     b.Navigation("Subgroup");
 
@@ -794,7 +1346,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("Prices")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -813,7 +1365,7 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.ProductSupplier", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
+                        .WithMany("Suppliers")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -824,9 +1376,52 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OpenSale.Model.ProductUnit", "SupplierSaleUnit")
+                        .WithMany()
+                        .HasForeignKey("SupplierSaleUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Product");
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("SupplierSaleUnit");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.Stock", "Stock")
+                        .WithMany()
+                        .HasForeignKey("StockId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Stock");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Store", b =>
+                {
+                    b.HasOne("OpenSale.Model.Encarte", null)
+                        .WithMany("Store")
+                        .HasForeignKey("EncarteId");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -851,14 +1446,35 @@ namespace OpenSale.Migrations
                     b.Navigation("CST");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Encarte", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Product", b =>
+                {
+                    b.Navigation("EANs");
+
+                    b.Navigation("Prices");
+
+                    b.Navigation("Suppliers");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Section", b =>
                 {
                     b.Navigation("Groups");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Similar", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>

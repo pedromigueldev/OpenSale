@@ -176,5 +176,6 @@ app.MapRazorComponents<App>()
 
 app.MapControllers();
 
-app.MapAdditionalIdentityEndpoints();;
+app.MapAdditionalIdentityEndpoints();
+
 app.Run();

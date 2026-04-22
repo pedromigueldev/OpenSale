@@ -13,11 +13,14 @@
                 Placeholder="Pesquisar encartes..."
                 OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
             />
-            <NavLink Href="encarte/create">
+            @* <NavLink Href="encarte/create">
                 <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
                     Adicionar encarte
                 </FluentButton>
-            </NavLink>
+            </NavLink> *@
+            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" OnClick="ActionCreate">
+                Adicionar encarte
+            </FluentButton>
         </FluentStack>
     </Actions>
     <BottomContent>
@@ -57,9 +60,10 @@
 
     private async Task ActionCreate() {
         DialogParameters parameters = new() {
-            Title = $"Criação de grupo similar",
+            Title = $"Criação de encarte",
             TitleTypo = Typography.H2,
-            Width = "700px",
+            Width = "900px",
+            Height = "700px",
             TrapFocus = true,
             Modal = true,
             PreventScroll = true

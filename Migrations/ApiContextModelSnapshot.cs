@@ -479,8 +479,6 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("StoreId")
                         .HasColumnType("uuid");
 
-                    b.HasIndex("StoreId");
-
                     b.ToTable("Encarte");
                 });
 
@@ -888,6 +886,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("EncarteId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("IERG")
                         .IsRequired()
                         .HasColumnType("text");
@@ -933,6 +934,8 @@ namespace OpenSale.Migrations
                     b.Property<string>("ZipCode")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.HasIndex("EncarteId");
 
                     b.ToTable("Store");
                 });
@@ -1242,15 +1245,6 @@ namespace OpenSale.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.Encarte", b =>
-                {
-                    b.HasOne("OpenSale.Model.Store", "Store")
-                        .WithMany()
-                        .HasForeignKey("StoreId");
-
-                    b.Navigation("Store");
-                });
-
             modelBuilder.Entity("OpenSale.Model.EncarteItem", b =>
                 {
                     b.HasOne("OpenSale.Model.Encarte", null)
@@ -1420,6 +1414,13 @@ namespace OpenSale.Migrations
                     b.Navigation("Stock");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Store", b =>
+                {
+                    b.HasOne("OpenSale.Model.Encarte", null)
+                        .WithMany("Store")
+                        .HasForeignKey("EncarteId");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
                     b.HasOne("OpenSale.Model.Group", "Group")
@@ -1445,6 +1446,8 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Encarte", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>

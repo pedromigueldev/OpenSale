@@ -14,26 +14,34 @@
 </FluentDialogHeader>
 
 @* Footer *@
-<FluentDialogFooter>
-    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@(Content.Items.Count < 2 || string.IsNullOrWhiteSpace(Content.Description))">Salvar</FluentButton>
+<FluentDialogFooter Style="z-index: 1000;">
+    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@CanSave" DisabledText="Preencha todos os campos obrigatórios">Salvar</FluentButton>
     <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
 </FluentDialogFooter>
 
 @* Body *@
 <FluentDialogBody>
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+        <FluentStack Gap="16" Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <div style="width: 100%" >
+                <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => Content.StartDate = e ?? DateTime.UtcNow)" Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+            </div>
+            <div style="width: 100%" >
+                <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => Content.EndDate = e ?? DateTime.UtcNow)" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
+            </div>
+        </FluentStack>
         <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
-        <EncarteSelector Width="650px" Label="Selecione produtos:" OptionText="@(s => s.Description)" @bind-Value="Products" />
+        <GenSelector TOption="StoreDTO" Height="300px" Width="100%" Label="Selecione lojas:" OptionText="@GetStoreOptionText" Multiple="true" @bind-Values="Stores" />
+        <GenSelector @ref="ProductGenSelector" Width="100%" Label="Selecione produtos:" OptionText="@GetProductOptionText" @bind-Value="Products" />
 
         @* Selected Products List *@
         <FluentLabel Typo="Typography.Body" Strong>Produtos selecionados:</FluentLabel>
-        <FluentStack Style="max-height: 200px; overflow-y: auto">
+        <FluentStack Style="max-height: 230px; overflow-y: auto;">
             <FluentDataGrid
                 Items="@Content.Items.AsQueryable()" TGridItem="EncarteItemDTO"
-                GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"
-                GridTemplateColumns="1fr 5fr 1fr" EmptyContent="EmptyLabel"
-                Virtualize="true" DisplayMode="DataGridDisplayMode.Table"
-                Style="max-height: 300px; overflow-y: auto;"
+                GenerateHeader="@GenerateHeaderOption.Sticky"
+                GridTemplateColumns="1fr 9fr 0fr 1fr" EmptyContent="EmptyLabel"
+                Virtualize="false" DisplayMode="DataGridDisplayMode.Table"
                 >
                 <TemplateColumn Title="ID" Align="Align.Start">
                     @context.Product?.ShortId.ToString().PadLeft(10, '0')
@@ -41,7 +49,31 @@
                 <TemplateColumn Title="Descrição" Align="Align.Start">
                     @context.Product?.Description
                 </TemplateColumn>
-                <TemplateColumn Title="" Align="Align.End">
+                <TemplateColumn Title="Preço de encarte" Align="Align.End">
+                    @if (context.Id == Content.Items.LastOrDefault()?.Id) {
+                        <FluentNumberField
+                            @bind-Value="@context.Price"
+                            Placeholder="0,00"
+                            Min="0"
+                            Step="0.01"
+                            Style="width: 100%;"
+                            Required="true"
+                            @ref="lastNumberField"
+                            @onkeydown="OnKeyPressAsync"
+                        />
+                    } else {
+                        <FluentNumberField
+                            @bind-Value="@context.Price"
+                            Placeholder="0,00"
+                            Min="0"
+                            Step="0.01"
+                            Style="width: 100%;"
+                            Required="true"
+                            @onkeydown="OnKeyPressAsync"
+                        />
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="Ações" Align="Align.End">
                     <FluentButton Style="border-radius: 100%;"
                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
                         BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
@@ -54,12 +86,32 @@
 
 @code {
     private RenderFragment EmptyLabel => @<b>Selecione no mínimo 2 produtos.</b>;
+
+    private bool CanSave =>
+        Content.Items.Count < 2 ||
+        string.IsNullOrWhiteSpace(Content.Description) ||
+        !Stores.Any() ||
+        Content.StartDate == default ||
+        Content.EndDate == default ||
+        Content.EndDate < Content.CreatedAt ||
+        Content.Items.Any(i => i.Price <= 0);
+
     [Parameter]
     public EncarteDTO Content { get; set; } = default!;
 
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
-
+    private IEnumerable<StoreDTO> _Stores { get; set; } = [];
+    private IEnumerable<StoreDTO> Stores {
+        get => _Stores;
+        set {
+            _Stores = value;
+            Content.Store = value.ToList();
+        }
+    }
+    private GenSelector<ProductDTO>? ProductGenSelector { get; set; }
+    private FluentNumberField<decimal>? lastNumberField { get; set; }
+    private bool shouldFocusLastField = false;
     private ProductDTO? _Product { get; set; }
     private ProductDTO? Products {
         get {
@@ -71,18 +123,20 @@
                 _Product = null;
                 var existingProduct = Content.Items.Find(p => p.Id == value.Id);
                 if (existingProduct == null)
+                {
                     Content.Items.Add(new () {
                         Id = value.Id,
                         Product = value,
                     });
+                    shouldFocusLastField = true;
+                }
                 else Content.Items.Remove(existingProduct);
             }
         }
     }
-
     private async Task SaveAsync()
     {
-        if (Content.Items.Count < 2 || string.IsNullOrWhiteSpace(Content.Description))
+        if (CanSave)
         {
             return;
         }
@@ -97,5 +151,45 @@
     private void RemoveProduct(EncarteItemDTO product)
     {
         Content.Items.Remove(product);
+    }
+
+    private async Task OnKeyPressAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && ProductGenSelector is not null)
+        {
+            await ProductGenSelector.FocusAsync();
+        }
+    }
+
+    private string GetProductOptionText(ProductDTO? product)
+    {
+        if (product == null) return string.Empty;
+
+        var isSelected = Content.Items.Any(e => e.Id == product.Id);
+        var eanCode = product.EANs.FirstOrDefault()?.EANString ?? "SEM CÓDIGO EAN";
+
+        return isSelected
+            ? $"✓ SELECIONADO - {product.Description}"
+            : $"{eanCode} - {product.Description}";
+    }
+
+    private string GetStoreOptionText(StoreDTO? store)
+    {
+        if (store == null) return string.Empty;
+
+        var isSelected = Stores.Any(s => s?.Id == store.Id);
+        return isSelected
+            ? $"✓ SELECIONADO - {store.Name}"
+            : store.Name;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (shouldFocusLastField && lastNumberField is not null)
+        {
+            lastNumberField.FocusAsync();
+            shouldFocusLastField = false;
+        }
     }
 }

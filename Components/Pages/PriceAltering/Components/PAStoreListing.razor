@@ -74,7 +74,7 @@
 
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
     private List<StoreDTO> _selectedItems = new();
-    private Guid _lastProductId;
+    @* private Guid _lastProductId; *@
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     private Dictionary<Guid, ProductPriceDTO> _priceLookup = new();
     private IEnumerable<StoreDTO> SelectedItems

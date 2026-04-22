@@ -164,14 +164,29 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
-            // Check for overlapping date ranges
-            if (await _context.Encarte.AnyAsync(e =>
-                e.StartDate <= dto.EndDate && e.EndDate >= dto.StartDate ))
+            var encarte = Encarte.DTOToModel(dto);
+
+            foreach (var storeDto in dto.Store)
             {
-                return EncarteError.SameDateRange;
+                var store = await _context.Store.FindAsync(storeDto.Id);
+                if (store != null)
+                {
+                    encarte.Store.Add(store);
+                }
             }
 
-            var encarte = Encarte.DTOToModel(dto);
+            foreach (var dtoItem in dto.Items)
+            {
+                var product = await _context.Product.FindAsync(dtoItem.ProductId);
+                if (product != null)
+                {
+                    encarte.Items.Add(new EncarteItem
+                    {
+                        Price = dtoItem.Price,
+                        Product = product
+                    });
+                }
+            }
 
             await _context.Encarte.AddAsync(encarte);
             await _context.SaveChangesAsync();

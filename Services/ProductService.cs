@@ -131,7 +131,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
 
             entity = filter.HasFK switch
             {
-                Filter<StoreDTO>(var Id) => entity.Where(p => p.Prices.Any( p2 => p2.Id == Id)),
+                Filter<StoreDTO>(var Id) => entity.Where(p => p.Prices.Any( p2 => p2.StoreId == Id)),
                 Filter<SimilarDTO>(var Id) => entity.Where(p => p.SimilarId == Id),
                 null => entity,
                 _ => entity.Where((p) => false)
