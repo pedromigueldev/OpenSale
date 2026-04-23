@@ -14,54 +14,67 @@
     </FluentStack>
 </FluentDialogHeader>
 
-@* Footer *@
-<FluentDialogFooter Style="z-index: 1000;">
-    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@(!CanSave())">Salvar</FluentButton>
-    <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
-</FluentDialogFooter>
-
 @* Body *@
 <FluentDialogBody>
-    <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-        <FluentStack Gap="16" Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <div style="width: 100%" >
-                <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => {
-                    Content.StartDate = e ?? DateTime.UtcNow;
-                    StateHasChanged();
-                })" 
-                Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
-            </div>
-            <div style="width: 100%" >
-                <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => {
-                    Content.EndDate = e ?? DateTime.UtcNow;
-                    StateHasChanged();
+    <EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+        <DataAnnotationsValidator />
 
-                })" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentStack Gap="16" Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Stretch">
+                <div style="width: 100%" >
+                    <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => {
+                        Content.StartDate = e ?? DateTime.UtcNow;
+                        StateHasChanged();
+                    })"
+                    Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+                    <ValidationMessage For="@(() => Content.StartDate)" />
+                </div>
+                <div style="width: 100%" >
+                    <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => {
+                        Content.EndDate = e ?? DateTime.UtcNow;
+                        StateHasChanged();
+
+                    })" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
+                    <ValidationMessage For="@(() => Content.EndDate)" />
+                </div>
+            </FluentStack>
+            <div style="width: 100%;">
+                <FluentTextField  style="width: 100%;" @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
+                <ValidationMessage For="@(() => Content.Description)" />
             </div>
-        </FluentStack>
-        <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
-        <GenSelector TOption="StoreDTO" Height="300px" Width="100%" Label="Selecione lojas:" OptionText="@GetStoreOptionText" Multiple="true" @bind-Values="Stores" />
-        <GenSelector @ref="ProductGenSelector" Width="100%" Label="Selecione produtos:" OptionText="@GetProductOptionText" @bind-Value="Products" />
+            @if (!Stores.Any())
+            {
+                <div style="color: var(--error); font-size: 0.875rem;">Selecione pelo menos uma loja.</div>
+            }
+            <GenSelector TOption="StoreDTO" Height="300px" Width="100%" Label="Selecione lojas:" OptionText="@GetStoreOptionText" Multiple="true" @bind-Values="Stores" />
+            <GenSelector @ref="ProductGenSelector" Width="100%" Label="Selecione produtos:" OptionText="@GetProductOptionText" @bind-Value="Products" />
 
         @* Selected Products List *@
         <FluentLabel Typo="Typography.Body" Strong>Produtos selecionados:</FluentLabel>
-        <FluentStack Style="max-height: 230px; overflow-y: auto;">
+        @if (Content.Items.Any(i => i.Price <= 0))
+        {
+            <div style="color: var(--error); font-size: 0.875rem;">Todos os produtos devem ter preço maior que zero.</div>
+        }
+        <div style="height: 200px; overflow:auto;" tabindex="-1">
             <FluentDataGrid
-                Items="@Content.Items.AsQueryable()" TGridItem="EncarteItemDTO"
-                GenerateHeader="@GenerateHeaderOption.Sticky"
-                GridTemplateColumns="1fr 9fr 0fr 1fr" EmptyContent="EmptyLabel"
-                Virtualize="false" DisplayMode="DataGridDisplayMode.Table"
+                Items="@Content.Items.AsQueryable()" 
+                TGridItem="EncarteItemDTO"
+                GenerateHeader="@GenerateHeaderOption.Default"
+                GridTemplateColumns="1fr 9fr 0fr 1fr" 
+                EmptyContent="EmptyLabel"
+                Virtualize="false" 
+                DisplayMode="DataGridDisplayMode.Table"
                 >
-                <TemplateColumn Title="ID" Align="Align.Start">
-                    @context.Product?.ShortId.ToString().PadLeft(10, '0')
+                <TemplateColumn Title="ID" Align="Align.Start" Context="item">
+                    @item.Product?.ShortId.ToString().PadLeft(10, '0')
                 </TemplateColumn>
-                <TemplateColumn Title="Descrição" Align="Align.Start">
-                    @context.Product?.Description
+                <TemplateColumn Title="Descrição" Align="Align.Start" Context="item">
+                    @item.Product?.Description
                 </TemplateColumn>
-                <TemplateColumn Title="Preço de encarte" Align="Align.End">
-                    @if (context.Id == Content.Items.LastOrDefault()?.Id) {
+                <TemplateColumn Title="Preço de encarte" Align="Align.End" Context="item">
+                    @if (item.Id == Content.Items.LastOrDefault()?.Id) {
                         <FluentNumberField
-                            @bind-Value="@context.Price"
+                            @bind-Value="@item.Price"
                             Placeholder="0,00"
                             Min="0"
                             Step="0.01"
@@ -72,7 +85,7 @@
                         />
                     } else {
                         <FluentNumberField
-                            @bind-Value="@context.Price"
+                            @bind-Value="@item.Price"
                             Placeholder="0,00"
                             Min="0"
                             Step="0.01"
@@ -82,29 +95,26 @@
                         />
                     }
                 </TemplateColumn>
-                <TemplateColumn Title="Ações" Align="Align.End">
+                <TemplateColumn Title="Ações" Align="Align.End" Context="item">
                     <FluentButton Style="border-radius: 100%;"
                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
                         BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
-                        @onclick="() => RemoveProduct(context)" />
+                        @onclick="() => RemoveProduct(item)" />
                 </TemplateColumn>
             </FluentDataGrid>
-        </FluentStack>
+        </div>
     </FluentStack>
+
+    @* Footer *@
+    <FluentDialogFooter Style="z-index: 1000;">
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync" PreventDefault="true">Cancelar</FluentButton>
+    </FluentDialogFooter>
+    </EditForm>
 </FluentDialogBody>
 
 @code {
     private RenderFragment EmptyLabel => @<b>Selecione no mínimo 2 produtos.</b>;
-
-    private bool CanSave () {
-        var count = Content.Items.Count >= 2;
-        var is_stores = Stores.Any();
-        var string_ismepty = !string.IsNullOrWhiteSpace(Content.Description);
-        var dates = Content.EndDate.Date >= Content.StartDate.Date;
-        var items = !Content.Items.Any(i => i.Price <= 0);
-        var res = count && string_ismepty && is_stores && dates && items;
-        return res;
-    }
 
     [Parameter]
     public EncarteDTO Content { get; set; } = default!;
@@ -146,10 +156,22 @@
     }
     private async Task SaveAsync()
     {
-        if (!CanSave())
+        // Additional validation for stores and items
+        if (!Stores.Any())
         {
             return;
         }
+
+        if (Content.Items.Count < 2)
+        {
+            return;
+        }
+
+        if (Content.Items.Any(i => i.Price <= 0))
+        {
+            return;
+        }
+
         await Dialog.CloseAsync();
     }
 
