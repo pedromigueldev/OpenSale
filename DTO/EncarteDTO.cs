@@ -1,10 +1,12 @@
 
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
 public class EncarteDTO : BaseDTO, IValidatableObject
 {
+    public Status EncarteStatus { get; set; } = Status.PENDING;
     [Required(ErrorMessage = "O campo 'Data Início' é obrigatório.")]
     public DateTime StartDate { get; set; } = DateTime.UtcNow;
     [Required(ErrorMessage = "O campo 'Data Fim' é obrigatório.")]
@@ -17,10 +19,10 @@ public class EncarteDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (EndDate <= StartDate)
+        if (EndDate < StartDate)
         {
             yield return new ValidationResult(
-                "A data fim deve ser maior que a data início.",
+                "A data fim deve ser maior ou igual que a data início.",
                 [nameof(StartDate), nameof(EndDate)]
             );
         }
@@ -33,6 +35,7 @@ public class EncarteDTO : BaseDTO, IValidatableObject
         StartDate = dto.StartDate;
         EndDate = dto.EndDate;
         Description = dto.Description;
+        EncarteStatus = dto.EncarteStatus;
         EncarteStores = dto.EncarteStores;
         Items = dto.Items;
         CreatedAt = dto.CreatedAt;

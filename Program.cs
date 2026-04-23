@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.Components.Account;
 using Microsoft.Extensions.DependencyInjection;
+using OpenSale.Components.Pages.Encarte;
+using Coravel;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +34,10 @@ builder.Services.AddSwaggerGen(opt =>
 builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
+//services Coravel
+builder.Services.AddScheduler();
+builder.Services.AddTransient<EncarteInvocable>();
 
 builder.Services.AddSingleton<FileProcessingQueue>();
 builder.Services.AddHostedService<ProcessNCMsFileService>();
@@ -126,6 +132,7 @@ builder.Services.AddIdentityCore<IdentityUser>(options =>
 builder.Services.AddSingleton<IEmailSender<IdentityUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+app.Services.UseScheduler(sch => sch.Schedule<EncarteInvocable>().DailyAtHour(0).RunOnceAtStart());
 
 if (app.Environment.IsDevelopment())
 {

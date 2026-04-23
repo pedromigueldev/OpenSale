@@ -1,4 +1,5 @@
 @page "/encarte"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject IDialogService DialogService
 @inject IViewModel<EncarteDTO> ViewModel
 @inject IToastService ToastService
@@ -36,7 +37,24 @@
     TGridItem="EncarteDTO"
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination">
-
+    <TemplateColumn Title="Estado" Align="Align.Start">
+        @if (context.EncarteStatus == Model.Status.ACTIVE)
+        {
+            <FluentBadge Color="Color.Success">@context.EncarteStatus.GetDescription()</FluentBadge>
+        }
+        else if (context.EncarteStatus == Model.Status.PENDING)
+        {
+            <FluentBadge Color="Color.Accent">@context.EncarteStatus.GetDescription()</FluentBadge>
+        }
+        else if (context.EncarteStatus == Model.Status.INACTIVE)
+        {
+            <FluentBadge Color="Color.Neutral">@context.EncarteStatus.GetDescription()</FluentBadge>
+        }
+        else
+        {
+            <FluentBadge>@context.EncarteStatus.ToString()</FluentBadge>
+        }
+    </TemplateColumn>
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />

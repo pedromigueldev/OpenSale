@@ -4,9 +4,10 @@ using OpenSale.DTO;
 namespace OpenSale.Model;
 public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
 {
-    public DateTime StartDate { get; set; } = DateTime.Now;
+    public DateTime StartDate { get; set; } = DateTime.UtcNow;
     public required DateTime EndDate { get; set; }
     public string? Description { get; set; }
+    public Status EncarteStatus { get; set; } = Status.PENDING;
     public ICollection<EncarteStore> EncarteStores { get; set; } = [];
     public ICollection<EncarteItem> Items { get; set; } = [];
 
@@ -18,9 +19,10 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
             ShortId = dto.ShortId,
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
-            StartDate = dto.StartDate,
-            EndDate = dto.EndDate,
+            StartDate = dto.StartDate.ToUniversalTime(),
+            EndDate = dto.EndDate.ToUniversalTime(),
             Description = dto.Description,
+            EncarteStatus = dto.EncarteStatus,
         };
     }
 
@@ -35,8 +37,9 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
             StartDate = model.StartDate,
             EndDate = model.EndDate,
             Description = model.Description ?? "",
+            EncarteStatus = model.EncarteStatus,
             EncarteStores = [.. model.EncarteStores.Select(EncarteStore.ModelToDTO)],
-            Items = [.. model.Items.Select(EncarteItem.ModelToDTO)]
+            Items = [.. model.Items.Select(EncarteItem.ModelToDTO)],
         };
     }
 
@@ -49,5 +52,6 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
         StartDate = dto.StartDate;
         EndDate = dto.EndDate;
         Description = dto.Description;
+        EncarteStatus = dto.EncarteStatus;
     }
 }

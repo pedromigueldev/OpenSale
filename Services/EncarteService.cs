@@ -174,6 +174,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
 
             var encarte = Encarte.DTOToModel(dto);
 
+            // Set status to PENDING if StartDate is in the future, otherwise ACTIVE
+            if (encarte.StartDate.Date > DateTime.UtcNow.Date)
+            {
+                encarte.EncarteStatus = Status.PENDING;
+            }
+            else
+            {
+                encarte.EncarteStatus = Status.ACTIVE;
+            }
+
             foreach (var encarteDTO in dto.EncarteStores)
             {
                 var store = await _context.Store.FindAsync(encarteDTO.StoreId);
