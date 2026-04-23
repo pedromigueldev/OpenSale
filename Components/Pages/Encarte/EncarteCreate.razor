@@ -85,7 +85,7 @@
         var encarte = new EncarteDTO
         {
             Description = _description,
-            Store = [_selectedStore],
+            EncarteStores = [new () {Store = _selectedStore}],
             Items = _encarteItems,
             StartDate = DateTime.Now,
             EndDate = DateTime.Now.AddDays(7)
@@ -94,7 +94,7 @@
         // The StoreId will be set automatically by the Store property setter in EncarteDTO
         if (_selectedStore is not null)
         {
-            encarte.Store = [_selectedStore];
+            encarte.EncarteStores = [new () {Store = _selectedStore}];
         }
 
         var result = await ViewModel.CreateAsync(encarte);

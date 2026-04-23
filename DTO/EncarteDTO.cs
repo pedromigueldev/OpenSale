@@ -11,7 +11,7 @@ public class EncarteDTO : BaseDTO, IValidatableObject
     public DateTime EndDate { get; set; } = DateTime.UtcNow;
     [StringLength(40, MinimumLength = 3, ErrorMessage = "A descrição deve ter entre 3 e 40 caracteres.")]
     public string Description { get; set; } = string.Empty;
-    public List<StoreDTO> Store = [];
+    public List<EncarteStoreDTO> EncarteStores = [];
 
     public List<EncarteItemDTO> Items { get; set; } = [];
 
@@ -33,7 +33,7 @@ public class EncarteDTO : BaseDTO, IValidatableObject
         StartDate = dto.StartDate;
         EndDate = dto.EndDate;
         Description = dto.Description;
-        Store = dto.Store;
+        EncarteStores = dto.EncarteStores;
         Items = dto.Items;
         CreatedAt = dto.CreatedAt;
         UpdatedAt = dto.UpdatedAt;

@@ -1,6 +1,7 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.Encarte.Components
 @using OpenSale.Components.Pages.Similar.Components
+@using OpenSale.Migrations
 @implements IDialogContentComponent<EncarteDTO>
 @rendermode InteractiveServer
 @* Header *@
@@ -15,7 +16,7 @@
 
 @* Footer *@
 <FluentDialogFooter Style="z-index: 1000;">
-    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@CanSave" DisabledText="Preencha todos os campos obrigatórios">Salvar</FluentButton>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync" Disabled="@(!CanSave())">Salvar</FluentButton>
     <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
 </FluentDialogFooter>
 
@@ -24,10 +25,18 @@
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
         <FluentStack Gap="16" Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Stretch">
             <div style="width: 100%" >
-                <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => Content.StartDate = e ?? DateTime.UtcNow)" Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+                <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => {
+                    Content.StartDate = e ?? DateTime.UtcNow;
+                    StateHasChanged();
+                })" 
+                Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
             </div>
             <div style="width: 100%" >
-                <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => Content.EndDate = e ?? DateTime.UtcNow)" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
+                <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => {
+                    Content.EndDate = e ?? DateTime.UtcNow;
+                    StateHasChanged();
+
+                })" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
             </div>
         </FluentStack>
         <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
@@ -87,14 +96,15 @@
 @code {
     private RenderFragment EmptyLabel => @<b>Selecione no mínimo 2 produtos.</b>;
 
-    private bool CanSave =>
-        Content.Items.Count < 2 ||
-        string.IsNullOrWhiteSpace(Content.Description) ||
-        !Stores.Any() ||
-        Content.StartDate == default ||
-        Content.EndDate == default ||
-        Content.EndDate < Content.CreatedAt ||
-        Content.Items.Any(i => i.Price <= 0);
+    private bool CanSave () {
+        var count = Content.Items.Count >= 2;
+        var is_stores = Stores.Any();
+        var string_ismepty = !string.IsNullOrWhiteSpace(Content.Description);
+        var dates = Content.EndDate.Date >= Content.StartDate.Date;
+        var items = !Content.Items.Any(i => i.Price <= 0);
+        var res = count && string_ismepty && is_stores && dates && items;
+        return res;
+    }
 
     [Parameter]
     public EncarteDTO Content { get; set; } = default!;
@@ -106,7 +116,7 @@
         get => _Stores;
         set {
             _Stores = value;
-            Content.Store = value.ToList();
+            Content.EncarteStores = value.Select(e => new EncarteStoreDTO() { Store = e }).ToList();
         }
     }
     private GenSelector<ProductDTO>? ProductGenSelector { get; set; }
@@ -136,7 +146,7 @@
     }
     private async Task SaveAsync()
     {
-        if (CanSave)
+        if (!CanSave())
         {
             return;
         }
@@ -161,11 +171,24 @@
         }
     }
 
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        // Initialize Stores with existing stores when editing
+        if (Content?.EncarteStores != null && Content.EncarteStores.Any())
+        {
+            Stores = Content.EncarteStores
+                    .Where(e => e.Store is StoreDTO store)
+                    .Select(e => e.Store)
+                    .OfType<StoreDTO>();
+        }
+    }
+
     private string GetProductOptionText(ProductDTO? product)
     {
         if (product == null) return string.Empty;
 
-        var isSelected = Content.Items.Any(e => e.Id == product.Id);
+        var isSelected = Content.Items.Any(e => e.ProductId.Equals(product.Id));
         var eanCode = product.EANs.FirstOrDefault()?.EANString ?? "SEM CÓDIGO EAN";
 
         return isSelected

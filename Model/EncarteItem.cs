@@ -17,7 +17,7 @@ public class EncarteItem : BaseModel, IBaseModel<EncarteItemDTO, EncarteItem>
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
             Price = dto.Price,
-            Product = dto.Product != null ? Product.DTOToModel(dto.Product) : new Product { Id = dto.ProductId }
+            Product = default!
         };
     }
 
@@ -42,6 +42,6 @@ public class EncarteItem : BaseModel, IBaseModel<EncarteItemDTO, EncarteItem>
         CreatedAt = dto.CreatedAt;
         UpdatedAt = dto.UpdatedAt;
         Price = dto.Price;
-        Product = dto.Product != null ? Product.DTOToModel(dto.Product) : new Product { Id = dto.ProductId };
+        // Product = dto.Product != null ? Product.DTOToModel(dto.Product) : new Product { Id = dto.ProductId };
     }
 }

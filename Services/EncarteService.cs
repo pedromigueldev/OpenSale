@@ -23,6 +23,8 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var encartes = _context.Encarte
+                .Include(e => e.EncarteStores)
+                    .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                 .AsNoTracking()
@@ -77,6 +79,8 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             var _context = await ContextFactory.CreateDbContextAsync();
             var res = _context.Encarte
+                .Include(e => e.EncarteStores)
+                    .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                 .AsNoTracking()
@@ -102,6 +106,8 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.Encarte
+                .Include(e => e.EncarteStores)
+                    .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                 .AsNoTracking()
@@ -136,6 +142,8 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var encarte = await _context.Encarte
+                .Include(e => e.EncarteStores)
+                    .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                 .Where(e => e.ShortId == id)
@@ -166,12 +174,15 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
 
             var encarte = Encarte.DTOToModel(dto);
 
-            foreach (var storeDto in dto.Store)
+            foreach (var encarteDTO in dto.EncarteStores)
             {
-                var store = await _context.Store.FindAsync(storeDto.Id);
+                var store = await _context.Store.FindAsync(encarteDTO.StoreId);
                 if (store != null)
                 {
-                    encarte.Store.Add(store);
+                    encarte.EncarteStores.Add(new ()
+                    {
+                        Store = store
+                    });
                 }
             }
 
@@ -211,14 +222,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var encarte = await _context.Encarte
+                .Include(e => e.EncarteStores)
+                    .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
+                    .ThenInclude(i => i.Product)
                 .Where(e => e.Id == dto.Id)
                 .FirstOrDefaultAsync();
 
             if (encarte == null)
                 return EncarteError.NotFound;
 
-            // Check for overlapping date ranges (excluding current entity)
             if (await _context.Encarte.AnyAsync(e =>
                 e.Id != dto.Id &&
                 e.StartDate <= dto.EndDate && e.EndDate >= dto.StartDate))
@@ -226,9 +239,33 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                 return EncarteError.SameDateRange;
             }
 
+            encarte.Items.Clear();
+            foreach (var dtoItem in dto.Items)
+            {
+                var product = await _context.Product.FindAsync(dtoItem.ProductId);
+                if (product != null)
+                {
+                    var newItem = new EncarteItem
+                    {
+                        Price = dtoItem.Price,
+                        Product = product
+                    };
+                    encarte.Items.Add(newItem);
+                }
+            }
+
+            encarte.EncarteStores.Clear();
+            foreach (var encarteDTO in dto.EncarteStores)
+            {
+                var store = await _context.Store.FindAsync(encarteDTO.StoreId);
+                if (store != null)
+                    encarte.EncarteStores.Add(new EncarteStore ()
+                    {
+                        Store = store
+                    });
+            }
             encarte.SetFromDTO(dto);
             await _context.SaveChangesAsync();
-
             return Encarte.ModelToDTO(encarte);
         }
         catch (DbUpdateException ex)

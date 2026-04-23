@@ -476,9 +476,6 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("StoreId")
-                        .HasColumnType("uuid");
-
                     b.ToTable("Encarte");
                 });
 
@@ -500,6 +497,23 @@ namespace OpenSale.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("EncarteItem");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.EncarteStore", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("EncarteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("EncarteId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("EncarteStore");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>
@@ -886,9 +900,6 @@ namespace OpenSale.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("EncarteId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("IERG")
                         .IsRequired()
                         .HasColumnType("text");
@@ -934,8 +945,6 @@ namespace OpenSale.Migrations
                     b.Property<string>("ZipCode")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.HasIndex("EncarteId");
 
                     b.ToTable("Store");
                 });
@@ -1260,6 +1269,21 @@ namespace OpenSale.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.EncarteStore", b =>
+                {
+                    b.HasOne("OpenSale.Model.Encarte", null)
+                        .WithMany("EncarteStores")
+                        .HasForeignKey("EncarteId");
+
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.HasOne("OpenSale.Model.Section", "Section")
@@ -1414,13 +1438,6 @@ namespace OpenSale.Migrations
                     b.Navigation("Stock");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.Store", b =>
-                {
-                    b.HasOne("OpenSale.Model.Encarte", null)
-                        .WithMany("Store")
-                        .HasForeignKey("EncarteId");
-                });
-
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
                     b.HasOne("OpenSale.Model.Group", "Group")
@@ -1445,9 +1462,9 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("OpenSale.Model.Encarte", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("EncarteStores");
 
-                    b.Navigation("Store");
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>

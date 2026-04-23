@@ -41,11 +41,11 @@
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton>
+        <FluentButton OnClick="(() => ActionEdit(context))">
             <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
             Editar
         </FluentButton>
-        <FluentButton>
+        <FluentButton OnClick="(() => ActionDelete(context))">
             <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
             Excluir
         </FluentButton>
@@ -82,6 +82,82 @@
                     ToastService.ShowToast(
                         res is not null ? ToastIntent.Success : ToastIntent.Error,
                         res is not null ? "Encarte criado com sucesso!" : "Erro ao criar Encarte.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionEdit(EncarteDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de encarte",
+            TitleTypo = Typography.H2,
+            Width = "900px",
+            Height = "700px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<EncarteDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await ViewModel.EditAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "Encarte editado com sucesso!" : "Erro ao editar Encarte.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionDelete(EncarteDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de encarte",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir o encarte {dto.Description}?",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Encarte removido com sucesso!" : "Erro ao remover encarte.",
                         5000
                     );
                 },
