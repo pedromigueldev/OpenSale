@@ -58,7 +58,7 @@
     </TemplateColumn>
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Período" Align="Align.End">
+    <TemplateColumn Title="Período" Align="Align.Center">
         @context.StartDate.ToString("dd/MM/yyyy") - @context.EndDate.ToString("dd/MM/yyyy")
     </TemplateColumn>
     <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />
