@@ -49,7 +49,7 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.StockFlows.Include(p => p.Product).Include(p => p.Stock).FirstOrDefaultAsync((a) => a.Id == dto.Id);
+            var entity = await _context.StockFlows.Include(p => p.Product).Include(p => p.StockLocation).FirstOrDefaultAsync((a) => a.Id == dto.Id);
             if (entity == null)
                 return false;
 
@@ -87,7 +87,7 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             var query = _context.StockFlows
                 .AsNoTracking()
                 .Include(s => s.Product)
-                .Include(s => s.Stock)
+                .Include(s => s.StockLocation)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -95,7 +95,7 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
                 query = query.Where(c =>
                     c.ShortId.ToString().Contains(filter.Search) ||
                     c.Product.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()) ||
-                    c.Stock.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower())
+                    (c.StockLocation != null && c.StockLocation.Description.Trim().Contains(filter.Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
                 );
             }
             return Left(query.Select(c => StockFlows.ModelToDTO(c)));
@@ -122,7 +122,7 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.StockFlows.Include(p => p.Product).Include(p => p.Stock).FirstOrDefaultAsync((a) => a.Id == dto.Id);
+            var entity = await _context.StockFlows.Include(p => p.Product).Include(p => p.StockLocation).FirstOrDefaultAsync((a) => a.Id == dto.Id);
             if (entity == null)
                 return StockFlowsError.NotFound;
 

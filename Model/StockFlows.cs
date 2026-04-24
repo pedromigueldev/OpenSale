@@ -6,8 +6,6 @@ namespace OpenSale.Model;
 public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
 {
     private Product? _product;
-    private StockLocation? _stock;
-
     public decimal Quantity { get; set; }
     public DateTime? FlowDate { get; set; }
     public FlowDirection Direction { get; set; }
@@ -30,12 +28,12 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
         }
     }
 
-    public virtual StockLocation Stock
+    public StockLocation? StockLocation
     {
-        get => _stock!;
+        get => field;
         set
         {
-            _stock = value;
+            field = value;
             if (value is not null)
                 StockId = value.Id;
         }
@@ -68,7 +66,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
             ShortId = model.ShortId,
             UpdatedAt = model.UpdatedAt,
             Product = Product.ShallowModelToDTO(model.Product),
-            Stock = StockLocation.ModelToDTO(model.Stock),
+            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new ()),
             FlowDate = model.FlowDate
         };
     }

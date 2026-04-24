@@ -28,12 +28,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
-            if (await _context.Stock.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
+            if (await _context.StockLocation.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
                 return StockError.StockExists;
 
             var entity = StockLocation.DTOToModel(dto);
 
-            _context.Stock.Add(entity);
+            _context.StockLocation.Add(entity);
             await _context.SaveChangesAsync();
 
             return dto;
@@ -55,11 +55,11 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Stock.FindAsync(dto.Id);
+            var entity = await _context.StockLocation.FindAsync(dto.Id);
             if (entity == null)
                 return false;
 
-            _context.Stock.Remove(entity);
+            _context.StockLocation.Remove(entity);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -80,7 +80,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = _context.Stock
+            var entity = _context.StockLocation
                 .Include(s => s.Store)
                 .AsNoTracking()
                 .AsQueryable();
@@ -122,7 +122,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Stock.Where(e => e.ShortId == Id)
+            var entity = await _context.StockLocation.Where(e => e.ShortId == Id)
                 .Include(s => s.Store)
                 .FirstOrDefaultAsync();
 
@@ -148,7 +148,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Stock.AsNoTracking().Include(s => s.Store).AsQueryable();
+            var query = _context.StockLocation.AsNoTracking().Include(s => s.Store).AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -181,7 +181,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Stock.FindAsync(dto.Id);
+            var entity = await _context.StockLocation.FindAsync(dto.Id);
             if (entity == null)
                 return StockError.NotFound;
 

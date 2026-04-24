@@ -35,7 +35,7 @@ public class StockFlowsDTO : BaseDTO
         }
     }
 
-    public virtual StockLocationDTO? Stock
+    public virtual StockLocationDTO? StockLocation
     {
         get => field;
         set
@@ -48,8 +48,8 @@ public class StockFlowsDTO : BaseDTO
 
     public void SetFromDTO(StockFlowsDTO dto)
     {
-        if (dto.Stock is not null)
-            Stock = dto.Stock;
+        if (dto.StockLocation is not null)
+            StockLocation = dto.StockLocation;
         if (dto.Product is not null)
             Product = dto.Product;
         if (dto.FlowDate is not null)

@@ -116,7 +116,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<Store> Store { get; set; } = null!;
     public DbSet<Subgroup> Subgroup { get; set; } = null!;
     public DbSet<Supplier> Supplier { get; set; } = null!;
-    public DbSet<StockLocation> Stock { get; set; } = null!;
+    public DbSet<StockLocation> StockLocation { get; set; } = null!;
     public DbSet<StockFlows> StockFlows { get; set; } = null!;
     public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
     public DbSet<City> City { get; set; } = null!;
