@@ -51,14 +51,14 @@
         }
     } = null;
 
-    StockLocationDTO? stockDTO {
+    StockLocationDTO? stockLocationDTO {
         get {
             return field;
         }
         set {
             field = value;
             if (value is not null)
-                this.Content.StockId = value.Id;
+                this.Content.StockLocationId = value.Id;
         }
     } = null;
 
@@ -70,7 +70,7 @@
         }
         if (Content.StockLocation is not null)
         {
-            stockDTO = Content.StockLocation;
+            stockLocationDTO = Content.StockLocation;
         }
     }
 

@@ -1,57 +1,85 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocation>
+public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
 {
-    public DateTime? FlowDate { get; set; }
-    public string Description { get; set; } = string.Empty;
-    [ForeignKey("Store")]
-    public Guid? StoreId { get; set; }
-    public virtual Store? Store
+    [ForeignKey("Product")]
+    public Guid ProductId { get; set; }
+
+    [ForeignKey("StockLocation")]
+    public Guid StockLocationId { get; set; }
+    public decimal CurrentQuantity { get; set; }
+    public decimal MinStock { get; set; }
+    public decimal MaxStock { get; set; }
+    public DateTime LastFlowDate { get; set; }
+    private Product? _product;
+    public virtual Product Product
     {
-        get => field;
+        get => _product!;
         set
         {
-            field = value;
+            _product = value;
             if (value is not null)
-                StoreId = value.Id;
+                ProductId = value.Id;
         }
     }
 
-    public static StockLocation DTOToModel(StockLocationDTO dto)
+    private StockLocation? _stockLocation;
+    public virtual StockLocation StockLocation
     {
-        return new StockLocation
+        get => _stockLocation!;
+        set
         {
-            Description = dto.Description,
-            StoreId = dto.StoreId,
-            FlowDate = dto.FlowDate
+            _stockLocation = value;
+            if (value is not null)
+                StockLocationId = value.Id;
+        }
+    }
+
+    public static Stock DTOToModel(StockDTO dto)
+    {
+        return new Stock
+        {
+            ProductId = dto.ProductId,
+            StockLocationId = dto.StockLocationId,
+            CurrentQuantity = dto.CurrentQuantity,
+            MinStock = dto.MinStock,
+            MaxStock = dto.MaxStock,
+            LastFlowDate = dto.LastFlowDate,
+            CreatedAt = dto.CreatedAt,
+            UpdatedAt = dto.UpdatedAt
         };
     }
 
-    public static StockLocationDTO ModelToDTO(StockLocation model)
+    public static StockDTO ModelToDTO(Stock model)
     {
         if (model is null)
-            return new ();
-        
-        return new StockLocationDTO
+            return new();
+
+        return new StockDTO
         {
-            Description = model.Description,
-            StoreId = model.StoreId,
+            ProductId = model.ProductId,
+            StockLocationId = model.StockLocationId,
+            CurrentQuantity = model.CurrentQuantity,
+            MinStock = model.MinStock,
+            MaxStock = model.MaxStock,
+            LastFlowDate = model.LastFlowDate,
             CreatedAt = model.CreatedAt,
-            Id = model.Id,
-            ShortId = model.ShortId,
             UpdatedAt = model.UpdatedAt,
-            Store = Store.ModelToDTO(model.Store),
-            FlowDate = model.FlowDate
+            Product = Product.ShallowModelToDTO(model.Product),
+            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new())
         };
     }
 
-    public void SetFromDTO(StockLocationDTO dto)
+    public void SetFromDTO(StockDTO dto)
     {
-        Description = dto.Description ?? string.Empty;
-        StoreId = dto.StoreId;
-        FlowDate = dto.FlowDate;
+        CurrentQuantity = dto.CurrentQuantity;
+        MinStock = dto.MinStock;
+        MaxStock = dto.MaxStock;
+        LastFlowDate = dto.LastFlowDate;
+        UpdatedAt = DateTime.UtcNow;
     }
 }

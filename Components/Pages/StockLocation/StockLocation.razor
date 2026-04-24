@@ -111,7 +111,7 @@
         };
 
         IDialogReference dialog = action switch {
-            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockCreateDialog>(dto, parameters),
+            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockLocationCreateDialog>(dto, parameters),
             var e when e == Action.Delete => await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a marca {dto.Description}?", parameters),
             _ => throw new InvalidOperationException() 
         };

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
@@ -6,16 +7,24 @@ namespace OpenSale.Model;
 public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
 {
     private Product? _product;
-    public decimal Quantity { get; set; }
-    public DateTime? FlowDate { get; set; }
-    public FlowDirection Direction { get; set; }
-    public string Observation { get; set; } = string.Empty;
 
     [ForeignKey("Product")]
     public Guid ProductId { get; set; }
 
-    [ForeignKey("Stock")]
-    public Guid StockId { get; set; }
+    [ForeignKey("StockLocation")]
+    public Guid StockLocationId { get; set; }
+
+    public DateTime FlowDate { get; set; }
+
+    [Column(TypeName = "decimal(18,4)")]
+    public decimal Quantity { get; set; }
+
+    public FlowKind FlowKind { get; set; }
+
+    public string UserId { get; set; } = string.Empty;
+
+    [StringLength(200)]
+    public string Doc { get; set; } = string.Empty;
 
     public virtual Product Product
     {
@@ -35,7 +44,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
         {
             field = value;
             if (value is not null)
-                StockId = value.Id;
+                StockLocationId = value.Id;
         }
     }
 
@@ -43,41 +52,48 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
     {
         return new StockFlows
         {
-            Quantity = dto.Quantity,
-            Direction = dto.Direction,
             ProductId = dto.ProductId,
-            StockId = dto.StockId,
-            Observation = dto.Observation ?? string.Empty,
-            FlowDate = dto.FlowDate
+            StockLocationId = dto.StockLocationId,
+            FlowDate = dto.FlowDate ?? DateTime.Now,
+            Quantity = dto.Quantity,
+            FlowKind = dto.FlowKind,
+            UserId = dto.UserId,
+            Doc = dto.Doc ?? string.Empty
         };
     }
 
     public static StockFlowsDTO ModelToDTO(StockFlows model)
     {
+        if (model is null)
+            return new ();
+
         return new StockFlowsDTO
         {
-            Quantity = model.Quantity,
-            Direction = model.Direction,
             ProductId = model.ProductId,
-            StockId = model.StockId,
-            Observation = model.Observation,
-            CreatedAt = model.CreatedAt,
+            StockLocationId = model.StockLocationId,
+            FlowDate = model.FlowDate,
+            Quantity = model.Quantity,
+            FlowKind = model.FlowKind,
+            UserId = model.UserId,
+            Doc = model.Doc,
             Id = model.Id,
             ShortId = model.ShortId,
+            CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
             Product = Product.ShallowModelToDTO(model.Product),
-            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new ()),
-            FlowDate = model.FlowDate
+            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new ())
         };
     }
 
     public void SetFromDTO(StockFlowsDTO dto)
     {
-        Quantity = dto.Quantity;
-        Direction = dto.Direction;
         ProductId = dto.ProductId;
-        StockId = dto.StockId;
-        Observation = dto.Observation ?? string.Empty;
-        FlowDate = dto.FlowDate;
+        StockLocationId = dto.StockLocationId;
+        FlowDate = dto.FlowDate ?? DateTime.Now;
+        Quantity = dto.Quantity;
+        FlowKind = dto.FlowKind;
+        UserId = dto.UserId;
+        Doc = dto.Doc ?? string.Empty;
+        UpdatedAt = DateTime.UtcNow;
     }
 }

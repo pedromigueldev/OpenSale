@@ -5,25 +5,27 @@ namespace OpenSale.DTO;
 
 public class StockFlowsDTO : BaseDTO
 {
-    public DateTime? FlowDate { 
-        get => field; 
-        set => field = value?.ToUniversalTime();
-    }
-
     [Required(ErrorMessage = "O campo 'Produto' é obrigatório.")]
     public Guid ProductId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Estoque' é obrigatório.")]
-    public Guid StockId { get; set; }
+    [Required(ErrorMessage = "O campo 'Local de Estoque' é obrigatório.")]
+    public Guid StockLocationId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Direção' é obrigatório.")]
-    public FlowDirection Direction { get; set; }
+    [Required(ErrorMessage = "O campo 'Data do Movimento' é obrigatório.")]
+    public DateTime? FlowDate { get; set; } = DateTime.UtcNow;
 
     [Required(ErrorMessage = "O campo 'Quantidade' é obrigatório.")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "A quantidade deve ser maior que zero.")]
     public decimal Quantity { get; set; }
-    public string? Observation { get; set; }
 
+    [Required(ErrorMessage = "O campo 'Tipo de Movimento' é obrigatório.")]
+    public FlowKind FlowKind { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Usuário' é obrigatório.")]
+    public string UserId { get; set; } = string.Empty;
+
+    [StringLength(200, ErrorMessage = "O campo 'Documento' deve ter no máximo 200 caracteres.")]
+    public string? Doc { get; set; }
+    public string? Observation { get; set; }
     public virtual ProductDTO? Product
     {
         get => field;
@@ -42,7 +44,7 @@ public class StockFlowsDTO : BaseDTO
         {
             field = value;
             if (value is not null)
-                StockId = value.Id;
+                StockLocationId = value.Id;
         }
     }
 
@@ -52,12 +54,11 @@ public class StockFlowsDTO : BaseDTO
             StockLocation = dto.StockLocation;
         if (dto.Product is not null)
             Product = dto.Product;
-        if (dto.FlowDate is not null)
-            FlowDate = dto.FlowDate;
-        if (dto.Quantity > 0)
-            Quantity = dto.Quantity;
 
-        Direction = dto.Direction;
-        Observation = dto.Observation ?? string.Empty;        
+        FlowDate = dto.FlowDate;
+        Quantity = dto.Quantity;
+        FlowKind = dto.FlowKind;
+        UserId = dto.UserId;
+        Doc = dto.Doc ?? string.Empty;
     }
 }

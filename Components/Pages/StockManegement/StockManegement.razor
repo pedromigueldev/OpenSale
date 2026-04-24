@@ -38,12 +38,12 @@
         }
         <FluentGridItem lg="3" xs="12">
             <GenSelector Label="Filtrar loja:" Placeholder="Filtre uma loja" OptionText="@(s => s == null ? string.Empty : s.Name)" @bind-Value="_bufferStore" Style="width: 100%" />
-            <ValidationMessage For="@(() => Content.StockId)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Content.StockLocationId)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12">
             <GenDependentSelector Label="Estoque:" OptionText="@(s => s?.Description)" @bind-Value="Content.StockLocation" Style="width: 100%" @bind-dependOn="_bufferStore" />
-            <ValidationMessage For="@(() => Content.StockId)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => Content.Observation)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12">
@@ -52,8 +52,7 @@
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12" sm="6">
-            <FluentSelectEnum TEnum="FlowDirection" @bind-Value="Content.Direction" Label="Entrada ou saída" Style="width: 100%" />
-            <ValidationMessage For="@(() => Content.Direction)" class="text-danger small d-block mt-1" />
+            <FluentSelectEnum TEnum="FlowDirection" @bind-Value="Direction" Label="Entrada ou saída" Style="width: 100%" />
         </FluentGridItem>
 
         <FluentGridItem lg="12" xs="12">
@@ -89,7 +88,7 @@
     <PropertyColumn Sortable="true" Title="Estoque" Property="@(c => c!.StockLocation != null ? c.StockLocation.Description : string.Empty)" Align="Align.Start" />
     <TemplateColumn Title="Direção" Align="Align.Start">
         <FluentLabel>
-            @(context.Direction == FlowDirection.Inflow ? "Entrada" : "Saída")
+            @(context.Quantity > 0  ? "Entrada" : "Saída")
         </FluentLabel>
     </TemplateColumn>
     <PropertyColumn Sortable="true" Title="Quantidade" Property="@(c => c!.Quantity)" Align="Align.Start" />
@@ -120,7 +119,7 @@
         ));
     }
     private StockFlowsDTO Content { get; set; } = new ();
-
+    private FlowDirection Direction { get; set; } = FlowDirection.Inflow;
     enum Action {
         [Description("Editar")]
         Edit,
