@@ -3,30 +3,26 @@ using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
+public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocation>
 {
-    private Store? _store;
-
     public DateTime? FlowDate { get; set; }
     public string Description { get; set; } = string.Empty;
-
     [ForeignKey("Store")]
     public Guid? StoreId { get; set; }
-
-    public virtual Store Store
+    public virtual Store? Store
     {
-        get => _store!;
+        get => field;
         set
         {
-            _store = value;
+            field = value;
             if (value is not null)
                 StoreId = value.Id;
         }
     }
 
-    public static Stock DTOToModel(StockDTO dto)
+    public static StockLocation DTOToModel(StockLocationDTO dto)
     {
-        return new Stock
+        return new StockLocation
         {
             Description = dto.Description,
             StoreId = dto.StoreId,
@@ -34,12 +30,12 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
         };
     }
 
-    public static StockDTO ModelToDTO(Stock model)
+    public static StockLocationDTO ModelToDTO(StockLocation model)
     {
         if (model is null)
             return new ();
         
-        return new StockDTO
+        return new StockLocationDTO
         {
             Description = model.Description,
             StoreId = model.StoreId,
@@ -52,7 +48,7 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
         };
     }
 
-    public void SetFromDTO(StockDTO dto)
+    public void SetFromDTO(StockLocationDTO dto)
     {
         Description = dto.Description ?? string.Empty;
         StoreId = dto.StoreId;

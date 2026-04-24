@@ -20,9 +20,9 @@ public static class StockError
 /// <summary>
 /// Service for managing Stock entities
 /// </summary>
-public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockDTO>
+public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockLocationDTO>
 {
-    public async Task<Either<StockDTO, Error>> CreateAsync(StockDTO dto)
+    public async Task<Either<StockLocationDTO, Error>> CreateAsync(StockLocationDTO dto)
     {
         try
         {
@@ -31,7 +31,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             if (await _context.Stock.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
                 return StockError.StockExists;
 
-            var entity = Stock.DTOToModel(dto);
+            var entity = StockLocation.DTOToModel(dto);
 
             _context.Stock.Add(entity);
             await _context.SaveChangesAsync();
@@ -50,7 +50,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(StockLocationDTO dto)
     {
         try
         {
@@ -75,7 +75,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<IEnumerable<StockDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockLocationDTO>, Error>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -100,7 +100,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             } : entity;
 
             return await entity
-                .Select(s => Stock.ModelToDTO(s))
+                .Select(s => StockLocation.ModelToDTO(s))
                 .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
@@ -117,7 +117,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<StockDTO, Error>> GetByIdAsync(int Id)
+    public async Task<Either<StockLocationDTO, Error>> GetByIdAsync(int Id)
     {
         try
         {
@@ -129,7 +129,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             if (entity is null)
                 return StockError.NotFound;
 
-            return Stock.ModelToDTO(entity);
+            return StockLocation.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {
@@ -143,7 +143,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<IQueryable<StockDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StockLocationDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -157,7 +157,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                     (c.Description != null && c.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()))
                 );
             }
-            return Left(query.Select(c => Stock.ModelToDTO(c)));
+            return Left(query.Select(c => StockLocation.ModelToDTO(c)));
         }
         catch (DbUpdateException ex)
         {
@@ -171,12 +171,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public Task<Either<IQueryable<StockDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<StockLocationDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<StockDTO, Error>> UpdateAsync(StockDTO dto)
+    public async Task<Either<StockLocationDTO, Error>> UpdateAsync(StockLocationDTO dto)
     {
         try
         {
@@ -187,7 +187,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
 
             entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();
-            return Stock.ModelToDTO(entity);
+            return StockLocation.ModelToDTO(entity);
         }
         catch (DbUpdateException ex)
         {

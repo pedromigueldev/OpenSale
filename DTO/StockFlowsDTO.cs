@@ -35,7 +35,7 @@ public class StockFlowsDTO : BaseDTO
         }
     }
 
-    public virtual StockDTO? Stock
+    public virtual StockLocationDTO? Stock
     {
         get => field;
         set

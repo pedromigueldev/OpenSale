@@ -9,27 +9,27 @@ namespace OpenSale.ViewModel;
 /// <summary>
 /// ViewModel for Stock management
 /// </summary>
-public class StockViewModel(IService<StockDTO> service) : IViewModel<StockDTO>
+public class StockViewModel(IService<StockLocationDTO> service) : IViewModel<StockLocationDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public async Task<Either<StockDTO, Error>> CreateAsync(StockDTO dto)
+    public async Task<Either<StockLocationDTO, Error>> CreateAsync(StockLocationDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(StockLocationDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<StockDTO, Error>> EditAsync(StockDTO dto)
+    public async Task<Either<StockLocationDTO, Error>> EditAsync(StockLocationDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
 
-    public async ValueTask<GridItemsProviderResult<StockDTO>> GetDataAsync(GridItemsProviderRequest<StockDTO> request)
+    public async ValueTask<GridItemsProviderResult<StockLocationDTO>> GetDataAsync(GridItemsProviderRequest<StockLocationDTO> request)
     {
         var baseQuery = await service.GetFilteredQueryableAsync(
             new QueryFilter() { Search = SearchString }
@@ -48,14 +48,14 @@ public class StockViewModel(IService<StockDTO> service) : IViewModel<StockDTO>
                 return GridItemsProviderResult.From(entity, totalCount);
             },
             error => Task.FromResult(
-                GridItemsProviderResult.From<StockDTO>([], 0)
+                GridItemsProviderResult.From<StockLocationDTO>([], 0)
             )
         );
     }
 
-    public async Task<Either<StockDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
+    public async Task<Either<StockLocationDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
 
-    public async Task<Either<IEnumerable<StockDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockLocationDTO>, Error>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

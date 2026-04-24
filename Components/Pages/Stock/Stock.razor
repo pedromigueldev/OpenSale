@@ -3,7 +3,7 @@
 @using OpenSale.Components.Components.Selectors
 @using System.ComponentModel
 @using System.Globalization
-@inject IViewModel<StockDTO> ViewModel
+@inject IViewModel<StockLocationDTO> ViewModel
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
@@ -23,7 +23,7 @@
             @bind-Value="ViewModel.SearchString"
             OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
         />
-        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockDTO()))">
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockLocationDTO()))">
             Novo estoque
         </FluentButton>
     </Actions>
@@ -50,7 +50,7 @@
                 Id="Entitygrid"
                 GridTemplateColumns="2fr 5fr 5fr 2fr"
                 RowSize="DataGridRowSize.Medium"
-                TGridItem="StockDTO"
+                TGridItem="StockLocationDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
                 EmptyContent="@EmptyLabel"
                 Pagination="@ViewModel.Pagination"
@@ -68,7 +68,7 @@
     @* New action column *@
     <TemplateColumn Title="Ação" Align="Align.Center">
         <FluentButton OnClick="@(async () => {
-            var dto = new StockDTO() {
+            var dto = new StockLocationDTO() {
                 Id = context.Id,
                 Description = context.Description,
                 StoreId = context.StoreId
@@ -84,7 +84,7 @@
 </FluentDataGrid>
 
 @code {
-    private FluentDataGrid<StockDTO> DataGrid { get; set; } = default!;
+    private FluentDataGrid<StockLocationDTO> DataGrid { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     StoreDTO? storefilter { get; set; }
 
@@ -99,7 +99,7 @@
 
     
 
-    private async Task DialogWithAction(Action action, StockDTO dto) {
+    private async Task DialogWithAction(Action action, StockLocationDTO dto) {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
         DialogParameters parameters = new() {
             Title = $"{textInfo.ToTitleCase(action.GetDescription() ?? "")} estoque",
