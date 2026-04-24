@@ -93,8 +93,11 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 );
             }
 
-            if (filter.HasFK != Guid.Empty)
-                entity = entity.Where(p => p.StoreId == filter.HasFK);
+            entity = filter.HasFK is not null ? filter.HasFK switch
+            {
+                Filter<StoreDTO>(var Id) => entity.Where(p => p.StoreId == Id),
+                _ => entity.Where((p) => false)
+            } : entity;
 
             return await entity
                 .Select(s => Stock.ModelToDTO(s))
@@ -114,12 +117,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
     }
 
-    public async Task<Either<StockDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<StockDTO, Error>> GetByIdAsync(int Id)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.Stock.Where(e => e.ShortId == id)
+            var entity = await _context.Stock.Where(e => e.ShortId == Id)
                 .Include(s => s.Store)
                 .FirstOrDefaultAsync();
 
@@ -130,12 +133,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         }
         catch (DbUpdateException ex)
         {
-            Logger.LogError(ex, "Database error returning Stock of id {id}", id);
+            Logger.LogError(ex, "Database error returning Stock of Id {Id}", Id);
             return Error.DataBaseError;
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error retrieving Stock of id {id}", id);
+            Logger.LogError(ex, "Error retrieving Stock of Id {Id}", Id);
             return Error.UnknownError;
         }
     }

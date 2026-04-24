@@ -79,8 +79,11 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 );
             }
 
-            if (filter.HasFK != Guid.Empty)
-                entity = entity.Where(p => p.SectionId == filter.HasFK);
+            entity = filter.HasFK is not null ? filter.HasFK switch
+            {
+                Filter<SectionDTO>(var Id) => entity.Where(p => p.SectionId == Id),
+                _ => entity.Where((p) => false)
+            } : entity;
                 
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {

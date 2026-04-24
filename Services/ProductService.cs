@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -128,8 +129,13 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (filter.HasFK != Guid.Empty)
-                entity = entity.Where(p => p.SimilarId == filter.HasFK);
+            entity = filter.HasFK switch
+            {
+                Filter<StoreDTO>(var Id) => entity.Where(p => p.Prices.Any( p2 => p2.StoreId == Id)),
+                Filter<SimilarDTO>(var Id) => entity.Where(p => p.SimilarId == Id),
+                null => entity,
+                _ => entity.Where((p) => false)
+            };
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {

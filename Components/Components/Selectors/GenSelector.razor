@@ -12,12 +12,13 @@
     }
 </style>
 
-<FluentAutocomplete 
+<FluentAutocomplete @ref="autocomplete"
     TOption="TOption"
     Label="@Label"
     Multiple="@Multiple"
     AutoComplete="off"
     Width="@Width"
+    Height="@Height"
     Placeholder="@Placeholder"
     OptionText="@OptionText"
     OnOptionsSearch="@OnSearchAsync"
@@ -31,6 +32,8 @@
 />
 
 @code {
+    private FluentAutocomplete<TOption>? autocomplete;
+
     [Parameter, EditorRequired]
     public string Label { get; set; } = default!;
 
@@ -39,6 +42,7 @@
 
     [Parameter] public string Placeholder { get; set; } = "Selecione...";
     [Parameter] public string Width { get; set; } = "100%";
+    [Parameter] public string Height { get; set; } = string.Empty;
     [Parameter] public bool Multiple { get; set; } = false;
     [Parameter] public int PageSize { get; set; } = 10;
 
@@ -46,6 +50,12 @@
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
     [Parameter] public IEnumerable<TOption>? Values { get; set; }
     [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
+
+    public async Task FocusAsync()
+    {
+        if (autocomplete?.Element is not null)
+            autocomplete.Element.FocusAsync();
+    }
 
     private async Task OnSelectedChanged(TOption? value)
     {

@@ -139,7 +139,10 @@
 
     private async Task HandleSimilarCheckboxChange(bool isChecked, SimilarDTO similar)
     {
-        var similarSearch = await ProductViewModel.SearchAsync(new() { HasFK = similar.Id });
+        var similarSearch = await ProductViewModel.SearchAsync(new() { 
+            HasFK = new Filter<SimilarDTO>(similar.Id) 
+        });
+        
         if (isChecked) {
             ViewModel.Similars.Add(similar);
         }

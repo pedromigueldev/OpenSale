@@ -6,8 +6,6 @@ namespace OpenSale.DTO;
 
 public abstract class PersonBaseModelDTO : BaseDTO
 {
-    public int ShortId { get; set; }
-    
     [Required(ErrorMessage = "O campo 'Tipo de Pessoa' é obrigatório.")]
     public PersonType PersonType { get; set; }
 

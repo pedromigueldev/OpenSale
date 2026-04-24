@@ -1,3 +1,4 @@
+@using OpenSale.Model
 @inject IToastService ToastService
 @inject IViewModel<SubgroupDTO> ViewModel
 
@@ -53,12 +54,12 @@
     }
 
     private async Task OnSearchAsync(OptionsSearchEventArgs<SubgroupDTO> e)
-    {
+    {    
         var result = await ViewModel.SearchAsync(new Model.QueryFilter
         {
             PageSize = PageSize,
             Search = e.Text?.ToUpperInvariant(),
-            HasFK = groupDTO?.Id ?? new Guid ()
+            HasFK = new Filter<GroupDTO>(groupDTO?.Id ?? Guid.Empty)
         });
 
         result.Match(

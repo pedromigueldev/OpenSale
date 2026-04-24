@@ -7,7 +7,7 @@
     Multiple="false"
     AutoComplete="off"
     Autofocus="true"
-    Width="380px"
+    Width="@(Width ?? "380px")"
     Placeholder="Nome, EAN ou ID interno"
     OnOptionsSearch="@OnSearchAsync"
     OptionText="@(item => item.Description)"
@@ -16,6 +16,7 @@
 
 @code {
     [Parameter] public ProductDTO? Value { get; set; }
+    [Parameter] public string? Width { get; set; }
     [Parameter] public EventCallback<ProductDTO?> ValueChanged { get; set; }
         private ProductDTO? _selected
     {
