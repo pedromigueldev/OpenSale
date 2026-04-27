@@ -8,6 +8,17 @@ public class StockLocationDTO : BaseDTO
     public string Description { get; set; } = string.Empty;
     [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]
     public Guid? StoreId { get; set; }
-    public virtual StoreDTO? Store { get; set; }
+    public StoreDTO? Store
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                StoreId = value.Id;
+            else
+                StoreId = Guid.Empty;
+        }
+    }
     public DateTime? FlowDate { get; set; }
 }

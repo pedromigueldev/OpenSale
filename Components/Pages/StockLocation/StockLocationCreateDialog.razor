@@ -58,4 +58,11 @@
     {
         await Dialog.CancelAsync();
     }
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (Content?.Store is not null)
+            storeDTO = Content.Store;
+    }
 }

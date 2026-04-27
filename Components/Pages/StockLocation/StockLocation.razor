@@ -19,7 +19,7 @@
 <HeaderBar Title="Estoques">
     <Actions>
         <SearchDebounced 
-            Placeholder="Pesquisar por loja..." AutoComplete="off" 
+            Placeholder="Pesquisar por estoque..." AutoComplete="off" 
             @bind-Value="ViewModel.SearchString"
             OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
         />
@@ -48,7 +48,7 @@
 
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="2fr 5fr 5fr 2fr"
+                GridTemplateColumns="1fr 5fr auto auto"
                 RowSize="DataGridRowSize.Medium"
                 TGridItem="StockLocationDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
@@ -58,27 +58,28 @@
                     position: relative;
                     z-index: 0;
                 ">
-    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
     <TemplateColumn Title="Loja" Align="Align.Start">
         <FluentLabel>
             @context.Store?.Name
         </FluentLabel>
     </TemplateColumn>
-    @* New action column *@
-    <TemplateColumn Title="Ação" Align="Align.Center">
+    <TemplateColumn Title="Ações" Align="Align.Center">
         <FluentButton OnClick="@(async () => {
             var dto = new StockLocationDTO() {
                 Id = context.Id,
                 Description = context.Description,
-                StoreId = context.StoreId
+                Store = context.Store
             };
             await DialogWithAction(Action.Edit, dto);
         })">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" />
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
         </FluentButton>
         <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
         </FluentButton>
     </TemplateColumn>
 </FluentDataGrid>
@@ -96,8 +97,6 @@
         [Description("Deletar")]
         Delete,
     }
-
-    
 
     private async Task DialogWithAction(Action action, StockLocationDTO dto) {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
