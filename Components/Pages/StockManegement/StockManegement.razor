@@ -5,10 +5,12 @@
 @using System.Globalization
 @using OpenSale.Model
 @using OpenSale.Services
+@using System.Security.Claims
 @inject IViewModel<StockFlowsDTO> ViewModel
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject IService<StockFlowsDTO> StockFlowsService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
 
 <style>
@@ -52,7 +54,7 @@
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12" sm="6">
-            <FluentSelectEnum TEnum="FlowDirection" @bind-Value="Direction" Label="Entrada ou saída" Style="width: 100%" />
+            <FluentSelectEnum TEnum="FlowDirection" @bind-EnumSelectedValue="Direction" Label="Entrada ou saída" Style="width: 100%" />
         </FluentGridItem>
 
         <FluentGridItem lg="12" xs="12">
@@ -98,7 +100,7 @@
         })">
             <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" />
         </FluentButton>
-        <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
+        <FluentButton OnClick="@(async () => await DialogWithAction(Action.Delete, context))">
             <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
         </FluentButton>
     </TemplateColumn>
@@ -161,7 +163,12 @@
                 _ => throw new InvalidOperationException()
             };
 
+            // Apply changes from content
             dto.SetFromDTO(Content);
+
+            // Apply quantity sign based on direction
+            dto.Quantity = Direction == FlowDirection.Outflow ? -Math.Abs(dto.Quantity) : Math.Abs(dto.Quantity);
+
             await DataGrid.RefreshDataAsync();
         }
     }
@@ -170,6 +177,10 @@
         var last = added_products.LastOrDefault();
         if (last is not null)
             dto.ShortId = last.ShortId + 1;
+
+        // Apply quantity sign based on direction
+        dto.Quantity = Direction == FlowDirection.Outflow ? -Math.Abs(dto.Quantity) : Math.Abs(dto.Quantity);
+
         added_products.Add(dto);
         await DataGrid.RefreshDataAsync();
         return true;
@@ -183,28 +194,21 @@
             return;
         }
 
-        int successCount = 0;
-        int errorCount = 0;
+        if (ViewModel is StockFlowsViewModel stockFlowsService) {    
+            Either<IEnumerable<StockFlowsDTO>, Error> result = await stockFlowsService.CreateManyAsync(added_products);
 
-        foreach (StockFlowsDTO stockFlow in added_products)
-        {
-            var result = await ViewModel.CreateAsync(stockFlow);
+            await result.Match(
+                async su => {
+                    ToastService.ShowToast(ToastIntent.Success, $"Movimentações salvas com sucesso!");
+                    added_products.Clear();
+                    await DataGrid.RefreshDataAsync();
+                },
+                async er => {
+                    ToastService.ShowToast(ToastIntent.Error, $"Movimentações falharam ao salvar: {er.Description}");
+                }
+            );
+        } else  ToastService.ShowToast(ToastIntent.Warning, $"Erro ao acessar serviço de salvamento!");
 
-            if (result.IsRight)
-                errorCount++;
-            else
-                successCount++;
-        }
-
-        if (successCount > 0)
-        {
-            ToastService.ShowToast(ToastIntent.Success, $"{successCount} movimentações salvas com sucesso!");
-            added_products.Clear();
-            await DataGrid.RefreshDataAsync();
-        }
-
-        if (errorCount > 0)
-            ToastService.ShowToast(ToastIntent.Error, $"{errorCount} movimentações falharam ao salvar.");
     }
 
     private async Task HandleNewMovementClick()
@@ -215,6 +219,19 @@
             return;
         }
 
-        await DialogWithAction(Action.Create, new StockFlowsDTO());
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Não foi possível identificar o usuário atual.");
+            return;
+        }
+
+        await DialogWithAction(Action.Create, new StockFlowsDTO() {
+            StockLocation = Content.StockLocation,
+            UserId = userId
+        });
     }
 }

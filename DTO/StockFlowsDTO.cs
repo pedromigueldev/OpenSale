@@ -18,7 +18,7 @@ public class StockFlowsDTO : BaseDTO
     public decimal Quantity { get; set; }
 
     [Required(ErrorMessage = "O campo 'Tipo de Movimento' é obrigatório.")]
-    public FlowKind FlowKind { get; set; }
+    public FlowKind FlowKind { get; set; } = FlowKind.Adjust;
 
     [Required(ErrorMessage = "O campo 'Usuário' é obrigatório.")]
     public string UserId { get; set; } = string.Empty;
@@ -55,10 +55,19 @@ public class StockFlowsDTO : BaseDTO
         if (dto.Product is not null)
             Product = dto.Product;
 
-        FlowDate = dto.FlowDate;
-        Quantity = dto.Quantity;
-        FlowKind = dto.FlowKind;
-        UserId = dto.UserId;
-        Doc = dto.Doc ?? string.Empty;
+        if (dto.FlowDate.HasValue)
+            FlowDate = dto.FlowDate;
+
+        if (dto.Quantity != 0)
+            Quantity = dto.Quantity;
+
+        if (dto.FlowKind != default)
+            FlowKind = dto.FlowKind;
+
+        if (!string.IsNullOrWhiteSpace(dto.UserId))
+            UserId = dto.UserId;
+
+        if (!string.IsNullOrWhiteSpace(dto.Doc) && dto.Doc.Length <= 200)
+            Doc = dto.Doc;
     }
 }

@@ -23,7 +23,11 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
         {
             _product = value;
             if (value is not null)
+            {
                 ProductId = value.Id;
+                MinStock = value.MinStock;
+                MaxStock = value.MaxStock;
+            }
         }
     }
 

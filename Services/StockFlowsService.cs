@@ -32,17 +32,17 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             await _context.SaveChangesAsync();
 
             var stock = await _context.Stock
-                .FindAsync(dto.ProductId, dto.StockLocationId);
+                .FirstOrDefaultAsync(s => s.ProductId == dto.ProductId && s.StockLocationId == dto.StockLocationId);
 
             if (stock == null)
             {
+                var productEntity = await _context.Product.FindAsync(dto.ProductId) ?? throw new ArgumentException($"Product with ID {dto.ProductId} not found");
+                var locationEntity = await _context.StockLocation.FindAsync(dto.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {dto.StockLocationId} not found");
                 stock = new Stock
                 {
-                    ProductId = dto.ProductId,
-                    StockLocationId = dto.StockLocationId,
+                    Product = productEntity,
+                    StockLocation = locationEntity,
                     CurrentQuantity = dto.Quantity,
-                    MinStock = 0,
-                    MaxStock = 0,
                     LastFlowDate = dto.FlowDate ?? DateTime.UtcNow
                 };
                 _context.Stock.Add(stock);
@@ -76,6 +76,90 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         {
             await transaction.RollbackAsync();
             Logger.LogError(ex, "Error creating stock flow: {dto}", dto);
+            return Error.UnknownError;
+        }
+    }
+
+    public async Task<Either<IEnumerable<StockFlowsDTO>, Error>> CreateManyAsync(IEnumerable<StockFlowsDTO> dtos)
+    {
+        await using var _context = await ContextFactory.CreateDbContextAsync();
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            var flowEntities = dtos.Select(StockFlows.DTOToModel).ToList();
+            _context.StockFlows.AddRange(flowEntities);
+            await _context.SaveChangesAsync();
+
+            var stockUpdates = dtos
+                .GroupBy(d => new { d.ProductId, d.StockLocationId })
+                .Select(g => new
+                {
+                    g.Key.ProductId,
+                    g.Key.StockLocationId,
+                    QuantityDelta = g.Sum(d => d.Quantity),
+                    LastFlowDate = g.Max(d => d.FlowDate ?? DateTime.UtcNow)
+                });
+
+            foreach (var update in stockUpdates)
+            {
+                var stock = await _context.Stock
+                    .FirstOrDefaultAsync(s => s.ProductId == update.ProductId && s.StockLocationId == update.StockLocationId);
+
+                if (stock == null)
+                {
+                    var productEntity = await _context.Product.FindAsync(update.ProductId) ?? throw new ArgumentException($"Product with ID {update.ProductId} not found. Cannot save flow.");
+                    var locationEntity = await _context.StockLocation.FindAsync(update.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {update.StockLocationId} not found. Cannot save flow.");
+                    stock = new Stock
+                    {
+                        Product = productEntity,
+                        StockLocation = locationEntity,
+                        CurrentQuantity = update.QuantityDelta,
+                        LastFlowDate = update.LastFlowDate
+                    };
+                    _context.Stock.Add(stock);
+                }
+                else
+                {
+                    stock.CurrentQuantity += update.QuantityDelta;
+                    stock.LastFlowDate = update.LastFlowDate;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            var productIds = flowEntities.Select(f => f.ProductId).Distinct().ToList();
+            var locationIds = flowEntities.Select(f => f.StockLocationId).Distinct().ToList();
+
+            var products = await _context.Product
+                .Where(p => productIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, p => p);
+
+            var locations = await _context.StockLocation
+                .Where(l => locationIds.Contains(l.Id))
+                .ToDictionaryAsync(l => l.Id, l => l);
+
+            foreach (var flow in flowEntities)
+            {
+                if (products.TryGetValue(flow.ProductId, out var product))
+                    flow.Product = product;
+                if (locations.TryGetValue(flow.StockLocationId, out var location))
+                    flow.StockLocation = location;
+            }
+
+            return Left(flowEntities.Select(StockFlows.ModelToDTO));
+        }
+        catch (DbUpdateException ex)
+        {
+            await transaction.RollbackAsync();
+            Logger.LogError(ex, "Database error creating stock flows");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            Logger.LogError(ex, "Error creating stock flows");
             return Error.UnknownError;
         }
     }

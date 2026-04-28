@@ -1,6 +1,7 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Model
 @implements IDialogContentComponent<StockFlowsDTO>
+@inject IToastService ToastService
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
@@ -12,7 +13,7 @@
 </FluentDialogHeader>
 
 
-<EditForm Model="Content" OnValidSubmit="SaveAsync">
+<EditForm Model="Content" OnValidSubmit="SaveAsync" OnInvalidSubmit="OnInvalidSubmit">
     <DataAnnotationsValidator />
 
     <FluentDialogBody>
@@ -62,8 +63,10 @@
         }
     } = null;
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        await base.OnParametersSetAsync();
+
         if (Content.Product is not null)
         {
             productDTO = Content.Product;
@@ -82,5 +85,14 @@
     private async Task CancelAsync()
     {
         await Dialog.CancelAsync();
+    }
+
+    private async Task OnInvalidSubmit (EditContext editContext) {
+        var validationMessages = editContext.GetValidationMessages();
+
+        foreach (var message in validationMessages)
+        {
+            ToastService.ShowToast(ToastIntent.Warning, message);
+        }
     }
 }
