@@ -3,7 +3,7 @@
 @using OpenSale.Components.Components.Selectors
 @using System.ComponentModel
 @using System.Globalization
-@inject IViewModel<StockDTO> ViewModel
+@inject IViewModel<StockLocationDTO> ViewModel
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
@@ -19,11 +19,11 @@
 <HeaderBar Title="Estoques">
     <Actions>
         <SearchDebounced 
-            Placeholder="Pesquisar por loja..." AutoComplete="off" 
+            Placeholder="Pesquisar por estoque..." AutoComplete="off" 
             @bind-Value="ViewModel.SearchString"
             OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
         />
-        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockDTO()))">
+        <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockLocationDTO()))">
             Novo estoque
         </FluentButton>
     </Actions>
@@ -48,9 +48,9 @@
 
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="2fr 5fr 5fr 2fr"
+                GridTemplateColumns="1fr 5fr auto auto"
                 RowSize="DataGridRowSize.Medium"
-                TGridItem="StockDTO"
+                TGridItem="StockLocationDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
                 EmptyContent="@EmptyLabel"
                 Pagination="@ViewModel.Pagination"
@@ -58,33 +58,34 @@
                     position: relative;
                     z-index: 0;
                 ">
-    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
     <TemplateColumn Title="Loja" Align="Align.Start">
         <FluentLabel>
             @context.Store?.Name
         </FluentLabel>
     </TemplateColumn>
-    @* New action column *@
-    <TemplateColumn Title="Ação" Align="Align.Center">
+    <TemplateColumn Title="Ações" Align="Align.Center">
         <FluentButton OnClick="@(async () => {
-            var dto = new StockDTO() {
+            var dto = new StockLocationDTO() {
                 Id = context.Id,
                 Description = context.Description,
-                StoreId = context.StoreId
+                Store = context.Store
             };
             await DialogWithAction(Action.Edit, dto);
         })">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" />
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
         </FluentButton>
         <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
         </FluentButton>
     </TemplateColumn>
 </FluentDataGrid>
 
 @code {
-    private FluentDataGrid<StockDTO> DataGrid { get; set; } = default!;
+    private FluentDataGrid<StockLocationDTO> DataGrid { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     StoreDTO? storefilter { get; set; }
 
@@ -97,9 +98,7 @@
         Delete,
     }
 
-    
-
-    private async Task DialogWithAction(Action action, StockDTO dto) {
+    private async Task DialogWithAction(Action action, StockLocationDTO dto) {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
         DialogParameters parameters = new() {
             Title = $"{textInfo.ToTitleCase(action.GetDescription() ?? "")} estoque",
@@ -111,7 +110,7 @@
         };
 
         IDialogReference dialog = action switch {
-            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockCreateDialog>(dto, parameters),
+            var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockLocationCreateDialog>(dto, parameters),
             var e when e == Action.Delete => await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a marca {dto.Description}?", parameters),
             _ => throw new InvalidOperationException() 
         };

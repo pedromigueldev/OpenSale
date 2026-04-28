@@ -61,7 +61,7 @@ builder.Services.AddScoped<IService<TableBDTO>, TableBService>();
 builder.Services.AddScoped<IService<ProductPriceDTO>, ProductPriceService>();
 builder.Services.AddScoped<IService<ProductSupplierDTO>, ProductSupplierService>();
 builder.Services.AddScoped<IService<CityDTO>, CityService>();
-builder.Services.AddScoped<IService<StockDTO>, StockService>();
+builder.Services.AddScoped<IService<StockLocationDTO>, StockService>();
 builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 builder.Services.AddScoped<IService<StockFlowsDTO>, StockFlowsService>();
 builder.Services.AddScoped<IService<SimilarDTO>, SimilarService>();
@@ -93,7 +93,7 @@ builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewMo
 builder.Services.AddScoped<IViewModel<SectionDTO>, SectionViewModel>();
 builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
 builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
-builder.Services.AddScoped<IViewModel<StockDTO>, StockViewModel>();
+builder.Services.AddScoped<IViewModel<StockLocationDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 builder.Services.AddScoped<IViewModel<SimilarDTO>, SimilarViewModel>();
 builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();

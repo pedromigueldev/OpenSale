@@ -5,25 +5,27 @@ namespace OpenSale.DTO;
 
 public class StockFlowsDTO : BaseDTO
 {
-    public DateTime? FlowDate { 
-        get => field; 
-        set => field = value?.ToUniversalTime();
-    }
-
     [Required(ErrorMessage = "O campo 'Produto' é obrigatório.")]
     public Guid ProductId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Estoque' é obrigatório.")]
-    public Guid StockId { get; set; }
+    [Required(ErrorMessage = "O campo 'Local de Estoque' é obrigatório.")]
+    public Guid StockLocationId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Direção' é obrigatório.")]
-    public FlowDirection Direction { get; set; }
+    [Required(ErrorMessage = "O campo 'Data do Movimento' é obrigatório.")]
+    public DateTime? FlowDate { get; set; } = DateTime.UtcNow;
 
     [Required(ErrorMessage = "O campo 'Quantidade' é obrigatório.")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "A quantidade deve ser maior que zero.")]
     public decimal Quantity { get; set; }
-    public string? Observation { get; set; }
 
+    [Required(ErrorMessage = "O campo 'Tipo de Movimento' é obrigatório.")]
+    public FlowKind FlowKind { get; set; } = FlowKind.Adjust;
+
+    [Required(ErrorMessage = "O campo 'Usuário' é obrigatório.")]
+    public string UserId { get; set; } = string.Empty;
+
+    [StringLength(200, ErrorMessage = "O campo 'Documento' deve ter no máximo 200 caracteres.")]
+    public string? Doc { get; set; }
+    public string? Observation { get; set; }
     public virtual ProductDTO? Product
     {
         get => field;
@@ -35,29 +37,37 @@ public class StockFlowsDTO : BaseDTO
         }
     }
 
-    public virtual StockDTO? Stock
+    public virtual StockLocationDTO? StockLocation
     {
         get => field;
         set
         {
             field = value;
             if (value is not null)
-                StockId = value.Id;
+                StockLocationId = value.Id;
         }
     }
 
     public void SetFromDTO(StockFlowsDTO dto)
     {
-        if (dto.Stock is not null)
-            Stock = dto.Stock;
+        if (dto.StockLocation is not null)
+            StockLocation = dto.StockLocation;
         if (dto.Product is not null)
             Product = dto.Product;
-        if (dto.FlowDate is not null)
+
+        if (dto.FlowDate.HasValue)
             FlowDate = dto.FlowDate;
-        if (dto.Quantity > 0)
+
+        if (dto.Quantity != 0)
             Quantity = dto.Quantity;
 
-        Direction = dto.Direction;
-        Observation = dto.Observation ?? string.Empty;        
+        if (dto.FlowKind != default)
+            FlowKind = dto.FlowKind;
+
+        if (!string.IsNullOrWhiteSpace(dto.UserId))
+            UserId = dto.UserId;
+
+        if (!string.IsNullOrWhiteSpace(dto.Doc) && dto.Doc.Length <= 200)
+            Doc = dto.Doc;
     }
 }

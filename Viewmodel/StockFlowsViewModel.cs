@@ -19,6 +19,14 @@ public class StockFlowsViewModel(IService<StockFlowsDTO> service) : IViewModel<S
         return await service.CreateAsync(dto);
     }
 
+    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> CreateManyAsync(IEnumerable<StockFlowsDTO> dto)
+    {
+        if (service is StockFlowsService stockFlowsService)
+            return stockFlowsService.CreateManyAsync(dto);
+        
+        throw new InvalidCastException("Could not access CreateManyAsync");
+    }
+
     public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto)
     {
         return await service.DeleteAsync(dto);
