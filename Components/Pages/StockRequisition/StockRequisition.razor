@@ -1,0 +1,118 @@
+@page "/stockRequisition"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using Microsoft.AspNetCore.Components.Authorization
+@inject IDialogService DialogService
+@inject IViewModel<StockRequisitionDTO> ViewModel
+@inject IToastService ToastService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
+<HeaderBar Title="Requisições de estoque">
+    <Actions>
+        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
+            <FluentSpacer></FluentSpacer>
+            <SearchDebounced
+                @bind-Value="ViewModel.SearchString"
+                @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+                Placeholder="Pesquisar requisições..."
+                OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            />
+            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" OnClick="ActionCreate">
+                Nova Requisição
+            </FluentButton>
+        </FluentStack>
+    </Actions>
+    <BottomContent>
+        Listagem de Requisições...
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid
+    style="height: min-content;" @ref="DataGrid"
+    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    ItemsProvider="ViewModel.GetDataAsync"
+    TGridItem="StockRequisitionDTO"
+    EmptyContent="EmptyLabel"
+    Pagination="@ViewModel.Pagination"
+    DisplayMode="DataGridDisplayMode.Table"
+    >
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => c.GetStoreDTO != null ? c.GetStoreDTO.Name : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <FluentButton>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton>
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private FluentDataGrid<StockRequisitionDTO> DataGrid { get ; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
+
+    private async Task ActionCreate()
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Nova Requisição de Estoque",
+            TitleTypo = Typography.H2,
+            Width = "900px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var createDto = new StockRequisitionCreateDTO();
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequisitionCreateDialog>(createDto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled && createDto.Items.Any())
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            var userId = user.Identity?.Name ?? "system";
+
+            var requisitionDtos = createDto.Items.Select(item => new StockRequisitionDTO
+            {
+                ProductId = item.ProductId,
+                OriginStockLocationId = createDto.OriginStockLocationId ?? Guid.Empty,
+                DestinationStockLocationId = createDto.DestinationStockLocationId ?? Guid.Empty,
+                Quantity = item.Quantity,
+                RequisitionDate = DateTime.UtcNow,
+                UserId = userId
+            }).ToList();
+
+            if (ViewModel is StockRequisitionViewModel stockRequisitionViewModel) {    
+                
+                var res = await stockRequisitionViewModel.CreateManyAsync(requisitionDtos);
+
+                res.Match(
+                    results =>
+                    {
+                        ToastService.ShowToast(
+                            ToastIntent.Success,
+                            $"{results.Count()} requisição(ões) criada(s) com sucesso!",
+                            5000
+                        );
+                    },
+                    error =>
+                        ToastService.ShowToast(
+                            ToastIntent.Error,
+                            error.Description,
+                            5000
+                        )
+                );
+
+                await DataGrid.RefreshDataAsync();
+            }
+        }
+    }
+}

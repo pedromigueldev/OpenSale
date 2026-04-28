@@ -1,0 +1,401 @@
+@using OpenSale.Components.Components.Selectors
+@implements IDialogContentComponent<StockRequisitionCreateDTO>
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.ArrowSwap())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <GenSelector TOption="StoreDTO" Label="Loja:" OptionText="@(s => s.Name)" @bind-Value="storeDTO" />
+            <ValidationMessage For="@(() => Content.StoreId)" />
+
+            @* Stock Location Selectors *@
+            <FluentLabel Typo="Typography.Body" Strong>Locais de Estoque:</FluentLabel>
+            <FluentStack Gap="8" Orientation="Orientation.Horizontal">
+                <div style="flex: 1;">
+                    <GenDependentSelector TDep="StoreDTO" @ref="OriginGenSelector" TOption="StockLocationDTO" Label="Origem:" OptionText="@GetStockLocationOptionText" @bind-dependOn="storeDTO" @bind-Value="originStockLocationDTO" />
+                    <ValidationMessage For="@(() => Content.OriginStockLocationId)" />
+                </div>
+                <div style="flex: 1;">
+                    <GenDependentSelector TDep="StoreDTO" @ref="DestinationGenSelector" TOption="StockLocationDTO" Label="Destino:" OptionText="@GetStockLocationOptionText" @bind-dependOn="storeDTO" @bind-Value="destinationStockLocationDTO" />
+                    <ValidationMessage For="@(() => Content.DestinationStockLocationId)" />
+                </div>
+            </FluentStack>
+
+            @* Item Composition *@
+            <FluentLabel Typo="Typography.Body" Strong>Adicionar Produto:</FluentLabel>
+            <FluentStack Gap="8" Orientation="Orientation.Horizontal">
+                <div style="flex: 2;">
+                    <GenDependentSelector TDep="StoreDTO" @ref="ProductGenSelector" TOption="ProductDTO" Label="Produto:" OptionText="@GetProductOptionText" @bind-dependOn="storeDTO" @bind-Value="selectedProduct" />
+                </div>
+                <div style="flex: 1;">
+                    <FluentNumberField @bind-Value="@itemQuantity" Placeholder="0.00" Min="0.0001" Step="0.0001" Label="Quantidade:" @onkeydown="OnKeyPressAsync" @oninput="ValidateQuantity" />
+                    @if (!string.IsNullOrEmpty(quantityValidationMessage))
+                    {
+                        <FluentLabel Typo="Typography.Body" Color="Color.Error" Style="margin-top: 4px;">@quantityValidationMessage</FluentLabel>
+                    }
+                    @if (availableStock.HasValue)
+                    {
+                        <FluentLabel Typo="Typography.Body" Color="@(itemQuantity > availableStock.Value ? Color.Error : Color.Success)" Style="margin-top: 2px;">
+                            Estoque disponível: @availableStock.Value.ToString("N4")
+                        </FluentLabel>
+                    }
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <div style="flex: 1;">
+                    </div>
+                    <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" @onclick="AddItem" Disabled="@(!CanAddItem())" Title="@quantityValidationMessage">
+                        Adicionar
+                    </FluentButton>
+                </div>
+            </FluentStack>
+
+            @* Items List *@
+            <FluentLabel Typo="Typography.Body" Strong>Itens da Requisição:</FluentLabel>
+            @if (!Content.Items.Any())
+            {
+                <FluentLabel Typo="Typography.Body" Color="Color.Neutral">Nenhum item adicionado ainda.</FluentLabel>
+            }
+            else
+            {
+                <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--stroke); border-radius: 4px;">
+                    <FluentDataGrid
+                        Items="@Content.Items.AsQueryable()"
+                        TGridItem="StockRequisitionItemDTO"
+                        GenerateHeader="GenerateHeaderOption.Default"
+                        GridTemplateColumns="0.5fr 2fr 1fr 1.2fr 0fr"
+                        EmptyContent="EmptyLabel"
+                        Virtualize="false"
+                        DisplayMode="DataGridDisplayMode.Table">
+                        <TemplateColumn Title="Código" Align="Align.Start" Context="item">
+                            @item.Product?.ShortId.ToString().PadLeft(10, '0')
+                        </TemplateColumn>
+                        <TemplateColumn Title="Descrição do Produto" Align="Align.Start" Context="item">
+                            @item.Product?.Description
+                        </TemplateColumn>
+                        <TemplateColumn Title="Quantidade" Align="Align.End" Context="item">
+                            @item.Quantity.ToString("N4")
+                        </TemplateColumn>
+                        <TemplateColumn Title="Estoque Disponível" Align="Align.End" Context="item">
+                            @{
+                                var stock = CalculateAvailableStock(item.Product, originStockLocationDTO);
+                                var hasStock = stock.HasValue && item.Quantity <= stock.Value;
+                                var stockText = stock?.ToString("N4") ?? "N/A";
+                            }
+                            <FluentLabel Typo="Typography.Body" Color="@(hasStock ? Color.Success : Color.Error)">
+                                @stockText
+                                @if (!hasStock && stock.HasValue)
+                                {
+                                    <FluentIcon Value="@(new Icons.Regular.Size16.Warning())" Color="Color.Error" Style="vertical-align: middle; margin-left: 4px;" />
+                                }
+                            </FluentLabel>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Ações" Align="Align.End" Context="item">
+                            <FluentButton
+                                IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                                BackgroundColor="var(--error)"
+                                Color="var(--foreground-on-accent-rest)"
+                                Style="border-radius: 100%;"
+                                @onclick="() => RemoveItem(item)"
+                                Title="Remover item" />
+                        </TemplateColumn>
+                    </FluentDataGrid>
+                </div>
+            }
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" Disabled="!Content.Items.Any()">
+            Salvar Requisição
+        </FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync" PreventDefault="true">
+            Cancelar
+        </FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter]
+    public StockRequisitionCreateDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    private GenDependentSelector<ProductDTO, StoreDTO>? ProductGenSelector { get; set; }
+    private GenDependentSelector<StockLocationDTO, StoreDTO>? OriginGenSelector { get; set; }
+    private GenDependentSelector<StockLocationDTO, StoreDTO>? DestinationGenSelector { get; set; }
+    private ProductDTO? selectedProduct
+    {
+        get => field;
+        set
+        {
+            field = value;
+            ValidateItemQuantity();
+            StateHasChanged();
+        }
+    }
+
+    private decimal itemQuantity
+    {
+        get => field;
+        set
+        {
+            field = value;
+            ValidateItemQuantity();
+        }
+    } = 1.000m;
+    private decimal? availableStock = null;
+    private string quantityValidationMessage = string.Empty;
+    private List<string> insufficientStockItems = new();
+
+    private StoreDTO? storeDTO
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                Content.StoreId = value.Id;
+                Content.Store = value;
+                Content.OriginStockLocation = null;
+                Content.DestinationStockLocation = null;
+                Content.OriginStockLocationId = null;
+                Content.DestinationStockLocationId = null;
+            }
+        }
+    } = null;
+
+    private StockLocationDTO? originStockLocationDTO
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                Content.OriginStockLocation = value;
+                Content.OriginStockLocationId = value.Id;
+                ValidateItemQuantity();
+                StateHasChanged();
+            }
+        }
+    } = null;
+
+    private StockLocationDTO? destinationStockLocationDTO
+    {
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                Content.DestinationStockLocation = value;
+                Content.DestinationStockLocationId = value.Id;
+            }
+        }
+    } = null;
+
+    private RenderFragment EmptyLabel => @<b>Nenhum item adicionado.</b>;
+
+    private decimal? CalculateAvailableStock(ProductDTO? product, StockLocationDTO? location)
+    {
+        if (product is null || location is null)
+            return null;
+
+        var totalStock = location.stockFlowsDTO
+            .Where(f => f.ProductId == product.Id)
+            .Sum(f => f.Quantity);
+
+        return totalStock;
+    }
+
+    private void ValidateQuantity(ChangeEventArgs e)
+    {
+        if (decimal.TryParse(e.Value?.ToString(), out decimal newQuantity))
+        {
+            itemQuantity = newQuantity;
+            ValidateItemQuantity();
+        }
+    }
+
+    private void ValidateItemQuantity()
+    {
+        quantityValidationMessage = string.Empty;
+
+        if (selectedProduct is null || originStockLocationDTO is null)
+        {
+            availableStock = null;
+            return;
+        }
+
+        availableStock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
+
+        if (itemQuantity <= 0)
+        {
+            quantityValidationMessage = "A quantidade deve ser maior que zero.";
+            return;
+        }
+
+        if (availableStock.HasValue && itemQuantity > availableStock.Value)
+        {
+            quantityValidationMessage = $"Estoque insuficiente. Disponível: {availableStock.Value:N4}. Solicitado: {itemQuantity:N4}.";
+        }
+    }
+
+    private bool CanAddItem()
+    {
+        if (selectedProduct is null || itemQuantity <= 0)
+            return false;
+
+        if (originStockLocationDTO is not null)
+        {
+            var stock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
+            if (stock.HasValue && itemQuantity > stock.Value)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void ValidateAllItems()
+    {
+        insufficientStockItems.Clear();
+
+        if (originStockLocationDTO is null)
+            return;
+
+        foreach (var item in Content.Items)
+        {
+            var availableStock = CalculateAvailableStock(item.Product, originStockLocationDTO);
+
+            if (item.Quantity <= 0)
+            {
+                insufficientStockItems.Add($"• {item.Product?.Description}: A quantidade deve ser maior que zero (atual: {item.Quantity:N4})");
+            }
+            else if (availableStock.HasValue && item.Quantity > availableStock.Value)
+            {
+                insufficientStockItems.Add($"• {item.Product?.Description}: Estoque disponível: {availableStock.Value:N4}, solicitado: {item.Quantity:N4}");
+            }
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    private void AddItem()
+    {
+        if (selectedProduct is null || itemQuantity <= 0)
+            return;
+
+        var existingItem = Content.Items.FirstOrDefault(i => i.ProductId == selectedProduct.Id);
+        if (existingItem is not null)
+        {
+            ToastService.ShowToast(ToastIntent.Warning, "Produto já adicionado à lista.");
+            return;
+        }
+
+        if (originStockLocationDTO is not null)
+        {
+            var stock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
+            if (stock.HasValue && itemQuantity > stock.Value)
+            {
+                ToastService.ShowToast(ToastIntent.Error, $"Estoque insuficiente. Disponível: {stock.Value:N4}, solicitado: {itemQuantity:N4}");
+                return;
+            }
+        }
+
+        Content.Items.Add(new StockRequisitionItemDTO
+        {
+            ProductId = selectedProduct.Id,
+            Product = selectedProduct,
+            Quantity = itemQuantity
+        });
+
+        selectedProduct = null;
+        itemQuantity = 1.000m;
+        availableStock = null;
+        quantityValidationMessage = string.Empty;
+    }
+
+    private void RemoveItem(StockRequisitionItemDTO item)
+    {
+        Content.Items.Remove(item);
+    }
+
+    private async Task OnKeyPressAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && CanAddItem())
+        {
+            AddItem();
+            await Task.CompletedTask;
+        }
+    }
+
+    private string GetProductOptionText(ProductDTO? product)
+    {
+        if (product is null) return string.Empty;
+
+        var isSelected = Content.Items.Any(i => i.ProductId == product.Id);
+        var code = product.ShortId.ToString().PadLeft(10, '0');
+
+        return isSelected
+            ? $"✓ JÁ ADICIONADO - {code} - {product.Description}"
+            : $"{code} - {product.Description}";
+    }
+
+    private string GetStockLocationOptionText(StockLocationDTO? location)
+    {
+        if (location is null) return string.Empty;
+
+        var code = location.ShortId.ToString().PadLeft(10, '0');
+        return $"{code} - {location.Description}";
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!Content.Items.Any())
+        {
+            ToastService.ShowToast(ToastIntent.Warning, "Adicione pelo menos um item à requisição.");
+            return;
+        }
+
+        if (Content.OriginStockLocationId == Content.DestinationStockLocationId)
+        {
+            ToastService.ShowToast(ToastIntent.Error, "O local de origem deve ser diferente do local de destino.");
+            return;
+        }
+
+        ValidateAllItems();
+
+        if (insufficientStockItems.Any())
+        {
+            var errorMessage = "Os seguintes itens possuem problemas de validação:\n\n" + string.Join("\n", insufficientStockItems);
+            ToastService.ShowToast(ToastIntent.Error, errorMessage);
+            return;
+        }
+
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+}

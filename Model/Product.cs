@@ -361,7 +361,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         return dto;
     }
 
-    public static ProductDTO ShallowModelToDTO(Product model)
+    public static ProductDTO ShallowModelToDTO(Product? model)
     {
         if (model is null)
             return new ();
