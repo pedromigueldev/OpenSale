@@ -44,6 +44,38 @@ public class EncarteInvocable(IDbContextFactory<ApiContext> dbContextFactory, IL
                     .Where(e => e.EndDate.Date < todayUtc && (e.EncarteStatus == Model.Status.ACTIVE || e.EncarteStatus == Model.Status.PENDING))
                     .ToListAsync();
 
+                foreach (var encarte in encartesEnding)
+                {
+                    try
+                    {
+                        foreach (var item in encarte.Items)
+                        {
+                            foreach (var encarteStore in encarte.EncarteStores)
+                            {
+                                var productPrice = await dbContext.ProductPrice
+                                    .FirstOrDefaultAsync(pp => pp.ProductId == item.Product.Id && pp.StoreId == encarteStore.Store.Id);
+
+                                if (productPrice != null)
+                                {
+                                    productPrice.OfferPrice = 0;
+                                    productPrice.OfferPrice2 = 0;
+                                    productPrice.OfferPrice3 = 0;
+                                    productsUpdated++;
+                                }
+                            }
+                        }
+
+                        encarte.EncarteStatus = Model.Status.INACTIVE;
+                        encartesEnded++;
+                        logger.LogInformation("Ending encarte {EncarteId} with description {Description}", encarte.ShortId, encarte.Description);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Error ending encarte {EncarteId}: {ErrorMessage}", encarte.ShortId, ex.Message);
+                        errors.Add($"Error ending encarte {encarte.ShortId}: {ex.Message}");
+                    }
+                }
+
                 foreach (var encarte in encartesStarting)
                 {
                     try
@@ -76,38 +108,6 @@ public class EncarteInvocable(IDbContextFactory<ApiContext> dbContextFactory, IL
                     {
                         logger.LogError(ex, "Error starting encarte {EncarteId}: {ErrorMessage}", encarte.ShortId, ex.Message);
                         errors.Add($"Error starting encarte {encarte.ShortId}: {ex.Message}");
-                    }
-                }
-
-                foreach (var encarte in encartesEnding)
-                {
-                    try
-                    {
-                        foreach (var item in encarte.Items)
-                        {
-                            foreach (var encarteStore in encarte.EncarteStores)
-                            {
-                                var productPrice = await dbContext.ProductPrice
-                                    .FirstOrDefaultAsync(pp => pp.ProductId == item.Product.Id && pp.StoreId == encarteStore.Store.Id);
-
-                                if (productPrice != null)
-                                {
-                                    productPrice.OfferPrice = 0;
-                                    productPrice.OfferPrice2 = 0;
-                                    productPrice.OfferPrice3 = 0;
-                                    productsUpdated++;
-                                }
-                            }
-                        }
-
-                        encarte.EncarteStatus = Model.Status.INACTIVE;
-                        encartesEnded++;
-                        logger.LogInformation("Ending encarte {EncarteId} with description {Description}", encarte.ShortId, encarte.Description);
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "Error ending encarte {EncarteId}: {ErrorMessage}", encarte.ShortId, ex.Message);
-                        errors.Add($"Error ending encarte {encarte.ShortId}: {ex.Message}");
                     }
                 }
 
