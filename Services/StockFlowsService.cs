@@ -21,61 +21,12 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
 {
     public async Task<Either<StockFlowsDTO, Error>> CreateAsync(StockFlowsDTO dto)
     {
-        await using var _context = await ContextFactory.CreateDbContextAsync();
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        var res = await CreateManyAsync([dto]);
 
-        try
-        {
-            if (dto.StockDTO is null)
-                throw new ArgumentException("StockDTO is required");
-
-            var flowEntity = StockFlows.DTOToModel(dto);
-
-            _context.StockFlows.Add(flowEntity);
-            await _context.SaveChangesAsync();
-
-            var stock = await _context.Stock
-                .FirstOrDefaultAsync(s => s.ProductId == dto.StockDTO.ProductId && s.StockLocationId == dto.StockDTO.StockLocationId);
-
-            if (stock == null)
-            {
-                var productEntity = await _context.Product.FindAsync(dto.StockDTO.ProductId) ?? throw new ArgumentException($"Product with ID {dto.StockDTO.ProductId} not found");
-                var locationEntity = await _context.StockLocation.FindAsync(dto.StockDTO.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {dto.StockDTO.StockLocationId} not found");
-                stock = new Stock
-                {
-                    Product = productEntity,
-                    StockLocation = locationEntity,
-                    CurrentQuantity = dto.Quantity,
-                    LastFlowDate = dto.FlowDate ?? DateTime.UtcNow
-                };
-                _context.Stock.Add(stock);
-            }
-            else
-            {
-                stock.CurrentQuantity += dto.Quantity;
-                stock.LastFlowDate = dto.FlowDate ?? DateTime.UtcNow;
-            }
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            // Reload the flow entity with the Stock navigation
-            await _context.Entry(flowEntity).Reference(f => f.Stock).LoadAsync();
-
-            return StockFlows.ModelToDTO(flowEntity);
-        }
-        catch (DbUpdateException ex)
-        {
-            await transaction.RollbackAsync();
-            Logger.LogError(ex, "Database error creating stock flow: {dto}", dto);
-            return Error.DataBaseError;
-        }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync();
-            Logger.LogError(ex, "Error creating stock flow: {dto}", dto);
-            return Error.UnknownError;
-        }
+        return res.Match<Either<StockFlowsDTO, Error>>(
+            s => s.FirstOrDefault()!,
+            e => e
+        );
     }
 
     public async Task<Either<IEnumerable<StockFlowsDTO>, Error>> CreateManyAsync(IEnumerable<StockFlowsDTO> dtos)
@@ -155,41 +106,11 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto)
-    {
-        throw new InvalidOperationException("Não é possivela deletar movimentações de estoque...");
-        // try
-        // {
-        //     await using var _context = await ContextFactory.CreateDbContextAsync();
-        //     var entity = await _context.StockFlows.FirstOrDefaultAsync((a) => a.Id == dto.Id);
-        //     if (entity == null)
-        //         return false;
+    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivela deletar movimentações de estoque...");
 
-        //     _context.StockFlows.Remove(entity);
-        //     await _context.SaveChangesAsync();
-        //     return true;
-        // }
-        // catch (DbUpdateException ex)
-        // {
-        //     Logger.LogError(ex, "Database error deleting StockFlows {}", dto);
-        //     return Error.DataBaseError;
-        // }
-        // catch (Exception ex)
-        // {
-        //     Logger.LogError(ex, "Error deleting StockFlows {}", dto);
-        //     return Error.UnknownError;
-        // }
-    }
+    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> GetAllAsync(QueryFilter filter) => throw new NotImplementedException();
 
-    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> GetAllAsync(QueryFilter filter)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<Either<StockFlowsDTO, Error>> GetByIdAsync(int id)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Either<StockFlowsDTO, Error>> GetByIdAsync(int id) => throw new NotImplementedException();
 
     public async Task<Either<IQueryable<StockFlowsDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
@@ -228,29 +149,5 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         throw new NotImplementedException();
     }
 
-    public async Task<Either<StockFlowsDTO, Error>> UpdateAsync(StockFlowsDTO dto)
-    {
-        throw new InvalidOperationException("Não é possivela alterar movimentações de estoque...");
-        // try
-        // {
-        //     await using var _context = await ContextFactory.CreateDbContextAsync();
-        //     var entity = await _context.StockFlows.Include(p => p.Product).Include(p => p.StockLocation).FirstOrDefaultAsync((a) => a.Id == dto.Id);
-        //     if (entity == null)
-        //         return StockFlowsError.NotFound;
-
-        //     entity.SetFromDTO(dto);
-        //     await _context.SaveChangesAsync();
-        //     return StockFlows.ModelToDTO(entity);
-        // }
-        // catch (DbUpdateException ex)
-        // {
-        //     Logger.LogError(ex, "Database error updating StockFlows {}", dto);
-        //     return Error.DataBaseError;
-        // }
-        // catch (Exception ex)
-        // {
-        //     Logger.LogError(ex, "Error updating StockFlows {}", dto);
-        //     return Error.UnknownError;
-        // }
-    }
+    public async Task<Either<StockFlowsDTO, Error>> UpdateAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivela alterar movimentações de estoque...");
 }
