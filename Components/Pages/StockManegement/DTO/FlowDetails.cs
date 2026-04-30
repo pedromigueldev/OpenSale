@@ -60,7 +60,7 @@ public sealed record class FlowDetailsDTO : IValidatableObject {
         if (Quantity <= 0.01m || Quantity >= decimal.MaxValue)
         {
             yield return new ValidationResult(
-                "A quantidade não pode ser igual a 0.",
+                "A quantidade não pode ser igual a ou menor que 0.",
                 [nameof(Quantity)]
             );
         }

@@ -168,7 +168,8 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(flowDetailsDTO, parameters);
+        var edited = flowDetailsDTO with {};
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(edited, parameters);
         DialogResult? result = await dialog.Result;
         if (!result.Cancelled) {
             var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
@@ -176,7 +177,12 @@
 
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!string.IsNullOrEmpty(userId)) {
-                internalFlowList.Add(flowDetails.CopyAndClearObsQuantityProductWithID(internalFlowList.LastOrDefault()?.Id + 1 ?? 0));
+                if (edited != flowDetailsDTO) {
+                    internalFlowList.RemoveAll(e => e.Id == edited.Id);
+                    internalFlowList.Add(edited);
+                    ToastService.ShowToast(ToastIntent.Success, $"{edited.ProductDTO?.DescriptionReduced} editado com successo.");
+                    return;
+                }
             }
         }
     }
