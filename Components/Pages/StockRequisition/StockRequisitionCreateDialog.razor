@@ -41,22 +41,12 @@
                     <GenDependentSelector TDep="StoreDTO" @ref="ProductGenSelector" TOption="ProductDTO" Label="Produto:" OptionText="@GetProductOptionText" @bind-dependOn="storeDTO" @bind-Value="selectedProduct" />
                 </div>
                 <div style="flex: 1;">
-                    <FluentNumberField @bind-Value="@itemQuantity" Placeholder="0.00" Min="0.0001" Step="0.0001" Label="Quantidade:" @onkeydown="OnKeyPressAsync" @oninput="ValidateQuantity" />
-                    @if (!string.IsNullOrEmpty(quantityValidationMessage))
-                    {
-                        <FluentLabel Typo="Typography.Body" Color="Color.Error" Style="margin-top: 4px;">@quantityValidationMessage</FluentLabel>
-                    }
-                    @if (availableStock.HasValue)
-                    {
-                        <FluentLabel Typo="Typography.Body" Color="@(itemQuantity > availableStock.Value ? Color.Error : Color.Success)" Style="margin-top: 2px;">
-                            Estoque disponível: @availableStock.Value.ToString("N4")
-                        </FluentLabel>
-                    }
+                    <FluentNumberField @bind-Value="@itemQuantity" Placeholder="0.00" Min="0.0001" Step="0.0001" Label="Quantidade:" @onkeydown="OnKeyPressAsync"/>
                 </div>
                 <div style="display: flex; align-items: flex-end;">
                     <div style="flex: 1;">
                     </div>
-                    <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" @onclick="AddItem" Disabled="@(!CanAddItem())" Title="@quantityValidationMessage">
+                    <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" @onclick="AddItem">
                         Adicionar
                     </FluentButton>
                 </div>
@@ -75,7 +65,7 @@
                         Items="@Content.Items.AsQueryable()"
                         TGridItem="StockRequisitionItemDTO"
                         GenerateHeader="GenerateHeaderOption.Default"
-                        GridTemplateColumns="0.5fr 2fr 1fr 1.2fr 0fr"
+                        GridTemplateColumns="0.5fr 2fr 1fr 0fr"
                         EmptyContent="EmptyLabel"
                         Virtualize="false"
                         DisplayMode="DataGridDisplayMode.Table">
@@ -87,20 +77,6 @@
                         </TemplateColumn>
                         <TemplateColumn Title="Quantidade" Align="Align.End" Context="item">
                             @item.Quantity.ToString("N4")
-                        </TemplateColumn>
-                        <TemplateColumn Title="Estoque Disponível" Align="Align.End" Context="item">
-                            @{
-                                var stock = CalculateAvailableStock(item.Product, originStockLocationDTO);
-                                var hasStock = stock.HasValue && item.Quantity <= stock.Value;
-                                var stockText = stock?.ToString("N4") ?? "N/A";
-                            }
-                            <FluentLabel Typo="Typography.Body" Color="@(hasStock ? Color.Success : Color.Error)">
-                                @stockText
-                                @if (!hasStock && stock.HasValue)
-                                {
-                                    <FluentIcon Value="@(new Icons.Regular.Size16.Warning())" Color="Color.Error" Style="vertical-align: middle; margin-left: 4px;" />
-                                }
-                            </FluentLabel>
                         </TemplateColumn>
                         <TemplateColumn Title="Ações" Align="Align.End" Context="item">
                             <FluentButton
@@ -144,7 +120,6 @@
         set
         {
             field = value;
-            ValidateItemQuantity();
             StateHasChanged();
         }
     }
@@ -155,13 +130,9 @@
         set
         {
             field = value;
-            ValidateItemQuantity();
         }
     } = 1.000m;
-    private decimal? availableStock = null;
-    private string quantityValidationMessage = string.Empty;
-    private List<string> insufficientStockItems = new();
-
+    
     private StoreDTO? storeDTO
     {
         get => field;
@@ -190,7 +161,6 @@
             {
                 Content.OriginStockLocation = value;
                 Content.OriginStockLocationId = value.Id;
-                ValidateItemQuantity();
                 StateHasChanged();
             }
         }
@@ -211,89 +181,7 @@
     } = null;
 
     private RenderFragment EmptyLabel => @<b>Nenhum item adicionado.</b>;
-
-    private decimal? CalculateAvailableStock(ProductDTO? product, StockLocationDTO? location)
-    {
-        if (product is null || location is null)
-            return null;
-
-        var totalStock = location.stockFlowsDTO
-            .Where(f => f.ProductId == product.Id)
-            .Sum(f => f.Quantity);
-
-        return totalStock;
-    }
-
-    private void ValidateQuantity(ChangeEventArgs e)
-    {
-        if (decimal.TryParse(e.Value?.ToString(), out decimal newQuantity))
-        {
-            itemQuantity = newQuantity;
-            ValidateItemQuantity();
-        }
-    }
-
-    private void ValidateItemQuantity()
-    {
-        quantityValidationMessage = string.Empty;
-
-        if (selectedProduct is null || originStockLocationDTO is null)
-        {
-            availableStock = null;
-            return;
-        }
-
-        availableStock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
-
-        if (itemQuantity <= 0)
-        {
-            quantityValidationMessage = "A quantidade deve ser maior que zero.";
-            return;
-        }
-
-        if (availableStock.HasValue && itemQuantity > availableStock.Value)
-        {
-            quantityValidationMessage = $"Estoque insuficiente. Disponível: {availableStock.Value:N4}. Solicitado: {itemQuantity:N4}.";
-        }
-    }
-
-    private bool CanAddItem()
-    {
-        if (selectedProduct is null || itemQuantity <= 0)
-            return false;
-
-        if (originStockLocationDTO is not null)
-        {
-            var stock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
-            if (stock.HasValue && itemQuantity > stock.Value)
-                return false;
-        }
-
-        return true;
-    }
-
-    private void ValidateAllItems()
-    {
-        insufficientStockItems.Clear();
-
-        if (originStockLocationDTO is null)
-            return;
-
-        foreach (var item in Content.Items)
-        {
-            var availableStock = CalculateAvailableStock(item.Product, originStockLocationDTO);
-
-            if (item.Quantity <= 0)
-            {
-                insufficientStockItems.Add($"• {item.Product?.Description}: A quantidade deve ser maior que zero (atual: {item.Quantity:N4})");
-            }
-            else if (availableStock.HasValue && item.Quantity > availableStock.Value)
-            {
-                insufficientStockItems.Add($"• {item.Product?.Description}: Estoque disponível: {availableStock.Value:N4}, solicitado: {item.Quantity:N4}");
-            }
-        }
-    }
-
+    
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -313,7 +201,7 @@
 
         if (originStockLocationDTO is not null)
         {
-            var stock = CalculateAvailableStock(selectedProduct, originStockLocationDTO);
+            decimal? stock = 0;
             if (stock.HasValue && itemQuantity > stock.Value)
             {
                 ToastService.ShowToast(ToastIntent.Error, $"Estoque insuficiente. Disponível: {stock.Value:N4}, solicitado: {itemQuantity:N4}");
@@ -330,8 +218,6 @@
 
         selectedProduct = null;
         itemQuantity = 1.000m;
-        availableStock = null;
-        quantityValidationMessage = string.Empty;
     }
 
     private void RemoveItem(StockRequisitionItemDTO item)
@@ -341,7 +227,7 @@
 
     private async Task OnKeyPressAsync(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter" && CanAddItem())
+        if (e.Key == "Enter")
         {
             AddItem();
             await Task.CompletedTask;
@@ -379,15 +265,6 @@
         if (Content.OriginStockLocationId == Content.DestinationStockLocationId)
         {
             ToastService.ShowToast(ToastIntent.Error, "O local de origem deve ser diferente do local de destino.");
-            return;
-        }
-
-        ValidateAllItems();
-
-        if (insufficientStockItems.Any())
-        {
-            var errorMessage = "Os seguintes itens possuem problemas de validação:\n\n" + string.Join("\n", insufficientStockItems);
-            ToastService.ShowToast(ToastIntent.Error, errorMessage);
             return;
         }
 

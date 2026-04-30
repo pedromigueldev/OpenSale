@@ -7,7 +7,6 @@ public class StockLocationDTO : BaseDTO
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.", AllowEmptyStrings = false)]
     public string Description { get; set; } = string.Empty;
     [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]
-    public ICollection<StockFlowsDTO> stockFlowsDTO = [];
     public Guid? StoreId { get; set; }
     public StoreDTO? Store
     {

@@ -255,9 +255,11 @@ public class StockRequisitionService(
             var query = _context.StockRequisition
                 .Include(sr => sr.Product)
                 .Include(sr => sr.OriginStockLocation)
-                    .ThenInclude(sl =>  sl != null ? sl.Store : null!)
+                    .ThenInclude(sl => sl!.Store)
+                .Include(sr => sr.OriginStockLocation)
                 .Include(sr => sr.DestinationStockLocation)
-                    .ThenInclude(sl =>  sl != null ? sl.Store : null!)
+                    .ThenInclude(sl => sl!.Store)
+                .Include(sr => sr.DestinationStockLocation)
                 .AsNoTracking()
                 .AsQueryable();
 

@@ -111,8 +111,8 @@ public class StockRequisition : BaseModel, IBaseModel<StockRequisitionDTO, Stock
     {
         return new StockFlows
         {
-            ProductId = ProductId,
-            StockLocationId = OriginStockLocationId,
+            // ProductId = ProductId,
+            // StockLocationId = OriginStockLocationId,
             FlowDate = DateTime.UtcNow,
             Quantity = -Quantity,
             FlowKind = FlowKind.Request,
@@ -125,8 +125,8 @@ public class StockRequisition : BaseModel, IBaseModel<StockRequisitionDTO, Stock
     {
         return new StockFlows
         {
-            ProductId = ProductId,
-            StockLocationId = DestinationStockLocationId,
+            // ProductId = ProductId,
+            // StockLocationId = DestinationStockLocationId,
             FlowDate = DateTime.UtcNow,
             Quantity = Quantity,
             FlowKind = FlowKind.Request,

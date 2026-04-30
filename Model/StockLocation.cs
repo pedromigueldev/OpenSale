@@ -7,7 +7,7 @@ public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocati
 {
     public DateTime? FlowDate { get; set; }
     public string Description { get; set; } = string.Empty;
-    public ICollection<StockFlows> StockFlows = [];
+    
     [ForeignKey("Store")]
     public Guid? StoreId { get; set; }
     public virtual Store? Store
@@ -31,11 +31,28 @@ public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocati
         };
     }
 
+    public static StockLocationDTO ShallowModelToDTO(StockLocation? model)
+    {
+        if (model is null)
+            return new();
+
+        return new StockLocationDTO
+        {
+            Id = model.Id,
+            ShortId = model.ShortId,
+            Description = model.Description,
+            StoreId = model.StoreId,
+            FlowDate = model.FlowDate,
+            CreatedAt = model.CreatedAt,
+            UpdatedAt = model.UpdatedAt
+        };
+    }
+
     public static StockLocationDTO ModelToDTO(StockLocation model)
     {
         if (model is null)
             return new ();
-        
+
         return new StockLocationDTO
         {
             Description = model.Description,
@@ -46,7 +63,7 @@ public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocati
             UpdatedAt = model.UpdatedAt,
             Store = Store.ModelToDTO(model.Store),
             FlowDate = model.FlowDate,
-            stockFlowsDTO = [..model.StockFlows.Select(Model.StockFlows.ModelToDTO)]
+            // stockFlowsDTO = [..model.StockFlows.Select(Model.StockFlows.ShallowModelToDTO)]
         };
     }
 

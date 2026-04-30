@@ -26,18 +26,21 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
 
         try
         {
+            if (dto.StockDTO is null)
+                throw new ArgumentException("StockDTO is required");
+
             var flowEntity = StockFlows.DTOToModel(dto);
 
             _context.StockFlows.Add(flowEntity);
             await _context.SaveChangesAsync();
 
             var stock = await _context.Stock
-                .FirstOrDefaultAsync(s => s.ProductId == dto.ProductId && s.StockLocationId == dto.StockLocationId);
+                .FirstOrDefaultAsync(s => s.ProductId == dto.StockDTO.ProductId && s.StockLocationId == dto.StockDTO.StockLocationId);
 
             if (stock == null)
             {
-                var productEntity = await _context.Product.FindAsync(dto.ProductId) ?? throw new ArgumentException($"Product with ID {dto.ProductId} not found");
-                var locationEntity = await _context.StockLocation.FindAsync(dto.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {dto.StockLocationId} not found");
+                var productEntity = await _context.Product.FindAsync(dto.StockDTO.ProductId) ?? throw new ArgumentException($"Product with ID {dto.StockDTO.ProductId} not found");
+                var locationEntity = await _context.StockLocation.FindAsync(dto.StockDTO.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {dto.StockDTO.StockLocationId} not found");
                 stock = new Stock
                 {
                     Product = productEntity,
@@ -56,13 +59,8 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            var product = await _context.Product.FindAsync(dto.ProductId);
-            var stockLocation = await _context.StockLocation.FindAsync(dto.StockLocationId);
-
-            if (product != null)
-                flowEntity.Product = product;
-            if (stockLocation != null)
-                flowEntity.StockLocation = stockLocation;
+            // Reload the flow entity with the Stock navigation
+            await _context.Entry(flowEntity).Reference(f => f.Stock).LoadAsync();
 
             return StockFlows.ModelToDTO(flowEntity);
         }
@@ -92,7 +90,8 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             await _context.SaveChangesAsync();
 
             var stockUpdates = dtos
-                .GroupBy(d => new { d.ProductId, d.StockLocationId })
+                .Where(d => d.StockDTO != null)
+                .GroupBy(d => new { d.StockDTO!.ProductId, d.StockDTO!.StockLocationId })
                 .Select(g => new
                 {
                     g.Key.ProductId,
@@ -129,23 +128,10 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            var productIds = flowEntities.Select(f => f.ProductId).Distinct().ToList();
-            var locationIds = flowEntities.Select(f => f.StockLocationId).Distinct().ToList();
-
-            var products = await _context.Product
-                .Where(p => productIds.Contains(p.Id))
-                .ToDictionaryAsync(p => p.Id, p => p);
-
-            var locations = await _context.StockLocation
-                .Where(l => locationIds.Contains(l.Id))
-                .ToDictionaryAsync(l => l.Id, l => l);
-
+            // Reload the flow entities with the Stock navigation
             foreach (var flow in flowEntities)
             {
-                if (products.TryGetValue(flow.ProductId, out var product))
-                    flow.Product = product;
-                if (locations.TryGetValue(flow.StockLocationId, out var location))
-                    flow.StockLocation = location;
+                await _context.Entry(flow).Reference(f => f.Stock).LoadAsync();
             }
 
             return Left(flowEntities.Select(StockFlows.ModelToDTO));
@@ -207,19 +193,18 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.StockFlows
                 .AsNoTracking()
-                .Include(s => s.Product)
-                .Include(s => s.StockLocation)
+                .Include(e => e.Stock)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
                 query = query.Where(c =>
-                    c.ShortId.ToString().Contains(filter.Search) ||
-                    c.Product.Description.Trim().ToLower().Contains(filter.Search.Trim().ToLower()) ||
-                    (c.StockLocation != null && c.StockLocation.Description.Trim().Contains(filter.Search.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                    c.ShortId.ToString().Contains(filter.Search)
                 );
             }
-            return Left(query.Select(c => StockFlows.ModelToDTO(c)));
+
+            var dtoQuery = query.AsEnumerable().Select(c => StockFlows.ModelToDTO(c)).AsQueryable();
+            return Left(dtoQuery);
         }
         catch (DbUpdateException ex)
         {

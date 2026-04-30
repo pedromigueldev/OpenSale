@@ -18,8 +18,8 @@
 
     <FluentDialogBody>
         <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <GenSelector TOption="ProductDTO" Label="Produto:" OptionText="@(p => p.DescriptionReduced)" @bind-Value="Content.Product" />
-            <ValidationMessage For="@(() => Content.ProductId)" class="text-danger small d-block mt-1" />
+            <GenSelector TOption="ProductDTO" Label="Produto:" OptionText="@(p => p.DescriptionReduced)" @bind-Value="productDTO" />
+            <ValidationMessage For="@(() => Content.StockProductId)" class="text-danger small d-block mt-1" />
 
             <FluentNumberField @bind-Value="@Content.Quantity" Placeholder="0.00">Quantidade:</FluentNumberField>
             <ValidationMessage For="@(() => Content.Quantity)" class="text-danger small d-block mt-1" />
@@ -48,7 +48,7 @@
         set {
             field = value;
             if (value is not null)
-                this.Content.ProductId = value.Id;
+                this.Content.StockProductId = value.Id;
         }
     } = null;
 
@@ -67,13 +67,17 @@
     {
         await base.OnParametersSetAsync();
 
-        if (Content.Product is not null)
+        if (Content.StockProductId != null)
         {
-            productDTO = Content.Product;
+            productDTO = new () {
+                Id = (Guid)Content.StockProductId 
+            };
         }
-        if (Content.StockLocation is not null)
+        if (Content.StockLocationId is not null)
         {
-            stockLocationDTO = Content.StockLocation;
+            stockLocationDTO = new () {
+                Id = (Guid)Content.StockLocationId
+            };
         }
     }
 
