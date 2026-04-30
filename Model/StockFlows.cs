@@ -6,10 +6,9 @@ namespace OpenSale.Model;
 
 public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
 {
-    [ForeignKey("Stock")]
     public Guid? StockProductId { get; set; }
-    [ForeignKey("Stock")]
     public Guid? StockLocationId { get; set; }
+    [ForeignKey(nameof(StockProductId) + "," + nameof(StockLocationId))]
     public Stock? Stock { get; set; }
     public DateTime FlowDate { get; set; }
     [Column(TypeName = "decimal(18,4)")]

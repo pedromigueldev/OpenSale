@@ -3,10 +3,13 @@
 @using OpenSale.Components.Components.Selectors
 @using System.ComponentModel
 @using System.Globalization
+@using OpenSale.Components.Pages.StockManegement.DTO
+@using OpenSale.Extensions
 @using OpenSale.Model
 @using OpenSale.Services
 @using System.Security.Claims
 @using System.Net.Sockets
+@using System.ComponentModel.DataAnnotations
 @inject IViewModel<StockFlowsDTO> ViewModel
 @inject IToastService ToastService
 @inject IDialogService DialogService
@@ -24,16 +27,21 @@
 
 <HeaderBar Title="Estoques → Gerencimento">
     <Actions>
-        <FluentButton Appearance="Appearance.Accent">
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">
             Nova movimentação
         </FluentButton>
+        @if(internalFlowList.Count > 0) {
+            <NavLink>
+                <FluentButton Appearance="Appearance.Outline">Salvar movimentações</FluentButton>
+            </NavLink>
+        }
     </Actions>
     <BottomContent>
         <p>Listando incrementos e decrementos dos estoques</p>
     </BottomContent>
 </HeaderBar>
 
-<EditForm Model="Content">
+<EditForm Model="flowDetails">
     <DataAnnotationsValidator />
     <FluentGrid Spacing="2">
         <FluentGridItem lg="3" xs="12">
@@ -41,40 +49,158 @@
                 Label="Filtrar loja:" 
                 Placeholder="Filtre uma loja" 
                 OptionText="@(s => s == null ? string.Empty : s.Name)" 
-                @bind-Value="_bufferStore" Style="width: 100%" />
-            <ValidationMessage For="@(() => Content.StockLocationId)" class="text-danger small d-block mt-1" />
+                @bind-Value="flowDetails.Store" Style="width: 100%"
+                BeforeBind="@ChangeWillEmptyListDialogWaning"
+                />
+            <ValidationMessage For="@(() => flowDetails.Store)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12">
             <GenDependentSelector
                 Label="Estoque:" 
                 OptionText="@(s => s?.Description)"
-                @bind-Value="_bufferStockLocation" 
-                @bind-dependOn="_bufferStore" 
+                @bind-Value="flowDetails.StockLocation" 
+                @bind-dependOn="flowDetails.Store" 
                 Style="width: 100%" 
+                BeforeBindValue="@ChangeWillEmptyListDialogWaning"
             />
-            <ValidationMessage For="@(() => Content.Observation)" class="text-danger small d-block mt-1" />
+            <ValidationMessage For="@(() => flowDetails.Store)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12">
-            <FluentDatePicker Label="Data de movimentações" @bind-Value="Content.FlowDate" style="width: 100%"/>
-            <ValidationMessage For="@(() => Content.FlowDate)" class="text-danger small d-block mt-1" />
+            <FluentDatePicker Label="Data de movimentações" @bind-Value="flowDetails.FlowDate" style="width: 100%"/>
+            <ValidationMessage For="@(() => flowDetails.FlowDate)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
 
         <FluentGridItem lg="3" xs="12" sm="6">
-            <FluentSelectEnum TEnum="FlowDirection" @bind-EnumSelectedValue="Direction" Label="Entrada ou saída" Style="width: 100%" />
+            <FluentSelectEnum TEnum="FlowDirection" @bind-EnumSelectedValue="flowDetails.Direction" Label="Entrada ou saída" Style="width: 100%" />
         </FluentGridItem>
 
         <FluentGridItem lg="12" xs="12">
-            <FluentTextArea @bind-Value="@Content.Observation" Placeholder="Observações (opcional)" Rows="3" Style="width: 100%">Observação:</FluentTextArea>
+            <FluentTextArea @bind-Value="@flowDetails.Obs" Placeholder="Observações (opcional)" Rows="3" Style="width: 100%">Observação:</FluentTextArea>
         </FluentGridItem>
 
     </FluentGrid>
 </EditForm>
 
+<FluentDataGrid
+    TGridItem="FlowDetailsDTO"
+    Items="DataTableItemQueryable"
+    DisplayMode="DataGridDisplayMode.Table"
+>
+    <PropertyColumn Title="Produto" Align="Align.Start" Property="@(c => c.ProductDTO!.Description)" />
+    <PropertyColumn Title="Qtd." Align="Align.Center" Property="@(c => c.Quantity)" />
+    <PropertyColumn Title="Tipo" Align="Align.Center" Property="@(c => c.Direction.GetDescription())" />
+    <PropertyColumn Title="Data" Align="Align.Center" Property="@(c => c.FlowDate.ToDateOnly())" />
+    <PropertyColumn Title="Observação" Align="Align.Start" Property="@(c => c.Obs.TruncateWithEllipsis(50))" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <FluentButton OnClick="@(() => ActionEdit(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton OnClick="@(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
 @code {
-    private StockFlowsDTO Content { get; set; } = new ();
-    private StoreDTO? _bufferStore { get; set; }
-    private StockLocationDTO? _bufferStockLocation { get; set; }
-    private FlowDirection Direction { get; set; }
+    private static List<FlowDetailsDTO> internalFlowList { get; set; } = [];
+    private FlowDetailsDTO flowDetails { get; set; } = new ();
+    private IQueryable<FlowDetailsDTO> DataTableItemQueryable => internalFlowList.AsQueryable();
+
+    private async Task ActionDelete (FlowDetailsDTO flowDetailsDTO) {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de movimentação",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>
+                ($"Deseja excluir a {flowDetailsDTO.Direction.GetDescription()} do produto {flowDetailsDTO.ProductDTO?.Description}?",
+                parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            internalFlowList = internalFlowList.Where(e => e != flowDetailsDTO).ToList();
+        }
+    }
+    private async Task ActionCreate() {
+        if (flowDetails.Store is null || flowDetails.StockLocation is null) {
+            ToastService.ShowToast(ToastIntent.Warning, "Preencha loja e estoque antes de adicionar movimentação.");
+            return;
+        }
+
+        DialogParameters parameters = new() {
+            Title = $"Criação de movimentação",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(flowDetails, parameters);
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(userId)) {
+                internalFlowList.Add(flowDetails.CopyAndClearObsQuantityProductWithID(internalFlowList.LastOrDefault()?.Id + 1 ?? 0));
+            }
+        }
+    }    
+
+    private async Task ActionEdit(FlowDetailsDTO flowDetailsDTO) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de movimentação",
+            TitleTypo = Typography.H2,
+            Width = "600px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(flowDetailsDTO, parameters);
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!string.IsNullOrEmpty(userId)) {
+                internalFlowList.Add(flowDetails.CopyAndClearObsQuantityProductWithID(internalFlowList.LastOrDefault()?.Id + 1 ?? 0));
+            }
+        }
+    }
+
+    private async Task<bool> ChangeWillEmptyListDialogWaning() {
+        if (internalFlowList.Count < 1) return true;
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de movimentação",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>($"Alterar esse dado esvaziará a lista. Deseja continuar?", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            internalFlowList.Clear();
+            return true;
+        }
+
+        return false;
+    }
 }

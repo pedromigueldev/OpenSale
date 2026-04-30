@@ -40,6 +40,7 @@
     [Parameter] public string Width { get; set; } = "100%";
     [Parameter] public bool Multiple { get; set; } = false;
     [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public Func<Task<bool>> BeforeBindValue { get; set; } = default!;
 
     [Parameter] public TOption? Value { get; set; }
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
@@ -49,8 +50,15 @@
 
     private async Task OnSelectedChanged(TOption? value)
     {
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        if (BeforeBindValue is not null && await BeforeBindValue()) {
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        } else if (BeforeBindValue is null) {
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        } else {
+            await ValueChanged.InvokeAsync(Value);
+        }
     }
 
     [Parameter(CaptureUnmatchedValues = true)]

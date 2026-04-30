@@ -50,6 +50,7 @@
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
     [Parameter] public IEnumerable<TOption>? Values { get; set; }
     [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
+    [Parameter] public Func<Task<bool>> BeforeBind { get; set; } = default!;
 
     public async Task FocusAsync()
     {
@@ -59,13 +60,27 @@
 
     private async Task OnSelectedChanged(TOption? value)
     {
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        if (BeforeBind is not null && await BeforeBind()) {
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        } else if (BeforeBind is null) {
+            Value = value;
+            await ValueChanged.InvokeAsync(value);
+        } else {
+            await ValueChanged.InvokeAsync(Value);
+        }
     }
     private async Task OnMultipleSelectedChanged(IEnumerable<TOption>? value)
     {
-        Values = value;
-        await ValuesChanged.InvokeAsync(value);
+        if (BeforeBind is not null && await BeforeBind()) {
+            Values = value;
+            await ValuesChanged.InvokeAsync(value);
+        } else if (BeforeBind is null) {
+            Values = value;
+            await ValuesChanged.InvokeAsync(value);
+        } else {
+            await ValuesChanged.InvokeAsync(value);
+        }
     }
 
     [Parameter(CaptureUnmatchedValues = true)]
