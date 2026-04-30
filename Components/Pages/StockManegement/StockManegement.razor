@@ -31,9 +31,12 @@
             Nova movimentação
         </FluentButton>
         @if(internalFlowList.Count > 0) {
-            <NavLink>
-                <FluentButton Appearance="Appearance.Outline">Salvar movimentações</FluentButton>
-            </NavLink>
+            <FluentButton 
+                OnClick="ActionSave"
+                Appearance="Appearance.Outline"
+                >
+                Salvar movimentações
+            </FluentButton>
         }
     </Actions>
     <BottomContent>
@@ -208,5 +211,29 @@
         }
 
         return false;
+    }
+    public async Task ActionSave() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) {
+            ToastService.ShowError($"Não foi possivel salvar toast no momento tente novamente.");
+            return;   
+        }; /// handle this error correctly
+
+        var listOfFlowsWithDetails = 
+            internalFlowList.Select(e => e.ToStockFlowsDTO(userId));
+
+        if (ViewModel is StockFlowsViewModel stockFlowsViewModel) {
+            Either<IEnumerable<StockFlowsDTO>, Error> res = 
+                await stockFlowsViewModel.CreateManyAsync(listOfFlowsWithDetails);
+
+            res.Match(
+                success => ToastService.ShowSuccess($"Salvos {success.Count()} com successo."),
+                error => ToastService.ShowError(error.Description)
+            );
+
+            internalFlowList.Clear();
+        }
     }
 }

@@ -85,55 +85,60 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
 
         try
         {
-            var flowEntities = dtos.Select(StockFlows.DTOToModel).ToList();
-            _context.StockFlows.AddRange(flowEntities);
-            await _context.SaveChangesAsync();
-
             var stockUpdates = dtos
-                .Where(d => d.StockDTO != null)
-                .GroupBy(d => new { d.StockDTO!.ProductId, d.StockDTO!.StockLocationId })
+                .GroupBy(d => new { d.StockProductId, d.StockLocationId })
                 .Select(g => new
                 {
-                    g.Key.ProductId,
+                    g.Key.StockProductId,
                     g.Key.StockLocationId,
                     QuantityDelta = g.Sum(d => d.Quantity),
                     LastFlowDate = g.Max(d => d.FlowDate ?? DateTime.UtcNow)
-                });
+                })
+                .ToList();
 
-            foreach (var update in stockUpdates)
-            {
+            stockUpdates.ForEach(async update =>
+            { 
                 var stock = await _context.Stock
-                    .FirstOrDefaultAsync(s => s.ProductId == update.ProductId && s.StockLocationId == update.StockLocationId);
+                    .FirstOrDefaultAsync(s => s.ProductId == update.StockProductId && s.StockLocationId == update.StockLocationId);
 
                 if (stock == null)
                 {
-                    var productEntity = await _context.Product.FindAsync(update.ProductId) ?? throw new ArgumentException($"Product with ID {update.ProductId} not found. Cannot save flow.");
+                    var productEntity = await _context.Product.FindAsync(update.StockProductId) ?? throw new ArgumentException($"Product with ID {update.StockProductId} not found. Cannot save flow.");
                     var locationEntity = await _context.StockLocation.FindAsync(update.StockLocationId) ?? throw new ArgumentException($"StockLocation with ID {update.StockLocationId} not found. Cannot save flow.");
+
                     stock = new Stock
                     {
                         Product = productEntity,
                         StockLocation = locationEntity,
-                        CurrentQuantity = update.QuantityDelta,
+                        CurrentQuantity = 0,
                         LastFlowDate = update.LastFlowDate
                     };
                     _context.Stock.Add(stock);
                 }
-                else
+            });
+
+            await _context.SaveChangesAsync();
+
+            var flowEntities = dtos.Select(StockFlows.DTOToModel).ToList();
+            _context.StockFlows.AddRange(flowEntities);
+            await _context.SaveChangesAsync();
+
+            stockUpdates.ForEach(async update =>
+            {
+               var stock = await _context.Stock
+                    .FirstOrDefaultAsync(s => s.ProductId == update.StockProductId && s.StockLocationId == update.StockLocationId);
+
+                if (stock != null)
                 {
                     stock.CurrentQuantity += update.QuantityDelta;
                     stock.LastFlowDate = update.LastFlowDate;
-                }
-            }
+                } 
+            });
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            // Reload the flow entities with the Stock navigation
-            foreach (var flow in flowEntities)
-            {
-                await _context.Entry(flow).Reference(f => f.Stock).LoadAsync();
-            }
-
+            flowEntities.ForEach(async flow => await _context.Entry(flow).Reference(f => f.Stock).LoadAsync());
             return Left(flowEntities.Select(StockFlows.ModelToDTO));
         }
         catch (DbUpdateException ex)

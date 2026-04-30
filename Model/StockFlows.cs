@@ -21,8 +21,8 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
     {
         return new StockFlows
         {
-            StockProductId = dto.StockDTO?.ProductId,
-            StockLocationId = dto.StockDTO?.StockLocationId,
+            StockProductId = dto.StockProductId,
+            StockLocationId = dto.StockLocationId,
             FlowDate = dto.FlowDate ?? DateTime.Now,
             Quantity = dto.Quantity,
             FlowKind = dto.FlowKind,

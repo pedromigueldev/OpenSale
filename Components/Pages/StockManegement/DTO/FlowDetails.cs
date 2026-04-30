@@ -15,7 +15,7 @@ public sealed record class FlowDetailsDTO : IValidatableObject {
     public DateTime? FlowDate { get; set; } = DateTime.UtcNow;
     public string Obs { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
-    public StockFlowsDTO ToStockFlowsDTOAndClearObsQuantityProduct(string userId, FlowKind flowKind = FlowKind.Adjust)
+    public StockFlowsDTO ToStockFlowsDTO(string userId, FlowKind flowKind = FlowKind.Adjust)
     {
         if (StockLocation?.Id == null)
             throw new ArgumentException("StockLocation.Id is required");
@@ -23,7 +23,7 @@ public sealed record class FlowDetailsDTO : IValidatableObject {
             throw new ArgumentException("ProductDTO.Id is required");
 
         var signedQuantity = Direction == FlowDirection.Outflow ? -Math.Abs(Quantity) : Math.Abs(Quantity);
-        var res = new StockFlowsDTO
+        return new StockFlowsDTO
         {
             StockLocationId = StockLocation.Id,
             StockProductId = ProductDTO.Id,
@@ -34,12 +34,6 @@ public sealed record class FlowDetailsDTO : IValidatableObject {
             Doc = null,
             Observation = Obs
         };
-
-        Quantity = 0;
-        ProductDTO = null;
-        Obs = string.Empty;
-        
-        return res;
     }
 
     public FlowDetailsDTO CopyAndClearObsQuantityProductWithID(int Id) {
