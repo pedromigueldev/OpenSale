@@ -47,8 +47,8 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
                 })
                 .ToList();
 
-            stockUpdates.ForEach(async update =>
-            { 
+            foreach (var update in stockUpdates)
+            {
                 var stock = await _context.Stock
                     .FirstOrDefaultAsync(s => s.ProductId == update.StockProductId && s.StockLocationId == update.StockLocationId);
 
@@ -64,9 +64,9 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
                         CurrentQuantity = 0,
                         LastFlowDate = update.LastFlowDate
                     };
-                    _context.Stock.Add(stock);
+                    await _context.Stock.AddAsync(stock);
                 }
-            });
+            }
 
             await _context.SaveChangesAsync();
 
@@ -74,17 +74,17 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
             _context.StockFlows.AddRange(flowEntities);
             await _context.SaveChangesAsync();
 
-            stockUpdates.ForEach(async update =>
+            foreach (var update in stockUpdates)
             {
-               var stock = await _context.Stock
+                var stock = await _context.Stock
                     .FirstOrDefaultAsync(s => s.ProductId == update.StockProductId && s.StockLocationId == update.StockLocationId);
 
                 if (stock != null)
                 {
                     stock.CurrentQuantity += update.QuantityDelta;
                     stock.LastFlowDate = update.LastFlowDate;
-                } 
-            });
+                }
+            }
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
