@@ -40,18 +40,22 @@
     DisplayMode="DataGridDisplayMode.Table"
     >
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Estado" Property="@(c => c.RequestStatus.GetDescription()!.ToUpper())" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Quantidade de items" Property="@(c => c.Items.Count)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentButton>
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton>
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+        @if (context.RequestStatus != Model.Status.REVERTED) {
+            <FluentButton OnClick="@(() => ActionRefound(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                Estornar
+            </FluentButton>
+        } else {
+            <FluentButton Disabled="true">
+                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                Estornar
+            </FluentButton>
+        }
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -103,6 +107,44 @@
             );
 
             await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    public async Task ActionRefound (StockRequestDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Estorno de Requisição",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>($"A requisição será estornada. Deseja continuar?", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled && ViewModel is StockRequestViewModel stockRequestViewModel) {
+            var res = await stockRequestViewModel.RefoudAsync(dto);
+
+            res.Match(
+                results =>
+                {
+                    ToastService.ShowToast(
+                        ToastIntent.Success,
+                        $"Estorno efetuado com sucesso!",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();   
         }
     }
 }

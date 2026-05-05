@@ -13,5 +13,7 @@ public enum Status
     [Description("Inativo")]
     INACTIVE,
     [Description("Pendente")]
-    PENDING
+    PENDING,
+    [Description("Estornado")]
+    REVERTED
 }

@@ -5,6 +5,7 @@ namespace OpenSale.DTO;
 
 public class StockRequestDTO : BaseDTO
 {
+    public Status RequestStatus { get; set; } = Status.ACTIVE;
     public string UserId { get; set; } = string.Empty;
     [Required(ErrorMessage = "O campo 'Local de Origem' é obrigatório.")]
     public Guid? OriginStockLocationId { get; set; }

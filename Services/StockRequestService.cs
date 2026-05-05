@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
@@ -208,5 +210,61 @@ public class StockRequestService(
     public Task<Either<StockRequestDTO, Error>> UpdateAsync(StockRequestDTO dto)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<Either<bool, Error>> RefoudAsync(StockRequestDTO dto)
+    {
+        using var _context = await ContextFactory.CreateDbContextAsync();
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var requestModel = await _context.StockRequest.FirstOrDefaultAsync(e => dto.Id == e.Id);
+            List<StockFlowsDTO> flowsToRevert = [.. _context.StockFlows
+                .AsNoTracking()
+                .Where(e => e.Doc.Contains($"REQ-{dto.ShortId}"))
+                .Select(e => new StockFlowsDTO()
+                {
+                    StockProductId = e.StockProductId,
+                    StockLocationId = e.StockLocationId,
+                    FlowDate = e.FlowDate,
+                    Quantity = -e.Quantity,
+                    FlowKind = e.FlowKind,
+                    UserId = e.UserId,
+                    Doc = e.Doc
+                })];
+                
+            if (flowsToRevert is null || requestModel is null) return Error.None;
+            if (flowsToRevert.Count <= 0)
+                return StockRequestError.NotFound;
+        
+            var flowsLogger = LoggerFactory.CreateLogger<StockFlowsService>();
+            var flowsService = new StockFlowsService(ContextFactory, flowsLogger);
+            var flowsResult = await flowsService.CreateManyAsync(flowsToRevert);
+
+            if (flowsResult.IsRight)
+            {
+                await transaction.RollbackAsync();
+                return flowsResult.Match(
+                    Left: _ => Error.UnknownError,
+                    Right: error => error
+                );
+            }
+
+            requestModel.RequestStatus = Status.REVERTED;
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error RefoudAsync-ing Stock Requisitions.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error  RefoudAsync-ing Stock Requisitions");
+            return Error.UnknownError;
+        }
     }
 }

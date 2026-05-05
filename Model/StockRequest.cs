@@ -5,6 +5,7 @@ namespace OpenSale.Model;
 
 public class StockRequest : BaseModel, IBaseModel<StockRequestDTO, StockRequest>
 {
+    public Status RequestStatus { get; set; } = Status.ACTIVE;
     public string UserId { get; set; } = string.Empty;
     [ForeignKey("OriginStockLocation")]
     public Guid? OriginStockLocationId { get; set; }
@@ -40,7 +41,8 @@ public class StockRequest : BaseModel, IBaseModel<StockRequestDTO, StockRequest>
         {
             OriginStockLocationId = dto.OriginStockLocationId,
             DestinationStockLocationId = dto.DestinationStockLocationId,
-            UserId = dto.UserId
+            UserId = dto.UserId,
+            RequestStatus = dto.RequestStatus
             // Items = dto.Items?.Select(StockRequestItem.DTOToModel).ToList() ?? []
         };
     }
@@ -61,7 +63,8 @@ public class StockRequest : BaseModel, IBaseModel<StockRequestDTO, StockRequest>
             CreatedAt = model.CreatedAt,
             Id = model.Id,
             ShortId = model.ShortId,
-            UpdatedAt = model.UpdatedAt
+            UpdatedAt = model.UpdatedAt,
+            RequestStatus = model.RequestStatus
         };
     }
 
@@ -70,5 +73,6 @@ public class StockRequest : BaseModel, IBaseModel<StockRequestDTO, StockRequest>
         OriginStockLocationId = dto.OriginStockLocationId;
         DestinationStockLocationId = dto.DestinationStockLocationId;
         UpdatedAt = DateTime.UtcNow;
+        RequestStatus = dto.RequestStatus;
     }
 }

@@ -935,6 +935,9 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("OriginStockLocationId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("RequestStatus")
+                        .HasColumnType("integer");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
