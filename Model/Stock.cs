@@ -67,6 +67,8 @@ public class Stock
 
         return new StockDTO
         {
+            Product = Product.ShallowModelToDTO(model.Product),
+            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new()),
             ProductId = model.ProductId,
             StockLocationId = model.StockLocationId,
             CurrentQuantity = model.CurrentQuantity,
@@ -75,8 +77,6 @@ public class Stock
             LastFlowDate = model.LastFlowDate,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
-            Product = Product.ShallowModelToDTO(model.Product),
-            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new())
         };
     }
 

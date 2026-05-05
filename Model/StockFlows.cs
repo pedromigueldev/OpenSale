@@ -58,7 +58,9 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
         if (model is null)
             return new ();
 
-        return new StockFlowsDTO
+        var someStock = model.Stock ?? new Stock { ProductId = model.StockProductId ?? Guid.Empty, StockLocationId = model.StockLocationId ?? Guid.Empty };
+
+        var newSF = new StockFlowsDTO
         {
             FlowDate = model.FlowDate,
             Quantity = model.Quantity,
@@ -69,8 +71,10 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
             ShortId = model.ShortId,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
-            StockDTO = Stock.ModelToDTO(model.Stock ?? new Stock { ProductId = model.StockProductId ?? Guid.Empty, StockLocationId = model.StockLocationId ?? Guid.Empty })
+            StockDTO = Stock.ModelToDTO(someStock)
         };
+
+        return newSF;
     }
 
     public void SetFromDTO(StockFlowsDTO dto)

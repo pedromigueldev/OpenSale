@@ -11,7 +11,18 @@ public class StockFlowsDTO : BaseDTO
     public Guid? StockProductId { get; set; }
     
     [Required(ErrorMessage = "O campo 'Stock' é obrigatório.")]
-    public StockDTO? StockDTO { get; set; }
+    public StockDTO? StockDTO { 
+        get => field; 
+        set
+        {
+            field = value;
+            if (value is not null)
+            {
+                StockLocationId = value.StockLocationId;
+                StockProductId = value.ProductId;
+            }
+        } 
+    }
 
     [Required(ErrorMessage = "O campo 'Data do Movimento' é obrigatório.")]
     public DateTime? FlowDate { get; set; } = DateTime.UtcNow;

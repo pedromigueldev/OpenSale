@@ -1,11 +1,14 @@
 @page "/stockRequisition"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using Microsoft.AspNetCore.Components.Authorization
+@using OpenSale.Components.Pages.StockRequisition.DTO
+@using OpenSale.Extensions
 @inject IDialogService DialogService
 @inject IViewModel<StockRequisitionDTO> ViewModel
 @inject IToastService ToastService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
+
 <HeaderBar Title="Requisições de estoque">
     <Actions>
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
@@ -36,7 +39,9 @@
     DisplayMode="DataGridDisplayMode.Table"
     >
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => c.GetStoreDTO != null ? c.GetStoreDTO.Name : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => c.GetStoreDTO != null ? c.GetStoreDTO.Name.TruncateWithEllipsis(25) : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Produto" Property="@(c => c.Product != null ? c.Product.Description : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Quantidade" Property="@(c => c.Quantity)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.End">
@@ -56,6 +61,7 @@
 @code {
     private FluentDataGrid<StockRequisitionDTO> DataGrid { get ; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
+    private List<StockReqDTO> stockReqDTOs { get; set; } = [];
 
     private async Task ActionCreate()
     {
@@ -69,26 +75,26 @@
             PreventScroll = true
         };
 
-        var createDto = new StockRequisitionCreateDTO();
-
+        var createDto = new StockReqDTO();
         IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequisitionCreateDialog>(createDto, parameters);
 
         var result = await dialog.Result;
-        if (!result.Cancelled && createDto.Items.Any())
+        if (!result.Cancelled && createDto.Items.Count > 0)
         {
             var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
             var userId = user.Identity?.Name ?? "system";
 
-            var requisitionDtos = createDto.Items.Select(item => new StockRequisitionDTO
-            {
-                ProductId = item.ProductId,
-                OriginStockLocationId = createDto.OriginStockLocationId ?? Guid.Empty,
-                DestinationStockLocationId = createDto.DestinationStockLocationId ?? Guid.Empty,
-                Quantity = item.Quantity,
-                RequisitionDate = DateTime.UtcNow,
-                UserId = userId
-            }).ToList();
+            var requisitionDtos = 
+                createDto.Items.Select(item => new StockRequisitionDTO
+                {
+                    ProductId = item.ProductId,
+                    OriginStockLocationId = createDto.OriginStockLocationId ?? Guid.Empty,
+                    DestinationStockLocationId = createDto.DestinationStockLocationId ?? Guid.Empty,
+                    Quantity = item.Quantity,
+                    RequisitionDate = DateTime.UtcNow,
+                    UserId = userId
+                }).ToList();
 
             if (ViewModel is StockRequisitionViewModel stockRequisitionViewModel) {    
                 

@@ -348,20 +348,19 @@ public class StockRequisitionService(
 
         try
         {
-            var requisitionList = dtos.ToList();
             var results = new List<StockRequisitionDTO>();
-
-            foreach (var dto in requisitionList)
+            foreach (var dto in dtos)
             {
                 if (dto.OriginStockLocationId == dto.DestinationStockLocationId)
                     return StockRequisitionError.SameLocation;
 
+                if (dto.Quantity <= 0)
+                    return StockRequisitionError.InvalidQuantity;
+
                 var originLocation = await _context.StockLocation
-                    .Include(sl => sl != null ? sl.Store : null)
                     .FirstOrDefaultAsync(sl => sl.Id == dto.OriginStockLocationId);
 
                 var destinationLocation = await _context.StockLocation
-                    .Include(sl => sl != null ? sl.Store : null)
                     .FirstOrDefaultAsync(sl => sl.Id == dto.DestinationStockLocationId);
 
                 if (originLocation == null || destinationLocation == null)
@@ -369,9 +368,6 @@ public class StockRequisitionService(
 
                 if (originLocation.StoreId != destinationLocation.StoreId)
                     return StockRequisitionError.DifferentStore;
-
-                if (dto.Quantity <= 0)
-                    return StockRequisitionError.InvalidQuantity;
 
                 var stock = await _context.Stock
                     .FirstOrDefaultAsync(s =>
@@ -429,9 +425,7 @@ public class StockRequisitionService(
 
             await transaction.CommitAsync();
 
-            Logger.LogInformation(
-                "Batch stock requisitions created successfully. Count: {Count}",
-                requisitionList.Count);
+            Logger.LogInformation($"Batch stock requisitions created successfully. Count: {dtos.Count()}");
 
             return results;
         }
