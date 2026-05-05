@@ -78,7 +78,7 @@
         if (string.IsNullOrEmpty(userId)) return;
         var createDto = new StockReqDTO(userId);
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequisitionCreateDialog>(createDto, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequestCreateDialog>(createDto, parameters);
 
         var result = await dialog.Result;
 
