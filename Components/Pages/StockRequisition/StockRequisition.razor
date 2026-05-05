@@ -3,8 +3,9 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using OpenSale.Components.Pages.StockRequisition.DTO
 @using OpenSale.Extensions
+@using System.Security.Claims
 @inject IDialogService DialogService
-@inject IViewModel<StockRequisitionDTO> ViewModel
+@inject IViewModel<StockRequestDTO> ViewModel
 @inject IToastService ToastService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
@@ -33,15 +34,13 @@
     style="height: min-content;" @ref="DataGrid"
     RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
     ItemsProvider="ViewModel.GetDataAsync"
-    TGridItem="StockRequisitionDTO"
+    TGridItem="StockRequestDTO"
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination"
     DisplayMode="DataGridDisplayMode.Table"
     >
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => c.GetStoreDTO != null ? c.GetStoreDTO.Name.TruncateWithEllipsis(25) : "")" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Produto" Property="@(c => c.Product != null ? c.Product.Description : "")" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Quantidade" Property="@(c => c.Quantity)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Quantidade de items" Property="@(c => c.Items.Count)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.End">
@@ -59,10 +58,8 @@
 <FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
-    private FluentDataGrid<StockRequisitionDTO> DataGrid { get ; set; } = default!;
+    private FluentDataGrid<StockRequestDTO> DataGrid { get ; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
-    private List<StockReqDTO> stockReqDTOs { get; set; } = [];
-
     private async Task ActionCreate()
     {
         DialogParameters parameters = new()
@@ -75,50 +72,37 @@
             PreventScroll = true
         };
 
-        var createDto = new StockReqDTO();
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return;
+        var createDto = new StockReqDTO(userId);
+
         IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequisitionCreateDialog>(createDto, parameters);
 
         var result = await dialog.Result;
+
         if (!result.Cancelled && createDto.Items.Count > 0)
         {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            var userId = user.Identity?.Name ?? "system";
-
-            var requisitionDtos = 
-                createDto.Items.Select(item => new StockRequisitionDTO
+            var res = await ViewModel.CreateAsync(createDto.ToStockRequestDTO());
+            res.Match(
+                results =>
                 {
-                    ProductId = item.ProductId,
-                    OriginStockLocationId = createDto.OriginStockLocationId ?? Guid.Empty,
-                    DestinationStockLocationId = createDto.DestinationStockLocationId ?? Guid.Empty,
-                    Quantity = item.Quantity,
-                    RequisitionDate = DateTime.UtcNow,
-                    UserId = userId
-                }).ToList();
+                    ToastService.ShowToast(
+                        ToastIntent.Success,
+                        $"{results.Items.Count} requisição(ões) criada(s) com sucesso!",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
 
-            if (ViewModel is StockRequisitionViewModel stockRequisitionViewModel) {    
-                
-                var res = await stockRequisitionViewModel.CreateManyAsync(requisitionDtos);
-
-                res.Match(
-                    results =>
-                    {
-                        ToastService.ShowToast(
-                            ToastIntent.Success,
-                            $"{results.Count()} requisição(ões) criada(s) com sucesso!",
-                            5000
-                        );
-                    },
-                    error =>
-                        ToastService.ShowToast(
-                            ToastIntent.Error,
-                            error.Description,
-                            5000
-                        )
-                );
-
-                await DataGrid.RefreshDataAsync();
-            }
+            await DataGrid.RefreshDataAsync();
         }
     }
 }

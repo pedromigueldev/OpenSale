@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using OpenSale.DTO;
 
 namespace OpenSale.Components.Pages.StockRequisition.DTO;
-public record class StockReqDTO : IValidatableObject
+public record class StockReqDTO(string UserId) : IValidatableObject
 {
     public StoreDTO? Store
     {
@@ -45,6 +45,21 @@ public record class StockReqDTO : IValidatableObject
         }
     }
     public ImmutableList<StockRequisitionItemDTO> Items { get; set; } = [];
+    public StockRequestDTO ToStockRequestDTO()
+    {
+        return new StockRequestDTO
+        {
+            UserId = UserId,
+            OriginStockLocationId = OriginStockLocationId,
+            DestinationStockLocationId = DestinationStockLocationId,
+            Items = [.. Items.Select(item => new StockRequestItemDTO
+            {
+                ProductId = item.ProductId,
+                Quantity = item.Quantity
+            })]
+        };
+    }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (OriginStockLocationId == DestinationStockLocationId)

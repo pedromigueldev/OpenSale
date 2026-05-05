@@ -1,0 +1,41 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
+using OpenSale.DTO;
+using OpenSale.Model;
+using OpenSale.Services;
+
+namespace OpenSale.ViewModel;
+public class StockRequestViewModel(IService<StockRequestDTO> service) : IViewModel<StockRequestDTO>
+{
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
+
+    public Task<Either<StockRequestDTO, Error>> CreateAsync(StockRequestDTO dto) => service.CreateAsync(dto);
+    public Task<Either<bool, Error>> DeleteAsync(StockRequestDTO dto) => service.DeleteAsync(dto);
+    public Task<Either<StockRequestDTO, Error>> EditAsync(StockRequestDTO dto) => service.UpdateAsync(dto);
+    public Task<Either<StockRequestDTO, Error>> LoadAsync(int id) => service.GetByIdAsync(id);
+    public Task<Either<IEnumerable<StockRequestDTO>, Error>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
+    public async ValueTask<GridItemsProviderResult<StockRequestDTO>> GetDataAsync(GridItemsProviderRequest<StockRequestDTO> request)
+    {
+        var baseQuery = await service.GetFilteredQueryableAsync(
+            new QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(entity, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<StockRequestDTO>([], 0)
+            )
+        );
+    }
+}

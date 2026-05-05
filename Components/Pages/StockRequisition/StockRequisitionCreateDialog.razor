@@ -139,7 +139,7 @@
 @code {
     private ApiContext _context => ContextFactory.CreateDbContext();
     [Parameter]
-    public StockReqDTO Content { get; set; } = new ();
+    public required StockReqDTO Content { get; set; }
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
     private RenderFragment EmptyLabel => @<b>Nenhum item adicionado.</b>;

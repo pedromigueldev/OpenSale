@@ -925,6 +925,47 @@ namespace OpenSale.Migrations
                     b.ToTable("StockLocation");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("DestinationStockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OriginStockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasIndex("DestinationStockLocationId");
+
+                    b.HasIndex("OriginStockLocationId");
+
+                    b.ToTable("StockRequest");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequestItem", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid?>("StockRequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StockRequestId");
+
+                    b.ToTable("StockRequestItem");
+                });
+
             modelBuilder.Entity("OpenSale.Model.StockRequisition", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1530,6 +1571,36 @@ namespace OpenSale.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.HasOne("OpenSale.Model.StockLocation", "DestinationStockLocation")
+                        .WithMany()
+                        .HasForeignKey("DestinationStockLocationId");
+
+                    b.HasOne("OpenSale.Model.StockLocation", "OriginStockLocation")
+                        .WithMany()
+                        .HasForeignKey("OriginStockLocationId");
+
+                    b.Navigation("DestinationStockLocation");
+
+                    b.Navigation("OriginStockLocation");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequestItem", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.StockRequest", null)
+                        .WithMany("Items")
+                        .HasForeignKey("StockRequestId");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("OpenSale.Model.StockRequisition", b =>
                 {
                     b.HasOne("OpenSale.Model.StockLocation", "DestinationStockLocation")
@@ -1613,6 +1684,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.State", b =>
                 {
                     b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }
