@@ -41,7 +41,7 @@ public class StockRequestService(
         try
         {
             if (dto.OriginStockLocationId == dto.DestinationStockLocationId)
-                return StockRequisitionError.SameLocation;
+                return StockRequestError.SameLocation;
 
             var originLocation = await _context.StockLocation
                 .Include(sl =>  sl != null ? sl.Store : null)
@@ -52,10 +52,10 @@ public class StockRequestService(
                 .FirstOrDefaultAsync(sl => sl.Id == dto.DestinationStockLocationId);
 
             if (originLocation == null || destinationLocation == null)
-                return StockRequisitionError.NotFound;
+                return StockRequestError.NotFound;
 
             if (originLocation.StoreId != destinationLocation.StoreId)
-                return StockRequisitionError.DifferentStore;
+                return StockRequestError.DifferentStore;
 
             var model = StockRequest.DTOToModel(dto);
 
@@ -71,7 +71,7 @@ public class StockRequestService(
             foreach(var item in dto.Items)
             {
                 if (item.Quantity <= 0)
-                    return StockRequisitionError.InvalidQuantity;
+                    return StockRequestError.InvalidQuantity;
 
                 var stock = await _context.Stock
                     .FirstOrDefaultAsync(s =>
@@ -85,7 +85,7 @@ public class StockRequestService(
                     Logger.LogWarning(
                         "Insufficient stock for product {ProductId} at location {LocationId}. Current: {Current}, Required: {Required}",
                         item.ProductId, dto.OriginStockLocationId, currentBalance, item.Quantity);
-                    return StockRequisitionError.InsufficientStock;
+                    return StockRequestError.InsufficientStock;
                 }
 
                 var originFlow = new StockFlows
