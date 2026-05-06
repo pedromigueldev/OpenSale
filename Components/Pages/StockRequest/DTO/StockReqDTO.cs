@@ -1,6 +1,7 @@
 
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using OpenSale.DTO;
 
 namespace OpenSale.Components.Pages.StockRequisition.DTO;
@@ -12,14 +13,17 @@ public record class StockReqDTO(string UserId) : IValidatableObject
         set
         {
             field = value;
-            if (value != null)
-                StoreId = value.Id;
+            StoreId = value switch
+            {
+                var a when a is not null => a.Id,
+                _ => Guid.Empty
+            };
         }
     }
-    public Guid? StoreId { get; set; }
+    public Guid StoreId { get; set; }
 
-    [Required(ErrorMessage = "O campo 'Local de Origem' é obrigatório.")]
-    public Guid? OriginStockLocationId { get; set; }
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Local de Origem' é obrigatório.")]
+    public Guid OriginStockLocationId { get; set; }
 
     public StockLocationDTO? OriginStockLocation
     {
@@ -27,21 +31,27 @@ public record class StockReqDTO(string UserId) : IValidatableObject
         set
         {
             field = value;
-            if (value != null)
-                OriginStockLocationId = value.Id;
+            OriginStockLocationId = value switch
+            {
+                var a when a is not null => a.Id,
+                _ => Guid.Empty
+            };
         }
     }
 
     [Required(ErrorMessage = "O campo 'Local de Destino' é obrigatório.")]
-    public Guid? DestinationStockLocationId { get; set; }
+    public Guid DestinationStockLocationId { get; set; }
     public StockLocationDTO? DestinationStockLocation
     {
         get => field;
         set
         {
             field = value;
-            if (value != null)
-                DestinationStockLocationId = value.Id;
+            DestinationStockLocationId = value switch
+            {
+                var a when a is not null => a.Id,
+                _ => Guid.Empty
+            };
         }
     }
     public ImmutableList<StockRequisitionItemDTO> Items { get; set; } = [];
@@ -55,7 +65,7 @@ public record class StockReqDTO(string UserId) : IValidatableObject
             Items = [.. Items.Select(item => new StockRequestItemDTO
             {
                 ProductId = item.ProductId,
-                Quantity = item.Quantity
+                Quantity = item.Quantity ?? 0
             })]
         };
     }
@@ -83,5 +93,8 @@ public record StockRequisitionItemDTO
                 ProductId = value.Id;
         }
     }
-    public decimal Quantity { get; set; }
+    
+    [Required(ErrorMessage = "O campo 'Quantidade' é obrigatório.")]
+    [Range(0.01, double.MaxValue, ErrorMessage = "A quantidade deve ser maior que zero.")]
+    public decimal? Quantity { get; set; }
 }

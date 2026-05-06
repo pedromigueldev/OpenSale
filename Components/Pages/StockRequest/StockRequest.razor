@@ -20,9 +20,11 @@
                 Placeholder="Pesquisar requisições..."
                 OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
             />
-            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" OnClick="ActionCreate">
-                Nova Requisição
-            </FluentButton>
+            <NavLink class="text-decoration-none" href="/stockRequisition/create">
+                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+                    Nova Requisição
+                </FluentButton>
+            </NavLink>
         </FluentStack>
     </Actions>
     <BottomContent>
@@ -64,52 +66,6 @@
 @code {
     private FluentDataGrid<StockRequestDTO> DataGrid { get ; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
-    private async Task ActionCreate()
-    {
-        DialogParameters parameters = new()
-        {
-            Title = $"Nova Requisição de Estoque",
-            TitleTypo = Typography.H2,
-            Width = "900px",
-            TrapFocus = true,
-            Modal = true,
-            PreventScroll = true
-        };
-
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(userId)) return;
-        var createDto = new StockReqDTO(userId);
-
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StockRequestCreateDialog>(createDto, parameters);
-
-        var result = await dialog.Result;
-
-        if (!result.Cancelled && createDto.Items.Count > 0)
-        {
-            var res = await ViewModel.CreateAsync(createDto.ToStockRequestDTO());
-            res.Match(
-                results =>
-                {
-                    ToastService.ShowToast(
-                        ToastIntent.Success,
-                        $"{results.Items.Count} requisição(ões) criada(s) com sucesso!",
-                        5000
-                    );
-                },
-                error =>
-                    ToastService.ShowToast(
-                        ToastIntent.Error,
-                        error.Description,
-                        5000
-                    )
-            );
-
-            await DataGrid.RefreshDataAsync();
-        }
-    }
-
     public async Task ActionRefound (StockRequestDTO dto) {
         DialogParameters parameters = new() {
             Title = $"Estorno de Requisição",

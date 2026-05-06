@@ -1,0 +1,349 @@
+@page "/stockRequisition/create"
+
+@using Microsoft.EntityFrameworkCore
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.StockRequisition.DTO
+@using OpenSale.Model
+@using System.Security.Cryptography.X509Certificates
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@inject IDbContextFactory<ApiContext> ContextFactory
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IViewModel<StockRequestDTO> ViewModel
+@rendermode InteractiveServer
+
+<EditForm 
+    Model="@Content" 
+    OnValidSubmit="@OnValidSubmit" 
+    OnInvalidSubmit="@OnInvalidSubmit" 
+>
+    <button type="submit" disabled style="display: none" aria-hidden="true"></button>
+
+    @* Header *@
+    <HeaderBar Title="Requisições de estoque → Criar">
+        <Actions>
+            <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
+                <NavLink class="text-decoration-none" href="/stockRequisition">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit" Disabled="!Content.Items.Any()">Salvar requisições</FluentButton>
+            </FluentStack>
+        </Actions>
+        <BottomContent>
+            Criação de Requisições...
+        </BottomContent>
+    </HeaderBar>
+    
+    <DataAnnotationsValidator />
+    <ValidationSummary />   
+    <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+        <FluentStack Gap="8" Orientation="Orientation.Horizontal">
+            <div style="flex: 1;">
+                <GenSelector 
+                    TOption="StoreDTO" 
+                    Label="Loja:" 
+                    OptionText="@(s => s.Name)" 
+                    BeforeBind="@ChangeStoreWillEmptyListDialogWaning"
+                    @bind-Value="Content.Store"
+                />
+                <ValidationMessage For="@(() => Content.StoreId)" />
+            </div>
+            <div style="flex: 1;">
+                <GenDependentSelector
+                    @ref="originSelector"
+                    TDep="StoreDTO" 
+                    TOption="StockLocationDTO" 
+                    Label="Origem:" 
+                    OptionText="@GetStockLocationOptionText" 
+                    BeforeBindValue="@ChangeLocationWillEmptyListDialogWaning"
+                    AfterBind="@(async () => await destinationSelector.FocusAsync())"
+                    @bind-dependOn="Content.Store" 
+                    @bind-Value="Content.OriginStockLocation" 
+                />
+                <ValidationMessage For="@(() => Content.OriginStockLocationId)" />
+            </div>
+            <div style="flex: 1;">
+                <GenDependentSelector 
+                    @ref="destinationSelector"
+                    TDep="StoreDTO"
+                    TOption="StockLocationDTO" 
+                    Label="Destino:" 
+                    OptionText="@GetStockLocationOptionText" 
+                    BeforeBindValue="@ChangeLocationWillEmptyListDialogWaning"
+                    AfterBind="@(async () => await productSelector.FocusAsync())"
+                    @bind-dependOn="Content.Store" 
+                    @bind-Value="Content.DestinationStockLocation" />
+                <ValidationMessage For="@(() => Content.OriginStockLocationId)" />
+            </div>
+        </FluentStack>
+
+        @* Item Composition *@
+        <FluentStack Gap="8" Orientation="Orientation.Horizontal">
+                <GenDependentSelector 
+                    @ref="productSelector" 
+                    Width="100%" 
+                    TDep="StoreDTO" 
+                    TOption="ProductDTO" 
+                    Label="Produto:" 
+                    OptionText="@GetProductOptionText"
+                    AfterBind="@(async () => quantityInput.FocusAsync())"
+                    @bind-dependOn="Content.Store" 
+                    @bind-Value="selectedProduct.Product" 
+                />
+                <div style="width: 30%;">
+                    <FluentNumberField 
+                        @ref="quantityInput" 
+                        Immediate="true" 
+                        style="width: 100%;" 
+                        Placeholder="0.00" 
+                        Label="Quantidade:"
+                        @bind-Value="@qnt"
+                        @onkeypress:preventDefault="true"
+                        @onkeydown="HandleQuantityKeyPress"/>
+                    <ValidationMessage For="@(() => selectedProduct.Quantity)" />
+                </div>
+                <div style="display: flex; width: 30%; gap: 4px; margin-bottom: 8px; flex-direction: column;">
+                    <FluentLabel>
+                        @if (quantityValidation is null) {
+                            <text>Disponível @selectedProductQuantityAvailable</text>
+                        } else {
+                            <text>Selecione um produto</text>
+                        }
+                    </FluentLabel>
+                    <FluentButton
+                        Appearance="Appearance.Accent"
+                        IconStart="@(new Icons.Regular.Size16.Add())"
+                        OnClick="@AddProductItemToReq"
+                        Disabled="@(quantityValidation is not null)"
+                        >
+                        @if (quantityValidation is null) {
+                            <text>Adicionar @selectedProduct.Quantity</text>
+                        } else {
+                            <text>@quantityValidation</text>
+                        }
+                    </FluentButton>
+                </div>
+        </FluentStack>
+        @if (!Content.Items.Any())
+        {
+            <FluentLabel Typo="Typography.Body" Color="Color.Neutral">Nenhum item adicionado ainda.</FluentLabel>
+        }
+        else
+        {
+            <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--stroke); border-radius: 4px;">
+                <FluentDataGrid
+                    Items="@Content.Items.AsQueryable()"
+                    TGridItem="StockRequisitionItemDTO"
+                    GenerateHeader="GenerateHeaderOption.Default"
+                    GridTemplateColumns="0.5fr 2fr 1fr 0fr"
+                    EmptyContent="EmptyLabel"
+                    Virtualize="false"
+                    DisplayMode="DataGridDisplayMode.Table">
+                    <TemplateColumn Title="Código" Align="Align.Start" Context="item">
+                        @item.Product?.ShortId.ToString().PadLeft(10, '0')
+                    </TemplateColumn>
+                    <TemplateColumn Title="Descrição do Produto" Align="Align.Start" Context="item">
+                        @item.Product?.Description
+                    </TemplateColumn>
+                    <TemplateColumn Title="Quantidade" Align="Align.End" Context="item">
+                        @item.Quantity?.ToString("N4")
+                    </TemplateColumn>
+                    <TemplateColumn Title="Ações" Align="Align.End" Context="item">
+                        <FluentButton
+                            OnClick="@(() => Content.Items = Content.Items.Remove(item))"
+                            IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                            BackgroundColor="var(--error)"
+                            Color="var(--foreground-on-accent-rest)"
+                            Style="border-radius: 100%;"
+                            Title="Remover item" />
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </div>
+        }
+    </FluentStack>
+</EditForm>
+
+@code {
+    private ApiContext _context => ContextFactory.CreateDbContext();
+    private StockReqDTO Content { get; set; } = new ("");
+    private RenderFragment EmptyLabel => @<b>Nenhum item adicionado.</b>;
+    private StockRequisitionItemDTO selectedProduct { get; set;} = new ();
+
+    public required GenDependentSelector<StockLocationDTO, StoreDTO> originSelector { get; set; }
+    public required GenDependentSelector<StockLocationDTO, StoreDTO> destinationSelector { get; set; }
+    public required GenDependentSelector<ProductDTO, StoreDTO> productSelector { get; set; }
+    public required FluentNumberField<decimal> quantityInput { get; set; }
+    private decimal qnt {
+        get => selectedProduct.Quantity ?? 0;
+        set {
+            selectedProduct.Quantity = value;
+        }
+    }
+    private async Task OnInvalidSubmit(EditContext editContext) 
+    {
+        var validationMessages = editContext.GetValidationMessages();
+        
+        foreach (var message in validationMessages)
+            ToastService.ShowToast(ToastIntent.Warning, message, 4000);
+    }
+
+    private async Task OnValidSubmit() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return;
+        if (Content.Items.Count <= 0) {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                $"Não itens para salvar.",
+                5000
+            );
+        }
+
+        var payload = Content with { UserId = userId };
+        
+        var res = await ViewModel.CreateAsync(payload.ToStockRequestDTO());
+
+        res.Match(
+            results =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Success,
+                    $"{results.Items.Count} requisição(ões) criada(s) com sucesso!",
+                    5000
+                );
+
+                Navigation.NavigateTo("/stockRequisition");
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+    }
+
+    private string GetProductOptionText(ProductDTO? product)
+    {
+        if (product is null) return string.Empty;
+
+        var isSelected = Content.Items.Any(i => i.ProductId == product.Id);
+        var code = product.ShortId.ToString().PadLeft(10, '0');
+
+        return isSelected
+            ? $"✓ JÁ ADICIONADO - {code} - {product.Description}"
+            : $"{code} - {product.Description}";
+    }
+
+    private string GetStockLocationOptionText(StockLocationDTO? location)
+    {
+        if (location is null) return string.Empty;
+
+        var code = location.ShortId.ToString().PadLeft(10, '0');
+        return $"{code} - {location.Description}";
+    }
+
+
+    private string? quantityValidation => selectedProductQuantityAvailable switch {
+        var p when p < selectedProduct.Quantity => "Quantidade maior que a disponível",
+        var p when p <= 0 => "Saldo vazio",
+        _ when selectedProduct.ProductId == Guid.Empty => "Selecione um produto.",
+        _ when Content.OriginStockLocationId == Guid.Empty || Content.DestinationStockLocationId == Guid.Empty => "Selecione uma origem e um destino",
+        _ when Content.OriginStockLocationId == Content.DestinationStockLocationId => "Origem e destino devem ser diferentes",
+        _ when selectedProduct.Quantity <= 0 => "Quantidade deve ser maior que 0",
+        null => "Não há estoque disponível",
+        _ => null
+    };
+
+    private decimal? selectedProductQuantityAvailable => 
+        _context.Stock
+            .AsNoTracking()
+            .FirstOrDefault(e => 
+                e.ProductId == selectedProduct.ProductId 
+                && e.StockLocationId == Content.OriginStockLocationId)
+            ?.CurrentQuantity;
+
+    private async Task AddProductItemToReq()
+    {
+        Func<StockRequisitionItemDTO, bool> predicate = (e => (selectedProduct with { Quantity = 0 }).Equals(e with { Quantity = 0 }));
+
+        if (quantityValidation is null && !Content.Items.Any(predicate)) {
+            Content.Items = Content.Items.Add(selectedProduct);
+            selectedProduct = new ();
+        } else if (Content.Items.Any(predicate)) {
+            var item = Content.Items.Find(e => (selectedProduct with { Quantity = 0 }).Equals(e with { Quantity = 0 }));
+            if (item is not null) {
+                var arr = Content.Items.Remove(item);
+                Content.Items = arr.Add(selectedProduct with {});
+            }
+        }
+        StateHasChanged();
+    }
+
+    private async Task HandleQuantityKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddProductItemToReq();
+        }
+    }
+
+    private async Task<bool> ChangeStoreWillEmptyListDialogWaning() {
+        if (Content.Items.Count < 1 
+            && Content.OriginStockLocationId == Guid.Empty 
+            && Content.DestinationStockLocationId == Guid.Empty
+        ) return true;
+
+        DialogParameters parameters = new() {
+            Title = $"Resete de Requisição",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>($"Alterar esse dado esvaziará a requisição. Deseja continuar?", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            Content.Items = [];
+            Content.Store = new ();
+            Content.OriginStockLocation = new ();
+            Content.DestinationStockLocation = new ();
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task<bool> ChangeLocationWillEmptyListDialogWaning() {
+        if (Content.Items.Count < 1) return true;
+        DialogParameters parameters = new() {
+            Title = $"Resete de Requisição",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>($"Alterar esse dado esvaziará a requisição. Deseja continuar?", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            Content.Items = [];
+            return true;
+        }
+
+        return false;
+    }
+}

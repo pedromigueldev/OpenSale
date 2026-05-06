@@ -12,7 +12,8 @@
     }
 </style>
 
-<FluentAutocomplete @ref="autocomplete"
+<FluentAutocomplete 
+    @ref="autocomplete"
     TOption="TOption"
     Label="@Label"
     Multiple="@Multiple"
@@ -51,11 +52,11 @@
     [Parameter] public IEnumerable<TOption>? Values { get; set; }
     [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
     [Parameter] public Func<Task<bool>> BeforeBind { get; set; } = default!;
-
+    [Parameter] public Func<Task> AfterBind { get; set; } = default!;
     public async Task FocusAsync()
     {
         if (autocomplete?.Element is not null)
-            autocomplete.Element.FocusAsync();
+        autocomplete.Element.FocusAsync();
     }
 
     private async Task OnSelectedChanged(TOption? value)
@@ -69,6 +70,8 @@
         } else {
             await ValueChanged.InvokeAsync(Value);
         }
+
+        if (AfterBind is not null) await AfterBind();
     }
     private async Task OnMultipleSelectedChanged(IEnumerable<TOption>? value)
     {
@@ -81,6 +84,8 @@
         } else {
             await ValuesChanged.InvokeAsync(value);
         }
+
+        if (AfterBind is not null) await AfterBind();
     }
 
     [Parameter(CaptureUnmatchedValues = true)]
