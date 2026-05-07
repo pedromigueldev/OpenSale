@@ -59,15 +59,9 @@
 
     private async Task OnSelectedChanged(TOption? value)
     {
-        if (BeforeBindValue is not null && await BeforeBindValue()) {
-            Value = value;
-            await ValueChanged.InvokeAsync(value);
-        } else if (BeforeBindValue is null) {
-            Value = value;
-            await ValueChanged.InvokeAsync(value);
-        } else {
-            await ValueChanged.InvokeAsync(Value);
-        }
+        var userReturn = BeforeBindValue is not null && await BeforeBindValue();
+        if (userReturn || BeforeBindValue is null) { Value = value; }
+        await ValueChanged.InvokeAsync(Value);
 
         if (AfterBind is not null) await AfterBind();
     }

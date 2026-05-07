@@ -5,9 +5,9 @@ namespace OpenSale.DTO;
 
 public class StockFlowsDTO : BaseDTO
 {
-    [Required(ErrorMessage = "O campo 'Location' é obrigatório.")]
+    [Required(ErrorMessage = "O campo 'local de estoque' é obrigatório.")]
     public Guid? StockLocationId { get; set; }
-    [Required(ErrorMessage = "O campo 'Product' é obrigatório.")]
+    [Required(ErrorMessage = "O campo 'produto' é obrigatório.")]
     public Guid? StockProductId { get; set; }
     
     [Required(ErrorMessage = "O campo 'Stock' é obrigatório.")]

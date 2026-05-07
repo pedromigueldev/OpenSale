@@ -4,7 +4,6 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.StockRequisition.DTO
 @using OpenSale.Model
-@using System.Security.Cryptography.X509Certificates
 @using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
 @inject IDbContextFactory<ApiContext> ContextFactory
@@ -200,7 +199,7 @@
         if (Content.Items.Count <= 0) {
             ToastService.ShowToast(
                 ToastIntent.Error,
-                $"Não itens para salvar.",
+                $"Não há itens para salvar.",
                 5000
             );
         }

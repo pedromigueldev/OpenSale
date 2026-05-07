@@ -106,7 +106,7 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivela deletar movimentações de estoque...");
+    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel deletar movimentações de estoque...");
 
     public Task<Either<IEnumerable<StockFlowsDTO>, Error>> GetAllAsync(QueryFilter filter) => throw new NotImplementedException();
 
@@ -149,5 +149,5 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         throw new NotImplementedException();
     }
 
-    public async Task<Either<StockFlowsDTO, Error>> UpdateAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivela alterar movimentações de estoque...");
+    public async Task<Either<StockFlowsDTO, Error>> UpdateAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel alterar movimentações de estoque...");
 }
