@@ -1,14 +1,16 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
-public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
+[Index(nameof(Status), nameof(CreatedAt))]
+[PrimaryKey(nameof(ProductId), nameof(StockLocationId))]
+public class Stock
 {
     [ForeignKey("Product")]
     public Guid ProductId { get; set; }
-
     [ForeignKey("StockLocation")]
     public Guid StockLocationId { get; set; }
     public decimal CurrentQuantity { get; set; }
@@ -65,6 +67,8 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
 
         return new StockDTO
         {
+            Product = Product.ShallowModelToDTO(model.Product),
+            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new()),
             ProductId = model.ProductId,
             StockLocationId = model.StockLocationId,
             CurrentQuantity = model.CurrentQuantity,
@@ -73,8 +77,6 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
             LastFlowDate = model.LastFlowDate,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
-            Product = Product.ShallowModelToDTO(model.Product),
-            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new())
         };
     }
 
@@ -86,4 +88,9 @@ public class Stock : BaseModel, IBaseModel<StockDTO, Stock>
         LastFlowDate = dto.LastFlowDate;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    public int ShortId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public Status Status { get; set; }
 }

@@ -1,6 +1,7 @@
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.StockManegement.DTO
 @using OpenSale.Model
-@implements IDialogContentComponent<StockFlowsDTO>
+@implements IDialogContentComponent<FlowDetailsDTO>
 @inject IToastService ToastService
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
@@ -18,8 +19,15 @@
 
     <FluentDialogBody>
         <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <GenSelector TOption="ProductDTO" Label="Produto:" OptionText="@(p => p.DescriptionReduced)" @bind-Value="Content.Product" />
-            <ValidationMessage For="@(() => Content.ProductId)" class="text-danger small d-block mt-1" />
+            <GenDependentSelector
+                TDep="StoreDTO" 
+                TOption="ProductDTO" 
+                Label="Produto:" 
+                OptionText="@(p => p.DescriptionReduced)" 
+                @bind-dependOn="Content.Store"
+                @bind-Value="Content.ProductDTO" 
+            />
+            <ValidationMessage For="@(() => Content.ProductDTO)" class="text-danger small d-block mt-1" />
 
             <FluentNumberField @bind-Value="@Content.Quantity" Placeholder="0.00">Quantidade:</FluentNumberField>
             <ValidationMessage For="@(() => Content.Quantity)" class="text-danger small d-block mt-1" />
@@ -36,46 +44,10 @@
 
 @code {
     [Parameter]
-    public StockFlowsDTO Content { get; set; } = default!;
+    public FlowDetailsDTO Content { get; set; } = default!;
 
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
-
-    ProductDTO? productDTO {
-        get {
-            return field;
-        }
-        set {
-            field = value;
-            if (value is not null)
-                this.Content.ProductId = value.Id;
-        }
-    } = null;
-
-    StockLocationDTO? stockLocationDTO {
-        get {
-            return field;
-        }
-        set {
-            field = value;
-            if (value is not null)
-                this.Content.StockLocationId = value.Id;
-        }
-    } = null;
-
-    protected override async Task OnParametersSetAsync()
-    {
-        await base.OnParametersSetAsync();
-
-        if (Content.Product is not null)
-        {
-            productDTO = Content.Product;
-        }
-        if (Content.StockLocation is not null)
-        {
-            stockLocationDTO = Content.StockLocation;
-        }
-    }
 
     private async Task SaveAsync()
     {
@@ -88,11 +60,11 @@
     }
 
     private async Task OnInvalidSubmit (EditContext editContext) {
-        var validationMessages = editContext.GetValidationMessages();
+        @* var validationMessages = editContext.GetValidationMessages();
 
         foreach (var message in validationMessages)
         {
-            ToastService.ShowToast(ToastIntent.Warning, message);
-        }
+        } *@
+        ToastService.ShowToast(ToastIntent.Warning, "Falha na validação do formulário");   
     }
 }

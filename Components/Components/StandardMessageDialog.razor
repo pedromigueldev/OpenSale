@@ -1,3 +1,4 @@
+@using Microsoft.JSInterop
 @implements IDialogContentComponent<string>
 
 @* Header *@
@@ -30,11 +31,33 @@
 
     private async Task SaveAsync()
     {
-        await Dialog.CloseAsync();
+        try
+        {
+            await Dialog.CloseAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Dialog already disposed, ignore
+        }
+        catch (ObjectDisposedException)
+        {
+            // JS reference already disposed, ignore
+        }
     }
 
     private async Task CancelAsync()
     {
-        await Dialog.CancelAsync();
+        try
+        {
+            await Dialog.CancelAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // Dialog already disposed, ignore
+        }
+        catch (ObjectDisposedException)
+        {
+            // JS reference already disposed, ignore
+        }
     }
 }

@@ -288,6 +288,47 @@ namespace OpenSale.Migrations
                     b.UseTpcMappingStrategy();
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CurrentQuantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("LastFlowDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("MaxStock")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("MinStock")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ShortId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProductId", "StockLocationId");
+
+                    b.HasIndex("StockLocationId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Stock");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -832,35 +873,6 @@ namespace OpenSale.Migrations
                     b.ToTable("State");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.Stock", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<decimal>("CurrentQuantity")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("LastFlowDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("MaxStock")
-                        .HasColumnType("numeric");
-
-                    b.Property<decimal>("MinStock")
-                        .HasColumnType("numeric");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("StockLocationId")
-                        .HasColumnType("uuid");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("StockLocationId");
-
-                    b.ToTable("Stock");
-                });
-
             modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -876,22 +888,20 @@ namespace OpenSale.Migrations
                     b.Property<int>("FlowKind")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<Guid>("StockLocationId")
+                    b.Property<Guid?>("StockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("StockProductId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("StockLocationId");
+                    b.HasIndex("StockProductId", "StockLocationId");
 
                     b.ToTable("StockFlows");
                 });
@@ -913,6 +923,50 @@ namespace OpenSale.Migrations
                     b.HasIndex("StoreId");
 
                     b.ToTable("StockLocation");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("DestinationStockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OriginStockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RequestStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasIndex("DestinationStockLocationId");
+
+                    b.HasIndex("OriginStockLocationId");
+
+                    b.ToTable("StockRequest");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequestItem", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid?>("StockRequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StockRequestId");
+
+                    b.ToTable("StockRequestItem");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
@@ -1254,6 +1308,25 @@ namespace OpenSale.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.StockLocation", "StockLocation")
+                        .WithMany()
+                        .HasForeignKey("StockLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("StockLocation");
+                });
+
             modelBuilder.Entity("OpenSale.Model.CST", b =>
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
@@ -1447,42 +1520,13 @@ namespace OpenSale.Migrations
                     b.Navigation("SupplierSaleUnit");
                 });
 
-            modelBuilder.Entity("OpenSale.Model.Stock", b =>
-                {
-                    b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("OpenSale.Model.StockLocation", "StockLocation")
-                        .WithMany()
-                        .HasForeignKey("StockLocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("StockLocation");
-                });
-
             modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
                 {
-                    b.HasOne("OpenSale.Model.Product", "Product")
+                    b.HasOne("OpenSale.Model.Stock", "Stock")
                         .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StockProductId", "StockLocationId");
 
-                    b.HasOne("OpenSale.Model.StockLocation", "StockLocation")
-                        .WithMany()
-                        .HasForeignKey("StockLocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("StockLocation");
+                    b.Navigation("Stock");
                 });
 
             modelBuilder.Entity("OpenSale.Model.StockLocation", b =>
@@ -1492,6 +1536,36 @@ namespace OpenSale.Migrations
                         .HasForeignKey("StoreId");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.HasOne("OpenSale.Model.StockLocation", "DestinationStockLocation")
+                        .WithMany()
+                        .HasForeignKey("DestinationStockLocationId");
+
+                    b.HasOne("OpenSale.Model.StockLocation", "OriginStockLocation")
+                        .WithMany()
+                        .HasForeignKey("OriginStockLocationId");
+
+                    b.Navigation("DestinationStockLocation");
+
+                    b.Navigation("OriginStockLocation");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequestItem", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.StockRequest", null)
+                        .WithMany("Items")
+                        .HasForeignKey("StockRequestId");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
@@ -1550,6 +1624,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.State", b =>
                 {
                     b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

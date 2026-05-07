@@ -64,6 +64,7 @@ builder.Services.AddScoped<IService<CityDTO>, CityService>();
 builder.Services.AddScoped<IService<StockLocationDTO>, StockService>();
 builder.Services.AddScoped<IProductBatchAlteringService, ProductBatchAlteringService>();
 builder.Services.AddScoped<IService<StockFlowsDTO>, StockFlowsService>();
+builder.Services.AddScoped<IService<StockRequestDTO>, StockRequestService>();
 builder.Services.AddScoped<IService<SimilarDTO>, SimilarService>();
 builder.Services.AddScoped<IService<EncarteDTO>, EncarteService>();
 
@@ -95,6 +96,7 @@ builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
 builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
 builder.Services.AddScoped<IViewModel<StockLocationDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
+builder.Services.AddScoped<IViewModel<StockRequestDTO>, StockRequestViewModel>();
 builder.Services.AddScoped<IViewModel<SimilarDTO>, SimilarViewModel>();
 builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
 

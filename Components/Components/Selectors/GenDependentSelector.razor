@@ -6,6 +6,7 @@
 @inject IViewModel<TOption> ViewModel
 
 <FluentAutocomplete 
+    @ref="autocomplete"
     TOption="TOption"
     Label="@Label"
     Multiple="@Multiple"
@@ -18,7 +19,7 @@
     SelectedOptionChanged="OnSelectedChanged"
     AdditionalAttributes="@AdditionalAttributes"
     OptionClass="break-option"
-    
+    Disabled="dependOn is null"
 >
     <FooterContent>
         @if (!hasItems) {
@@ -32,6 +33,7 @@
 </FluentAutocomplete>
 
 @code {
+    private FluentAutocomplete<TOption>? autocomplete;
     private bool hasItems { get; set; } = false;
     [Parameter, EditorRequired]
     public Func<TOption, string?> OptionText { get; set; } = default!;
@@ -40,6 +42,8 @@
     [Parameter] public string Width { get; set; } = "100%";
     [Parameter] public bool Multiple { get; set; } = false;
     [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public Func<Task<bool>> BeforeBindValue { get; set; } = default!;
+    [Parameter] public Func<Task> AfterBind { get; set; } = default!;
 
     [Parameter] public TOption? Value { get; set; }
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
@@ -47,10 +51,19 @@
     public TDep? dependOn { get; set; }
     [Parameter] public EventCallback<TDep?> dependOnChanged { get; set; }
 
+    public async Task FocusAsync()
+    {
+        if (autocomplete?.Element is not null)
+            autocomplete.Element.FocusAsync();
+    }
+
     private async Task OnSelectedChanged(TOption? value)
     {
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        var userReturn = BeforeBindValue is not null && await BeforeBindValue();
+        if (userReturn || BeforeBindValue is null) { Value = value; }
+        await ValueChanged.InvokeAsync(Value);
+
+        if (AfterBind is not null) await AfterBind();
     }
 
     [Parameter(CaptureUnmatchedValues = true)]

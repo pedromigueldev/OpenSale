@@ -1,0 +1,106 @@
+@page "/stockRequisition"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using Microsoft.AspNetCore.Components.Authorization
+@using OpenSale.Components.Pages.StockRequisition.DTO
+@using OpenSale.Extensions
+@using System.Security.Claims
+@inject IDialogService DialogService
+@inject IViewModel<StockRequestDTO> ViewModel
+@inject IToastService ToastService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@rendermode InteractiveServer
+
+<HeaderBar Title="Requisições de estoque">
+    <Actions>
+        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
+            <FluentSpacer></FluentSpacer>
+            <SearchDebounced
+                @bind-Value="ViewModel.SearchString"
+                @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+                Placeholder="Pesquisar requisições..."
+                OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            />
+            <NavLink class="text-decoration-none" href="/stockRequisition/create">
+                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+                    Nova Requisição
+                </FluentButton>
+            </NavLink>
+        </FluentStack>
+    </Actions>
+    <BottomContent>
+        Listagem de Requisições...
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid
+    style="height: min-content;" @ref="DataGrid"
+    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    ItemsProvider="ViewModel.GetDataAsync"
+    TGridItem="StockRequestDTO"
+    EmptyContent="EmptyLabel"
+    Pagination="@ViewModel.Pagination"
+    DisplayMode="DataGridDisplayMode.Table"
+    >
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Estado" Property="@(c => c.RequestStatus.GetDescription()!.ToUpper())" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Quantidade de items" Property="@(c => c.Items.Count)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+        @if (context.RequestStatus != Model.Status.REVERTED) {
+            <FluentButton OnClick="@(() => ActionRefound(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                Estornar
+            </FluentButton>
+        } else {
+            <FluentButton Disabled="true">
+                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                Estornar
+            </FluentButton>
+        }
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private FluentDataGrid<StockRequestDTO> DataGrid { get ; set; } = default!;
+    private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
+    public async Task ActionRefound (StockRequestDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Estorno de Requisição",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = 
+            await DialogService.ShowDialogAsync<StandardMessageDialog>($"A requisição será estornada. Deseja continuar?", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled && ViewModel is StockRequestViewModel stockRequestViewModel) {
+            var res = await stockRequestViewModel.RefoudAsync(dto);
+
+            res.Match(
+                results =>
+                {
+                    ToastService.ShowToast(
+                        ToastIntent.Success,
+                        $"Estorno efetuado com sucesso!",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();   
+        }
+    }
+}

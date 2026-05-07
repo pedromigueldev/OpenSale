@@ -12,7 +12,8 @@
     }
 </style>
 
-<FluentAutocomplete @ref="autocomplete"
+<FluentAutocomplete 
+    @ref="autocomplete"
     TOption="TOption"
     Label="@Label"
     Multiple="@Multiple"
@@ -50,22 +51,29 @@
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
     [Parameter] public IEnumerable<TOption>? Values { get; set; }
     [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
-
+    [Parameter] public Func<Task<bool>>? BeforeBind { get; set; }
+    [Parameter] public Func<Task>? AfterBind { get; set; }
     public async Task FocusAsync()
     {
         if (autocomplete?.Element is not null)
-            autocomplete.Element.FocusAsync();
+        autocomplete.Element.FocusAsync();
     }
 
     private async Task OnSelectedChanged(TOption? value)
     {
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        var userReturn = BeforeBind is not null && await BeforeBind();
+        if (userReturn || BeforeBind is null) { Value = value; }
+        await ValueChanged.InvokeAsync(Value);
+
+        if (AfterBind is not null) await AfterBind();
     }
     private async Task OnMultipleSelectedChanged(IEnumerable<TOption>? value)
     {
-        Values = value;
-        await ValuesChanged.InvokeAsync(value);
+        var userReturn = BeforeBind is not null && await BeforeBind();
+        if (userReturn || BeforeBind is null) { Values = value; }
+        await ValuesChanged.InvokeAsync(Values);
+
+        if (AfterBind is not null) await AfterBind();
     }
 
     [Parameter(CaptureUnmatchedValues = true)]

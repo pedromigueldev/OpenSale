@@ -4,10 +4,6 @@ using OpenSale.DTO;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
-
-/// <summary>
-/// Specific errors for Stock operations
-/// </summary>
 public static class StockError
 {
     public static readonly Error StockExists = new Error(
@@ -16,10 +12,6 @@ public static class StockError
     public static readonly Error NotFound = new Error(
         "StockError.NotFound", "Entidade inexistente");
 }
-
-/// <summary>
-/// Service for managing Stock entities
-/// </summary>
 public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockLocationDTO>
 {
     public async Task<Either<StockLocationDTO, Error>> CreateAsync(StockLocationDTO dto)
@@ -82,6 +74,7 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = _context.StockLocation
                 .Include(s => s.Store)
+                // .Include(s => s.StockFlows)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -99,11 +92,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 _ => entity.Where((p) => false)
             } : entity;
 
-            return await entity
+            var res = await entity
                 .Select(s => StockLocation.ModelToDTO(s))
                 .Skip(filter.Page - 1)
                 .Take(filter.PageSize)
                 .ToListAsync();
+            return res;
         }
         catch (DbUpdateException ex)
         {

@@ -2,9 +2,6 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
-using CsvHelper;
-using System.Globalization;
-using CsvHelper.Configuration;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
@@ -38,7 +35,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
         foreach (var entityType in modelBuilder.Model.GetEntityTypes() .Where(t => t.BaseType == null && typeof(BaseModel).IsAssignableFrom(t.ClrType)))
         {
             var method = typeof(ApiContext)
-                .GetMethod(nameof(SetGlobalQueryFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .GetMethod(nameof(SetGlobalQueryFilter), BindingFlags.NonPublic | BindingFlags.Static)!
                 .MakeGenericMethod(entityType.ClrType);
 
             method.Invoke(null, [modelBuilder]);
@@ -119,6 +116,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<StockLocation> StockLocation { get; set; } = null!;
     public DbSet<Stock> Stock { get; set; } = null!;
     public DbSet<StockFlows> StockFlows { get; set; } = null!;
+    public DbSet<StockRequest> StockRequest { get; set; } = null!;
     public DbSet<TaxClassification> TaxClassification { get; set; } = null!;
     public DbSet<City> City { get; set; } = null!;
     public DbSet<Model.State> State { get; set; } = null!;
