@@ -19,6 +19,17 @@ public abstract class BaseModel : IEntity
     public Status Status { get; set; }
 }
 
+[Index(nameof(Status), nameof(CreatedAt))]
+public abstract record BaseRecordModel : IEntity
+{
+    [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public Guid Id { get; set; }
+    public int ShortId { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    public Status Status { get; set; }
+}
 
 public interface IBaseModel<T, G> where T : BaseDTO where G : BaseModel
 {
