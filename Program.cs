@@ -99,6 +99,7 @@ builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 builder.Services.AddScoped<IViewModel<StockRequestDTO>, StockRequestViewModel>();
 builder.Services.AddScoped<IViewModel<SimilarDTO>, SimilarViewModel>();
 builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
+builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();

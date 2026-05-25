@@ -1,4 +1,6 @@
-@implements IDialogContentComponent<MarketingDTO>
+@using OpenSale.Model
+
+@implements IDialogContentComponent<AccountChartRegisterDTO>
 
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
@@ -13,7 +15,43 @@
 @* Body *@
 <FluentDialogBody>
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-        <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
+        <FluentTextField @bind-Value="@Content.Description" 
+                         Placeholder="Descrição da conta"
+                         Required="true">
+            Descrição:
+        </FluentTextField>
+
+        <FluentSelectEnum 
+                TEnum="AccountChartRegisterLevel"
+                @bind-EnumSelectedValue="Content.Level"
+                Placeholder="Natureza" 
+                Label="Natureza" 
+                style="width: 100%;" 
+                Required="true"
+                Disabled="@IsEditing"
+            />
+
+        @if (Content.Level != AccountChartRegisterLevel.Account)
+        {
+            <FluentCheckbox @bind-Value="@Content.AcceptDirectLaunch"
+                            Disabled="@(Content.Level == AccountChartRegisterLevel.Account)">
+                Aceita Lançamento Direto
+            </FluentCheckbox>
+        }
+
+        @if (Content.AcceptDirectLaunch || Content.Level == AccountChartRegisterLevel.Account)
+        {
+            <FluentSelectEnum 
+                TEnum="AccountChartRegisterType"
+                @bind-EnumSelectedValue="nature"
+                Placeholder="Natureza" 
+                Label="Natureza" 
+                style="width: 100%;" 
+            />
+        }
+        <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
+            @ErrorMessage
+        </FluentMessageBar>
     </FluentStack>
 </FluentDialogBody>
 
@@ -25,19 +63,69 @@
 
 @code {
     [Parameter]
-    public MarketingDTO Content { get; set; } = default!;
+    public AccountChartRegisterDTO Content { get; set; } = default!;
+
+    [Parameter]
+    public List<AccountChartRegisterDTO> AvailableParents { get; set; } = new();
 
     [CascadingParameter]
     public FluentDialog? Dialog { get; set; }
 
-    private void ToggleDialogPrimaryActionButton(bool enable)
+    private AccountChartRegisterType nature {
+        get => (AccountChartRegisterType)(Content.Nature is not null ? Content.Nature : 0);
+        set => Content.Nature = value;
+    }
+    private bool IsEditing => Content.Id != Guid.Empty;
+    private bool HasError { get; set; }
+    private string ErrorMessage { get; set; } = "";
+    private MessageIntent MessageIntent => MessageIntent.Error;
+
+    protected override void OnInitialized()
     {
-        Dialog!.TogglePrimaryActionButton(enable);
+        if (Content.Level == AccountChartRegisterLevel.Account)
+        {
+            Content.AcceptDirectLaunch = true;
+        }
+    }
+
+    private bool Validate()
+    {
+        HasError = false;
+        ErrorMessage = "";
+
+        if (string.IsNullOrWhiteSpace(Content.Description))
+        {
+            ShowError("Descrição é obrigatória");
+            return false;
+        }
+
+        if (Content.Level != AccountChartRegisterLevel.Group && !Content.ParentId.HasValue)
+        {
+            ShowError("Parent é obrigatório para este nível");
+            return false;
+        }
+
+        if (Content.AcceptDirectLaunch && Content.Nature is not null)
+        {
+            ShowError("Natureza é obrigatória quando Aceita Lançamento está habilitado");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ShowError(string message)
+    {
+        HasError = true;
+        ErrorMessage = message;
     }
 
     private async Task SaveAsync()
     {
-        await Dialog!.CloseAsync();
+        if (!Validate())
+            return;
+
+        await Dialog!.CloseAsync(Content);
     }
 
     private async Task CancelAsync()

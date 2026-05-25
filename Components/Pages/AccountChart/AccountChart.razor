@@ -1,10 +1,10 @@
 @page "/accountChart"
-@using OpenSale.Components.Pages
 @using OpenSale.ViewModel
+@using OpenSale.Model
 @using OpenSale.Components
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IMarketingViewModel ViewModel
+@inject IViewModel<AccountChartRegisterDTO> ViewModel
 @rendermode InteractiveServer
 
 <style>
@@ -21,7 +21,7 @@
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
             <FluentSpacer />
             <FilterTextBox @bind-Value="@SearchString" Placeholder="Buscar contas, subgrupos e grupo..." />
-            <FluentButton OnClick="OnCreateSection" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            <FluentButton OnClick="@(() => OnCreate())" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
                 Adicionar seção
             </FluentButton>
         </FluentStack>
@@ -39,7 +39,7 @@
     <ItemTemplate>
         <TreeItemContent context="@context"
                          OnEdit="OnEditItem"
-                         OnAdd="OnCreateDialog"
+                         OnAdd="OnCreate"
                          OnDelete="OnDeleteItem" />
     </ItemTemplate>
 </FilterableTreeView>
@@ -68,25 +68,25 @@
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
+        var sections = await ViewModel.SearchAsync(new ());
 
         var list = sections.Match<IEnumerable<ITreeViewItem>>(
-        sections => sections.Select(section => new TreeViewItem
+        registers => registers.Select(group => new TreeViewItem
         {
-            Id = section.Id.ToString(),
-            Text = $"Grupo - {section.Description}",
+            Id = group.Id.ToString(),
+            Text = $"Grupo - {group.Description}",
             IconCollapsed = IconCollapsed,
             IconExpanded = IconExpanded,
-            Items = section.Groups.Select(group => new TreeViewItem
+            Items = group.AccountChartRegisters.Select(subgroup => new TreeViewItem
             {
-                Id = group.Id.ToString(),
-                Text = $"Subgrupo - {group.Description}",
+                Id = subgroup.Id.ToString(),
+                Text = $"Subgrupo - {subgroup.Description}",
                 IconCollapsed = IconCollapsed,
                 IconExpanded = IconExpanded,
-                Items = group.Items.Select(subgroup => new TreeViewItem
+                Items = subgroup.AccountChartRegisters.Select(account => new TreeViewItem
                 {
-                    Id = subgroup.Id.ToString(),
-                    Text = $"Contas - {subgroup.Description}",
+                    Id = account.Id.ToString(),
+                    Text = $"Contas - {account.Description}",
                 }).ToArray()
             }).ToArray(),
         }),
@@ -95,8 +95,12 @@
         return list;
     }
 
-    private async Task OnCreateSection()
+    private async Task OnCreate(ITreeViewItem? item = null)
     {
+        if (item is null) {
+            item = new TreeViewItem() { Id = Guid.Empty.ToString(), Text = ""};
+        }
+
         DialogParameters parameters = new()
         {
             Title = "Adicionar seção",
@@ -107,18 +111,26 @@
             PreventScroll = true
         };
 
-        var newItem = new MarketingDTO
-        {
-            Type = EntityType.MarketingSection
+        var type = item.Text switch {
+            var e when e.StartsWith("Grupo") => AccountChartRegisterLevel.Group,
+            var e when e.StartsWith("Subgrupo") => AccountChartRegisterLevel.Subgroup,
+            var e when e.StartsWith("Conta") => AccountChartRegisterLevel.Account,
+            _ =>  AccountChartRegisterLevel.Group,
         };
 
+        AccountChartRegisterDTO newItem = type switch {
+            AccountChartRegisterLevel.Group => AccountChartRegisterDTO.CreateGroup(""),
+            AccountChartRegisterLevel.Subgroup => AccountChartRegisterDTO.CreateSubgroup("", Guid.Empty),
+            AccountChartRegisterLevel.Account => AccountChartRegisterDTO.CreateAccount("", Guid.Empty, AccountChartRegisterType.Expense),
+            _ => throw new ArgumentException()
+        };
+        
         IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(newItem, parameters);
-
         var result = await dialog.Result;
         if (result.Cancelled)
             return;
 
-        Either<MarketingDTO, Services.Error> res = await ViewModel.CreateAsync(newItem);
+        var res = await ViewModel.CreateAsync(newItem);
 
         res.Match(
             async success =>
@@ -131,57 +143,6 @@
                 ToastService.ShowError($"Erro ao criar o registro: {error}");
             }
         );
-    }
-
-    private async Task OnCreateDialog(ITreeViewItem item)
-    {
-        MarketingDTO newItem = new MarketingDTO();
-
-        DialogParameters parameters = new()
-        {
-            Title = item.Text.StartsWith("Seção") ? "Inclusão de Grupo" : "Inclusão de Subgrupo",
-            TitleTypo = Typography.H2,
-            Width = "500px",
-            TrapFocus = true,
-            Modal = true,
-            PreventScroll = true
-        };
-
-        if (item.Text.StartsWith("Seção"))
-        {
-            newItem.ParentId = Guid.Parse(item.Id);
-            newItem.Type = EntityType.MarketingGroup;
-        }
-        else if (item.Text.StartsWith("Grupo"))
-        {
-            newItem.ParentId = Guid.Parse(item.Id);
-            newItem.Type = EntityType.MarketingSubgroup;
-        }
-        else
-        {
-            ToastService.ShowError("Não é possível adicionar itens a este nível.");
-            return;
-        }
-
-        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(newItem, parameters);
-
-        var result = await dialog.Result;
-        if (!result.Cancelled)
-        {
-            Either<MarketingDTO, Services.Error> res = await ViewModel.CreateAsync(newItem);
-
-            res.Match(
-                async success =>
-                {
-                    ToastService.ShowSuccess("Registro criado com sucesso.");
-                    await RefreshTree();
-                },
-                error =>
-                {
-                    ToastService.ShowError($"Erro ao criar o registro: {error}");
-                }
-            );
-        }
     }
 
     private async Task OnDeleteItem(ITreeViewItem item)
@@ -202,30 +163,22 @@
         if (result.Cancelled)
             return;
 
-        var itemToDelete = new MarketingDTO
-        {
-            Id = Guid.Parse(item.Id)
+        var type = item.Text switch {
+            var e when e.StartsWith("Grupo") => AccountChartRegisterLevel.Group,
+            var e when e.StartsWith("Subgrupo") => AccountChartRegisterLevel.Subgroup,
+            var e when e.StartsWith("Conta") => AccountChartRegisterLevel.Account,
+            _ => throw new ArgumentException("Invalid AccountChartRegisterLevel")
         };
 
-        if (item.Text.StartsWith("Seção"))
-        {
-            itemToDelete.Type = EntityType.MarketingSection;
-        }
-        else if (item.Text.StartsWith("Grupo"))
-        {
-            itemToDelete.Type = EntityType.MarketingGroup;
-        }
-        else if (item.Text.StartsWith("Subgrupo"))
-        {
-            itemToDelete.Type = EntityType.MarketingSubgroup;
-        }
-        else
-        {
-            ToastService.ShowError("Tipo de item desconhecido para exclusão.");
-            return;
-        }
+        AccountChartRegisterDTO itemToDelete = type switch {
+            AccountChartRegisterLevel.Group     => AccountChartRegisterDTO.CreateGroup(""),
+            AccountChartRegisterLevel.Subgroup  => AccountChartRegisterDTO.CreateSubgroup("", Guid.Empty),
+            AccountChartRegisterLevel.Account   => AccountChartRegisterDTO.CreateAccount("", Guid.Empty, AccountChartRegisterType.Expense),
+            _ => throw new ArgumentException()
+        };
 
-        Either<bool, Services.Error> res = await ViewModel.DeleteAsync(itemToDelete);
+        itemToDelete.Id = Guid.Parse(item.Id);
+        var res = await ViewModel.DeleteAsync(itemToDelete);
 
         res.Match(
             async success =>
@@ -252,46 +205,40 @@
             PreventScroll = true
         };
 
-        var itemToEdit = new MarketingDTO
-        {
-            Id = Guid.Parse(item.Id)
-        };
+        var searchRes = await ViewModel.SearchAsync(new () {
+            Search = item.Id
+        });
 
-        if (item.Text.StartsWith("Seção"))
-        {
-            itemToEdit.Type = EntityType.MarketingSection;
-        }
-        else if (item.Text.StartsWith("Grupo"))
-        {
-            itemToEdit.Type = EntityType.MarketingGroup;
-        }
-        else if (item.Text.StartsWith("Subgrupo"))
-        {
-            itemToEdit.Type = EntityType.MarketingSubgroup;
-        }
-        else
-        {
-            ToastService.ShowError("Tipo de item desconhecido para edição.");
-            return;
-        }
+        await searchRes.Match(
+            async e => {
+                var itemToEdit = e.FirstOrDefault();
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(itemToEdit, parameters);
+                if (itemToEdit is null) {
+                    ToastService.ShowError($"Erro ao editar o registro: registro não encontrado");
+                    return;
+                }
 
-        var result = await dialog.Result;
-        if (result.Cancelled)
-            return;
+                IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(itemToEdit, parameters);
+                var result = await dialog.Result;
+                if (result.Cancelled)
+                    return;
 
-        Either<MarketingDTO, Services.Error> res = await ViewModel.UpdateAsync(itemToEdit);
+                var res = await ViewModel.EditAsync(itemToEdit);
 
-        res.Match(
-            async success =>
-            {
-                ToastService.ShowSuccess("Registro editado com sucesso.");
-                await RefreshTree();
+                res.Match(
+                    async success =>
+                    {
+                        ToastService.ShowSuccess("Registro editado com sucesso.");
+                        await RefreshTree();
+                    },
+                    error =>
+                    {
+                        ToastService.ShowError($"Erro ao editar o registro: {error}");
+                    }
+                );
             },
-            error =>
-            {
-                ToastService.ShowError($"Erro ao editar o registro: {error}");
+            async c => {
+                ToastService.ShowError(c.Description);
             }
         );
     }

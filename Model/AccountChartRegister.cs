@@ -1,38 +1,39 @@
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations.Schema;
 
-// Campos Obrigatórios:
-
-// Id: integer
-// Codigo: string (gerado automaticamente)
-// Descricao: string
-// Nivel: enum (Grupo, Subgrupo, Conta)
-// IdPai: integer (obrigatório para Subgrupo e Conta; nulo para Grupo)
-// AceitaLancamento: boolean — sempre true para Nível 3; opcional para Nível 1 e Nível 2
-// Natureza: enum (Receita, Custo, Despesa) — obrigatório quando AceitaLancamento = true
-// Ativo: boolean
-//      Hello, baby         
 namespace OpenSale.Model;
 
 public enum AccountChartRegisterLevel
 {
+    [Description("Grupo")]
     Group,
+    [Description("Subgrupo")]
     Subgroup,
+    [Description("Conta")]
     Account,
 }
 
 public enum AccountChartRegisterType
 {
+    [Description("Receita")]
     Revenue,
+    [Description("Custo")]
     Cost,
+    [Description("Despesa")]
     Expense,
 }
 
-public record  AccountChartRegister (
-    bool AcceptDirectLauch,
-    AccountChartRegisterType AccountChartRegisterType,
+public record class AccountChartRegister (
+    bool AcceptDirectLaunch,
+    AccountChartRegisterType? AccountChartRegisterType,
+    ICollection<AccountChartRegister> AccountChartRegisters,
     string Description = "",
-    AccountChartRegisterLevel AccountChartRegisterLevel = AccountChartRegisterLevel.Account,
-    Guid ParentId = new ()
+    AccountChartRegisterLevel AccountChartRegisterLevel = AccountChartRegisterLevel.Group
 ): BaseRecordModel
 {
+    [ForeignKey("AccountChartRegister")]
+    public Guid? ParentId { get; init; }
     public string Code => "";
 };
+
+public record ValidationError(string Field, string Message);
