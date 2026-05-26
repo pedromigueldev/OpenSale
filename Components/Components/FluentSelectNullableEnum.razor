@@ -1,0 +1,103 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@typeparam TEnum where TEnum : struct, Enum
+
+<FluentSelect
+    TOption="Option<int?>"
+    Items="@_enumOptions"
+    Label="@Label"
+    Placeholder="@Placeholder"
+    OptionText="@(i => i.Text)"
+    OptionValue="@(i => i.Value?.ToString())"
+    OptionSelected="@(i => i.Selected)"
+    @bind-Value="@_selectedValue"
+    AdditionalAttributes="@AdditionalAttributes"
+/>
+@code {
+    [Parameter] public TEnum? EnumSelectedValue { get; set; }
+    [Parameter] public EventCallback<TEnum?> EnumSelectedValueChanged { get; set; }
+    [Parameter] public TEnum[] ExcludeEnumItems { get; set; } = [];
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private List<Option<int?>> _enumOptions = [];
+    private bool _isInitialized;
+    
+    private string? _selectedValue
+    {
+        get
+        {
+            if (!_isInitialized) return null;
+            if (EnumSelectedValue is null) return null;
+            return _enumOptions.FirstOrDefault(e => e.Value?.Equals(GetEnumInt(EnumSelectedValue.Value)) == true)?.Value?.ToString();
+        }
+        set
+        {
+            if (!_isInitialized) return;
+            
+            if (string.IsNullOrEmpty(value))
+            {
+                EnumSelectedValue = null;
+                EnumSelectedValueChanged.InvokeAsync(null);
+                return;
+            }
+            
+            if (Enum.TryParse<TEnum>(value, out var result))
+            {
+                EnumSelectedValue = result;
+                EnumSelectedValueChanged.InvokeAsync(result);
+            }
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        if (!typeof(TEnum).IsEnum)
+        {
+            throw new InvalidOperationException($"{typeof(TEnum).Name} is not an enum type");
+        }
+        _isInitialized = true;
+    }
+
+    protected override void OnParametersSet()
+    {
+        var options = new List<Option<int?>>();
+
+        // Add null option
+        options.Add(new Option<int?>
+        {
+            Value = null,
+            Text = Placeholder ?? "-- Select --",
+            Selected = EnumSelectedValue is null
+        });
+
+        options.AddRange(Enum.GetValues(typeof(TEnum))
+            .Cast<TEnum>()
+            .Where(e => !ExcludeEnumItems.Contains(e))
+            .Select(e => new Option<int?>
+            {
+                Value = GetEnumInt(e).GetValueOrDefault(),
+                Text = e.GetDescription(false),
+                Selected = e.Equals(EnumSelectedValue)
+            }));
+
+        _enumOptions = options;
+    }
+
+    private static int? GetEnumInt(TEnum? value)
+    {
+        if (!typeof(TEnum).IsEnum || value is null)
+            return null;
+        return (int)Convert.ChangeType(value, typeof(TEnum));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isInitialized = true;
+            StateHasChanged();
+        }
+    }
+}

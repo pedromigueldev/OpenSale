@@ -13,7 +13,7 @@
     AdditionalAttributes="@AdditionalAttributes"
 />
 @code {
-    [Parameter] public TEnum? EnumSelectedValue { get; set; }
+    [Parameter] public TEnum EnumSelectedValue { get; set; }
     [Parameter] public EventCallback<TEnum> EnumSelectedValueChanged { get; set; }
     [Parameter] public TEnum[] ExcludeEnumItems { get; set; } = [];
     [Parameter] public string? Placeholder { get; set; }

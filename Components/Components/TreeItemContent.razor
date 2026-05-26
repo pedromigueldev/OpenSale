@@ -25,9 +25,4 @@
     [Parameter] public EventCallback<ITreeViewItem> OnAdd { get; set; }
     [Parameter] public EventCallback<ITreeViewItem> OnDelete { get; set; }
     [Parameter] public Func<ITreeViewItem, bool>? ShowAddButton { get; set; }
-
-    protected override void OnInitialized()
-    {
-        ShowAddButton ??= item => !item.Text?.StartsWith("Subgrupo") ?? true;
-    }
 }

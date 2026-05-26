@@ -124,4 +124,5 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<TableB> TableB { get; set; } = null!;
     public DbSet<Similar> Similar { get; set; } = null!;
     public DbSet<Encarte> Encarte { get; set; } = null!;
+    public DbSet<AccountChartRegister> AccountChartRegister { get; set; } = null!;
 }

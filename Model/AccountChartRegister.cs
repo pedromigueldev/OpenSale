@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
+using OpenSale.DTO;
 
 namespace OpenSale.Model;
 
@@ -23,17 +24,28 @@ public enum AccountChartRegisterType
     Expense,
 }
 
-public record class AccountChartRegister (
-    bool AcceptDirectLaunch,
-    AccountChartRegisterType? AccountChartRegisterType,
-    ICollection<AccountChartRegister> AccountChartRegisters,
-    string Description = "",
-    AccountChartRegisterLevel AccountChartRegisterLevel = AccountChartRegisterLevel.Group
-): BaseRecordModel
+public class AccountChartRegister : BaseModel
 {
-    [ForeignKey("AccountChartRegister")]
-    public Guid? ParentId { get; init; }
-    public string Code => "";
-};
-
-public record ValidationError(string Field, string Message);
+    public string Description { get; set; } = "";
+    public AccountChartRegisterLevel AccountChartRegisterLevel { get; set; } = AccountChartRegisterLevel.Group;
+    public bool AcceptDirectLaunch { get; set; }
+    public AccountChartRegisterType? AccountChartRegisterType { get; set; }
+    
+    [ForeignKey(nameof(Parent))]
+    public Guid? ParentId { get; set; }
+    public virtual AccountChartRegister? Parent { get; set; }
+    
+    public string Code { get; set; } = "";
+    
+    public virtual ICollection<AccountChartRegister> AccountChartRegisters { get; set; } = new List<AccountChartRegister>();
+    
+    public void SetFromDTO(AccountChartRegisterDTO dto)
+    {
+        Description = dto.Description;
+        AccountChartRegisterLevel = dto.Level;
+        AcceptDirectLaunch = dto.AcceptDirectLaunch;
+        AccountChartRegisterType = dto.Nature;
+        Code = dto.Code;
+        UpdatedAt = DateTime.UtcNow;
+    }
+}

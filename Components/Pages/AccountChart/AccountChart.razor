@@ -20,7 +20,11 @@
     <Actions>
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
             <FluentSpacer />
-            <FilterTextBox @bind-Value="@SearchString" Placeholder="Buscar contas, subgrupos e grupo..." />
+            <SearchDebounced 
+                @bind-Value="@SearchString" 
+                Placeholder="Buscar contas, subgrupos e grupo..." 
+                OnDeboundEnd="@RefreshTree"    
+            />
             <FluentButton OnClick="@(() => OnCreate())" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
                 Adicionar seção
             </FluentButton>
@@ -40,7 +44,14 @@
         <TreeItemContent context="@context"
                          OnEdit="OnEditItem"
                          OnAdd="OnCreate"
-                         OnDelete="OnDeleteItem" />
+                         OnDelete="OnDeleteItem"
+                         ShowAddButton="@(item => item.Text switch
+                            {
+                                [_,_, '.', _,_, '.', _, _,..] => false,
+                                string s when s.Contains("lançado diretamente", StringComparison.OrdinalIgnoreCase) => false,
+                                _ => true
+                            })"
+                         />
     </ItemTemplate>
 </FilterableTreeView>
 
@@ -58,6 +69,14 @@
         Items = await GetItemsAsync();
     }
 
+    private async Task OnSearchKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await RefreshTree();
+        }
+    }
+
     private async Task RefreshTree()
     {
         var expandedBackup = new HashSet<string>(ExpandedItems);
@@ -68,32 +87,50 @@
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        var sections = await ViewModel.SearchAsync(new ());
-
-        var list = sections.Match<IEnumerable<ITreeViewItem>>(
-        registers => registers.Select(group => new TreeViewItem
-        {
-            Id = group.Id.ToString(),
-            Text = $"Grupo - {group.Description}",
-            IconCollapsed = IconCollapsed,
-            IconExpanded = IconExpanded,
-            Items = group.AccountChartRegisters.Select(subgroup => new TreeViewItem
-            {
-                Id = subgroup.Id.ToString(),
-                Text = $"Subgrupo - {subgroup.Description}",
-                IconCollapsed = IconCollapsed,
-                IconExpanded = IconExpanded,
-                Items = subgroup.AccountChartRegisters.Select(account => new TreeViewItem
-                {
-                    Id = account.Id.ToString(),
-                    Text = $"Contas - {account.Description}",
-                }).ToArray()
-            }).ToArray(),
-        }),
-        error => new List<ITreeViewItem>()).ToArray();
-
-        return list;
+        var result = await ViewModel.SearchAsync(new QueryFilter());
+        return result.Match(BuildTree, error => Enumerable.Empty<ITreeViewItem>());
     }
+
+    public static IEnumerable<AccountChartRegisterDTO> FlattenPureLinq(IEnumerable<AccountChartRegisterDTO> nodes)
+    {
+        return nodes.SelectMany(node => 
+            Enumerable.Repeat(node, 1)
+                    .Concat(FlattenPureLinq(node.AccountChartRegisters)));
+    }
+    private IEnumerable<ITreeViewItem> BuildTree(IEnumerable<AccountChartRegisterDTO> registers)
+    {
+        registers = FlattenPureLinq(registers).ToList();
+        var lookup = registers.ToLookup(r => r.ParentId);
+        return BuildLevel(lookup, null, AccountChartRegisterLevel.Group);
+    }
+
+    private IEnumerable<ITreeViewItem> BuildLevel(
+        ILookup<Guid?, AccountChartRegisterDTO> lookup, 
+        Guid? parentId, 
+        AccountChartRegisterLevel level)
+    {
+        AccountChartRegisterLevel nextLevel = level + 1;
+        
+        return lookup[parentId]
+            .Where(r => r.Level == level)
+            .Select(r => new TreeViewItem
+                {
+                    Id = r.Id.ToString(),
+                    Text = $"{r.Code} - {r.Description}{(r.AcceptDirectLaunch && r.Level != AccountChartRegisterLevel.Account ? " lançado diretamente" : "")}",
+                    IconCollapsed = IconCollapsed,
+                    IconExpanded = IconExpanded,
+                    Items = BuildLevel(lookup, r.Id, nextLevel)
+                })
+            .ToList();
+    }
+
+    private static string GetLevelLabel(AccountChartRegisterLevel level) => level switch
+    {
+        AccountChartRegisterLevel.Group => "Grupo",
+        AccountChartRegisterLevel.Subgroup => "Subgrupo",
+        AccountChartRegisterLevel.Account => "Conta",
+        _ => level.ToString()
+    };
 
     private async Task OnCreate(ITreeViewItem? item = null)
     {
@@ -111,11 +148,12 @@
             PreventScroll = true
         };
 
-        var type = item.Text switch {
-            var e when e.StartsWith("Grupo") => AccountChartRegisterLevel.Group,
-            var e when e.StartsWith("Subgrupo") => AccountChartRegisterLevel.Subgroup,
-            var e when e.StartsWith("Conta") => AccountChartRegisterLevel.Account,
-            _ =>  AccountChartRegisterLevel.Group,
+        var type = item.Text switch
+        {
+            [_,_, '.', _,_, '.', _, _,..] => AccountChartRegisterLevel.Group,
+            [_,_,'.', _,_,..] => AccountChartRegisterLevel.Account,
+            [_, _,..] => AccountChartRegisterLevel.Subgroup,
+            _ => AccountChartRegisterLevel.Group
         };
 
         AccountChartRegisterDTO newItem = type switch {
@@ -125,6 +163,7 @@
             _ => throw new ArgumentException()
         };
         
+        newItem.ParentId = Guid.TryParse(item.Id, out var guidP) ? guidP : Guid.Empty;
         IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(newItem, parameters);
         var result = await dialog.Result;
         if (result.Cancelled)
@@ -140,7 +179,7 @@
             },
             error =>
             {
-                ToastService.ShowError($"Erro ao criar o registro: {error}");
+                ToastService.ShowError($"Erro ao criar o registro: {error.Description}");
             }
         );
     }
@@ -163,11 +202,12 @@
         if (result.Cancelled)
             return;
 
-        var type = item.Text switch {
-            var e when e.StartsWith("Grupo") => AccountChartRegisterLevel.Group,
-            var e when e.StartsWith("Subgrupo") => AccountChartRegisterLevel.Subgroup,
-            var e when e.StartsWith("Conta") => AccountChartRegisterLevel.Account,
-            _ => throw new ArgumentException("Invalid AccountChartRegisterLevel")
+        var type = item.Text switch
+        {
+            [_,_, '.', _,_, '.', _, _,..] => AccountChartRegisterLevel.Group,
+            [_,_,'.', _,_,..] => AccountChartRegisterLevel.Account,
+            [_, _,..] => AccountChartRegisterLevel.Subgroup,
+            _ => AccountChartRegisterLevel.Group
         };
 
         AccountChartRegisterDTO itemToDelete = type switch {
@@ -188,7 +228,7 @@
             },
             error =>
             {
-                ToastService.ShowError($"Erro ao excluir o registro: {error}");
+                ToastService.ShowError($"Erro ao excluir o registro: {error.Description}");
             }
         );
     }
@@ -212,7 +252,6 @@
         await searchRes.Match(
             async e => {
                 var itemToEdit = e.FirstOrDefault();
-
                 if (itemToEdit is null) {
                     ToastService.ShowError($"Erro ao editar o registro: registro não encontrado");
                     return;

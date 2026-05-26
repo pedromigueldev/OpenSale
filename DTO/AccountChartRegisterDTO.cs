@@ -12,9 +12,12 @@ public class AccountChartRegisterDTO : BaseDTO, IValidatableObject
     public AccountChartRegisterLevel Level { get; set; }
     public Guid? ParentId { get; set; }
     public bool AcceptDirectLaunch { get; set; }
-    public AccountChartRegisterType? Nature { get; set; } = AccountChartRegisterType.Expense;
+    public AccountChartRegisterType? Nature { get; set; }
     public bool IsActive { get; set; } = true;
-    public ICollection<AccountChartRegisterDTO> AccountChartRegisters { get; set;} = [];
+    public ICollection<AccountChartRegisterDTO> AccountChartRegisters { get; set; } = [];
+    public IEnumerable<AccountChartRegisterDTO> ChildSubgroups => AccountChartRegisters.Where(e => e.Level == AccountChartRegisterLevel.Subgroup);
+    public IEnumerable<AccountChartRegisterDTO> ChildAccounts => AccountChartRegisters.Where(e => e.Level == AccountChartRegisterLevel.Account);
+    public IEnumerable<AccountChartRegisterDTO> ChildGroups => AccountChartRegisters.Where(e => e.Level == AccountChartRegisterLevel.Group);
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -23,53 +26,102 @@ public class AccountChartRegisterDTO : BaseDTO, IValidatableObject
         
         if (AcceptDirectLaunch && Nature is null)
             yield return new ValidationResult(
-                "Nature is required when AcceptDirectLaunch is true",
+                "Natureza é obrigatória quando AceitaLançamento for verdadeiro",
                 new[] { nameof(Nature) });
         
         if ((Level == AccountChartRegisterLevel.Subgroup || 
             Level == AccountChartRegisterLevel.Account) 
             && !ParentId.HasValue)
             yield return new ValidationResult(
-                $"ParentId is required for {Level}",
+                $"IdPai é obrigatório para {Level switch 
+                {
+                    AccountChartRegisterLevel.Subgroup => "Subgrupo",
+                    AccountChartRegisterLevel.Account => "Conta",
+                    _ => Level.ToString()
+                }}",
                 new[] { nameof(ParentId) });
         
         if (Level == AccountChartRegisterLevel.Group && ParentId.HasValue)
             yield return new ValidationResult(
-                "Group cannot have a ParentId",
+                "Grupo não pode ter um IdPai",
                 new[] { nameof(ParentId) });
 
         if (string.IsNullOrWhiteSpace(Description))
             yield return new ValidationResult(
-                "Description is required",
+                "Descrição é obrigatória",
                 new[] { nameof(Description) });
     }
 }
 
 public static class AccountChartRegisterMapper
 {
-    extension(AccountChartRegister register)
+    extension(AccountChartRegister model)
     {
-        public AccountChartRegisterDTO ToDto()
+        public AccountChartRegisterDTO ShallowModelToDTO()
         {
+            if (model is null)
+                return new();
+
             return new AccountChartRegisterDTO
             {
-                Id = register.Id,
-                Code = register.Code,
-                Description = register.Description,
-                Level = register.AccountChartRegisterLevel,
-                ParentId = register.ParentId,
-                AcceptDirectLaunch = register.AcceptDirectLaunch,
-                Nature = register.AccountChartRegisterType,
-                AccountChartRegisters = register.AccountChartRegisters
-                    .Select(r => r.ToDto())
+                Id = model.Id,
+                ShortId = model.ShortId,
+                Code = model.Code,
+                Description = model.Description,
+                Level = model.AccountChartRegisterLevel,
+                ParentId = model.ParentId,
+                AcceptDirectLaunch = model.AcceptDirectLaunch,
+                Nature = model.AccountChartRegisterType,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+            };
+        }
+
+        public AccountChartRegisterDTO ModelToDTO()
+        {
+            if (model is null)
+                return new();
+
+            var dto = new AccountChartRegisterDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                Code = model.Code,
+                Description = model.Description,
+                Level = model.AccountChartRegisterLevel,
+                ParentId = model.ParentId,
+                AcceptDirectLaunch = model.AcceptDirectLaunch,
+                Nature = model.AccountChartRegisterType,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+                AccountChartRegisters = model.AccountChartRegisters
+                    .Select(r => r.ModelToDTO())
                     .ToList()
             };
+
+            return dto;
         }
     }
 
-    extension (AccountChartRegisterDTO dto)
+    extension(AccountChartRegisterDTO dto)
     {
-        public Either<ValidationError, AccountChartRegister> ToDomain()
+        public AccountChartRegister DTOToModel()
+        {
+            return new AccountChartRegister
+            {
+                Code = dto.Code,
+                Description = dto.Description,
+                AccountChartRegisterLevel = dto.Level,
+                ParentId = dto.ParentId,
+                AcceptDirectLaunch = dto.AcceptDirectLaunch,
+                AccountChartRegisterType = dto.Nature,
+                AccountChartRegisters = dto.AccountChartRegisters
+                    .Select(r => r.DTOToModel())
+                    .ToList()
+            };
+        }
+
+        public Either<ValidationResult, AccountChartRegister> ToDomain()
         {
             var validationResults = new List<ValidationResult>();
             var context = new ValidationContext(dto);
@@ -77,32 +129,18 @@ public static class AccountChartRegisterMapper
             if (!Validator.TryValidateObject(dto, context, validationResults, true))
             {
                 var firstError = validationResults.First();
-                return new ValidationError(
+                return new ValidationResult(
                     firstError.MemberNames.FirstOrDefault() ?? "", 
-                    firstError.ErrorMessage ?? "");
+                    [firstError.ErrorMessage ?? ""]
+                );
             }
 
-            var register = new AccountChartRegister(
-                AcceptDirectLaunch: dto.AcceptDirectLaunch,
-                AccountChartRegisterType: dto.Nature,
-                AccountChartRegisters: [],
-                Description: dto.Description,
-                AccountChartRegisterLevel: dto.Level
-            )
-            {
-                ParentId = dto.ParentId,
-            };
-
-            var childRegisters = dto.AccountChartRegisters
-                .Select(childDto => childDto.ToDomain())
-                .Where(e => e.IsRight)
-                .Select(e => e.ValueUnsafe())
-                .OfType<AccountChartRegister>()
-                .ToList();
-
-            return register with { AccountChartRegisters = childRegisters };
+            return dto.DTOToModel();
         }
+    }
 
+    extension(AccountChartRegisterDTO)
+    {
         public static AccountChartRegisterDTO CreateGroup(
             string description,
             bool acceptDirectLaunch = false,
@@ -148,5 +186,4 @@ public static class AccountChartRegisterMapper
             };
         }
     }
-
 }
