@@ -1,0 +1,120 @@
+<FluentTreeView Items="@FilteredItems"
+                @bind-SelectedItem="@SelectedItem"
+                OnExpandedChange="@((e) => HandleExpandedChange(e))">
+    <ItemTemplate>
+        @if (ItemTemplate != null)
+        {
+            @ItemTemplate(context)
+        }
+        else
+        {
+            @context.Text
+        }
+    </ItemTemplate>
+</FluentTreeView>
+
+@code {
+    [Parameter] public IEnumerable<ITreeViewItem>? Items { get; set; }
+    [Parameter] public string? SearchString { get; set; }
+    [Parameter] public ITreeViewItem? SelectedItem { get; set; }
+    [Parameter] public EventCallback<ITreeViewItem?> SelectedItemChanged { get; set; }
+    [Parameter] public HashSet<string> ExpandedItems { get; set; } = new();
+    [Parameter] public EventCallback<HashSet<string>> ExpandedItemsChanged { get; set; }
+    [Parameter] public RenderFragment<ITreeViewItem>? ItemTemplate { get; set; }
+    [Parameter] public EventCallback<(string Id, bool Expanded)> OnExpandedChange { get; set; }
+
+    private IEnumerable<ITreeViewItem> FilteredItems { get; set; } = Enumerable.Empty<ITreeViewItem>();
+
+    protected override void OnParametersSet()
+    {
+        UpdateFilteredItems();
+    }
+
+    private void UpdateFilteredItems()
+    {
+        if (Items == null)
+        {
+            FilteredItems = Enumerable.Empty<ITreeViewItem>();
+            return;
+        }
+
+        var baseItems = Items.ToList();
+        if (string.IsNullOrWhiteSpace(SearchString))
+        {
+            FilteredItems = baseItems;
+        }
+        else
+        {
+            FilteredItems = FilterItemsRecursive(baseItems, SearchString.ToLowerInvariant());
+        }
+
+        ApplyExpandedState(FilteredItems, ExpandedItems);
+    }
+
+    private void ApplyExpandedState(IEnumerable<ITreeViewItem> items, HashSet<string> expandedIds)
+    {
+        foreach (var item in items)
+        {
+            if (expandedIds.Contains(item.Id))
+            {
+                item.Expanded = true;
+            }
+            if (item.Items?.Any() == true)
+            {
+                ApplyExpandedState(item.Items, expandedIds);
+            }
+        }
+    }
+
+    private IEnumerable<ITreeViewItem> FilterItemsRecursive(IEnumerable<ITreeViewItem> items, string searchTerm)
+    {
+        var filtered = new List<ITreeViewItem>();
+        foreach (var item in items)
+        {
+            bool matches = item.Text?.ToLowerInvariant().Contains(searchTerm) ?? false;
+            var cloned = CloneTreeItem(item);
+            if (matches)
+            {
+                filtered.Add(cloned);
+            }
+            else if (item.Items?.Any() == true)
+            {
+                var childMatches = FilterItemsRecursive(item.Items, searchTerm);
+                if (childMatches.Any())
+                {
+                    cloned.Items = childMatches.ToList();
+                    filtered.Add(cloned);
+                }
+            }
+        }
+        return filtered;
+    }
+
+    private ITreeViewItem CloneTreeItem(ITreeViewItem source)
+    {
+        return new TreeViewItem
+        {
+            Id = source.Id,
+            Text = source.Text,
+            IconCollapsed = source.IconCollapsed,
+            IconExpanded = source.IconExpanded,
+            Items = source.Items,
+            Expanded = source.Expanded
+        };
+    }
+
+    private void HandleExpandedChange(FluentTreeItem args)
+    {
+        string id = args.Id ?? "";
+        if (args.Expanded)
+        {
+            ExpandedItems.Add(id);
+        }
+        else
+        {
+            ExpandedItems.Remove(id);
+        }
+        ExpandedItemsChanged.InvokeAsync(ExpandedItems);
+        OnExpandedChange.InvokeAsync((id, args.Expanded));
+    }
+}

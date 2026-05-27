@@ -1,0 +1,218 @@
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Model
+@inject IViewModel<AccountChartRegisterDTO> ViewModel;
+@implements IDialogContentComponent<AccountChartRegisterDTO>
+
+@rendermode InteractiveServer
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog!.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+@* Body *@
+<FluentDialogBody>
+    <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+        @if (parent != null)
+        {
+            <FluentLabel>
+                Parent: @parent.Description (@GetLevelDescription(parent.Level))
+            </FluentLabel>
+        }
+        
+        <FluentLabel>
+            Nível: @GetLevelDescription(Content.Level)
+        </FluentLabel>
+        
+        <FluentTextField @bind-Value="@Content.Description" 
+                         Placeholder="Descrição da conta"
+                         Required="true">
+            Descrição:
+        </FluentTextField>
+
+        @if (Content.Level != AccountChartRegisterLevel.Account)
+        {
+            <FluentCheckbox @bind-Value="@Content.AcceptDirectLaunch"
+                            Disabled="@(Content.Level == AccountChartRegisterLevel.Account)">
+                Aceita Lançamento Direto
+            </FluentCheckbox>
+        }
+
+        @if (Content.AcceptDirectLaunch || Content.Level == AccountChartRegisterLevel.Account)
+        {
+            <FluentSelect TOption="Option<string>"
+                         Items="@_natureOptions"
+                         Placeholder="Natureza" 
+                         Label="Natureza" 
+                         style="width: 100%;" 
+                         Required="true"
+                         OptionText="@(i => i.Text)"
+                         OptionValue="@(i => i.Value)"
+                         OptionSelected="@(i => i.Selected)"
+                         @bind-Value="@_selectedNature" />
+        }
+        
+        <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
+            @ErrorMessage
+        </FluentMessageBar>
+    </FluentStack>
+</FluentDialogBody>
+
+@* Footer *@
+<FluentDialogFooter>
+    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync">Salvar</FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter]
+    public AccountChartRegisterDTO Content { get; set; } = default!;
+    
+    private AccountChartRegisterDTO? parent { get; set; }
+    private List<Option<string>> _natureOptions = new();
+    private string? _selectedNature;
+
+    [CascadingParameter]
+    public FluentDialog? Dialog { get; set; }
+    private bool IsEditing => Content.Id != Guid.Empty;
+    private bool HasError { get; set; }
+    private string ErrorMessage { get; set; } = "";
+    private MessageIntent MessageIntent => MessageIntent.Error;
+ 
+    protected override async Task OnInitializedAsync()
+    {
+        // Initialize nature options
+        _natureOptions = Enum.GetValues<AccountChartRegisterType>()
+            .Select(e => new Option<string>
+            {
+                Value = ((int)e).ToString(),
+                Text = e.GetDescription(),
+                Selected = Content.Nature == e
+            })
+            .ToList();
+
+        // Set initial selected value
+        if (Content.Nature.HasValue)
+        {
+            _selectedNature = ((int)Content.Nature.Value).ToString();
+        }
+
+        if (Content.ParentId.HasValue && Content.ParentId != Guid.Empty)
+        {
+            var searchRes = await ViewModel.SearchAsync(new QueryFilter {
+                Search = Content.ParentId.ToString()
+            });
+
+            parent = searchRes.Match(
+                e => e.FirstOrDefault(),
+                e => null
+            );
+            
+            if (parent != null)
+            {
+                Content.Level = DetermineChildLevel(parent.Level);
+            }
+        }
+        else if (!IsEditing)
+        {
+            Content.Level = AccountChartRegisterLevel.Group;
+        }
+        
+        if (Content.Level == AccountChartRegisterLevel.Account)
+        {
+            Content.AcceptDirectLaunch = true;
+        }
+    }
+
+    private AccountChartRegisterLevel DetermineChildLevel(AccountChartRegisterLevel parentLevel)
+    {
+        return parentLevel switch
+        {
+            AccountChartRegisterLevel.Group => AccountChartRegisterLevel.Subgroup,
+            AccountChartRegisterLevel.Subgroup => AccountChartRegisterLevel.Account,
+            AccountChartRegisterLevel.Account => AccountChartRegisterLevel.Account,
+            _ => AccountChartRegisterLevel.Group
+        };
+    }
+
+    private string GetLevelDescription(AccountChartRegisterLevel level)
+    {
+        return level switch
+        {
+            AccountChartRegisterLevel.Group => "Grupo",
+            AccountChartRegisterLevel.Subgroup => "Subgrupo",
+            AccountChartRegisterLevel.Account => "Conta",
+            _ => level.ToString()
+        };
+    }
+
+    private bool Validate()
+    {
+        HasError = false;
+        ErrorMessage = "";
+
+        if (Content.AccountChartRegisters.Count > 0 && Content.AcceptDirectLaunch) {
+            ShowError("Não é possível habilitar lançamento direto em um registro que já possua filhos.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(Content.Description))
+        {
+            ShowError("Descrição é obrigatória.");
+            return false;
+        }
+
+        if (Content.Level != AccountChartRegisterLevel.Group && !Content.ParentId.HasValue)
+        {
+            ShowError("É obrigatório para este nível ter um parente.");
+            return false;
+        }
+
+        if (Content.Level == AccountChartRegisterLevel.Group && Content.ParentId is not null && Content.ParentId != Guid.Empty)
+        {
+            ShowError("Grupo não pode ter parente.");
+            return false;
+        }
+
+        if ((Content.AcceptDirectLaunch || Content.Level == AccountChartRegisterLevel.Account) && string.IsNullOrEmpty(_selectedNature))
+        {
+            ShowError("Natureza é obrigatória quando o lançamento é direto");
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ShowError(string message)
+    {
+        HasError = true;
+        ErrorMessage = message;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!Validate())
+            return;
+
+        // Update Content.Nature from selected value
+        if (!string.IsNullOrEmpty(_selectedNature) && int.TryParse(_selectedNature, out var natureInt))
+        {
+            Content.Nature = (AccountChartRegisterType)natureInt;
+        }
+        else
+        {
+            Content.Nature = null;
+        }
+
+        await Dialog!.CloseAsync(Content);
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog!.CancelAsync();
+    }
+}

@@ -1,0 +1,32 @@
+@namespace OpenSale.Components
+
+<FluentTextField @bind-Value="@Value"
+                 Placeholder="@Placeholder"
+                 Style="@Style"
+                 Immediate="true"
+                 @attributes="AdditionalAttributes">
+    <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
+    @if (!string.IsNullOrWhiteSpace(Value))
+    {
+        <FluentButton Appearance="Appearance.Stealth"
+                       BackgroundColor="transparent"
+                       Slot="end"
+                       OnClick="Clear">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Dismiss())" />
+        </FluentButton>
+    }
+</FluentTextField>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Buscar...";
+    [Parameter] public string Style { get; set; } = "width: 300px; margin-right: 10px;";
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private async Task Clear()
+    {
+        Value = string.Empty;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

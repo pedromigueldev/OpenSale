@@ -9,7 +9,7 @@ public class MarketingViewModel (IService<MarketingDTO> service,
                                  IService<GroupDTO> groupService,
                                  IService<SubgroupDTO> subgroupService) : IMarketingViewModel
 {
-    public async Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto)
+     public async Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto)
     {
         return await service.CreateAsync(dto);
     }

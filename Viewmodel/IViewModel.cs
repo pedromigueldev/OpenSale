@@ -6,7 +6,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public interface IViewModel<T>
+public interface IViewModel<T> where T : class
 {
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }

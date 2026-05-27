@@ -329,6 +329,35 @@ namespace OpenSale.Migrations
                     b.ToTable("Stock");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<bool>("AcceptDirectLaunch")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("AccountChartRegisterLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("AccountChartRegisterType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("AccountChartRegister");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1327,6 +1356,15 @@ namespace OpenSale.Migrations
                     b.Navigation("StockLocation");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
+                {
+                    b.HasOne("OpenSale.Model.AccountChartRegister", "Parent")
+                        .WithMany("AccountChartRegisters")
+                        .HasForeignKey("ParentId");
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("OpenSale.Model.CST", b =>
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
@@ -1588,6 +1626,11 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("CST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
+                {
+                    b.Navigation("AccountChartRegisters");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Encarte", b =>
