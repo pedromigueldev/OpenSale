@@ -25,31 +25,24 @@ public class AccountChartRegisterDTO : BaseDTO, IValidatableObject
             AcceptDirectLaunch = true;
         
         if (AcceptDirectLaunch && Nature is null)
-            yield return new ValidationResult(
-                "Natureza é obrigatória quando AceitaLançamento for verdadeiro",
-                new[] { nameof(Nature) });
+            yield return new ValidationResult("Natureza é obrigatória quando o lançamento é direto", [ nameof(Nature) ]);
         
         if ((Level == AccountChartRegisterLevel.Subgroup || 
             Level == AccountChartRegisterLevel.Account) 
             && !ParentId.HasValue)
             yield return new ValidationResult(
-                $"IdPai é obrigatório para {Level switch 
+                $"Parente é obrigatório para {Level switch 
                 {
                     AccountChartRegisterLevel.Subgroup => "Subgrupo",
                     AccountChartRegisterLevel.Account => "Conta",
                     _ => Level.ToString()
-                }}",
-                new[] { nameof(ParentId) });
+                }}", [ nameof(ParentId) ]);
         
         if (Level == AccountChartRegisterLevel.Group && ParentId.HasValue)
-            yield return new ValidationResult(
-                "Grupo não pode ter um IdPai",
-                new[] { nameof(ParentId) });
+            yield return new ValidationResult("Grupo não pode ter um parente", [ nameof(ParentId) ]);
 
         if (string.IsNullOrWhiteSpace(Description))
-            yield return new ValidationResult(
-                "Descrição é obrigatória",
-                new[] { nameof(Description) });
+            yield return new ValidationResult("Descrição é obrigatória", [ nameof(Description) ]);
     }
 }
 

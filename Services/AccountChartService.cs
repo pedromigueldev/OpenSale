@@ -195,7 +195,6 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
 
             if ((dto.AcceptDirectLaunch || dto.Level == AccountChartRegisterLevel.Account) && dto.Nature == null)
                 return new Error("AccountChartRegisterError.ValidationError", "Natureza é obrigatória quando Aceita Lançamento está habilitado");
-            
 
             if (dto.ParentId is not null && dto.ParentId != Guid.Empty)
             {

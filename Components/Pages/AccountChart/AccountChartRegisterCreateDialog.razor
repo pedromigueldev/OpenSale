@@ -156,31 +156,31 @@
         ErrorMessage = "";
 
         if (Content.AccountChartRegisters.Count > 0 && Content.AcceptDirectLaunch) {
-            ShowError("Não deve ser possível habilitar `AceitaLancamento` em um registro que já possua filhos ativos.");
+            ShowError("Não é possível habilitar lançamento direto em um registro que já possua filhos.");
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(Content.Description))
         {
-            ShowError("Descrição é obrigatória");
+            ShowError("Descrição é obrigatória.");
             return false;
         }
 
         if (Content.Level != AccountChartRegisterLevel.Group && !Content.ParentId.HasValue)
         {
-            ShowError("Parent é obrigatório para este nível");
+            ShowError("É obrigatório para este nível ter um parente.");
             return false;
         }
 
         if (Content.Level == AccountChartRegisterLevel.Group && Content.ParentId is not null && Content.ParentId != Guid.Empty)
         {
-            ShowError("Grupo não pode ter parent");
+            ShowError("Grupo não pode ter parente.");
             return false;
         }
 
         if ((Content.AcceptDirectLaunch || Content.Level == AccountChartRegisterLevel.Account) && string.IsNullOrEmpty(_selectedNature))
         {
-            ShowError("Natureza é obrigatória quando Aceita Lançamento está habilitado");
+            ShowError("Natureza é obrigatória quando o lançamento é direto");
             return false;
         }
 
