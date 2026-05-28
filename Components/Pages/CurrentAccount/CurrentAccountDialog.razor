@@ -1,0 +1,170 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Model
+@inject IToastService ToastService
+@inject IViewModel<CurrentAccountDTO> ViewModel;
+@implements IDialogContentComponent<CurrentAccountDTO>
+
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog?.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync" OnInvalidSubmit="@Validate">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            
+            @* Name field - always visible and required *@
+            <FluentTextField @bind-Value="@Content.Name" 
+                            Placeholder="Nome da conta corrente"
+                            Required="true">
+                Nome:
+            </FluentTextField>
+
+            @* Type selection using FluentEnumSelect *@
+            <FluentSelectEnum TEnum="CurrentAccountType"
+                            Label="Tipo"
+                            Placeholder="Tipo de conta"
+                            Required="true"
+                            @bind-EnumSelectedValue="@Content.Type" />
+
+            @* CAIXA specific fields *@
+            @if (Content.Type == CurrentAccountType.CAIXA)
+            {
+                <GenSelector TOption="StoreDTO"
+                            Label="Loja"
+                            Placeholder="Selecione a loja"
+                            Required="true"
+                            OptionText="@(store => store.Name)"
+                            @bind-Value="@Content.Store"
+                            BeforeBind="@ValidateUniqueCashAccountAsync" />
+            }
+
+            @* BANCARIA specific fields *@
+            @if (Content.Type == CurrentAccountType.BANCARIA)
+            {
+                <GenSelector TOption="BankDTO"
+                            Label="Banco"
+                            Placeholder="Selecione o banco"
+                            Required="true"
+                            OptionText="@(bank => $"{bank.Code} - {bank.Name}")"
+                            @bind-Value="@Content.Bank" />
+
+                <FluentTextField @bind-Value="@Content.Agency" 
+                                Placeholder="Número da agência">
+                    Agência:
+                </FluentTextField>
+
+                <FluentTextField @bind-Value="@Content.Account" 
+                                Placeholder="Número da conta">
+                    Conta:
+                </FluentTextField>
+
+                <FluentTextField @bind-Value="@Content.Operation" 
+                                Placeholder="Código da operação">
+                    Operação:
+                </FluentTextField>
+            }
+
+            @* Initial Balance - only visible on creation *@
+            @if (!IsEditing)
+            {
+                <FluentNumberField 
+                    TValue="decimal" 
+                    @bind-Value="@Content.InitialBalance" 
+                    Placeholder="0,00"
+                    Type="Text">
+                    Saldo Inicial:
+                </FluentNumberField>
+            }
+
+            @* Active status - only visible on editing *@
+            @if (IsEditing)
+            {
+                <FluentCheckbox @bind-Value="@Content.IsActive">
+                    Ativo
+                </FluentCheckbox>
+            }
+
+            <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
+                @ErrorMessage
+            </FluentMessageBar>
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+
+@code {
+    [Parameter]
+    public CurrentAccountDTO Content { get; set; } = default!;
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    
+    private bool IsEditing => Content.Id != Guid.Empty;
+    private bool HasError { get; set; }
+    private string ErrorMessage { get; set; } = "";
+    private MessageIntent MessageIntent => MessageIntent.Error;
+
+    private async Task<bool> ValidateUniqueCashAccountAsync()
+    {
+        if (IsEditing || Content.Type != CurrentAccountType.CAIXA || Content.Store != null && Content.StoreId != Guid.Empty)
+            return false;
+
+        var existingAccounts = await ViewModel.SearchAsync(new QueryFilter {
+            HasFK = new Filter<StoreDTO>(Content.Store!.Id)
+        });
+
+        return existingAccounts.Match(
+            accounts =>
+            {
+                if (accounts.Any())
+                {
+                    ToastService.ShowError("Esta loja já possui uma conta caixa ativa. Não é permitido criar outra conta caixa para a mesma loja.");
+                    return true; // Return true to prevent binding
+                }
+                return false;
+            },
+            error => false
+        );
+    }
+
+    private void Validate()
+    {
+        HasError = false;
+        ErrorMessage = "";
+
+        var ctx = new ValidationContext(Content);
+        var validationResults = Content.Validate(ctx);
+
+        if (validationResults.Any())
+            foreach (var validationResult in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    validationResult.ErrorMessage ?? "Erro de validação",
+                    4000
+                );
+            }
+    }
+    
+    private async Task SaveAsync()
+    {
+        await Dialog!.CloseAsync(Content);
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog!.CancelAsync();
+    }
+}

@@ -68,6 +68,8 @@ builder.Services.AddScoped<IService<StockRequestDTO>, StockRequestService>();
 builder.Services.AddScoped<IService<SimilarDTO>, SimilarService>();
 builder.Services.AddScoped<IService<EncarteDTO>, EncarteService>();
 builder.Services.AddScoped<IService<AccountChartRegisterDTO>, AccountChartRegisterService>();
+builder.Services.AddScoped<IService<CurrentAccountDTO>, CurrentAccountService>();
+builder.Services.AddScoped<IService<BankDTO>, BankService>();
 
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();
@@ -90,7 +92,7 @@ builder.Services.AddScoped<IViewModel<TaxClassificationDTO>, TaxClassificationVi
 builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
 builder.Services.AddScoped<IViewModel<TableBDTO>, TableBViewModel>();
 builder.Services.AddScoped<IViewModel<ProductPriceDTO>, ProductPriceViewModel>();
-builder.Services.AddScoped<IViewModel<CityDTO>,CityViewModel>();
+builder.Services.AddScoped<IViewModel<CityDTO>, CityViewModel>();
 builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewModel>();
 builder.Services.AddScoped<IViewModel<SectionDTO>, SectionViewModel>();
 builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
@@ -101,13 +103,15 @@ builder.Services.AddScoped<IViewModel<StockRequestDTO>, StockRequestViewModel>()
 builder.Services.AddScoped<IViewModel<SimilarDTO>, SimilarViewModel>();
 builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
 builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();
+builder.Services.AddScoped<IViewModel<CurrentAccountDTO>, CurrentAccountViewModel>();
+builder.Services.AddScoped<IViewModel<BankDTO>, BankViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();
 builder.Services.AddScoped<IRoleViewModel, RoleViewModel>();
 
 
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString,  o => o.SetPostgresVersion(18, 0)));
+builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString, o => o.SetPostgresVersion(18, 0)));
 
 builder.Services.AddCascadingAuthenticationState();
 

@@ -12,7 +12,7 @@ public class CurrentAccountDTO : BaseDTO, IValidatableObject
     public string? Agency { get; set; }
     public string? Account { get; set; }
     public string? Operation { get; set; }
-    public decimal? InitialBalance { get; set; }
+    public decimal InitialBalance { get; set; }
     public StoreDTO? Store { get; set; }
     public BankDTO? Bank { get; set; }
     
@@ -42,7 +42,7 @@ public class CurrentAccountDTO : BaseDTO, IValidatableObject
                 yield return new ValidationResult("Contas do tipo BANCARIA não devem ter loja vinculada", [nameof(StoreId)]);
         }
 
-        if (InitialBalance.HasValue && InitialBalance.Value < 0)
+        if (InitialBalance < 0)
             yield return new ValidationResult("Saldo inicial não pode ser negativo", [nameof(InitialBalance)]);
     }
 }
@@ -149,7 +149,7 @@ public static class CurrentAccountMapper
         }
     }
 
-    public static CurrentAccountDTO CreateCashAccount(string name, Guid storeId, decimal? initialBalance = null)
+    public static CurrentAccountDTO CreateCashAccount(string name, Guid storeId, decimal initialBalance = 0)
     {
         return new CurrentAccountDTO
         {
@@ -163,7 +163,7 @@ public static class CurrentAccountMapper
     public static CurrentAccountDTO CreateBankAccount(
         string name, 
         Guid bankId, 
-        decimal? initialBalance = null, 
+        decimal initialBalance = 0, 
         string? agency = null, 
         string? account = null, 
         string? operation = null)

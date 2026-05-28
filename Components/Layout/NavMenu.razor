@@ -45,9 +45,10 @@
                         <FluentNavLink Href="stockRequisition">Requisições de Estoque</FluentNavLink>
                         <FluentNavLink Href="stock-management">Gerenciamento</FluentNavLink>
                     </FluentNavGroup>
-                    <FluentNavLink Href="accountChart"  Icon="@(new Icons.Regular.Size24.Thinking())">
-                        Plano de contas
-                    </FluentNavLink>
+                    <FluentNavGroup Title="Financeiro" Tooltip="Seção do financeiro" Icon="@(new Icons.Regular.Size24.MoneyCalculator())">
+                        <FluentNavLink Href="accountChart">Plano de contas</FluentNavLink>
+                        <FluentNavLink Href="currentAccount">Contas corrente</FluentNavLink>
+                    </FluentNavGroup>
                 </FluentNavMenu>
             </nav>
         </div>

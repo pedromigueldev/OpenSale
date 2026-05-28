@@ -1,0 +1,93 @@
+
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Context;
+using OpenSale.DTO;
+using OpenSale.Model;
+
+namespace OpenSale.Services;
+
+public class BankService(IDbContextFactory<ApiContext> ContextFactory, ILogger<AccountChartRegisterService> Logger) : IService<BankDTO>
+{
+    public Task<Either<BankDTO, Error>> CreateAsync(BankDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<bool, Error>> DeleteAsync(BankDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Either<IEnumerable<BankDTO>, Error>> GetAllAsync(QueryFilter filter)
+    {
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.Banks.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                Guid searchGuid = Guid.Empty;
+                bool isGuid = Guid.TryParse(filter.Search, out searchGuid);
+
+                query = query.Where(a => a.Code.Contains(filter.Search) || a.Name.Contains(filter.Search) || isGuid && a.Id == searchGuid);
+            }
+
+            var registers = query
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                var param = Expression.Parameter(typeof(Bank), "x");
+                var property = Expression.PropertyOrField(param, filter.SortBy);
+                var selector = Expression.Lambda(property, param);
+
+                string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
+
+                var method = typeof(Queryable).GetMethods()
+                    .First(m => m.Name == methodName && m.GetParameters().Length == 2)
+                    .MakeGenericMethod(typeof(Bank), property.Type);
+
+                registers = (IQueryable<Bank>)method.Invoke(null, [registers, selector])!;
+            }
+
+            return await registers
+                .Select(a => a.ModelToDTO())
+                .ToListAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error listing banks.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all banks");
+            return Error.UnknownError;
+        }
+    }
+
+    public Task<Either<BankDTO, Error>> GetByIdAsync(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<IQueryable<BankDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<IQueryable<BankDTO>, Error>> GetQueryableAsync()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Either<BankDTO, Error>> UpdateAsync(BankDTO dto)
+    {
+        throw new NotImplementedException();
+    }
+}
