@@ -358,6 +358,24 @@ namespace OpenSale.Migrations
                     b.ToTable("AccountChartRegister");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Bank", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("Banks");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -509,6 +527,45 @@ namespace OpenSale.Migrations
                         .HasColumnType("text");
 
                     b.ToTable("Client");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.CurrentAccount", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Account")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Agency")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid?>("BankId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Operation")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasIndex("BankId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("CurrentAccounts");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
@@ -1391,6 +1448,21 @@ namespace OpenSale.Migrations
                     b.Navigation("State");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.CurrentAccount", b =>
+                {
+                    b.HasOne("OpenSale.Model.Bank", "Bank")
+                        .WithMany("CurrentAccounts")
+                        .HasForeignKey("BankId");
+
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId");
+
+                    b.Navigation("Bank");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
                     b.HasOne("OpenSale.Model.Product", "Product")
@@ -1631,6 +1703,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
                 {
                     b.Navigation("AccountChartRegisters");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Bank", b =>
+                {
+                    b.Navigation("CurrentAccounts");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Encarte", b =>
