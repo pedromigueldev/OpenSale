@@ -31,10 +31,19 @@
     >
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Name)" Align="Align.Start" />
-    <PropertyColumn Title="Tipo de conta" Property="@(c => c.Type.GetDescription())" Align="Align.Start" />
+    <TemplateColumn Title="Tipo de conta" Align="Align.Start">
+        <FluentBadge Appearance="@(context.Type == Model.CurrentAccountType.CAIXA ? Appearance.Accent : Appearance.Neutral )">
+            @context.Type.GetDescription()
+        </FluentBadge>
+    </TemplateColumn>
+    <TemplateColumn Title="Tipo de conta" Align="Align.Start">
+        <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral )">
+            @(context.IsActive ? "Ativo" : "Intivo")
+        </FluentBadge>
+    </TemplateColumn>
     <PropertyColumn Title="Banco" Property="@(c => c.Bank != null ? c.Bank.Name : "N/A")" Align="Align.Start" />
-    <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.Name : "N/A")" Align="Align.Start" />
-    <PropertyColumn Title="Agencia" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
+    <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.ShortName : "N/A")" Align="Align.Start" />
+    <PropertyColumn Title="Agencia" Property="@(c => c.Agency ?? "N/A")" Align="Align.Start" />
     <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Center">
         <FluentButton OnClick="(() => ActionEdit(context))">
@@ -110,7 +119,7 @@
                 res => {
                     ToastService.ShowToast(
                         res is not null ? ToastIntent.Success : ToastIntent.Error,
-                        res is not null ? "Encarte editado com sucesso!" : "Erro ao editar Encarte.",
+                        res is not null ? "Conta corrente editada com sucesso!" : "Erro ao editar Conta corrente.",
                         5000
                     );
                 },
@@ -122,8 +131,8 @@
                     )
             );
 
-            await DataGrid.RefreshDataAsync();
         }
+        await DataGrid.RefreshDataAsync();
     }
 
     private async Task ActionDelete(CurrentAccountDTO dto)

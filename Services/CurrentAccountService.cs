@@ -15,14 +15,14 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var register = dto.DTOToModel();
 
-            if (register.Type == CurrentAccountType.BANCARIA)
+            if (register.Type == CurrentAccountType.BANCARIA && !string.IsNullOrEmpty(register.Agency))
             {
                 var regs = await _context.CurrentAccounts.AsNoTracking()
                     .Where(e => e.BankId == register.BankId )
-                    .AnyAsync(e => e.Account == register.Account);
+                    .AnyAsync(e => e.Agency == register.Agency);
 
                 if (regs)
-                    return new Error("CurrentAccount.Create", "Conta com o mesmo banco e agencia no sistema exite...");
+                    return new Error("CurrentAccount.Create", "Há conta com o mesmo banco e agencia no sistema...");
             }
 
             await _context.CurrentAccounts.AddAsync(register);
@@ -146,14 +146,18 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                query = query.Where(a =>
-                    a.Name.Contains(filter.Search) ||
-                    a.Type.ToString().Contains(filter.Search) ||
-                    (!string.IsNullOrEmpty(a.Agency) && a.Agency.Contains(filter.Search)) ||
-                    (!string.IsNullOrEmpty(a.Account) && a.Account.Contains(filter.Search)) || 
-                    (a.Bank != null && a.Bank.Name.Contains(filter.Search)) ||
-                    (a.Bank != null && a.Bank.Code.Contains(filter.Search))
-                );
+                var searchTerm = filter.Search?.Trim().ToUpperInvariant(); // Normaliza uma vez
+                if (!string.IsNullOrEmpty(searchTerm)) {
+                    query = query.Where(a =>
+                        a.Name.ToUpper().Contains(searchTerm) ||
+                        a.Type.ToString().ToUpper().Contains(searchTerm) ||
+                        (a.Agency != null && a.Agency.ToUpper().Contains(searchTerm)) ||
+                        (a.Account != null && a.Account.ToUpper().Contains(searchTerm)) ||
+                        (a.Bank != null && a.Bank.Name.ToUpper().Contains(searchTerm)) ||
+                        (a.Bank != null && a.Bank.Code.ToUpper().Contains(searchTerm))
+                    );
+                }
+
             }
             return Left(query.Select(a => a.ModelToDTO()));
         }
@@ -174,8 +178,34 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         throw new NotImplementedException();
     }
 
-    public Task<Either<CurrentAccountDTO, Error>> UpdateAsync(CurrentAccountDTO dto)
+    public async Task<Either<CurrentAccountDTO, Error>> UpdateAsync(CurrentAccountDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            using var context = await ContextFactory.CreateDbContextAsync();
+            var entity = await context.CurrentAccounts.Include(e => e.Store).Include(e => e.Bank).FirstOrDefaultAsync(e => e.Id == dto.Id);
+            if (entity is null)
+            if (entity == null)
+                return Error.NotFound;
+            
+            if (entity.Type == CurrentAccountType.CAIXA && entity.StoreId != dto.StoreId)
+                return new Error("CurrentAccount.Update", "Não é possivel editar loja de um caixa");
+            if (entity.Type == CurrentAccountType.BANCARIA && entity.BankId != dto.BankId)
+                return new Error("CurrentAccount.Update", "Não é possivel editar banco de uma conta");
+
+            entity.SetFromDTO(dto);
+            await context.SaveChangesAsync();
+            return entity.ModelToDTO();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating current account {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating current account {}", dto);
+            return Error.UnknownError;
+        }
     }
 }

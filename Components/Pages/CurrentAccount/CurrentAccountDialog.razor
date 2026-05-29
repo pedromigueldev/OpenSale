@@ -24,14 +24,16 @@
             <FluentTextField @bind-Value="@Content.Name" Placeholder="Nome da conta corrente">Nome: </FluentTextField>
             <ValidationMessage For="@(() => Content.Name)" />
 
-            @* Type selection using FluentEnumSelect *@
-            <FluentSelectEnum TEnum="CurrentAccountType"
-                            Label="Tipo"
-                            Placeholder="Tipo de conta"
-                            @bind-EnumSelectedValue="@ContentType" />
+            @if (!IsEditing) {
+                @* Type selection using FluentEnumSelect *@
+                <FluentSelectEnum TEnum="CurrentAccountType"
+                                Label="Tipo"
+                                Placeholder="Tipo de conta"
+                                @bind-EnumSelectedValue="@ContentType" />
+            }
 
             @* CAIXA specific fields *@
-            @if (Content.Type == CurrentAccountType.CAIXA)
+            @if (!IsEditing && Content.Type == CurrentAccountType.CAIXA)
             {
                 <div>
                     <GenSelector TOption="StoreDTO"
@@ -89,7 +91,7 @@
             @* Active status - only visible on editing *@
             @if (IsEditing)
             {
-                <FluentCheckbox @bind-Value="@Content.IsActive">
+                <FluentCheckbox @bind-Value="@Content.IsActive" Class="p-2">
                     Ativo
                 </FluentCheckbox>
             }

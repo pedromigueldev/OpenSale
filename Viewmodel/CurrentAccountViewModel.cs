@@ -15,10 +15,7 @@ public class CurrentAccountViewModel(IService<CurrentAccountDTO> service) : IVie
 
     public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto) => service.DeleteAsync(dto);
 
-    public Task<Either<CurrentAccountDTO, Error>> EditAsync(CurrentAccountDTO dto)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Either<CurrentAccountDTO, Error>> EditAsync(CurrentAccountDTO dto) => service.UpdateAsync(dto);
 
     public async ValueTask<GridItemsProviderResult<CurrentAccountDTO>> GetDataAsync(GridItemsProviderRequest<CurrentAccountDTO> request)
     {

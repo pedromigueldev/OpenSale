@@ -4,7 +4,7 @@ using OpenSale.Model;
 namespace OpenSale.DTO;
 public class CurrentAccountDTO : BaseDTO, IValidatableObject
 {
-    [StringLength(200, MinimumLength = 8, ErrorMessage = "Necessário um nome maior que 8 carácteres.")]
+    [StringLength(200, MinimumLength = 5, ErrorMessage = "Necessário um nome maior que 5 carácteres.")]
     public string Name { get; set; } = "";
     public CurrentAccountType Type { get; set; } = CurrentAccountType.CAIXA;
     public bool IsActive { get; set; } = true;
@@ -95,7 +95,8 @@ public static class CurrentAccountMapper
                 Account = model.Account,
                 Operation = model.Operation,
                 CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt
+                UpdatedAt = model.UpdatedAt,
+                InitialBalance = model.Balance
             };
         }
         public CurrentAccountDTO ModelToDTO()
@@ -116,7 +117,8 @@ public static class CurrentAccountMapper
                 Account = model.Account,
                 Operation = model.Operation,
                 CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt
+                UpdatedAt = model.UpdatedAt,
+                InitialBalance = model.Balance
             };
 
             // Include navigation properties if loaded
@@ -138,7 +140,8 @@ public static class CurrentAccountMapper
             {
                 Name = dto.Name,
                 Type = dto.Type,
-                IsActive = dto.IsActive
+                IsActive = dto.IsActive,
+                Balance = dto.InitialBalance
             };
 
             // Set type-specific fields
