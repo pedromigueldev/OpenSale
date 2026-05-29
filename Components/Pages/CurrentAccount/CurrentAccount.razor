@@ -1,4 +1,5 @@
 @page "/currentAccount"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject IViewModel<CurrentAccountDTO> ViewModel
@@ -8,8 +9,8 @@
     <Actions>
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
             <FluentSpacer />
-            <SearchDebounced @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
-            <FluentButton OnClick="@CreateNewAccount" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
+            <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
                 Adicionar uma conta
             </FluentButton>
         </FluentStack>
@@ -19,10 +20,40 @@
     </BottomContent>
 </HeaderBar>
 
+<FluentDataGrid 
+    style="height: min-content;"
+    @ref="DataGrid"
+    DisplayMode="DataGridDisplayMode.Table"
+    ItemsProvider="ViewModel.GetDataAsync"
+    EmptyContent="EmptyLabel" 
+    Pagination="@ViewModel.Pagination"
+    TGridItem="CurrentAccountDTO"
+    >
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Name)" Align="Align.Start" />
+    <PropertyColumn Title="Tipo de conta" Property="@(c => c.Type.GetDescription())" Align="Align.Start" />
+    <PropertyColumn Title="Banco" Property="@(c => c.Bank != null ? c.Bank.Name : "N/A")" Align="Align.Start" />
+    <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.Name : "N/A")" Align="Align.Start" />
+    <PropertyColumn Title="Agencia" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
+    <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentButton OnClick="(() => ActionEdit(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+<FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
+    private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
+    public required FluentDataGrid<CurrentAccountDTO> DataGrid { get; set; }
 
-    private async void CreateNewAccount () {
+    private async void ActionCreate () {
         DialogParameters parameters = new()
         {
             Title = "Adicionar conta",
@@ -38,6 +69,98 @@
         var result = await dialog.Result;
         if (result.Cancelled)
             return;
+
         var res = await ViewModel.CreateAsync(newItem);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    res is not null ? ToastIntent.Success : ToastIntent.Error,
+                    res is not null ? "Criado com sucesso!" : "Erro ao criar conta.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionEdit(CurrentAccountDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de conta corrente",
+            TitleTypo = Typography.H2,
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<CurrentAccountDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await ViewModel.EditAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "Encarte editado com sucesso!" : "Erro ao editar Encarte.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionDelete(CurrentAccountDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de conta corrente",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a conda corrente de {dto.Name} N° {dto.ShortId}?", parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Removido com sucesso!" : "Erro ao remover...",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
     }
 }

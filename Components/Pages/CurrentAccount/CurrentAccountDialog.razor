@@ -53,14 +53,14 @@
                             OptionText="@(bank => $"{bank.Code} - {bank.Name}")"
                             @bind-Value="@Content.Bank" />
 
-                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Stretch">
-                    <div class="">
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Stretch" style="width: 100%;">
+                    <div class="" style="width: 100%;">
                         <FluentTextField @bind-Value="@Content.Agency" Placeholder="Número da agência" style="width: 100%;">
                             Agência:
                         </FluentTextField>
                         <ValidationMessage For="@(() => Content.Agency)" /> 
                     </div>
-                    <div class="">
+                    <div class="" style="width: 100%;">
                         <FluentTextField @bind-Value="@Content.Account" Placeholder="Número da conta" style="width: 100%;">
                             Conta:
                         </FluentTextField>

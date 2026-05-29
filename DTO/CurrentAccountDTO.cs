@@ -66,15 +66,6 @@ public class CurrentAccountDTO : BaseDTO, IValidatableObject
         
             if (StoreId != Guid.Empty)
                 yield return new ValidationResult("Contas do tipo BANCARIA não devem ter loja vinculada", [nameof(StoreId), nameof(Store)]);
-
-            if (string.IsNullOrEmpty(Agency))
-                yield return new ValidationResult("Contas bancarias devem ter agencia", [nameof(Agency)]);
-
-            if (string.IsNullOrEmpty(Account))
-                yield return new ValidationResult("Contas bancarias devem ter numero de conta", [nameof(Account)]);
-
-            if (string.IsNullOrEmpty(Operation))
-                yield return new ValidationResult("Contas bancarias devem ter operação", [nameof(Operation)]);
         }
 
         if (InitialBalance < 0)

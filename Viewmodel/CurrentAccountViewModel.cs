@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -12,19 +13,35 @@ public class CurrentAccountViewModel(IService<CurrentAccountDTO> service) : IVie
 
     public Task<Either<CurrentAccountDTO, Error>> CreateAsync(CurrentAccountDTO dto) => service.CreateAsync(dto);
 
-    public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto) => service.DeleteAsync(dto);
 
     public Task<Either<CurrentAccountDTO, Error>> EditAsync(CurrentAccountDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public ValueTask<GridItemsProviderResult<CurrentAccountDTO>> GetDataAsync(GridItemsProviderRequest<CurrentAccountDTO> request)
+    public async ValueTask<GridItemsProviderResult<CurrentAccountDTO>> GetDataAsync(GridItemsProviderRequest<CurrentAccountDTO> request)
     {
-        throw new NotImplementedException();
+        var baseQuery = await service.GetFilteredQueryableAsync(
+            new Model.QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .ToList();
+
+                return GridItemsProviderResult.From(entity, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<CurrentAccountDTO>([], 0)
+            )
+        );
     }
 
     public Task<Either<CurrentAccountDTO, Error>> LoadAsync(int id)

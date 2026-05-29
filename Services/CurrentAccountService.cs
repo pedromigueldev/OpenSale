@@ -41,9 +41,28 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.CurrentAccounts.FindAsync(dto.Id);
+            if (entity == null) return Error.NotFound;
+
+            _context.CurrentAccounts.Remove(entity);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error deleting current account {}", dto);
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error deleting current account {}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public async Task<Either<IEnumerable<CurrentAccountDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -114,12 +133,43 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        {
+            var _context = await ContextFactory.CreateDbContextAsync();
+            var query = _context.CurrentAccounts
+                .Include(a => a.Bank)
+                .Include(a => a.Store)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                query = query.Where(a =>
+                    a.Name.Contains(filter.Search) ||
+                    a.Type.ToString().Contains(filter.Search) ||
+                    (!string.IsNullOrEmpty(a.Agency) && a.Agency.Contains(filter.Search)) ||
+                    (!string.IsNullOrEmpty(a.Account) && a.Account.Contains(filter.Search)) || 
+                    (a.Bank != null && a.Bank.Name.Contains(filter.Search)) ||
+                    (a.Bank != null && a.Bank.Code.Contains(filter.Search))
+                );
+            }
+            return Left(query.Select(a => a.ModelToDTO()));
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error returning queryable current account.");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all current account");
+            return Error.UnknownError;
+        }
     }
 
-    public Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
