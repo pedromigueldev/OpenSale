@@ -10,7 +10,7 @@
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
         <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
         <FluentLabel Typo="Typography.PaneHeader">
-            @Dialog?.Instance.Parameters.Title
+            @Dialog.Instance.Parameters.Title
         </FluentLabel>
     </FluentStack>
 </FluentDialogHeader>
@@ -21,29 +21,27 @@
         <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
             
             @* Name field - always visible and required *@
-            <FluentTextField @bind-Value="@Content.Name" 
-                            Placeholder="Nome da conta corrente"
-                            Required="true">
-                Nome:
-            </FluentTextField>
+            <FluentTextField @bind-Value="@Content.Name" Placeholder="Nome da conta corrente">Nome: </FluentTextField>
+            <ValidationMessage For="@(() => Content.Name)" />
 
             @* Type selection using FluentEnumSelect *@
             <FluentSelectEnum TEnum="CurrentAccountType"
                             Label="Tipo"
                             Placeholder="Tipo de conta"
-                            Required="true"
-                            @bind-EnumSelectedValue="@Content.Type" />
+                            @bind-EnumSelectedValue="@ContentType" />
 
             @* CAIXA specific fields *@
             @if (Content.Type == CurrentAccountType.CAIXA)
             {
-                <GenSelector TOption="StoreDTO"
-                            Label="Loja"
-                            Placeholder="Selecione a loja"
-                            Required="true"
-                            OptionText="@(store => store.Name)"
-                            @bind-Value="@Content.Store"
-                            BeforeBind="@ValidateUniqueCashAccountAsync" />
+                <div>
+                    <GenSelector TOption="StoreDTO"
+                                Label="Loja"
+                                Placeholder="Selecione a loja"
+                                OptionText="@(store => store.Name)"
+                                @bind-Value="@Content.Store"
+                                BeforeBind="@ValidateUniqueCashAccountAsync" />
+                    <ValidationMessage  For="@(() => Content.Store)" /> 
+                </div>
             }
 
             @* BANCARIA specific fields *@
@@ -52,24 +50,27 @@
                 <GenSelector TOption="BankDTO"
                             Label="Banco"
                             Placeholder="Selecione o banco"
-                            Required="true"
                             OptionText="@(bank => $"{bank.Code} - {bank.Name}")"
                             @bind-Value="@Content.Bank" />
 
-                <FluentTextField @bind-Value="@Content.Agency" 
-                                Placeholder="Número da agência">
-                    Agência:
-                </FluentTextField>
-
-                <FluentTextField @bind-Value="@Content.Account" 
-                                Placeholder="Número da conta">
-                    Conta:
-                </FluentTextField>
-
-                <FluentTextField @bind-Value="@Content.Operation" 
-                                Placeholder="Código da operação">
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Stretch">
+                    <div class="">
+                        <FluentTextField @bind-Value="@Content.Agency" Placeholder="Número da agência" style="width: 100%;">
+                            Agência:
+                        </FluentTextField>
+                        <ValidationMessage For="@(() => Content.Agency)" /> 
+                    </div>
+                    <div class="">
+                        <FluentTextField @bind-Value="@Content.Account" Placeholder="Número da conta" style="width: 100%;">
+                            Conta:
+                        </FluentTextField>
+                        <ValidationMessage For="@(() => Content.Account)" /> 
+                    </div>
+                </FluentStack>
+                <FluentTextField @bind-Value="@Content.Operation" Placeholder="Código da operação">
                     Operação:
                 </FluentTextField>
+                <ValidationMessage For="@(() => Content.Operation)" /> 
             }
 
             @* Initial Balance - only visible on creation *@
@@ -82,6 +83,7 @@
                     Type="Text">
                     Saldo Inicial:
                 </FluentNumberField>
+                <ValidationMessage For="@(() => Content.InitialBalance)" /> 
             }
 
             @* Active status - only visible on editing *@
@@ -108,21 +110,28 @@
 @code {
     [Parameter]
     public CurrentAccountDTO Content { get; set; } = default!;
+    
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
-    
     private bool IsEditing => Content.Id != Guid.Empty;
     private bool HasError { get; set; }
     private string ErrorMessage { get; set; } = "";
+    private CurrentAccountType ContentType 
+    {
+        get => Content.Type;
+        set {
+            Content.Type = value;
+        }
+    }
     private MessageIntent MessageIntent => MessageIntent.Error;
 
-    private async Task<bool> ValidateUniqueCashAccountAsync()
+    private async Task<bool> ValidateUniqueCashAccountAsync(StoreDTO store)
     {
         if (IsEditing || Content.Type != CurrentAccountType.CAIXA || Content.Store != null && Content.StoreId != Guid.Empty)
             return false;
 
         var existingAccounts = await ViewModel.SearchAsync(new QueryFilter {
-            HasFK = new Filter<StoreDTO>(Content.Store!.Id)
+            HasFK = new Filter<StoreDTO>(store.Id)
         });
 
         return existingAccounts.Match(
@@ -131,9 +140,9 @@
                 if (accounts.Any())
                 {
                     ToastService.ShowError("Esta loja já possui uma conta caixa ativa. Não é permitido criar outra conta caixa para a mesma loja.");
-                    return true; // Return true to prevent binding
+                    return false;
                 }
-                return false;
+                return true;
             },
             error => false
         );

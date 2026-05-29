@@ -5,15 +5,12 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public class CurrentAccountViewModel : IViewModel<CurrentAccountDTO>
+public class CurrentAccountViewModel(IService<CurrentAccountDTO> service) : IViewModel<CurrentAccountDTO>
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; }  = new () { ItemsPerPage  = 10 };
 
-    public Task<Either<CurrentAccountDTO, Error>> CreateAsync(CurrentAccountDTO dto)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Either<CurrentAccountDTO, Error>> CreateAsync(CurrentAccountDTO dto) => service.CreateAsync(dto);
 
     public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto)
     {
@@ -35,8 +32,5 @@ public class CurrentAccountViewModel : IViewModel<CurrentAccountDTO>
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<CurrentAccountDTO>, Error>> SearchAsync(QueryFilter filter)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Either<IEnumerable<CurrentAccountDTO>, Error>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
 }

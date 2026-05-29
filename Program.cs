@@ -164,6 +164,7 @@ using (var scope = app.Services.CreateScope())
         await Seed.InitializeStateFromCsvAsync(dbContext);
         await Seed.InitializeCityFromCsvAsync(dbContext);
         await Seed.InitializeTablesFromCsvAsync(dbContext);
+        await Seed.InitializeBanksFromCsv(dbContext);
         await Seed.InitializeDefaultUserAsync(services);
 
         timer.Stop();

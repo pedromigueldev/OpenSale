@@ -4,17 +4,43 @@ using OpenSale.Model;
 namespace OpenSale.DTO;
 public class CurrentAccountDTO : BaseDTO, IValidatableObject
 {
+    [StringLength(200, MinimumLength = 8, ErrorMessage = "Necessário um nome maior que 8 carácteres.")]
     public string Name { get; set; } = "";
     public CurrentAccountType Type { get; set; } = CurrentAccountType.CAIXA;
     public bool IsActive { get; set; } = true;
-    public Guid? StoreId { get; set; }
-    public Guid? BankId { get; set; }
+    public Guid StoreId { get; set; } = Guid.Empty;
+    public Guid BankId { get; set; } = Guid.Empty;
     public string? Agency { get; set; }
     public string? Account { get; set; }
     public string? Operation { get; set; }
+
+    [Required(ErrorMessage = "O campo 'Fator' é obrigatório.")]
+    [Range(0.1, double.MaxValue, ErrorMessage = "O fator deve ser maior que 0.")]
     public decimal InitialBalance { get; set; }
-    public StoreDTO? Store { get; set; }
-    public BankDTO? Bank { get; set; }
+    public StoreDTO? Store {
+        get;
+        set {
+            field = value;
+            if (value is not null) Bank = null;
+            StoreId = value switch
+            {
+                null => Guid.Empty,
+                var a => a.Id,
+            };
+        }
+    }
+    public BankDTO? Bank { 
+        get;
+        set {
+            field = value;
+            if (value is not null) Store = null;
+            BankId = value switch
+            {
+                null => Guid.Empty,
+                var a => a.Id,
+            };
+        }
+    }
     
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -26,20 +52,29 @@ public class CurrentAccountDTO : BaseDTO, IValidatableObject
 
         if (Type == CurrentAccountType.CAIXA)
         {
-            if (!StoreId.HasValue)
-                yield return new ValidationResult("Loja é obrigatória para contas do tipo CAIXA", [nameof(StoreId)]);
+            if (StoreId == Guid.Empty)
+                yield return new ValidationResult("Loja é obrigatória para contas do tipo CAIXA", [nameof(StoreId), nameof(Store)]);
 
-            if (BankId.HasValue)
-                yield return new ValidationResult("Contas do tipo CAIXA não devem ter banco vinculado", [nameof(BankId)]);
+            if (BankId != Guid.Empty)
+                yield return new ValidationResult("Contas do tipo CAIXA não devem ter banco vinculado", [nameof(BankId), nameof(Bank)]);
         }
 
         if (Type == CurrentAccountType.BANCARIA)
         {
-            if (!BankId.HasValue)
-                yield return new ValidationResult("Banco é obrigatório para contas do tipo BANCARIA", [nameof(BankId)]);
+            if (BankId == Guid.Empty)
+                yield return new ValidationResult("Banco é obrigatório para contas do tipo BANCARIA", [nameof(BankId), nameof(Bank)]);
         
-            if (StoreId.HasValue)
-                yield return new ValidationResult("Contas do tipo BANCARIA não devem ter loja vinculada", [nameof(StoreId)]);
+            if (StoreId != Guid.Empty)
+                yield return new ValidationResult("Contas do tipo BANCARIA não devem ter loja vinculada", [nameof(StoreId), nameof(Store)]);
+
+            if (string.IsNullOrEmpty(Agency))
+                yield return new ValidationResult("Contas bancarias devem ter agencia", [nameof(Agency)]);
+
+            if (string.IsNullOrEmpty(Account))
+                yield return new ValidationResult("Contas bancarias devem ter numero de conta", [nameof(Account)]);
+
+            if (string.IsNullOrEmpty(Operation))
+                yield return new ValidationResult("Contas bancarias devem ter operação", [nameof(Operation)]);
         }
 
         if (InitialBalance < 0)
@@ -63,8 +98,8 @@ public static class CurrentAccountMapper
                 Name = model.Name,
                 Type = model.Type,
                 IsActive = model.IsActive,
-                StoreId = model.StoreId,
-                BankId = model.BankId,
+                StoreId = model.StoreId ?? Guid.Empty,
+                BankId = model.BankId ?? Guid.Empty,
                 Agency = model.Agency,
                 Account = model.Account,
                 Operation = model.Operation,
@@ -84,8 +119,8 @@ public static class CurrentAccountMapper
                 Name = model.Name,
                 Type = model.Type,
                 IsActive = model.IsActive,
-                StoreId = model.StoreId,
-                BankId = model.BankId,
+                StoreId = model.StoreId ?? Guid.Empty,
+                BankId = model.BankId ?? Guid.Empty,
                 Agency = model.Agency,
                 Account = model.Account,
                 Operation = model.Operation,

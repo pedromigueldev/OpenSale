@@ -47,7 +47,7 @@
                     TOption="StoreDTO" 
                     Label="Loja:" 
                     OptionText="@(s => s.Name)" 
-                    BeforeBind="@ChangeStoreWillEmptyListDialogWaning"
+                    BeforeBind="@(async e => await ChangeStoreWillEmptyListDialogWaning())"
                     @bind-Value="Content.Store"
                 />
                 <ValidationMessage For="@(() => Content.StoreId)" />

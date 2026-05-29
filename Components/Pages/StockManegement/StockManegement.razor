@@ -53,7 +53,7 @@
                 Placeholder="Filtre uma loja" 
                 OptionText="@(s => s == null ? string.Empty : s.Name)" 
                 @bind-Value="flowDetails.Store" Style="width: 100%"
-                BeforeBind="@ChangeWillEmptyListDialogWaning"
+                BeforeBind="@(async e => await ChangeWillEmptyListDialogWaning())"
                 />
             <ValidationMessage For="@(() => flowDetails.Store)" class="text-danger small d-block mt-1" />
         </FluentGridItem>
