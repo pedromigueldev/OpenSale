@@ -51,7 +51,8 @@
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }
     [Parameter] public IEnumerable<TOption>? Values { get; set; }
     [Parameter] public EventCallback<IEnumerable<TOption>?> ValuesChanged { get; set; }
-    [Parameter] public Func<Task<bool>>? BeforeBind { get; set; }
+    [Parameter] public Func<TOption?, Task<bool>>? BeforeBind { get; set; }
+    [Parameter] public Func<IEnumerable<TOption>?, Task<bool>>? BeforeBindMultiple { get; set; }
     [Parameter] public Func<Task>? AfterBind { get; set; }
     public async Task FocusAsync()
     {
@@ -59,18 +60,18 @@
         autocomplete.Element.FocusAsync();
     }
 
-    private async Task OnSelectedChanged(TOption? value)
+    private async Task OnSelectedChanged(TOption value)
     {
-        var userReturn = BeforeBind is not null && await BeforeBind();
+        var userReturn = BeforeBind is not null && await BeforeBind(value);
         if (userReturn || BeforeBind is null) { Value = value; }
         await ValueChanged.InvokeAsync(Value);
 
         if (AfterBind is not null) await AfterBind();
     }
-    private async Task OnMultipleSelectedChanged(IEnumerable<TOption>? value)
+    private async Task OnMultipleSelectedChanged(IEnumerable<TOption> value)
     {
-        var userReturn = BeforeBind is not null && await BeforeBind();
-        if (userReturn || BeforeBind is null) { Values = value; }
+        var userReturn = BeforeBindMultiple is not null && await BeforeBindMultiple(value);
+        if (userReturn || BeforeBindMultiple is null) { Values = value; }
         await ValuesChanged.InvokeAsync(Values);
 
         if (AfterBind is not null) await AfterBind();

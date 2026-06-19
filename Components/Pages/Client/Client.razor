@@ -44,7 +44,7 @@
         </FluentButton>
     </TemplateColumn>
 </FluentDataGrid>
-
+<FluentPaginator State="@ViewModel.Pagination" />
 @code {
     [Inject] public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
     public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;

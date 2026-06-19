@@ -1,0 +1,181 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Model
+@inject IToastService ToastService
+@inject IViewModel<CurrentAccountDTO> ViewModel;
+@implements IDialogContentComponent<CurrentAccountDTO>
+
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync" OnInvalidSubmit="@Validate">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            
+            @* Name field - always visible and required *@
+            <FluentTextField @bind-Value="@Content.Name" Placeholder="Nome da conta corrente">Nome: </FluentTextField>
+            <ValidationMessage For="@(() => Content.Name)" />
+
+            @if (!IsEditing) {
+                @* Type selection using FluentEnumSelect *@
+                <FluentSelectEnum TEnum="CurrentAccountType"
+                                Label="Tipo"
+                                Placeholder="Tipo de conta"
+                                @bind-EnumSelectedValue="@ContentType" />
+            }
+
+            @* CAIXA specific fields *@
+            @if (!IsEditing && Content.Type == CurrentAccountType.CAIXA)
+            {
+                <div>
+                    <GenSelector TOption="StoreDTO"
+                                Label="Loja"
+                                Placeholder="Selecione a loja"
+                                OptionText="@(store => store.Name)"
+                                @bind-Value="@Content.Store"
+                                BeforeBind="@ValidateUniqueCashAccountAsync" />
+                    <ValidationMessage  For="@(() => Content.Store)" /> 
+                </div>
+            }
+
+            @* BANCARIA specific fields *@
+            @if (Content.Type == CurrentAccountType.BANCARIA)
+            {
+                <GenSelector TOption="BankDTO"
+                            Label="Banco"
+                            Placeholder="Selecione o banco"
+                            OptionText="@(bank => $"{bank.Code} - {bank.Name}")"
+                            @bind-Value="@Content.Bank" />
+
+                <FluentStack Orientation="Orientation.Horizontal" VerticalAlignment="VerticalAlignment.Stretch" style="width: 100%;">
+                    <div class="" style="width: 100%;">
+                        <FluentTextField @bind-Value="@Content.Agency" Placeholder="Número da agência" style="width: 100%;">
+                            Agência:
+                        </FluentTextField>
+                        <ValidationMessage For="@(() => Content.Agency)" /> 
+                    </div>
+                    <div class="" style="width: 100%;">
+                        <FluentTextField @bind-Value="@Content.Account" Placeholder="Número da conta" style="width: 100%;">
+                            Conta:
+                        </FluentTextField>
+                        <ValidationMessage For="@(() => Content.Account)" /> 
+                    </div>
+                </FluentStack>
+                <FluentTextField @bind-Value="@Content.Operation" Placeholder="Código da operação">
+                    Operação:
+                </FluentTextField>
+                <ValidationMessage For="@(() => Content.Operation)" /> 
+            }
+
+            @* Initial Balance - only visible on creation *@
+            @if (!IsEditing)
+            {
+                <FluentNumberField 
+                    TValue="decimal" 
+                    @bind-Value="@Content.InitialBalance" 
+                    Placeholder="0,00"
+                    Type="Text">
+                    Saldo Inicial:
+                </FluentNumberField>
+                <ValidationMessage For="@(() => Content.InitialBalance)" /> 
+            }
+
+            @* Active status - only visible on editing *@
+            @if (IsEditing)
+            {
+                <FluentCheckbox @bind-Value="@Content.IsActive" Class="p-2">
+                    Ativo
+                </FluentCheckbox>
+            }
+
+            <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
+                @ErrorMessage
+            </FluentMessageBar>
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+
+@code {
+    [Parameter]
+    public CurrentAccountDTO Content { get; set; } = default!;
+    
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    private bool IsEditing => Content.Id != Guid.Empty;
+    private bool HasError { get; set; }
+    private string ErrorMessage { get; set; } = "";
+    private CurrentAccountType ContentType 
+    {
+        get => Content.Type;
+        set {
+            Content.Type = value;
+        }
+    }
+    private MessageIntent MessageIntent => MessageIntent.Error;
+
+    private async Task<bool> ValidateUniqueCashAccountAsync(StoreDTO store)
+    {
+        if (IsEditing || Content.Type != CurrentAccountType.CAIXA || Content.Store != null && Content.StoreId != Guid.Empty)
+            return false;
+
+        var existingAccounts = await ViewModel.SearchAsync(new QueryFilter {
+            HasFK = new Filter<StoreDTO>(store.Id)
+        });
+
+        return existingAccounts.Match(
+            accounts =>
+            {
+                if (accounts.Any())
+                {
+                    ToastService.ShowError("Esta loja já possui uma conta caixa ativa. Não é permitido criar outra conta caixa para a mesma loja.");
+                    return false;
+                }
+                return true;
+            },
+            error => false
+        );
+    }
+
+    private void Validate()
+    {
+        HasError = false;
+        ErrorMessage = "";
+
+        var ctx = new ValidationContext(Content);
+        var validationResults = Content.Validate(ctx);
+
+        if (validationResults.Any())
+            foreach (var validationResult in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    validationResult.ErrorMessage ?? "Erro de validação",
+                    4000
+                );
+            }
+    }
+    
+    private async Task SaveAsync()
+    {
+        await Dialog!.CloseAsync(Content);
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog!.CancelAsync();
+    }
+}

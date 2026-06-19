@@ -63,6 +63,47 @@ public class Seed
         Console.WriteLine("City seed completed.");
     }
 
+    public static async Task InitializeBanksFromCsv(ApiContext db)
+    {
+        if (await db.Banks.AnyAsync())
+        {
+            Console.WriteLine("Banks table already populated. Skipping seed.");
+            return;
+        }
+
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            HasHeaderRecord = true,
+            Delimiter = ";"
+        };
+
+        string path = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "",
+            @"Domain\Bancos.csv"
+        );
+
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"CSV file not found: {path}");
+
+        using var reader = new StreamReader(path);
+        using var csv = new CsvReader(reader, config);
+
+        var records = csv.GetRecords<Model.CSV.Bank>()
+            .Select(row => new Model.Bank
+            {
+                Code = row.Comp,
+                Name = row.Banco
+            })
+            .ToList();
+
+        Console.WriteLine($"Inserting {records.Count} records...");
+
+        await db.Banks.AddRangeAsync(records);
+        await db.SaveChangesAsync();
+
+        Console.WriteLine("State seed completed.");        
+    }
+
     public static async Task InitializeStateFromCsvAsync(ApiContext db)
     {
         if (await db.State.AnyAsync())
