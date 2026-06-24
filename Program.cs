@@ -70,6 +70,7 @@ builder.Services.AddScoped<IService<EncarteDTO>, EncarteService>();
 builder.Services.AddScoped<IService<AccountChartRegisterDTO>, AccountChartRegisterService>();
 builder.Services.AddScoped<IService<CurrentAccountDTO>, CurrentAccountService>();
 builder.Services.AddScoped<IService<BankDTO>, BankService>();
+builder.Services.AddScoped<IService<DebtDTO>, DebtService>();
 
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();
@@ -105,6 +106,7 @@ builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
 builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();
 builder.Services.AddScoped<IViewModel<CurrentAccountDTO>, CurrentAccountViewModel>();
 builder.Services.AddScoped<IViewModel<BankDTO>, BankViewModel>();
+builder.Services.AddScoped<IViewModel<DebtDTO>, DebtViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();

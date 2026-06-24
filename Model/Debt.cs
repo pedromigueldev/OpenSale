@@ -1,0 +1,50 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
+using OpenSale.DTO;
+
+namespace OpenSale.Model;
+public enum DebtSituation
+{
+    ABERTO,
+    LIQUIDADO,
+    CANCELADO,
+    PARCIALMENTE_LIQUIDADO
+}
+
+public class Debt : BaseModel
+{
+    [ForeignKey(nameof(Supplier))]
+    public Guid SupplierId { get; set; }
+    public virtual Supplier? Supplier { get; set; }
+    public DateTime IssueDate { get; set; }
+    public DateTime DueDate { get; set; }
+    public decimal Amount { get; set; }
+    public decimal RemainingBalance { get; set; }
+    public DebtSituation Situation { get; set; } = DebtSituation.ABERTO;
+    public string DocumentNumber { get; set; } = "";
+    public Guid CreatedBy { get; set; }
+    public virtual string? CreatedByUser { get; set; }
+    public string? Observation { get; set; }
+
+    [ForeignKey(nameof(AccountChartRegister))]
+    public Guid? AccountChartRegisterId { get; set; }
+    public virtual AccountChartRegister? AccountChartRegister { get; set; }
+    public string Description = string.Empty;
+
+    public void SetFromDTO(DebtDTO dto)
+    {
+        SupplierId = dto.SupplierId;
+        IssueDate = dto.IssueDate;
+        DueDate = dto.DueDate;
+        Amount = dto.Amount;
+        RemainingBalance = dto.RemainingBalance;
+        Situation = dto.Situation;
+        DocumentNumber = dto.Document;
+        Observation = dto.Observation;
+        Description = dto.Description;
+
+        AccountChartRegisterId = dto.AccountChartRegisterId == Guid.Empty
+            ? null
+            : dto.AccountChartRegisterId;
+    }
+}

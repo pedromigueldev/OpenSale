@@ -7,13 +7,10 @@
 @rendermode InteractiveServer
 <HeaderBar Title="Contas corrente">
     <Actions>
-        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
-            <FluentSpacer />
-            <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
-            <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                Adicionar uma conta
-            </FluentButton>
-        </FluentStack>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
+        <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar uma conta
+        </FluentButton>
     </Actions>
     <BottomContent>
         <p>Listagem de contas corrente de cada loja...</p>

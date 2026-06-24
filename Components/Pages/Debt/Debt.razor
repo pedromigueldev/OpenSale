@@ -1,0 +1,148 @@
+@page "/debt"
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<DebtDTO> ViewModel
+
+@rendermode InteractiveServer
+<HeaderBar Title="Contas a pagar">
+    <Actions>
+        <SearchDebounced @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
+        <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar uma conta
+        </FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listagem de contas a pagar</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid 
+    style="height: min-content;"
+    @ref="DataGrid"
+    DisplayMode="DataGridDisplayMode.Table"
+    ItemsProvider="ViewModel.GetDataAsync"
+    EmptyContent="EmptyLabel"
+    Pagination="@ViewModel.Pagination"
+    TGridItem="DebtDTO">
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Id"
+        Property="@(d => d.ShortId)"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Fornecedor"
+        Property="@(d => d.Supplier != null ? d.Supplier.Name : "N/A")"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="NumeroDocumento"
+        Property="@(d => d.Document)"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="DataEmissao"
+        Property="@(d => d.IssueDate)"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="DataVencimento"
+        Property="@(d => d.DueDate)"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Valor"
+        Property="@(d => d.Amount)"
+        Align="Align.End" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="SaldoRestante"
+        Property="@(d => d.RemainingBalance)"
+        Align="Align.End" />
+
+    <TemplateColumn Title="Situacao" Align="Align.Center">
+        <FluentBadge>
+            @context.Situation
+        </FluentBadge>
+    </TemplateColumn>
+
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentButton
+            Disabled="@(context.Situation != Model.DebtSituation.ABERTO)"
+            OnClick="(() => ActionEdit(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                        Color="Color.Accent"
+                        Slot="start" />
+            Editar
+        </FluentButton>
+
+        <FluentButton
+            Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO ||
+                        context.Situation == Model.DebtSituation.CANCELADO)"
+            OnClick="(() => ActionDelete(context))">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
+                        Color="Color.Error"
+                        Slot="start" />
+            Cancelar
+        </FluentButton>
+    </TemplateColumn>
+
+</FluentDataGrid>
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
+    public required FluentDataGrid<DebtDTO> DataGrid { get; set; }
+
+    private async void ActionCreate () {
+        DialogParameters parameters = new()
+        {
+            Title = "Adicionar conta",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var newItem = new DebtDTO();
+        IDialogReference dialog = await DialogService.ShowDialogAsync<DebtDialog>(newItem, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.CreateAsync(newItem);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    res is not null ? ToastIntent.Success : ToastIntent.Error,
+                    res is not null ? "Criado com sucesso!" : "Erro ao criar conta.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionEdit(DebtDTO dto) {
+    }
+
+    private async Task ActionDelete(DebtDTO dto)
+    {
+    }
+}

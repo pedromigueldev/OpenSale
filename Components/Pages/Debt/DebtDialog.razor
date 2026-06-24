@@ -1,0 +1,138 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@inject IToastService ToastService
+@inject IViewModel<DebtDTO> ViewModel;
+@implements IDialogContentComponent<DebtDTO>
+
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync" OnInvalidSubmit="@(() => Validate())">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentTextField Style="width: 100%" @bind-Value="@Content.Description" Placeholder="Ex: fatura de energia">Descrição: </FluentTextField>
+        <ValidationMessage For="@(() => Content.Description)" />
+
+        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
+            <div style="width: 100%" >
+                <FluentNumberField 
+                    TValue="decimal" 
+                    @bind-Value="@Content.Amount" 
+                    Placeholder="0,00"
+                    Type="Text">
+                    Valor:
+                </FluentNumberField>
+                <ValidationMessage For="@(() => Content.Amount)" />
+            </div>
+
+            <div style="width: 100%" >
+                <FluentDatePicker Value="@Content.DueDate" ValueChanged="@((e) => {
+                    Content.DueDate = e ?? DateTime.UtcNow;
+                    StateHasChanged();
+                })"
+                Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+                <ValidationMessage For="@(() => Content.DueDate)" />
+            </div>
+        </FluentStack>
+
+        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
+            <div>
+                <GenSelector TOption="SupplierDTO"
+                            Label="Fornecedor"
+                            Placeholder="Selecione fornecedor"
+                            OptionText="@(store => store.Name)"
+                            @bind-Value="@Content.Supplier"
+                            />
+                <ValidationMessage  For="@(() => Content.Supplier)" /> 
+            </div>
+
+            <div>
+                <GenSelector TOption="AccountChartRegisterDTO"
+                            Label="Plano de contas"
+                            Placeholder="Selecione plano de contas"
+                            OptionText="@(store => store.Description)"
+                            @bind-Value="@Content.AccountChartRegister"
+                            />
+                <ValidationMessage  For="@(() => Content.AccountChartRegister)" /> 
+            </div>
+        </FluentStack>
+        <div>
+            <GenSelector TOption="StoreDTO"
+                        Label="Loja"
+                        Placeholder="Selecione loja"
+                        OptionText="@(store => store.Name)"
+                        @bind-Value="@Content.Store"
+                        />
+            <ValidationMessage  For="@(() => Content.Store)" /> 
+        </div>
+
+        <FluentTextField Style="width: 100%" @bind-Value="@Content.Document" Placeholder="CPF/CNPJ">Documento: </FluentTextField>
+        <ValidationMessage For="@(() => Content.Document)" />
+
+        <FluentTextField Style="width: 100%" @bind-Value="@Content.Observation" Placeholder="Ex: fatura de energia">Observações: </FluentTextField>
+        <ValidationMessage For="@(() => Content.Observation)" />
+
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
+                @ErrorMessage
+            </FluentMessageBar>
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+
+@code {
+    [Parameter]
+    public DebtDTO Content { get; set; } = default!;
+    
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    private bool HasError { get; set; }
+    private string ErrorMessage { get; set; } = "";
+    private MessageIntent MessageIntent => MessageIntent.Error;
+
+    private bool Validate()
+    {
+        HasError = false;
+        ErrorMessage = "";
+
+        var ctx = new ValidationContext(Content);
+        var validationResults = Content.Validate(ctx);
+
+        if (validationResults.Any()) {
+            foreach (var validationResult in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    validationResult.ErrorMessage ?? "Erro de validação",
+                    4000
+                );
+            }
+            return false;
+        }
+        return true;
+    }
+    
+    private async Task SaveAsync()
+    {
+        if (!Validate()) return;
+        await Dialog!.CloseAsync(Content);
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog!.CancelAsync();
+    }
+}

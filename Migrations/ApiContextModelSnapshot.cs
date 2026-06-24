@@ -568,6 +568,51 @@ namespace OpenSale.Migrations
                     b.ToTable("CurrentAccounts");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Debt", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("AccountChartRegisterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedByUser")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Observation")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("RemainingBalance")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Situation")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("AccountChartRegisterId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("Debt");
+                });
+
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1461,6 +1506,23 @@ namespace OpenSale.Migrations
                     b.Navigation("Bank");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Debt", b =>
+                {
+                    b.HasOne("OpenSale.Model.AccountChartRegister", "AccountChartRegister")
+                        .WithMany()
+                        .HasForeignKey("AccountChartRegisterId");
+
+                    b.HasOne("OpenSale.Model.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AccountChartRegister");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
