@@ -578,8 +578,8 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
 
                     b.Property<string>("CreatedByUser")
                         .HasColumnType("text");
@@ -603,10 +603,15 @@ namespace OpenSale.Migrations
                     b.Property<int>("Situation")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
                     b.HasIndex("AccountChartRegisterId");
+
+                    b.HasIndex("StoreId");
 
                     b.HasIndex("SupplierId");
 
@@ -1514,6 +1519,12 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("AccountChartRegisterId");
 
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("OpenSale.Model.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
@@ -1521,6 +1532,8 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("AccountChartRegister");
+
+                    b.Navigation("Store");
 
                     b.Navigation("Supplier");
                 });

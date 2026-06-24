@@ -15,14 +15,17 @@ public class Debt : BaseModel
 {
     [ForeignKey(nameof(Supplier))]
     public Guid SupplierId { get; set; }
+    [ForeignKey(nameof(Store))]
+    public Guid StoreId { get; set; }
     public virtual Supplier? Supplier { get; set; }
+    public virtual Store? Store { get; set; }
     public DateTime IssueDate { get; set; }
     public DateTime DueDate { get; set; }
     public decimal Amount { get; set; }
     public decimal RemainingBalance { get; set; }
     public DebtSituation Situation { get; set; } = DebtSituation.ABERTO;
     public string DocumentNumber { get; set; } = "";
-    public Guid CreatedBy { get; set; }
+    public int CreatedBy { get; set; }
     public virtual string? CreatedByUser { get; set; }
     public string? Observation { get; set; }
 

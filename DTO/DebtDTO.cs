@@ -5,112 +5,114 @@ namespace OpenSale.DTO;
 
 public class DebtDTO : BaseDTO, IValidatableObject
 {
-    public string Description = string.Empty;
-    public Guid StoreId { get; set; } = Guid.Empty;
-    public Guid AccountChartRegisterId { get; set; } = Guid.Empty;
-    public Guid SupplierId { get; set; } = Guid.Empty;
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(200, ErrorMessage = "Descrição deve possuir no máximo 200 caracteres.")]
+    public string Description { get; set; } = string.Empty;
+
+    [NotEmptyGuid(ErrorMessage = "Loja é obrigatória.")]
+    public Guid StoreId { get; set; }
+
+    [NotEmptyGuid(ErrorMessage = "Plano de contas é obrigatório.")]
+    public Guid AccountChartRegisterId { get; set; }
+
+    [NotEmptyGuid(ErrorMessage = "Fornecedor é obrigatório.")]
+    public Guid SupplierId { get; set; }
+
+    [Required(ErrorMessage = "Data de emissão é obrigatória.")]
+    [DataType(DataType.Date, ErrorMessage = "Data de emissão inválida.")]
     public DateTime IssueDate { get; set; }
+
+    [Required(ErrorMessage = "Data de vencimento é obrigatória.")]
+    [DataType(DataType.Date, ErrorMessage = "Data de vencimento inválida.")]
     public DateTime DueDate { get; set; }
+
+    [Required(ErrorMessage = "Valor é obrigatório.")]
+    [Range(0.01, double.MaxValue, ErrorMessage = "Valor deve ser maior que zero.")]
+    [DataType(DataType.Currency)]
     public decimal Amount { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "Saldo restante não pode ser negativo.")]
+    [DataType(DataType.Currency)]
     public decimal RemainingBalance { get; set; }
+
+    [Required(ErrorMessage = "Situação é obrigatória.")]
     public DebtSituation Situation { get; set; } = DebtSituation.ABERTO;
 
+    [Required(ErrorMessage = "Número do documento é obrigatório.")]
     [StringLength(100, ErrorMessage = "Número do documento deve possuir no máximo 100 caracteres.")]
-    public string Document { get; set; } = "";
+    public string Document { get; set; } = string.Empty;
+
+    [StringLength(500, ErrorMessage = "Observação deve possuir no máximo 500 caracteres.")]
     public string? Observation { get; set; }
-    public SupplierDTO? Supplier
-    {
-        get;
-        set
+
+    [Required(ErrorMessage = "Usuário criador é obrigatório.")]
+    public int CreatedBy { get; set; }
+
+    // Navigation properties (not mapped to database)
+    public SupplierDTO? Supplier { 
+        get; set
         {
             field = value;
             SupplierId = value switch
             {
                 null => Guid.Empty,
-                var s => s.Id
+                var a => a.Id
             };
-        }
+        } 
     }
-    public AccountChartRegisterDTO? AccountChartRegister
-    {
-        get;
-        set
+    public AccountChartRegisterDTO? AccountChartRegister { 
+        get; set
         {
             field = value;
             AccountChartRegisterId = value switch
             {
                 null => Guid.Empty,
-                var p => p.Id
+                var a => a.Id
             };
-        }
+        } 
     }
-
-    public StoreDTO? Store
-    {
-        get;
-        set
+    public StoreDTO? Store { 
+        get; set
         {
             field = value;
             StoreId = value switch
             {
                 null => Guid.Empty,
-                var p => p.Id
+                var a => a.Id
             };
-        }
+        } 
     }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (SupplierId == Guid.Empty)
-            yield return new ValidationResult(
-                "Fornecedor é obrigatório.",
-                [nameof(SupplierId), nameof(Supplier)]
-            );
-        
-        if (AccountChartRegisterId == Guid.Empty)
-            yield return new ValidationResult(
-                "Plano de contas é obrigatório.",
-                [nameof(AccountChartRegisterId), nameof(AccountChartRegister)]
-            );
-
-        if (IssueDate == default)
-            yield return new ValidationResult(
-                "Data de emissão é obrigatória.",
-                [nameof(IssueDate)]
-            );
-
-        if (DueDate == default)
-            yield return new ValidationResult(
-                "Data de vencimento é obrigatória.",
-                [nameof(DueDate)]
-            );
-
-        if (IssueDate != default &&
-            DueDate != default &&
-            DueDate < IssueDate)
+        // Cross-field validation
+        if (IssueDate != default && DueDate != default && DueDate < IssueDate)
         {
             yield return new ValidationResult(
                 "Data de vencimento não pode ser anterior à data de emissão.",
-                [nameof(DueDate)]
+                [nameof(DueDate), nameof(IssueDate)]
             );
         }
 
-        if (Amount <= 0)
+        // Validate that RemainingBalance doesn't exceed Amount when Situation is ABERTO
+        if (Situation == DebtSituation.ABERTO && RemainingBalance > Amount)
+        {
             yield return new ValidationResult(
-                "Valor deve ser maior que zero.",
-                [nameof(Amount)]
+                "Saldo restante não pode ser maior que o valor total para dívidas em aberto.",
+                [nameof(RemainingBalance), nameof(Amount)]
             );
+        }
 
-        if (RemainingBalance < 0)
+        // Validate that RemainingBalance is zero when Situation is PAGO
+        if (Situation == DebtSituation.LIQUIDADO && RemainingBalance != 0)
+        {
             yield return new ValidationResult(
-                "Saldo restante não pode ser negativo.",
-                [nameof(RemainingBalance)]
+                "Saldo restante deve ser zero para dívidas pagas.",
+                [nameof(RemainingBalance), nameof(Situation)]
             );
+        }
 
-        if (string.IsNullOrWhiteSpace(Document))
-            yield return new ValidationResult(
-                "Número do documento é obrigatório.",
-                [nameof(Document)]
-            );
+        // Validate Document uniqueness per Supplier
     }
 }
 
@@ -136,9 +138,11 @@ public static class DebtMapper
                 Document = model.DocumentNumber,
                 Observation = model.Observation,
                 AccountChartRegisterId = model.AccountChartRegisterId ?? Guid.Empty,
+                StoreId = model.StoreId,
                 CreatedAt = model.CreatedAt,
                 UpdatedAt = model.UpdatedAt,
-                Description = model.Description
+                Description = model.Description,
+                CreatedBy = model.CreatedBy
             };
         }
 
@@ -155,6 +159,9 @@ public static class DebtMapper
             if (model.AccountChartRegister != null)
                 dto.AccountChartRegister = model.AccountChartRegister.ModelToDTO();
 
+            if (model.Store != null)
+                dto.Store = Store.ModelToDTO(model.Store);
+
             return dto;
         }
     }
@@ -165,6 +172,7 @@ public static class DebtMapper
         {
             return new Debt
             {
+                Id = dto.Id,
                 SupplierId = dto.SupplierId,
                 IssueDate = dto.IssueDate,
                 DueDate = dto.DueDate,
@@ -176,9 +184,9 @@ public static class DebtMapper
                 AccountChartRegisterId = dto.AccountChartRegisterId == Guid.Empty
                     ? null
                     : dto.AccountChartRegisterId,
-
-                Description = dto.Description
-
+                StoreId = dto.StoreId,
+                Description = dto.Description,
+                CreatedBy = dto.CreatedBy
             };
         }
 
@@ -190,10 +198,9 @@ public static class DebtMapper
             if (!Validator.TryValidateObject(dto, context, validationResults, true))
             {
                 var firstError = validationResults.First();
-
                 return new ValidationResult(
                     firstError.MemberNames.FirstOrDefault() ?? "",
-                    new[] { firstError.ErrorMessage ?? "" }
+                    [firstError.ErrorMessage ?? ""]
                 );
             }
 

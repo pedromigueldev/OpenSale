@@ -7,11 +7,19 @@ public sealed class NotEmptyGuidAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
-        if (value is Guid guid && guid != Guid.Empty)
-            return ValidationResult.Success;
+        if (value is Guid guid)
+        {
+            if (guid != Guid.Empty)
+            {
+                return ValidationResult.Success;
+            }
+            return new ValidationResult(
+                ErrorMessage ?? $"O campo '{validationContext.DisplayName}' é obrigatório.",
+                [validationContext.DisplayName]
+            );
+        }
 
-        return new ValidationResult(
-            ErrorMessage ?? $"O campo '{validationContext.DisplayName}' é obrigatório.");
+        throw new InvalidOperationException("Cannot use with non Guid fields");
     }
 }
 

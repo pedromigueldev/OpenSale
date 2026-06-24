@@ -18,7 +18,7 @@
     <FluentDialogBody>
         <DataAnnotationsValidator />
         <FluentTextField Style="width: 100%" @bind-Value="@Content.Description" Placeholder="Ex: fatura de energia">Descrição: </FluentTextField>
-        <ValidationMessage For="@(() => Content.Description)" />
+        <FluentValidationMessage For="@(() => Content.Description)" />
 
         <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
             <div style="width: 100%" >
@@ -29,7 +29,7 @@
                     Type="Text">
                     Valor:
                 </FluentNumberField>
-                <ValidationMessage For="@(() => Content.Amount)" />
+                <FluentValidationMessage For="@(() => Content.Amount)" />
             </div>
 
             <div style="width: 100%" >
@@ -38,29 +38,29 @@
                     StateHasChanged();
                 })"
                 Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
-                <ValidationMessage For="@(() => Content.DueDate)" />
+                <FluentValidationMessage For="@(() => Content.DueDate)" />
             </div>
         </FluentStack>
 
-        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
-            <div>
+        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%" Wrap>
+            <div style="width: 48.5%">
                 <GenSelector TOption="SupplierDTO"
                             Label="Fornecedor"
                             Placeholder="Selecione fornecedor"
                             OptionText="@(store => store.Name)"
                             @bind-Value="@Content.Supplier"
                             />
-                <ValidationMessage  For="@(() => Content.Supplier)" /> 
+                <FluentValidationMessage  For="@(() => Content.SupplierId)" /> 
             </div>
 
-            <div>
+            <div style="width: 48.5%">
                 <GenSelector TOption="AccountChartRegisterDTO"
                             Label="Plano de contas"
                             Placeholder="Selecione plano de contas"
                             OptionText="@(store => store.Description)"
                             @bind-Value="@Content.AccountChartRegister"
                             />
-                <ValidationMessage  For="@(() => Content.AccountChartRegister)" /> 
+                <FluentValidationMessage  For="@(() => Content.AccountChartRegisterId)" /> 
             </div>
         </FluentStack>
         <div>
@@ -70,20 +70,15 @@
                         OptionText="@(store => store.Name)"
                         @bind-Value="@Content.Store"
                         />
-            <ValidationMessage  For="@(() => Content.Store)" /> 
+                <FluentValidationMessage  For="@(() => Content.StoreId)" /> 
         </div>
 
-        <FluentTextField Style="width: 100%" @bind-Value="@Content.Document" Placeholder="CPF/CNPJ">Documento: </FluentTextField>
-        <ValidationMessage For="@(() => Content.Document)" />
+        <InputMask Label="CPF" @bind-Value="Content.Document" data-mask="000.000.000-00"
+                        placeholder="000.000.000-00" style="width: 100%;" />
+        <FluentValidationMessage For="@(() => Content.Document)" />
 
         <FluentTextField Style="width: 100%" @bind-Value="@Content.Observation" Placeholder="Ex: fatura de energia">Observações: </FluentTextField>
-        <ValidationMessage For="@(() => Content.Observation)" />
-
-        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <FluentMessageBar Intent="@MessageIntent" Visible="@HasError">
-                @ErrorMessage
-            </FluentMessageBar>
-        </FluentStack>
+        <FluentValidationMessage For="@(() => Content.Observation)" />
     </FluentDialogBody>
 
     <FluentDialogFooter>
@@ -108,10 +103,19 @@
         HasError = false;
         ErrorMessage = "";
 
+        var validationResults = new List<ValidationResult>();
         var ctx = new ValidationContext(Content);
-        var validationResults = Content.Validate(ctx);
-
-        if (validationResults.Any()) {
+        
+        // This validates all inline attributes (Required, StringLength, Range, etc.)
+        var isValid = Validator.TryValidateObject(Content, ctx, validationResults, true);
+        
+        // Also validate IValidatableObject for cross-property validation
+        var customResults = Content.Validate(ctx);
+        validationResults.AddRange(customResults);
+        
+        // Check if there are any validation errors
+        if (validationResults.Any())
+        {
             foreach (var validationResult in validationResults)
             {
                 ToastService.ShowToast(
