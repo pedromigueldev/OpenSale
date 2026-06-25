@@ -31,8 +31,10 @@ public class DebtService (
             var exists = await context.Debt
                 .AsNoTracking()
                 .AnyAsync(d =>
-                    d.SupplierId == dto.SupplierId &&
-                    d.DocumentNumber == dto.Document);
+                    d.SupplierId == dto.SupplierId 
+                    && d.DocumentNumber == dto.Document 
+                    && d.Situation != DebtSituation.CANCELADO 
+                    && d.Situation != DebtSituation.LIQUIDADO);
 
             if (exists)
             {
@@ -67,9 +69,43 @@ public class DebtService (
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)
+    public async Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var context = await ContextFactory.CreateDbContextAsync();
+            var debt = await context.Debt
+                .FirstOrDefaultAsync(d => d.Id == dto.Id);
+
+            if (debt == null)
+                return new Error(
+                    "DebtService.Cancel",
+                    "Conta a pagar não encontrada.");
+
+            if (debt.Situation == DebtSituation.LIQUIDADO)
+                return new Error(
+                    "DebtService.Cancel",
+                    "Contas liquidadas não podem ser canceladas.");
+
+            if (debt.Situation == DebtSituation.CANCELADO)
+                return new Error(
+                    "DebtService.Cancel",
+                    "Esta conta já está cancelada.");
+
+            debt.Situation = DebtSituation.CANCELADO;
+            await context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error cancelling debt");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error cancelling debt: {@dto}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<IEnumerable<DebtDTO>, Error>> GetAllAsync(QueryFilter filter)
@@ -89,6 +125,7 @@ public class DebtService (
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.Debt
                 .Include(a => a.Supplier)
+                .Where (a => a.Situation != DebtSituation.CANCELADO && a.Situation != DebtSituation.LIQUIDADO)
                 .AsNoTracking()
                 .AsQueryable();
 

@@ -143,7 +143,7 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a conda corrente de {dto.Name} N° {dto.ShortId}?", parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a conta corrente de {dto.Name} N° {dto.ShortId}?", parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled)

@@ -18,7 +18,7 @@ public class DebtViewModel ( IService<DebtDTO> service) : IViewModel<DebtDTO>
 
     public Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)
     {
-        throw new NotImplementedException();
+        return service.DeleteAsync(dto);
     }
 
     public Task<Either<DebtDTO, Error>> EditAsync(DebtDTO dto)
