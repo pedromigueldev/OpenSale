@@ -37,7 +37,7 @@
                     Content.DueDate = e ?? DateTime.UtcNow;
                     StateHasChanged();
                 })"
-                Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+                Label="Vencimento" AriaLabel="Data de vencimento" Style="width: 100%" />
                 <FluentValidationMessage For="@(() => Content.DueDate)" />
             </div>
         </FluentStack>
@@ -73,8 +73,7 @@
                 <FluentValidationMessage  For="@(() => Content.StoreId)" /> 
         </div>
 
-        <InputMask Label="CPF" @bind-Value="Content.Document" data-mask="000.000.000-00"
-                        placeholder="000.000.000-00" style="width: 100%;" />
+        <FluentTextField Label="Documento" @bind-Value="Content.Document" placeholder="000.000.000-00" style="width: 100%;" />
         <FluentValidationMessage For="@(() => Content.Document)" />
 
         <FluentTextField Style="width: 100%" @bind-Value="@Content.Observation" Placeholder="Ex: fatura de energia">Observações: </FluentTextField>

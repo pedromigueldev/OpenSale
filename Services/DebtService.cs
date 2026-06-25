@@ -1,18 +1,70 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
+using OpenSale.ViewModel;
 
 namespace OpenSale.Services;
 
 public class DebtService (
     IDbContextFactory<ApiContext> ContextFactory,
-     ILogger<DebtService> Logger
+     ILogger<DebtService> Logger,
+    UserManager<IdentityUser> userManager,
+    IHttpContextAccessor httpContextAccessor
 ) : IService<DebtDTO>
 {
-    public Task<Either<DebtDTO, Error>> CreateAsync(DebtDTO dto)
+    public async Task<IdentityUser?> GetCurrentUserAsync()
     {
-        throw new NotImplementedException();
+        var principal = httpContextAccessor.HttpContext?.User;
+
+        if (principal == null)
+            return null;
+
+        return await userManager.GetUserAsync(principal);
+    }
+    public async Task<Either<DebtDTO, Error>> CreateAsync(DebtDTO dto)
+    {
+        try
+        {
+            await using var context = await ContextFactory.CreateDbContextAsync();
+            var exists = await context.Debt
+                .AsNoTracking()
+                .AnyAsync(d =>
+                    d.SupplierId == dto.SupplierId &&
+                    d.DocumentNumber == dto.Document);
+
+            if (exists)
+            {
+                return new Error(
+                    "DebtService.Create",
+                    "Já existe uma conta a pagar para este fornecedor com este número de documento.");
+            }
+
+            var register = dto.DTOToModel();
+
+            var user = await GetCurrentUserAsync();
+            register.CreatedByUser = user switch
+            {
+                null => throw new InvalidOperationException("Invalid user"),
+                var a => a.NormalizedUserName
+            };
+            register.RemainingBalance = register.Amount;
+
+            await context.Debt.AddAsync(register);
+            await context.SaveChangesAsync();
+            return register.ModelToDTO();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error creating debt");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating debt: {@dto}", dto);
+            return Error.UnknownError;
+        }
     }
 
     public Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)

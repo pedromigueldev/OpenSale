@@ -20,11 +20,11 @@ public class DebtDTO : BaseDTO, IValidatableObject
 
     [Required(ErrorMessage = "Data de emissão é obrigatória.")]
     [DataType(DataType.Date, ErrorMessage = "Data de emissão inválida.")]
-    public DateTime IssueDate { get; set; }
+    public DateTime IssueDate { get; set; } = DateTime.UtcNow;
 
     [Required(ErrorMessage = "Data de vencimento é obrigatória.")]
     [DataType(DataType.Date, ErrorMessage = "Data de vencimento inválida.")]
-    public DateTime DueDate { get; set; }
+    public DateTime DueDate { get; set; } = DateTime.UtcNow;
 
     [Required(ErrorMessage = "Valor é obrigatório.")]
     [Range(0.01, double.MaxValue, ErrorMessage = "Valor deve ser maior que zero.")]
@@ -48,7 +48,6 @@ public class DebtDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "Usuário criador é obrigatório.")]
     public int CreatedBy { get; set; }
 
-    // Navigation properties (not mapped to database)
     public SupplierDTO? Supplier { 
         get; set
         {
@@ -174,8 +173,8 @@ public static class DebtMapper
             {
                 Id = dto.Id,
                 SupplierId = dto.SupplierId,
-                IssueDate = dto.IssueDate,
-                DueDate = dto.DueDate,
+                IssueDate = dto.IssueDate.ToUniversalTime(),
+                DueDate = dto.DueDate.ToUniversalTime(),
                 Amount = dto.Amount,
                 RemainingBalance = dto.RemainingBalance,
                 Situation = dto.Situation,

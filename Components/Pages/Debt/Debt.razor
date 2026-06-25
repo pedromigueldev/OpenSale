@@ -39,22 +39,18 @@
 
     <PropertyColumn
         Sortable="true"
-        Title="NumeroDocumento"
-        Property="@(d => d.Document)"
-        Align="Align.Start" />
-
-    <PropertyColumn
-        Sortable="true"
-        Title="DataEmissao"
+        Title="Emissão"
         Property="@(d => d.IssueDate)"
+        Format="dd/MM/yyyy"
         Align="Align.Start" />
 
     <PropertyColumn
         Sortable="true"
-        Title="DataVencimento"
+        Title="Vencimento"
         Property="@(d => d.DueDate)"
+        Format="dd/MM/yyyy"
         Align="Align.Start" />
-
+        
     <PropertyColumn
         Sortable="true"
         Title="Valor"
@@ -63,7 +59,7 @@
 
     <PropertyColumn
         Sortable="true"
-        Title="SaldoRestante"
+        Title="Saldo restante"
         Property="@(d => d.RemainingBalance)"
         Align="Align.End" />
 
