@@ -51,3 +51,15 @@ public class Debt : BaseModel
             : dto.AccountChartRegisterId;
     }
 }
+
+public class DebtFilter
+{
+    public SupplierDTO? Supplier { get; set; }
+    public DateTime? DueDate { get; set; }
+    public DebtSituation Situation { get; set; } = DebtSituation.ABERTO;
+    public List<DebtSituation> AllowedSituations { get; set; } =
+    [
+        DebtSituation.ABERTO,
+        DebtSituation.PARCIALMENTE_LIQUIDADO
+    ];
+}

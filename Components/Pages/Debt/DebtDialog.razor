@@ -1,5 +1,7 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.AccountChart
+
 @inject IToastService ToastService
 @inject IViewModel<DebtDTO> ViewModel;
 @implements IDialogContentComponent<DebtDTO>
@@ -43,7 +45,7 @@
         </FluentStack>
 
         <FluentStack Orientation="Orientation.Horizontal" style="width: 100%" Wrap>
-            <div style="width: 48.5%">
+            <div style="width: 100%">
                 <GenSelector TOption="SupplierDTO"
                             Label="Fornecedor"
                             Placeholder="Selecione fornecedor"
@@ -53,13 +55,30 @@
                 <FluentValidationMessage  For="@(() => Content.SupplierId)" /> 
             </div>
 
-            <div style="width: 48.5%">
-                <GenSelector TOption="AccountChartRegisterDTO"
-                            Label="Plano de contas"
-                            Placeholder="Selecione plano de contas"
-                            OptionText="@(store => store.Description)"
-                            @bind-Value="@Content.AccountChartRegister"
-                            />
+            <div style="width: 100%">
+                <FluentLabel>Plano de conta</FluentLabel>
+                <FluentButton Id="accounts-popover-button" Appearance="Appearance.Neutral" OnClick="@(e => IsOpened = !IsOpened)" style="width: 100%">
+                    @(selectedItem is null ? "Ver planos de contas" : selectedItem)
+                </FluentButton>
+                <FluentPopover AnchorId="accounts-popover-button" @bind-Open="@IsOpened" >
+                    <Header>
+                        <FluentLabel Typo="Typography.PaneHeader">Planos de Conta</FluentLabel>
+                        <SearchDebounced 
+                            @bind-Value="@SearchString" 
+                            Placeholder="Buscar contas, subgrupos e grupo..." 
+                            OnDeboundEnd="@(async () => {
+                                if (AccountChartTreeRef is not null) {
+                                    await AccountChartTreeRef.RefreshTree();
+                                }
+                            })"    
+                        />
+                    </Header>
+                    <Body>
+                        <div style="height: 300px; overflow-y: auto; overflow-x: auto;">
+                            <AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
+                        </div>
+                    </Body>
+                </FluentPopover>
                 <FluentValidationMessage  For="@(() => Content.AccountChartRegisterId)" /> 
             </div>
         </FluentStack>
@@ -88,6 +107,10 @@
 
 
 @code {
+    private AccountChartTree? AccountChartTreeRef { get; set; }
+    string? selectedItem {get; set;}
+    string? SearchString {get; set;}
+    bool IsOpened = false;
     [Parameter]
     public DebtDTO Content { get; set; } = default!;
     
@@ -137,5 +160,12 @@
     private async Task CancelAsync()
     {
         await Dialog!.CancelAsync();
+    }
+
+    private void HandleAccountSelected((Guid, string) accountId)
+    {
+        Content.AccountChartRegisterId = accountId.Item1;
+        selectedItem = accountId.Item2;
+        IsOpened = false;
     }
 }

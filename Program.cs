@@ -14,6 +14,7 @@ using OpenSale.Components.Account;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSale.Components.Pages.Encarte;
 using Coravel;
+using OpenSale.Model;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -71,6 +72,7 @@ builder.Services.AddScoped<IService<AccountChartRegisterDTO>, AccountChartRegist
 builder.Services.AddScoped<IService<CurrentAccountDTO>, CurrentAccountService>();
 builder.Services.AddScoped<IService<BankDTO>, BankService>();
 builder.Services.AddScoped<IService<DebtDTO>, DebtService>();
+builder.Services.AddScoped<IDebtLiquidationService, DebtLiquidationService>();
 
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();

@@ -4,12 +4,16 @@
 @inject IViewModel<DebtDTO> ViewModel
 
 @rendermode InteractiveServer
+<FluentMenuProvider />
 <HeaderBar Title="Contas a pagar">
     <Actions>
-        <SearchDebounced @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
         <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
             Adicionar uma conta
         </FluentButton>
+        <NavLink Href="debt/liquidation">
+            <FluentButton Appearance="Appearance.Accent">Liquidar contas</FluentButton>
+        </NavLink>
     </Actions>
     <BottomContent>
         <p>Listagem de contas a pagar</p>
@@ -70,24 +74,29 @@
     </TemplateColumn>
 
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton
-            Disabled="@(context.Situation != Model.DebtSituation.ABERTO)"
-            OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                        Color="Color.Accent"
-                        Slot="start" />
-            Editar
-        </FluentButton>
-
-        <FluentButton
-            Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO ||
-                        context.Situation == Model.DebtSituation.CANCELADO)"
-            OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
-                        Color="Color.Error"
-                        Slot="start" />
-            Cancelar
-        </FluentButton>
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            
+            <FluentMenuItem OnClick="@(() => ActionEdit(context))"
+                            Disabled="@(context.Situation != Model.DebtSituation.ABERTO)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                Editar
+            </FluentMenuItem>
+            
+            <FluentDivider />
+            
+            <FluentMenuItem OnClick="@(() => ActionDelete(context))"
+                            Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO || 
+                                    context.Situation == Model.DebtSituation.CANCELADO)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
+                            Color="Color.Error"
+                            Slot="start" />
+                Cancelar
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 
 </FluentDataGrid>

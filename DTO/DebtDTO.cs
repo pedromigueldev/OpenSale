@@ -207,3 +207,45 @@ public static class DebtMapper
         }
     }
 }
+
+public class DebtLiquidationDTO : IValidatableObject
+{
+    public List<Guid> DebtIds { get; set; } = new();
+    public Guid CurrentAccountId { get; set; }
+    public decimal AmountToPay { get; set; }
+    public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
+    
+    // For validation context
+    public decimal TotalSelectedForValidation { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (DebtIds == null || DebtIds.Count == 0)
+        {
+            yield return new ValidationResult(
+                "Selecione ao menos uma conta.",
+                new[] { nameof(DebtIds) });
+        }
+
+        if (AmountToPay <= 0)
+        {
+            yield return new ValidationResult(
+                "O valor deve ser maior que zero.",
+                new[] { nameof(AmountToPay) });
+        }
+
+        if (AmountToPay > TotalSelectedForValidation)
+        {
+            yield return new ValidationResult(
+                "Valor não pode exceder o total selecionado.",
+                new[] { nameof(AmountToPay) });
+        }
+
+        if (CurrentAccountId == Guid.Empty)
+        {
+            yield return new ValidationResult(
+                "Selecione uma conta corrente.",
+                new[] { nameof(CurrentAccountId) });
+        }
+    }
+}

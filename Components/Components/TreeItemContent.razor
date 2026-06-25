@@ -4,18 +4,20 @@
 @context?.Text
 <div class="buttonHover" style="width: 100%; display: flex; justify-content: end;">
     <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
-        <FluentButton OnClick="() => OnEdit.InvokeAsync(context)">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Neutral" />
-        </FluentButton>
-        @if (ShowAddButton is not null && context is not null && ShowAddButton(context))
-        {
-            <FluentButton OnClick="() => OnAdd.InvokeAsync(context)">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
+        @if (ShowButtons == true) {
+            <FluentButton OnClick="() => OnEdit.InvokeAsync(context)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Neutral" />
+            </FluentButton>
+            @if (ShowAddButton is not null && context is not null && ShowAddButton(context))
+            {
+                <FluentButton OnClick="() => OnAdd.InvokeAsync(context)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Add())" Color="Color.Accent" />
+                </FluentButton>
+            }
+            <FluentButton OnClick="() => OnDelete.InvokeAsync(context)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
             </FluentButton>
         }
-        <FluentButton OnClick="() => OnDelete.InvokeAsync(context)">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" />
-        </FluentButton>
     </FluentStack>
 </div>
 
@@ -25,4 +27,5 @@
     [Parameter] public EventCallback<ITreeViewItem> OnAdd { get; set; }
     [Parameter] public EventCallback<ITreeViewItem> OnDelete { get; set; }
     [Parameter] public Func<ITreeViewItem, bool>? ShowAddButton { get; set; }
+    [Parameter] public bool? ShowButtons { get; set; } = true;
 }

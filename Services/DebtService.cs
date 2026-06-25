@@ -127,22 +127,23 @@ public class DebtService (
                 .Include(a => a.Supplier)
                 .Include(a => a.Store)
                 .Include(a => a.AccountChartRegister)
-                .Where (a => a.Situation != DebtSituation.CANCELADO && a.Situation != DebtSituation.LIQUIDADO)
                 .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                var searchTerm = filter.Search?.Trim().ToUpperInvariant(); // Normaliza uma vez
+                var searchTerm = filter.Search?.Trim().ToUpperInvariant();
                 if (!string.IsNullOrEmpty(searchTerm)) {
                     query = query.Where(a =>
+                        a.Description.ToUpper().Contains(searchTerm) ||
                         a.DocumentNumber.ToUpper().Contains(searchTerm) ||
                         a.ShortId.ToString().ToUpper().Contains(searchTerm) ||
                         a.Id.ToString().ToUpper().Contains(searchTerm)
                     );
                 }
 
-            }
+            } else query = query.Where (a => a.Situation != DebtSituation.CANCELADO && a.Situation != DebtSituation.LIQUIDADO);
+
             return Left(query.Select(a => a.ModelToDTO()));
         }
         catch (DbUpdateException ex)

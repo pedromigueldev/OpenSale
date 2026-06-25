@@ -1,0 +1,270 @@
+@page "/debt/liquidation"
+@using OpenSale.Model
+@using OpenSale.DTO
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Services
+@rendermode InteractiveServer
+@inject IToastService ToastService
+@inject IViewModel<DebtDTO> DebtViewModel
+@inject IService<CurrentAccountDTO> AccountService
+<style>
+    fluent-accordion-item::part(heading) {
+        background-color: var(--navbar-accent);
+        border-top-left-radius: 5px;
+        border-top-right-radius: 5px;
+    }
+</style>
+<HeaderBar Title="Liquidação de Contas a Pagar">
+    <Actions>
+        <FluentStack Orientation="Orientation.Horizontal"
+                     HorizontalAlignment="HorizontalAlignment.End">
+            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())"
+                          OnClick="ClearFilters">
+                Limpar
+            </FluentButton>
+            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
+                          Appearance="Appearance.Accent"
+                          OnClick="RefreshGrid">
+                Aplicar filtros
+            </FluentButton>
+            <NavLink class="text-decoration-none" href="/debt">
+                <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                    Voltar
+                </FluentButton>
+            </NavLink>
+        </FluentStack>
+    </Actions>
+    <BottomContent>
+        <p>Selecione contas a pagar para realizar liquidação em lote.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentStack Orientation="Orientation.Vertical">
+    <!-- ================= FILTERS ================= -->
+    <FluentAccordion style="width: 100%">
+        <FluentAccordionItem Heading="Filtros" Expanded="true">
+            <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs="12" md="4">
+                    <GenSelector TOption="SupplierDTO"
+                                 Label="Fornecedor"
+                                 OptionText="@(s => s.Name)"
+                                 @bind-Value="_filter.Supplier" style="width: 100%" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="4">
+                    <FluentDatePicker Label="Vencimento"
+                                      @bind-Value="_filter.DueDate" style="width: 100%" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="4">
+                    <FluentSelectEnum TEnum="DebtSituation"
+                                Label="Situação"
+                                @bind-EnumSelectedValue="@_filter.Situation" style="width: 100%" />
+                </FluentGridItem>
+            </FluentGrid>
+        </FluentAccordionItem>
+    </FluentAccordion>
+
+    <FluentDivider />
+
+    <!-- ================= GRID ================= -->
+    <FluentAccordion style="width: 100%">
+        <FluentAccordionItem Heading="Contas a Pagar" Expanded="true">
+            <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
+            <FluentDataGrid @ref="DataGrid"
+                            TGridItem="DebtDTO"
+                            ItemsProvider="GetDataAsync"
+                            Pagination="@DebtViewModel.Pagination"
+                            GridTemplateColumns="1fr 2fr 2fr 1fr 1fr auto">
+                
+                <SelectColumn TGridItem="DebtDTO"
+                              SelectMode="DataGridSelectMode.Multiple"
+                              @bind-SelectedItems="SelectedDebts" />
+
+                <PropertyColumn Title="Fornecedor"
+                                Property="@(d => d.Supplier!.Name)" />
+                <PropertyColumn Title="Documento"
+                                Property="@(d => d.Document)" />
+                <PropertyColumn Title="Vencimento"
+                                Property="@(d => d.DueDate)"
+                                Format="dd/MM/yyyy" />
+                <PropertyColumn Title="Saldo"
+                                Property="@(d => d.RemainingBalance)"
+                                Format="C" />
+                <TemplateColumn Title="Status">
+                    <FluentBadge Appearance="@GetBadge(context.Situation)">
+                        @GetSituationText(context.Situation)
+                    </FluentBadge>
+                </TemplateColumn>
+            </FluentDataGrid>
+            <FluentPaginator State="@DebtViewModel.Pagination" />
+        </FluentAccordionItem>
+    </FluentAccordion>
+
+    @if (_filter.Situation != DebtSituation.CANCELADO && _filter.Situation != DebtSituation.LIQUIDADO) {
+        <FluentCard Style="padding:16px">
+            <FluentStack Orientation="Orientation.Vertical">
+                <FluentLabel>
+                    Total selecionado:
+                    <b>@TotalSelected.ToString("C")</b>
+                </FluentLabel>
+                
+                @if (SelectedDebts.Any())
+                {
+                    <FluentLabel>
+                        Contas selecionadas: @SelectedDebts.Count()
+                    </FluentLabel>
+                }
+
+                <FluentNumberField TValue="decimal"
+                                @bind-Value="AmountToPay"
+                                Label="Valor a pagar"
+                                Min="0"
+                                Max="@TotalSelected.ToString()" />
+
+                <GenSelector TOption="CurrentAccountDTO"
+                            Label="Conta Corrente (ativa)"
+                            OptionText="@(c => $"{(c.IsActive ? "ATIVA" : "INATIVA")} - {c.Name}")"
+                            @bind-Value="SelectedAccount" />
+
+                <FluentButton Appearance="Appearance.Accent"
+                            Disabled="@(!CanProceed)"
+                            OnClick="OpenConfirm">
+                    Liquidar
+                </FluentButton>
+            </FluentStack>
+        </FluentCard>
+    }
+</FluentStack>
+
+@code {
+    private FluentDataGrid<DebtDTO> DataGrid = default!;
+    private IEnumerable<DebtDTO> SelectedDebts { get; set; } = Enumerable.Empty<DebtDTO>();
+    private DebtFilter _filter = new();
+    private CurrentAccountDTO? SelectedAccount { get; set; }
+    private decimal AmountToPay { get; set; }
+
+    private decimal TotalSelected =>
+        SelectedDebts?.Sum(x => x.RemainingBalance) ?? 0;
+
+    private bool CanProceed =>
+        SelectedDebts?.Any() == true
+        && AmountToPay > 0
+        && AmountToPay <= TotalSelected
+        && SelectedAccount is not null
+        && SelectedAccount.IsActive;
+
+    private async ValueTask<GridItemsProviderResult<DebtDTO>> GetDataAsync(GridItemsProviderRequest<DebtDTO> request)
+    {
+        var productRequest = new GridItemsProviderRequest<Model.Debt>
+        {
+            StartIndex = request.StartIndex,
+            Count = request.Count,
+            CancellationToken = request.CancellationToken,
+        };
+        var dvm = DebtViewModel as DebtViewModel;
+        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
+        
+        return await dvm.GetFilteredDataAsync(productRequest, _filter);
+    }
+
+    private void ClearFilters()
+    {
+        _filter = new();
+        SelectedDebts = Enumerable.Empty<DebtDTO>();
+        AmountToPay = 0;
+        SelectedAccount = null;
+    }
+
+    private async Task RefreshGrid()
+    {
+        SelectedDebts = Enumerable.Empty<DebtDTO>();
+        await DataGrid.RefreshDataAsync();
+        StateHasChanged();
+    }
+
+    private async Task OpenConfirm()
+    {
+        var dvm = DebtViewModel as DebtViewModel;
+        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
+        
+        if (!SelectedDebts.Any())
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Selecione ao menos uma conta.", 4000);
+            return;
+        }
+
+        if (AmountToPay <= 0)
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Informe um valor maior que zero.", 4000);
+            return;
+        }
+
+        if (AmountToPay > TotalSelected)
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Valor excede o total selecionado.", 4000);
+            return;
+        }
+
+        if (SelectedAccount is null)
+        {
+            ToastService.ShowToast(ToastIntent.Error, "Selecione uma conta corrente.", 4000);
+            return;
+        }
+
+        if (!SelectedAccount.IsActive)
+        {
+            ToastService.ShowToast(ToastIntent.Error, "A conta corrente selecionada não está ativa.", 4000);
+            return;
+        }
+
+        var request = new DebtLiquidationDTO
+        {
+            DebtIds = SelectedDebts.Select(x => x.Id).ToList(),
+            CurrentAccountId = SelectedAccount.Id,
+            AmountToPay = AmountToPay,
+            TotalSelectedForValidation = TotalSelected,
+            PaymentDate = DateTime.UtcNow
+        };
+
+        var result = await dvm.LiquidateAsync(request);
+
+        result.Match(
+            success =>
+            {
+                ToastService.ShowToast(ToastIntent.Success, 
+                    "Liquidação realizada com sucesso!", 5000);
+                SelectedDebts = Enumerable.Empty<DebtDTO>();
+                AmountToPay = 0;
+                SelectedAccount = null;
+                _ = RefreshGrid();
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
+            });
+    }
+
+    private string GetSituationText(DebtSituation situation)
+    {
+        return situation switch
+        {
+            DebtSituation.ABERTO => "Aberto",
+            DebtSituation.LIQUIDADO => "Liquidado",
+            DebtSituation.PARCIALMENTE_LIQUIDADO => "Parcialmente Liquidado",
+            DebtSituation.CANCELADO => "Cancelado",
+            _ => situation.ToString()
+        };
+    }
+
+    private Appearance GetBadge(DebtSituation situation)
+    {
+        return situation switch
+        {
+            DebtSituation.ABERTO => Appearance.Accent,
+            DebtSituation.LIQUIDADO => Appearance.Neutral,
+            DebtSituation.PARCIALMENTE_LIQUIDADO => Appearance.Lightweight,
+            DebtSituation.CANCELADO => Appearance.Accent,
+            _ => Appearance.Lightweight
+        };
+    }
+}

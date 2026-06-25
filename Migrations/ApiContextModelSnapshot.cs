@@ -568,6 +568,37 @@ namespace OpenSale.Migrations
                     b.ToTable("CurrentAccounts");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.CurrentAccountMovement", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("CreatedByUser")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("CurrentAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MovementType")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PaymentReason")
+                        .HasColumnType("integer");
+
+                    b.HasIndex("CurrentAccountId");
+
+                    b.ToTable("CurrentAccountMovements");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Debt", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1515,6 +1546,17 @@ namespace OpenSale.Migrations
                     b.Navigation("Bank");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.CurrentAccountMovement", b =>
+                {
+                    b.HasOne("OpenSale.Model.CurrentAccount", "CurrentAccount")
+                        .WithMany()
+                        .HasForeignKey("CurrentAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CurrentAccount");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Debt", b =>

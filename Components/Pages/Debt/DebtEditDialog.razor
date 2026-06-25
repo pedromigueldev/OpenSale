@@ -1,7 +1,9 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.AccountChart
 @inject IToastService ToastService
 @inject IViewModel<DebtDTO> ViewModel;
+@inject IViewModel<AccountChartRegisterDTO> AccoutChartVM;
 @implements IDialogContentComponent<DebtDTO>
 
 @* Header *@
@@ -17,80 +19,72 @@
 <EditForm Model="@Content" OnValidSubmit="@SaveAsync" OnInvalidSubmit="@(() => Validate())">
     <FluentDialogBody>
         <DataAnnotationsValidator />
-        <FluentTextField Style="width: 100%" @bind-Value="@Content.Description" Placeholder="Ex: fatura de energia">Descrição: </FluentTextField>
-        <FluentValidationMessage For="@(() => Content.Description)" />
+        <FluentTextField Style="width: 100%" @bind-Value="@Content.Description" Placeholder="Ex: fatura de energia">
+            Descrição: </FluentTextField>
+            <FluentValidationMessage For="@(() => Content.Description)" />
 
-        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
-            <div style="width: 100%" >
-                <FluentNumberField 
-                    TValue="decimal" 
-                    @bind-Value="@Content.Amount" 
-                    Placeholder="0,00"
-                    Type="Text">
-                    Valor:
-                </FluentNumberField>
-                <FluentValidationMessage For="@(() => Content.Amount)" />
-            </div>
+            <FluentStack Orientation="Orientation.Horizontal" style="width: 100%">
+                <div style="width: 100%">
+                    <FluentNumberField TValue="decimal" @bind-Value="@Content.Amount" Placeholder="0,00" Type="Text">
+                        Valor:
+                    </FluentNumberField>
+                    <FluentValidationMessage For="@(() => Content.Amount)" />
+                </div>
 
-            <div style="width: 100%" >
-                <FluentDatePicker Value="@Content.DueDate" ValueChanged="@((e) => {
-                    Content.DueDate = e ?? DateTime.UtcNow;
-                    StateHasChanged();
-                })"
-                Label="Vencimento" AriaLabel="Data de vencimento" Style="width: 100%" />
-                <FluentValidationMessage For="@(() => Content.DueDate)" />
-            </div>
-        </FluentStack>
+                <div style="width: 100%">
+                    <FluentDatePicker Value="@Content.DueDate" ValueChanged="@((e) =>
+                                      {
+                                          Content.DueDate = e ?? DateTime.UtcNow;
+                                          StateHasChanged();
+                                      })" Label="Vencimento" AriaLabel="Data de vencimento" Style="width: 100%" />
+                    <FluentValidationMessage For="@(() => Content.DueDate)" />
+                </div>
+            </FluentStack>
 
-        <FluentStack Orientation="Orientation.Horizontal" style="width: 100%" Wrap>
-            <div style="width: 48.5%">
-                <GenSelector TOption="SupplierDTO"
-                            Label="Fornecedor"
-                            Placeholder="Selecione fornecedor"
-                            OptionText="@(store => store.Name)"
-                            @bind-Value="@Content.Supplier"
-                            />
-                <FluentValidationMessage  For="@(() => Content.SupplierId)" /> 
-            </div>
+            <FluentStack Orientation="Orientation.Horizontal" style="width: 100%" Wrap>
+                <div style="width: 48.5%">
+                    <GenSelector TOption="SupplierDTO" Label="Fornecedor" Placeholder="Selecione fornecedor"
+                                 OptionText="@(store => store.Name)" @bind-Value="@Content.Supplier" />
+                    <FluentValidationMessage For="@(() => Content.SupplierId)" />
+                </div>
 
-            <div style="width: 48.5%">
-                <GenSelector TOption="AccountChartRegisterDTO"
-                            Label="Plano de contas"
-                            Placeholder="Selecione plano de contas"
-                            OptionText="@(store => store.Description)"
-                            @bind-Value="@Content.AccountChartRegister"
-                            />
-                <FluentValidationMessage  For="@(() => Content.AccountChartRegisterId)" /> 
+                <div style="width: 48.5%">
+                    <FluentButton Id="accounts-popover-button" Appearance="Appearance.Accent" Title="Ver planos de contas"
+                                  Style="margin-top: 20px;" />
+
+                    <FluentPopover Anchor="accounts-popover-button" HorizontalPosition="HorizontalPosition.Right"
+                                   VerticalPosition="VerticalPosition.Bottom">
+                            <AccountChartTree  />
+                    </FluentPopover>
+                <FluentValidationMessage For="@(() => Content.AccountChartRegisterId)" />
             </div>
         </FluentStack>
         <div>
-            <GenSelector TOption="StoreDTO"
-                        Label="Loja"
-                        Placeholder="Selecione loja"
-                        OptionText="@(store => store.Name)"
-                        @bind-Value="@Content.Store"
-                        />
-                <FluentValidationMessage  For="@(() => Content.StoreId)" /> 
+            <GenSelector TOption="StoreDTO" Label="Loja" Placeholder="Selecione loja"
+                         OptionText="@(store => store.Name)" @bind-Value="@Content.Store" />
+            <FluentValidationMessage For="@(() => Content.StoreId)" />
         </div>
 
-        <FluentTextField Label="Documento" @bind-Value="Content.Document" placeholder="000.000.000-00" style="width: 100%;" />
+        <FluentTextField Label="Documento" @bind-Value="Content.Document" placeholder="000.000.000-00"
+                         style="width: 100%;" />
         <FluentValidationMessage For="@(() => Content.Document)" />
 
-        <FluentTextField Style="width: 100%" @bind-Value="@Content.Observation" Placeholder="Ex: fatura de energia">Observações: </FluentTextField>
-        <FluentValidationMessage For="@(() => Content.Observation)" />
-    </FluentDialogBody>
+        <FluentTextField Style="width: 100%" @bind-Value="@Content.Observation" Placeholder="Ex: fatura de energia">
+            Observações: </FluentTextField>
+            <FluentValidationMessage For="@(() => Content.Observation)" />
+        </FluentDialogBody>
 
-    <FluentDialogFooter>
-        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
-        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
-    </FluentDialogFooter>
-</EditForm>
+        <FluentDialogFooter>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+            <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+        </FluentDialogFooter>
+    </EditForm>
 
 
 @code {
     [Parameter]
     public DebtDTO Content { get; set; } = default!;
-    
+
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
     private bool HasError { get; set; }
@@ -104,14 +98,14 @@
 
         var validationResults = new List<ValidationResult>();
         var ctx = new ValidationContext(Content);
-        
+
         // This validates all inline attributes (Required, StringLength, Range, etc.)
         var isValid = Validator.TryValidateObject(Content, ctx, validationResults, true);
-        
+
         // Also validate IValidatableObject for cross-property validation
         var customResults = Content.Validate(ctx);
         validationResults.AddRange(customResults);
-        
+
         // Check if there are any validation errors
         if (validationResults.Any())
         {
@@ -127,7 +121,7 @@
         }
         return true;
     }
-    
+
     private async Task SaveAsync()
     {
         if (!Validate()) return;
