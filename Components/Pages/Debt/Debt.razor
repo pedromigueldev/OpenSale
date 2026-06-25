@@ -136,6 +136,40 @@
     }
 
     private async Task ActionEdit(DebtDTO dto) {
+        DialogParameters parameters = new()
+        {
+            Title = "Editar conta",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<DebtEditDialog>(dto, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.EditAsync(dto);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    res is not null ? ToastIntent.Success : ToastIntent.Error,
+                    res is not null ? "Editado com sucesso!" : "Erro ao editar conta.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+
+        await DataGrid.RefreshDataAsync();
     }
 
     private async Task ActionDelete(DebtDTO dto)

@@ -584,6 +584,10 @@ namespace OpenSale.Migrations
                     b.Property<string>("CreatedByUser")
                         .HasColumnType("text");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("DocumentNumber")
                         .IsRequired()
                         .HasColumnType("text");

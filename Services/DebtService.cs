@@ -125,6 +125,8 @@ public class DebtService (
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.Debt
                 .Include(a => a.Supplier)
+                .Include(a => a.Store)
+                .Include(a => a.AccountChartRegister)
                 .Where (a => a.Situation != DebtSituation.CANCELADO && a.Situation != DebtSituation.LIQUIDADO)
                 .AsNoTracking()
                 .AsQueryable();
@@ -160,8 +162,65 @@ public class DebtService (
         throw new NotImplementedException();
     }
 
-    public Task<Either<DebtDTO, Error>> UpdateAsync(DebtDTO dto)
+    public async Task<Either<DebtDTO, Error>> UpdateAsync(DebtDTO dto)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var context = await ContextFactory.CreateDbContextAsync();
+
+            var debt = await context.Debt
+                .FirstOrDefaultAsync(d => d.Id == dto.Id);
+
+            if (debt == null)
+                return new Error(
+                    "DebtService.Update",
+                    "Conta a pagar não encontrada.");
+
+            if (debt.Situation == DebtSituation.CANCELADO)
+            {
+                return new Error(
+                    "DebtService.Update",
+                    "Contas canceladas não podem ser alteradas.");
+            }
+
+            var duplicatedDocument = await context.Debt
+                .AsNoTracking()
+                .AnyAsync(d =>
+                    d.Id != dto.Id &&
+                    d.SupplierId == dto.SupplierId &&
+                    d.DocumentNumber == dto.Document);
+
+            if (duplicatedDocument)
+                return new Error(
+                    "DebtService.Update",
+                    "Já existe uma conta a pagar para este fornecedor com este número de documento.");
+
+            debt.SupplierId = dto.SupplierId;
+            debt.StoreId = dto.StoreId;
+            debt.IssueDate = dto.IssueDate;
+            debt.DueDate = dto.DueDate;
+            debt.Amount = dto.Amount;
+            debt.DocumentNumber = dto.Document;
+            debt.Observation = dto.Observation;
+            debt.Description = dto.Description;
+            debt.AccountChartRegisterId =
+                dto.AccountChartRegisterId == Guid.Empty
+                    ? null
+                    : dto.AccountChartRegisterId;
+
+            debt.RemainingBalance = debt.Amount;
+            await context.SaveChangesAsync();
+            return debt.ModelToDTO();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error updating debt");
+            return Error.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error updating debt: {@dto}", dto);
+            return Error.UnknownError;
+        }
     }
 }

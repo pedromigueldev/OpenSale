@@ -32,7 +32,7 @@ public class Debt : BaseModel
     [ForeignKey(nameof(AccountChartRegister))]
     public Guid? AccountChartRegisterId { get; set; }
     public virtual AccountChartRegister? AccountChartRegister { get; set; }
-    public string Description = string.Empty;
+    public string Description { get; set; } = string.Empty;
 
     public void SetFromDTO(DebtDTO dto)
     {

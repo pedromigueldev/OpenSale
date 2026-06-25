@@ -23,7 +23,7 @@ public class DebtViewModel ( IService<DebtDTO> service) : IViewModel<DebtDTO>
 
     public Task<Either<DebtDTO, Error>> EditAsync(DebtDTO dto)
     {
-        throw new NotImplementedException();
+        return service.UpdateAsync(dto);
     }
 
     public async ValueTask<GridItemsProviderResult<DebtDTO>> GetDataAsync(GridItemsProviderRequest<DebtDTO> request)
