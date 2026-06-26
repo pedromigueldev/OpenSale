@@ -23,7 +23,7 @@
                     
                     >
     <ItemTemplate>
-        <div @onclick="@(() => HandleRowClick(context))" style="cursor: pointer;">
+        <div @onclick="@(() => HandleRowClick(context))" style="cursor: pointer; width: 100%; display: contents">
             <TreeItemContent context="@context"
                              OnEdit="OnEditItem"
                              OnAdd="OnCreate"

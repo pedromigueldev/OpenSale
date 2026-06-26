@@ -56,7 +56,7 @@
                                       @bind-Value="_filter.DueDate" style="width: 100%" />
                 </FluentGridItem>
                 <FluentGridItem xs="12" md="4">
-                    <FluentSelectEnum TEnum="DebtSituation"
+                    <FluentSelectEnum TEnum="DebtSituationFilter"
                                 Label="Situação"
                                 @bind-EnumSelectedValue="@_filter.Situation" style="width: 100%" />
                 </FluentGridItem>
@@ -100,40 +100,38 @@
         </FluentAccordionItem>
     </FluentAccordion>
 
-    @if (_filter.Situation != DebtSituation.CANCELADO && _filter.Situation != DebtSituation.LIQUIDADO) {
-        <FluentCard Style="padding:16px">
-            <FluentStack Orientation="Orientation.Vertical">
+    <FluentCard Style="padding:16px">
+        <FluentStack Orientation="Orientation.Vertical">
+            <FluentLabel>
+                Total selecionado:
+                <b>@TotalSelected.ToString("C")</b>
+            </FluentLabel>
+            
+            @if (SelectedDebts.Any())
+            {
                 <FluentLabel>
-                    Total selecionado:
-                    <b>@TotalSelected.ToString("C")</b>
+                    Contas selecionadas: @SelectedDebts.Count()
                 </FluentLabel>
-                
-                @if (SelectedDebts.Any())
-                {
-                    <FluentLabel>
-                        Contas selecionadas: @SelectedDebts.Count()
-                    </FluentLabel>
-                }
+            }
 
-                <FluentNumberField TValue="decimal"
-                                @bind-Value="AmountToPay"
-                                Label="Valor a pagar"
-                                Min="0"
-                                Max="@TotalSelected.ToString()" />
+            <FluentNumberField TValue="decimal"
+                            @bind-Value="AmountToPay"
+                            Label="Valor a pagar"
+                            Min="0"
+                            Max="@TotalSelected.ToString()" />
 
-                <GenSelector TOption="CurrentAccountDTO"
-                            Label="Conta Corrente (ativa)"
-                            OptionText="@(c => $"{(c.IsActive ? "ATIVA" : "INATIVA")} - {c.Name}")"
-                            @bind-Value="SelectedAccount" />
+            <GenSelector TOption="CurrentAccountDTO"
+                        Label="Conta Corrente (ativa)"
+                        OptionText="@(c => $"{(c.IsActive ? "ATIVA" : "INATIVA")} - {c.Name}")"
+                        @bind-Value="SelectedAccount" />
 
-                <FluentButton Appearance="Appearance.Accent"
-                            Disabled="@(!CanProceed)"
-                            OnClick="OpenConfirm">
-                    Liquidar
-                </FluentButton>
-            </FluentStack>
-        </FluentCard>
-    }
+            <FluentButton Appearance="Appearance.Accent"
+                        Disabled="@(!CanProceed)"
+                        OnClick="OpenConfirm">
+                Liquidar
+            </FluentButton>
+        </FluentStack>
+    </FluentCard>
 </FluentStack>
 
 @code {

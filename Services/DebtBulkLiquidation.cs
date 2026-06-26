@@ -42,7 +42,7 @@ public class DebtLiquidationService
                     if (filter.DueDate.HasValue)
                         iQueryable = iQueryable.Where(x => x.DueDate.Date == filter.DueDate.Value.Date);
 
-                    iQueryable = iQueryable.Where(x => x.Situation == filter.Situation);
+                    iQueryable = iQueryable.Where(x => x.Situation == filter.Situation.ToDebitSituation());
 
                     var filteredIds = await iQueryable.Select(d => d.Id).ToListAsync();
 

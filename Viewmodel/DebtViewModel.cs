@@ -87,7 +87,7 @@ public class DebtViewModel (IService<DebtDTO> service, IDebtLiquidationService D
                 if (filter.DueDate.HasValue)
                     iQueryable = iQueryable.Where(x => x.DueDate.CompareTo(filter.DueDate.Value.ToUniversalTime()) == 0);
 
-                iQueryable = iQueryable.Where(x => x.Situation == filter.Situation);
+                iQueryable = iQueryable.Where(x => x.Situation == filter.Situation.ToDebitSituation());
 
                 var totalCount = await iQueryable.CountAsync();
 

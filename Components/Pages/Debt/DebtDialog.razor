@@ -60,7 +60,7 @@
                 <FluentButton Id="accounts-popover-button" Appearance="Appearance.Neutral" OnClick="@(e => IsOpened = !IsOpened)" style="width: 100%">
                     @(selectedItem is null ? "Ver planos de contas" : selectedItem)
                 </FluentButton>
-                <FluentPopover AnchorId="accounts-popover-button" @bind-Open="@IsOpened" >
+                <FluentPopover AnchorId="accounts-popover-button" @bind-Open="@IsOpened" HorizontalPosition="HorizontalPosition.Center" VerticalPosition="VerticalPosition.Bottom">
                     <Header>
                         <FluentLabel Typo="Typography.PaneHeader">Planos de Conta</FluentLabel>
                         <SearchDebounced 
@@ -74,7 +74,7 @@
                         />
                     </Header>
                     <Body>
-                        <div style="height: 300px; overflow-y: auto; overflow-x: auto;">
+                        <div style="height: 200px; overflow-y: auto; overflow-x: auto;">
                             <AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
                         </div>
                     </Body>

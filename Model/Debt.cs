@@ -11,6 +11,12 @@ public enum DebtSituation
     PARCIALMENTE_LIQUIDADO
 }
 
+public enum DebtSituationFilter
+{
+    ABERTO,
+    PARCIALMENTE_LIQUIDADO
+}
+
 public class Debt : BaseModel
 {
     [ForeignKey(nameof(Supplier))]
@@ -56,10 +62,21 @@ public class DebtFilter
 {
     public SupplierDTO? Supplier { get; set; }
     public DateTime? DueDate { get; set; }
-    public DebtSituation Situation { get; set; } = DebtSituation.ABERTO;
-    public List<DebtSituation> AllowedSituations { get; set; } =
-    [
-        DebtSituation.ABERTO,
-        DebtSituation.PARCIALMENTE_LIQUIDADO
-    ];
+    public DebtSituationFilter Situation { get; set; } = DebtSituationFilter.ABERTO;
+}
+
+public static class DebtFilterMapper
+{
+    extension (DebtSituationFilter debtFilter)
+    {
+        public DebtSituation ToDebitSituation ()
+        {
+            return debtFilter switch
+            {
+                DebtSituationFilter.ABERTO => DebtSituation.ABERTO,
+                DebtSituationFilter.PARCIALMENTE_LIQUIDADO => DebtSituation.PARCIALMENTE_LIQUIDADO,
+                _ => throw new NotImplementedException()
+            };
+        }
+    }
 }
