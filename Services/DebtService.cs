@@ -209,7 +209,7 @@ public class DebtService (
                     ? null
                     : dto.AccountChartRegisterId;
 
-            debt.RemainingBalance = debt.Amount;
+            // debt.RemainingBalance = debt.Amount;
             await context.SaveChangesAsync();
             return debt.ModelToDTO();
         }

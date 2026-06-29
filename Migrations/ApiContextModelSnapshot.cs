@@ -795,6 +795,60 @@ namespace OpenSale.Migrations
                     b.ToTable("NCM");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Payment", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("AccountChartRegisterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreatedByUser")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Observation")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("RemainingBalance")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Situation")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("AccountChartRegisterId");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Payment");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1634,6 +1688,31 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Payment", b =>
+                {
+                    b.HasOne("OpenSale.Model.AccountChartRegister", "AccountChartRegister")
+                        .WithMany()
+                        .HasForeignKey("AccountChartRegisterId");
+
+                    b.HasOne("OpenSale.Model.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AccountChartRegister");
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>

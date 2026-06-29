@@ -28,5 +28,7 @@ public enum FlowKind
     [Description("Inventário")]
     Inventory,
     [Description("Liquidação de Contas a Pagar")]
-    AccountsPayableSettlement
+    AccountsPayableSettlement,
+    [Description("Liquidação de Contas a Receber")]
+    AccountsReceivableSettlement
 }
