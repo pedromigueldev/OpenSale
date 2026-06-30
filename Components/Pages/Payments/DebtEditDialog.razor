@@ -75,7 +75,7 @@
                     </Header>
                     <Body>
                         <div style="height: 200px; overflow-y: auto; overflow-x: auto;">
-                            <AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
+                            <AccountChartTree ShowOnlyDirectLaunch="true" @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
                         </div>
                     </Body>
                 </FluentPopover>
@@ -162,10 +162,18 @@
         await Dialog!.CancelAsync();
     }
 
-    private void HandleAccountSelected((Guid, string) accountId)
+    private void HandleAccountSelected((Guid, string, bool) accountId)
     {
+        if (!accountId.Item3) {
+            ToastService.ShowToast(ToastIntent.Error,
+                "Esse item não pode ser lançado diretamente",
+                5000
+            );
+            return;
+        }
         Content.AccountChartRegisterId = accountId.Item1;
         selectedItem = accountId.Item2;
+
         IsOpened = false;
     }
 }
