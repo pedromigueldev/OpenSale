@@ -24,6 +24,14 @@ public enum AccountChartRegisterType
     Expense,
 }
 
+public enum AccountChartFlow
+{
+    [Description("Liquidação de Contas a Pagar")]
+    AccountsPayableSettlement,
+    [Description("Liquidação de Contas a Receber")]
+    AccountsReceivableSettlement
+}
+
 public class AccountChartRegister : BaseModel
 {
     public string Description { get; set; } = "";
