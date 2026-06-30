@@ -11,9 +11,7 @@ public class DebtDTO : BaseDTO, IValidatableObject
 
     [NotEmptyGuid(ErrorMessage = "Loja é obrigatória.")]
     public Guid StoreId { get; set; }
-
-    [NotEmptyGuid(ErrorMessage = "Plano de contas é obrigatório.")]
-    public Guid AccountChartRegisterId { get; set; }
+    public Guid? AccountChartRegisterId { get; set; }
 
     [NotEmptyGuid(ErrorMessage = "Fornecedor é obrigatório.")]
     public Guid SupplierId { get; set; }
@@ -136,7 +134,7 @@ public static class DebtMapper
                 Situation = model.Situation,
                 Document = model.DocumentNumber,
                 Observation = model.Observation,
-                AccountChartRegisterId = model.AccountChartRegisterId ?? Guid.Empty,
+                AccountChartRegisterId = model.AccountChartRegisterId,
                 StoreId = model.StoreId,
                 CreatedAt = model.CreatedAt,
                 UpdatedAt = model.UpdatedAt,
