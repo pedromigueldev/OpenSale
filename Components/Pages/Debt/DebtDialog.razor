@@ -75,7 +75,7 @@
                     </Header>
                     <Body>
                         <div style="height: 200px; overflow-y: auto; overflow-x: auto;">
-                            <AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
+                            <AccountChartTree ShowOnlyDirectLaunch="true" @ref="AccountChartTreeRef" @bind-SearchString="SearchString" ShowEditButtons="false" OnRowClick="HandleAccountSelected" />
                         </div>
                     </Body>
                 </FluentPopover>

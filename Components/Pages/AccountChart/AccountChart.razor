@@ -28,6 +28,9 @@
             <FluentButton OnClick="@(AccountChartTreeRef.CreateNewSection)" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
                 Adicionar seção
             </FluentButton>
+            <FluentButton OnClick="@(() => lancados = !lancados)" Appearance="Appearance.Neutral" IconStart="@(new Icons.Regular.Size16.Add())">
+                Lancados diretamente
+            </FluentButton>
         </FluentStack>
     </Actions>
     <BottomContent>
@@ -35,9 +38,10 @@
     </BottomContent>
 </HeaderBar>
 
-<AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString"/>
+<AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" @bind-ShowOnlyDirectLaunch="lancados"/>
 
 @code {
     private string SearchString { get; set; } = string.Empty;
     private AccountChartTree AccountChartTreeRef { get; set; } = default!;
+    private bool lancados = false;
 }
