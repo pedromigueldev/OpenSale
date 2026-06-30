@@ -1,6 +1,7 @@
-@using OpenSale.ViewModel
-@using OpenSale.Model
+@using System.Diagnostics
 @using OpenSale.Components
+@using OpenSale.Model
+@using OpenSale.ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject IViewModel<AccountChartRegisterDTO> ViewModel
@@ -46,12 +47,20 @@
     [Parameter] public EventCallback<string?> SearchStringChanged { get; set; }
 
     [Parameter] public bool ShowEditButtons { get; set; } = true;
+    [Parameter] public bool ShowOnlyDirectLaunch { get; set; } = false;
+    [Parameter] public EventCallback<bool> ShowOnlyDirectLaunchChanged { get; set; }
     public IEnumerable<ITreeViewItem>? Items { get; private set; }
     private ITreeViewItem? SelectedItem;
     private HashSet<string> ExpandedItems = new();
 
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await RefreshTree();
+    }
+
     private async Task HandleRowClick(ITreeViewItem item)
     {
         if (Guid.TryParse(item.Id, out var guid))
@@ -88,9 +97,53 @@
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        var result = await ViewModel.SearchAsync(new QueryFilter());
-        return result.Match(BuildTree, error => Enumerable.Empty<ITreeViewItem>());
+        Either<IEnumerable<AccountChartRegisterDTO>, Services.Error>? result = await ViewModel.SearchAsync(new QueryFilter());
+        return result.Match(data => BuildTree(FilterData(data)), error => Enumerable.Empty<ITreeViewItem>());
     }
+
+    private IEnumerable<AccountChartRegisterDTO> FilterData(IEnumerable<AccountChartRegisterDTO> nodes)
+    {
+        if (!ShowOnlyDirectLaunch)
+            return nodes;
+        
+        return FilterNodes(nodes).ToList();
+    }
+
+    private IEnumerable<AccountChartRegisterDTO> FilterNodes(IEnumerable<AccountChartRegisterDTO> nodes) {
+        var nodess = new List<AccountChartRegisterDTO> ();
+        foreach (var node in nodes)
+        {
+            if (HasDirectLaunch(node))
+            {
+                var filteredNode = new AccountChartRegisterDTO
+                {
+                    Id = node.Id,
+                    Code = node.Code,
+                    Description = node.Description,
+                    Level = node.Level,
+                    ParentId = node.ParentId,
+                    AcceptDirectLaunch = node.AcceptDirectLaunch,
+                    Nature = node.Nature,
+                    IsActive = node.IsActive,
+                    AccountChartRegisters = FilterNodes(node.AccountChartRegisters).ToList()
+                };
+                nodess.Add (filteredNode);
+            }
+        }
+
+        return nodess;
+    }
+
+    private bool HasDirectLaunch(AccountChartRegisterDTO node)
+    {
+        // If this node itself is a direct launch account
+        if ((node.AcceptDirectLaunch && !node.AccountChartRegisters.Any()) || node.Level == AccountChartRegisterLevel.Account)
+            return true;
+        
+        // Check all children recursively
+        return node.AccountChartRegisters.Any(HasDirectLaunch);
+    }
+    
 
     public static IEnumerable<AccountChartRegisterDTO> FlattenPureLinq(IEnumerable<AccountChartRegisterDTO> nodes)
     {
