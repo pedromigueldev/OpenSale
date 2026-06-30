@@ -87,7 +87,7 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
 
             query = filter.HasFK switch {
                 Filter<StoreDTO>(var Id) => query.Where(p => p.StoreId == Id),
-                _ => query.Where((p) => false)
+                _ => query
             };
 
             var registers = query

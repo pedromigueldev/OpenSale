@@ -127,4 +127,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<AccountChartRegister> AccountChartRegister { get; set; } = null!;
     public DbSet<Bank> Banks { get; set; } = null!;
     public DbSet<CurrentAccount> CurrentAccounts { get; set; } = null!; 
+    public DbSet<Debt> Debt { get; set; } = null!; 
+    public DbSet<CurrentAccountMovement> CurrentAccountMovements { get; set; }
 }

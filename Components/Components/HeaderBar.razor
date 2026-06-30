@@ -14,10 +14,13 @@
         </div>
 
         <div class="header-actions">
-            @if (Actions is not null)
-            {
-                @Actions
-            }
+            <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
+                <FluentSpacer />
+                @if (Actions is not null)
+                {
+                    @Actions
+                }
+            </FluentStack>
         </div>
     </div>
 

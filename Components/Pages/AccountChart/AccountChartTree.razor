@@ -1,0 +1,338 @@
+@using System.Diagnostics
+@using OpenSale.Components
+@using OpenSale.Model
+@using OpenSale.ViewModel
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<AccountChartRegisterDTO> ViewModel
+@rendermode InteractiveServer
+
+<style>
+.buttonHover {
+    opacity: 0;
+}
+.buttonHover:hover {
+    opacity: 1;
+}
+</style>
+
+<FilterableTreeView Items="@Items"
+                    SearchString="@SearchString"
+                    @bind-SelectedItem="@SelectedItem"
+                    ExpandedItems="@ExpandedItems"
+                    ExpandedItemsChanged="@(exp => ExpandedItems = exp)"
+                    
+                    >
+    <ItemTemplate>
+        <div @onclick="@(() => HandleRowClick(context))" style="cursor: pointer; width: 100%; display: contents">
+            <TreeItemContent context="@context"
+                             OnEdit="OnEditItem"
+                             OnAdd="OnCreate"
+                             OnDelete="OnDeleteItem"
+                             ShowButtons="ShowEditButtons"
+                             ShowAddButton="@(item => item.Text switch
+                                {
+                                    [_,_, '.', _,_, '.', _, _,..] => false,
+                                    string s when s.Contains("lançado diretamente", StringComparison.OrdinalIgnoreCase) => false,
+                                    _ => true
+                                })"
+                             />
+        </div>
+    </ItemTemplate>
+</FilterableTreeView>
+
+@code {
+    [Parameter] public EventCallback<(Guid, string)> OnRowClick { get; set; }
+    [Parameter] public string? SearchString { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string?> SearchStringChanged { get; set; }
+
+    [Parameter] public bool ShowEditButtons { get; set; } = true;
+    [Parameter] public bool ShowOnlyDirectLaunch { get; set; } = false;
+    [Parameter] public EventCallback<bool> ShowOnlyDirectLaunchChanged { get; set; }
+    public IEnumerable<ITreeViewItem>? Items { get; private set; }
+    private ITreeViewItem? SelectedItem;
+    private HashSet<string> ExpandedItems = new();
+
+    private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
+    private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await RefreshTree();
+    }
+
+    private async Task HandleRowClick(ITreeViewItem item)
+    {
+        if (Guid.TryParse(item.Id, out var guid))
+        {
+            await OnRowClick.InvokeAsync((guid, item.Text));
+        }
+    }
+
+    public async Task RefreshTree()
+    {
+        var expandedBackup = new HashSet<string>(ExpandedItems);
+        Items = await GetItemsAsync();
+        ExpandedItems = expandedBackup;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task CreateNewSection()
+    {
+        await OnCreate();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Items = await GetItemsAsync();
+    }
+
+    private async Task OnSearchKeyPress(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await RefreshTree();
+        }
+    }
+
+    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
+    {
+        Either<IEnumerable<AccountChartRegisterDTO>, Services.Error>? result = await ViewModel.SearchAsync(new QueryFilter());
+        return result.Match(data => BuildTree(FilterData(data)), error => Enumerable.Empty<ITreeViewItem>());
+    }
+
+    private IEnumerable<AccountChartRegisterDTO> FilterData(IEnumerable<AccountChartRegisterDTO> nodes)
+    {
+        if (!ShowOnlyDirectLaunch)
+            return nodes;
+        
+        return FilterNodes(nodes).ToList();
+    }
+
+    private IEnumerable<AccountChartRegisterDTO> FilterNodes(IEnumerable<AccountChartRegisterDTO> nodes) {
+        var nodess = new List<AccountChartRegisterDTO> ();
+        foreach (var node in nodes)
+        {
+            if (HasDirectLaunch(node))
+            {
+                var filteredNode = new AccountChartRegisterDTO
+                {
+                    Id = node.Id,
+                    Code = node.Code,
+                    Description = node.Description,
+                    Level = node.Level,
+                    ParentId = node.ParentId,
+                    AcceptDirectLaunch = node.AcceptDirectLaunch,
+                    Nature = node.Nature,
+                    IsActive = node.IsActive,
+                    AccountChartRegisters = FilterNodes(node.AccountChartRegisters).ToList()
+                };
+                nodess.Add (filteredNode);
+            }
+        }
+
+        return nodess;
+    }
+
+    private bool HasDirectLaunch(AccountChartRegisterDTO node)
+    {
+        // If this node itself is a direct launch account
+        if ((node.AcceptDirectLaunch && !node.AccountChartRegisters.Any()) || node.Level == AccountChartRegisterLevel.Account)
+            return true;
+        
+        // Check all children recursively
+        return node.AccountChartRegisters.Any(HasDirectLaunch);
+    }
+    
+
+    public static IEnumerable<AccountChartRegisterDTO> FlattenPureLinq(IEnumerable<AccountChartRegisterDTO> nodes)
+    {
+        return nodes.SelectMany(node => 
+            Enumerable.Repeat(node, 1)
+                    .Concat(FlattenPureLinq(node.AccountChartRegisters)));
+    }
+    private IEnumerable<ITreeViewItem> BuildTree(IEnumerable<AccountChartRegisterDTO> registers)
+    {
+        registers = FlattenPureLinq(registers).ToList();
+        var lookup = registers.ToLookup(r => r.ParentId);
+        return BuildLevel(lookup, null, AccountChartRegisterLevel.Group);
+    }
+
+    private IEnumerable<ITreeViewItem> BuildLevel(
+        ILookup<Guid?, AccountChartRegisterDTO> lookup, 
+        Guid? parentId, 
+        AccountChartRegisterLevel level)
+    {
+        AccountChartRegisterLevel nextLevel = level + 1;
+        
+        return lookup[parentId]
+            .Where(r => r.Level == level)
+            .Select(r => new TreeViewItem
+                {
+                    Id = r.Id.ToString(),
+                    Text = $"{r.Code} - {r.Description}{(r.AcceptDirectLaunch && r.Level != AccountChartRegisterLevel.Account ? " lançado diretamente" : "")}",
+                    IconCollapsed = IconCollapsed,
+                    IconExpanded = IconExpanded,
+                    Items = BuildLevel(lookup, r.Id, nextLevel)
+                })
+            .ToList();
+    }
+
+    private static string GetLevelLabel(AccountChartRegisterLevel level) => level switch
+    {
+        AccountChartRegisterLevel.Group => "Grupo",
+        AccountChartRegisterLevel.Subgroup => "Subgrupo",
+        AccountChartRegisterLevel.Account => "Conta",
+        _ => level.ToString()
+    };
+
+    private async Task OnCreate(ITreeViewItem? item = null)
+    {
+        if (item is null) {
+            item = new TreeViewItem() { Id = Guid.Empty.ToString(), Text = ""};
+        }
+
+        DialogParameters parameters = new()
+        {
+            Title = "Adicionar seção",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var type = item.Text switch
+        {
+            [_,_, '.', _,_, '.', _, _,..] => AccountChartRegisterLevel.Group,
+            [_,_,'.', _,_,..] => AccountChartRegisterLevel.Account,
+            [_, _,..] => AccountChartRegisterLevel.Subgroup,
+            _ => AccountChartRegisterLevel.Group
+        };
+
+        AccountChartRegisterDTO newItem = type switch {
+            AccountChartRegisterLevel.Group => AccountChartRegisterDTO.CreateGroup(""),
+            AccountChartRegisterLevel.Subgroup => AccountChartRegisterDTO.CreateSubgroup("", Guid.Empty),
+            AccountChartRegisterLevel.Account => AccountChartRegisterDTO.CreateAccount("", Guid.Empty, AccountChartRegisterType.Expense),
+            _ => throw new ArgumentException()
+        };
+        
+        newItem.ParentId = Guid.TryParse(item.Id, out var guidP) ? guidP : Guid.Empty;
+        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(newItem, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.CreateAsync(newItem);
+
+        res.Match(
+            async success =>
+            {
+                ToastService.ShowSuccess("Registro criado com sucesso.");
+                await RefreshTree();
+            },
+            error =>
+            {
+                ToastService.ShowError($"Erro ao criar o registro: {error.Description}");
+            }
+        );
+    }
+
+    private async Task OnDeleteItem(ITreeViewItem item)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = "Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir {item.Text}?", parameters);
+
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var type = item.Text switch
+        {
+            [_,_, '.', _,_, '.', _, _,..] => AccountChartRegisterLevel.Group,
+            [_,_,'.', _,_,..] => AccountChartRegisterLevel.Account,
+            [_, _,..] => AccountChartRegisterLevel.Subgroup,
+            _ => AccountChartRegisterLevel.Group
+        };
+
+        AccountChartRegisterDTO itemToDelete = type switch {
+            AccountChartRegisterLevel.Group     => AccountChartRegisterDTO.CreateGroup(""),
+            AccountChartRegisterLevel.Subgroup  => AccountChartRegisterDTO.CreateSubgroup("", Guid.Empty),
+            AccountChartRegisterLevel.Account   => AccountChartRegisterDTO.CreateAccount("", Guid.Empty, AccountChartRegisterType.Expense),
+            _ => throw new ArgumentException()
+        };
+
+        itemToDelete.Id = Guid.Parse(item.Id);
+        var res = await ViewModel.DeleteAsync(itemToDelete);
+
+        res.Match(
+            async success =>
+            {
+                ToastService.ShowSuccess("Registro excluído com sucesso.");
+                await RefreshTree();
+            },
+            error =>
+            {
+                ToastService.ShowError($"Erro ao excluir o registro: {error.Description}");
+            }
+        );
+    }
+
+    private async Task OnEditItem(ITreeViewItem item)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = "Edição de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var searchRes = await ViewModel.SearchAsync(new () {
+            Search = item.Id
+        });
+
+        await searchRes.Match(
+            async e => {
+                var itemToEdit = e.FirstOrDefault();
+                if (itemToEdit is null) {
+                    ToastService.ShowError($"Erro ao editar o registro: registro não encontrado");
+                    return;
+                }
+
+                IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(itemToEdit, parameters);
+                var result = await dialog.Result;
+                if (result.Cancelled)
+                    return;
+
+                var res = await ViewModel.EditAsync(itemToEdit);
+
+                res.Match(
+                    async success =>
+                    {
+                        ToastService.ShowSuccess("Registro editado com sucesso.");
+                        await RefreshTree();
+                    },
+                    error =>
+                    {
+                        ToastService.ShowError($"Erro ao editar o registro: {error}");
+                    }
+                );
+            },
+            async c => {
+                ToastService.ShowError(c.Description);
+            }
+        );
+    }
+}

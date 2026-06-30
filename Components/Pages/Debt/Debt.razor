@@ -1,0 +1,221 @@
+@page "/debt"
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<DebtDTO> ViewModel
+
+@rendermode InteractiveServer
+<FluentMenuProvider />
+<HeaderBar Title="Contas a pagar">
+    <Actions>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
+        <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar uma conta
+        </FluentButton>
+        <NavLink Href="debt/liquidation">
+            <FluentButton Appearance="Appearance.Accent">Liquidar contas</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent>
+        <p>Listagem de contas a pagar</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid 
+    style="height: min-content;"
+    @ref="DataGrid"
+    DisplayMode="DataGridDisplayMode.Table"
+    ItemsProvider="ViewModel.GetDataAsync"
+    EmptyContent="EmptyLabel"
+    Pagination="@ViewModel.Pagination"
+    TGridItem="DebtDTO">
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Id"
+        Property="@(d => d.ShortId)"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Fornecedor"
+        Property="@(d => d.Supplier != null ? d.Supplier.Name : "N/A")"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Emissão"
+        Property="@(d => d.IssueDate)"
+        Format="dd/MM/yyyy"
+        Align="Align.Start" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Vencimento"
+        Property="@(d => d.DueDate)"
+        Format="dd/MM/yyyy"
+        Align="Align.Start" />
+        
+    <PropertyColumn
+        Sortable="true"
+        Title="Valor"
+        Property="@(d => d.Amount)"
+        Align="Align.End" />
+
+    <PropertyColumn
+        Sortable="true"
+        Title="Saldo restante"
+        Property="@(d => d.RemainingBalance)"
+        Align="Align.End" />
+
+    <TemplateColumn Title="Situacao" Align="Align.Center">
+        <FluentBadge>
+            @context.Situation
+        </FluentBadge>
+    </TemplateColumn>
+
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            
+            <FluentMenuItem OnClick="@(() => ActionEdit(context))"
+                            Disabled="@(context.Situation != Model.DebtSituation.ABERTO)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                Editar
+            </FluentMenuItem>
+            
+            <FluentDivider />
+            
+            <FluentMenuItem OnClick="@(() => ActionDelete(context))"
+                            Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO || 
+                                    context.Situation == Model.DebtSituation.CANCELADO)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
+                            Color="Color.Error"
+                            Slot="start" />
+                Cancelar
+            </FluentMenuItem>
+        </FluentMenuButton>
+    </TemplateColumn>
+
+</FluentDataGrid>
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
+    public required FluentDataGrid<DebtDTO> DataGrid { get; set; }
+
+    private async void ActionCreate () {
+        DialogParameters parameters = new()
+        {
+            Title = "Adicionar conta",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var newItem = new DebtDTO();
+        IDialogReference dialog = await DialogService.ShowDialogAsync<DebtDialog>(newItem, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.CreateAsync(newItem);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    res is not null ? ToastIntent.Success : ToastIntent.Error,
+                    res is not null ? "Criado com sucesso!" : "Erro ao criar conta.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionEdit(DebtDTO dto) {
+        DialogParameters parameters = new()
+        {
+            Title = "Editar conta",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<DebtEditDialog>(dto, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.EditAsync(dto);
+
+        res.Match(
+            res => {
+                ToastService.ShowToast(
+                    res is not null ? ToastIntent.Success : ToastIntent.Error,
+                    res is not null ? "Editado com sucesso!" : "Erro ao editar conta.",
+                    5000
+                );
+            },
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionDelete(DebtDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de conta a pagar",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja cancelar conta a pagar {dto.Description} N° {dto.ShortId}?", parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await ViewModel.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Removido com sucesso!" : "Erro ao remover...",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}
