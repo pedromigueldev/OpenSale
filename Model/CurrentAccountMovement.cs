@@ -8,8 +8,8 @@ public class CurrentAccountMovement : BaseModel
     public Guid CurrentAccountId { get; set; }
     public virtual CurrentAccount? CurrentAccount { get; set; }
     public decimal Amount { get; set; }
-    public FlowDirection MovementType { get; set; } = FlowDirection.Outflow;
-    public FlowKind? PaymentReason { get; set; } = FlowKind.AccountsPayableSettlement;
+    public AccountChartDirection MovementType { get; set; } = AccountChartDirection.Outflow;
+    public AccountChartFlow? PaymentReason { get; set; } = AccountChartFlow.AccountsPayableSettlement;
     public DateTime Date { get; set; }
     public string Description { get; set; } = string.Empty;
     public string? CreatedByUser { get; set; }

@@ -32,6 +32,14 @@ public enum AccountChartFlow
     AccountsReceivableSettlement
 }
 
+public enum AccountChartDirection
+{
+    [Description("Entrada")]
+    Inflow,
+    [Description("Saída")]
+    Outflow
+}
+
 public class AccountChartRegister : BaseModel
 {
     public string Description { get; set; } = "";

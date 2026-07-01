@@ -94,8 +94,8 @@ public class PaymentLiquidationService
                     {
                         CurrentAccountId = account.Id,
                         Amount = totalReceived,
-                        MovementType = FlowDirection.Inflow,
-                        PaymentReason = FlowKind.AccountsReceivableSettlement,
+                        MovementType = AccountChartDirection.Inflow,
+                        PaymentReason = AccountChartFlow.AccountsReceivableSettlement,
                         Date = liquidationDTO.ReceiptDate,
                         Description = $"Recebimento em lote - {payments.Count} contas",
                         CreatedByUser = userName
@@ -192,8 +192,8 @@ public class PaymentLiquidationService
             {
                 CurrentAccountId = account.Id,
                 Amount = totalReceived,
-                MovementType = FlowDirection.Inflow,
-                PaymentReason = FlowKind.AccountsReceivableSettlement,
+                MovementType = AccountChartDirection.Inflow,
+                PaymentReason = AccountChartFlow.AccountsReceivableSettlement,
                 Date = liquidationDTO.ReceiptDate,
                 Description = $"Recebimento - {orderedPayments.Count} contas selecionadas",
                 CreatedByUser = userName
