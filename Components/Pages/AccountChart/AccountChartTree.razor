@@ -42,7 +42,7 @@
 </FilterableTreeView>
 
 @code {
-    [Parameter] public EventCallback<(Guid, string)> OnRowClick { get; set; }
+    [Parameter] public EventCallback<(Guid, string, bool)> OnRowClick { get; set; }
     [Parameter] public string? SearchString { get; set; } = string.Empty;
     [Parameter] public EventCallback<string?> SearchStringChanged { get; set; }
 
@@ -65,7 +65,13 @@
     {
         if (Guid.TryParse(item.Id, out var guid))
         {
-            await OnRowClick.InvokeAsync((guid, item.Text));
+            var isLancamentoDireto = item.Text switch
+            {
+                [_,_, '.', _,_, '.', _, _,..] => true,
+                string s when s.Contains("lançado diretamente", StringComparison.OrdinalIgnoreCase) => true,
+                _ => false
+            };
+            await OnRowClick.InvokeAsync((guid, item.Text, isLancamentoDireto));
         }
     }
 

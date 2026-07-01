@@ -26,7 +26,5 @@ public enum FlowKind
     Loss,
 
     [Description("Inventário")]
-    Inventory,
-    [Description("Liquidação de Contas a Pagar")]
-    AccountsPayableSettlement
+    Inventory
 }

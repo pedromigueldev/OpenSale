@@ -94,8 +94,8 @@ public class DebtLiquidationService
                     {
                         CurrentAccountId = account.Id,
                         Amount = totalPaid,
-                        MovementType = FlowDirection.Outflow,
-                        PaymentReason = FlowKind.AccountsPayableSettlement,
+                        MovementType = AccountChartDirection.Outflow,
+                        PaymentReason = AccountChartFlow.AccountsPayableSettlement,
                         Date = liquidationDTO.PaymentDate,
                         Description = $"Liquidação em lote - {debts.Count} contas",
                         CreatedByUser = userName
@@ -192,8 +192,8 @@ public class DebtLiquidationService
             {
                 CurrentAccountId = account.Id,
                 Amount = totalPaid,
-                MovementType = FlowDirection.Outflow,
-                PaymentReason = FlowKind.AccountsPayableSettlement,
+                MovementType = AccountChartDirection.Outflow,
+                PaymentReason = AccountChartFlow.AccountsPayableSettlement,
                 Date = liquidationDTO.PaymentDate,
                 Description = $"Liquidação - {orderedDebts.Count} contas selecionadas",
                 CreatedByUser = userName
