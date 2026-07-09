@@ -24,6 +24,7 @@ public class PaymentOptionsDTO : BaseDTO, IValidatableObject
     public bool EnableGenerateFinancials { get; set; }
 
     public bool EnableCheckLimit { get; set; }
+    public bool Inactve { get; set; } = false;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

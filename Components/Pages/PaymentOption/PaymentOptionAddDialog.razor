@@ -38,7 +38,7 @@
         }
 
         <div>
-            <GenSelector TOption="PaymentTypeDTO" Label="Seção:" OptionText="@(s => $"{s.Code.ToString().PadLeft(3, '0')} {s.Description}")" @bind-Value="paymentType" />
+            <GenSelector TOption="PaymentTypeDTO" Label="Especie:" OptionText="@(s => $"{s.Code.ToString().PadLeft(3, '0')} {s.Description}")" @bind-Value="paymentType" />
             @if (Content.Type != 0) {
                 <FluentLabel Class="py-2">Selecionado especie @Content.Type.ToString().PadLeft(3, '0')</FluentLabel>
             }
@@ -46,27 +46,39 @@
 
         <FluentValidationMessage For="@(() => Content.Type)" />
 
-        <FluentStack Orientation="Orientation.Vertical" Style="margin-top:16px">
+        <FluentStack Orientation="Orientation.Horizontal" Style="margin-top:16px; gap:32px;">
 
-            <FluentCheckbox @bind-Value="Content.EnableChange">
-                Permite Troco
-            </FluentCheckbox>
+            <FluentStack Orientation="Orientation.Vertical">    
 
-            <FluentCheckbox @bind-Value="Content.EnablePayment">
-                Permite Pagamento
-            </FluentCheckbox>
+                <FluentCheckbox @bind-Value="Content.EnableChange">
+                    Permite Troco
+                </FluentCheckbox>
 
-            <FluentCheckbox @bind-Value="Content.EnableReceiving">
-                Permite Recebimento
-            </FluentCheckbox>
+                <FluentCheckbox @bind-Value="Content.EnablePayment">
+                    Permite Pagamento
+                </FluentCheckbox>
 
-            <FluentCheckbox @bind-Value="Content.EnableGenerateFinancials">
-                Gerar Financeiro
-            </FluentCheckbox>
+                <FluentCheckbox @bind-Value="Content.EnableReceiving">
+                    Permite Recebimento
+                </FluentCheckbox>
 
-            <FluentCheckbox @bind-Value="Content.EnableCheckLimit">
-                Verificar Limite
-            </FluentCheckbox>
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical">
+
+                <FluentCheckbox
+                    Value="Content.EnableGenerateFinancials"
+                    ValueChanged="OnGenerateFinancialsChanged">
+                    Gerar Financeiro
+                </FluentCheckbox>
+
+                <FluentCheckbox
+                    @bind-Value="Content.EnableCheckLimit"
+                    Disabled="@(!Content.EnableGenerateFinancials)">
+                    Verificar Limite
+                </FluentCheckbox>
+
+            </FluentStack>
 
         </FluentStack>
 
@@ -136,6 +148,16 @@
     private async Task CancelAsync()
     {
         await Dialog.CancelAsync();
+    }
+
+    private void OnGenerateFinancialsChanged(bool value)
+    {
+        Content.EnableGenerateFinancials = value;
+
+        if (!value)
+        {
+            Content.EnableCheckLimit = false;
+        }
     }
 
 }

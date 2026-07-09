@@ -48,6 +48,7 @@ public class PaymentOptionsService(
 
     public async Task<Either<bool, Error>> DeleteAsync(PaymentOptionsDTO dto)
     {
+        // TODO: verify if existam vínculos, o sistema deve bloquear a exclusão e oferecer a opção de inativação (Inativo = true) como alternativa.
         try
         {
             await using var context = await ContextFactory.CreateDbContextAsync();
