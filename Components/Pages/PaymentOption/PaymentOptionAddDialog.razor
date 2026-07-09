@@ -37,7 +37,12 @@
             <FluentValidationMessage For="@(() => Content.DescriptionNF)" />
         }
 
-        <GenSelector TOption="PaymentTypeDTO" Label="Seção:" OptionText="@(s => $"{s.Code.ToString().PadLeft(3, '0')} {s.Description}")" @bind-Value="paymentType" />
+        <div>
+            <GenSelector TOption="PaymentTypeDTO" Label="Seção:" OptionText="@(s => $"{s.Code.ToString().PadLeft(3, '0')} {s.Description}")" @bind-Value="paymentType" />
+            @if (Content.Type != 0) {
+                <FluentLabel Class="py-2">Selecionado especie @Content.Type.ToString().PadLeft(3, '0')</FluentLabel>
+            }
+        </div>
 
         <FluentValidationMessage For="@(() => Content.Type)" />
 
