@@ -75,6 +75,7 @@ builder.Services.AddScoped<IService<DebtDTO>, DebtService>();
 builder.Services.AddScoped<IService<PaymentDTO>, PaymentService>();
 builder.Services.AddScoped<IDebtLiquidationService, DebtLiquidationService>();
 builder.Services.AddScoped<IPaymentLiquidationService, PaymentLiquidationService>();
+builder.Services.AddScoped<IService<PaymentOptionsDTO>, PaymentOptionsService>();
 
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();
@@ -112,6 +113,8 @@ builder.Services.AddScoped<IViewModel<CurrentAccountDTO>, CurrentAccountViewMode
 builder.Services.AddScoped<IViewModel<BankDTO>, BankViewModel>();
 builder.Services.AddScoped<IViewModel<DebtDTO>, DebtViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentDTO>, PaymentViewModel>();
+builder.Services.AddScoped<IViewModel<PaymentOptionsDTO>, PaymentOptionsViewModel>();
+builder.Services.AddScoped<IViewModel<PaymentTypeDTO>, PaymentTypeViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();
@@ -172,6 +175,7 @@ using (var scope = app.Services.CreateScope())
         await Seed.InitializeCityFromCsvAsync(dbContext);
         await Seed.InitializeTablesFromCsvAsync(dbContext);
         await Seed.InitializeBanksFromCsv(dbContext);
+        await Seed.InitializePaymentMethods(dbContext);
         await Seed.InitializeDefaultUserAsync(services);
 
         timer.Stop();

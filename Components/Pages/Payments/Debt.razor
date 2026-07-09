@@ -103,6 +103,7 @@
 <FluentPaginator State="@ViewModel.Pagination" />
 
 @code {
+
     private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
     public required FluentDataGrid<PaymentDTO> DataGrid { get; set; }
 

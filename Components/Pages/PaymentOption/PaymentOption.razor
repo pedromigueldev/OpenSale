@@ -1,0 +1,226 @@
+@page "/paymentOption"
+
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<PaymentOptionsDTO> ViewModel
+
+@rendermode InteractiveServer
+
+<FluentMenuProvider />
+
+<HeaderBar Title="Meios de Pagamento">
+    <Actions>
+        <SearchDebounced
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="@ViewModel.SearchString"
+            Placeholder="Pesquise por Id ou descrição" />
+
+        <FluentButton
+            OnClick="@ActionCreate"
+            Appearance="Appearance.Accent"
+            IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar um meio
+        </FluentButton>
+    </Actions>
+
+    <BottomContent>
+        <p>Listagem de meios de pagamento</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid
+    @ref="DataGrid"
+    DisplayMode="DataGridDisplayMode.Table"
+    ItemsProvider="ViewModel.GetDataAsync"
+    Pagination="@ViewModel.Pagination"
+    EmptyContent="EmptyLabel"
+    TGridItem="PaymentOptionsDTO">
+
+    <PropertyColumn
+        Title="Id"
+        Property="@(x => x.ShortId)"
+        Sortable="true" />
+
+    <PropertyColumn
+        Title="Descrição"
+        Property="@(x => x.Description)"
+        Sortable="true" />
+
+    @* <TemplateColumn Title="Status" Align="Align.Center">
+        <FluentBadge Appearance="@(context.Active ? Appearance.Accent : Appearance.Neutral)">
+            @(context.Active ? "Ativo" : "Inativo")
+        </FluentBadge>
+    </TemplateColumn> *@
+
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <FluentMenuButton
+            Text="Ações"
+            ButtonAppearance="Appearance.Neutral"
+            IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+
+            <FluentMenuItem OnClick="@(() => ActionEdit(context))">
+                <FluentIcon
+                    Value="@(new Icons.Regular.Size16.Edit())"
+                    Color="Color.Accent"
+                    Slot="start" />
+                Editar
+            </FluentMenuItem>
+
+            <FluentDivider />
+
+            <FluentMenuItem OnClick="@(() => ActionDelete(context))">
+                <FluentIcon
+                    Value="@(new Icons.Regular.Size16.Delete())"
+                    Color="Color.Error"
+                    Slot="start" />
+                Excluir
+            </FluentMenuItem>
+
+        </FluentMenuButton>
+    </TemplateColumn>
+
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+
+    private RenderFragment EmptyLabel => @<h5>Não há meios de pagamento cadastrados...</h5>;
+
+    public required FluentDataGrid<PaymentOptionsDTO> DataGrid { get; set; }
+
+    private async void ActionCreate()
+    {
+        DialogParameters parameters = new()
+        {
+            Title = "Adicionar meio de pagamento",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var newItem = new PaymentOptionsDTO();
+
+        IDialogReference dialog =
+            await DialogService.ShowDialogAsync<PaymentOptionAddDialog>(newItem, parameters);
+
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.CreateAsync(newItem);
+
+        res.Match(
+            success =>
+            {
+                ToastService.ShowToast(
+                    success is not null ? ToastIntent.Success : ToastIntent.Error,
+                    success is not null
+                        ? "Criado com sucesso!"
+                        : "Erro ao criar meio de pagamento.",
+                    5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000);
+            });
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionEdit(PaymentOptionsDTO dto)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = "Editar meio de pagamento",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog =
+            await DialogService.ShowDialogAsync<PaymentOptionAddDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.EditAsync(dto);
+
+        res.Match(
+            success =>
+            {
+                ToastService.ShowToast(
+                    success is not null ? ToastIntent.Success : ToastIntent.Error,
+                    success is not null
+                        ? "Editado com sucesso!"
+                        : "Erro ao editar meio de pagamento.",
+                    5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000);
+            });
+
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionDelete(PaymentOptionsDTO dto)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = "Excluir meio de pagamento",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog =
+            await DialogService.ShowDialogAsync<StandardMessageDialog>(
+                $"Deseja excluir o meio de pagamento '{dto.Description}'?",
+                parameters);
+
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.DeleteAsync(dto);
+
+        res.Match(
+            success =>
+            {
+                ToastService.ShowToast(
+                    success
+                        ? ToastIntent.Success
+                        : ToastIntent.Error,
+                    success
+                        ? "Removido com sucesso!"
+                        : "Erro ao remover.",
+                    5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000);
+            });
+
+        await DataGrid.RefreshDataAsync();
+    }
+}

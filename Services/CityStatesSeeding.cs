@@ -7,6 +7,8 @@ using OpenSale.Context;
 using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.DTO;
+using ExcelDataReader;
+using OpenSale.Model;
 
 namespace OpenSale.Services;
 public class Seed
@@ -276,5 +278,68 @@ public class Seed
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
             Console.WriteLine($"Error creating default admin user: {errors}");
         }
+    }
+
+    // using ExcelDataReader;
+    // using System.Data;
+    public static async Task InitializePaymentMethods(ApiContext db)
+    {
+        if (await db.PaymentType.AnyAsync())
+        {
+            Console.WriteLine("Payment methods already populated. Skipping seed.");
+            return;
+        }
+
+        System.Text.Encoding.RegisterProvider(
+            System.Text.CodePagesEncodingProvider.Instance);
+
+        string path = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "",
+            @"Domain\MeiosPagamento.xlsx"
+        );
+
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"Xlsx file not found: {path}");
+
+        using var stream = File.Open(path, FileMode.Open, FileAccess.Read);
+        using var reader = ExcelReaderFactory.CreateReader(stream);
+        var ds = reader.AsDataSet(new ExcelDataSetConfiguration
+        {
+            ConfigureDataTable = _ => new ExcelDataTableConfiguration
+            {
+                UseHeaderRow = false
+            }
+        });
+
+        var table = ds.Tables[0];
+
+        var records = new List<PaymentType>();
+
+        // pula as duas primeiras linhas:
+        // linha 0 -> "Tabela dos meios..."
+        // linha 1 -> cabeçalho
+        for (int i = 2; i < table.Rows.Count; i++)
+        {
+            var row = table.Rows[i];
+
+            if (row.ItemArray.All(x => string.IsNullOrWhiteSpace(x?.ToString())))
+                continue;
+
+            if (!int.TryParse(row[0]?.ToString(), out var code))
+                continue;
+
+            records.Add(new PaymentType
+            {
+                Code = code,
+                Description = row[1]?.ToString()?.Trim() ?? "",
+            });
+        }
+
+        Console.WriteLine($"Inserting {records.Count} payment types...");
+
+        await db.PaymentType.AddRangeAsync(records);
+        await db.SaveChangesAsync();
+
+        Console.WriteLine("Payment types seed completed.");
     }
 }
