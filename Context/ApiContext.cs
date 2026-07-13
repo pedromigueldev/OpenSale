@@ -130,4 +130,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<Debt> Debt { get; set; } = null!; 
     public DbSet<Payment> Payment { get; set; } = null!; 
     public DbSet<CurrentAccountMovement> CurrentAccountMovements { get; set; }
+    public DbSet<PaymentOptions> PaymentOptions { get; set; }
+    public DbSet<PaymentType> PaymentType { get; set; }
 }

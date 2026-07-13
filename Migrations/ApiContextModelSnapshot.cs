@@ -849,6 +849,20 @@ namespace OpenSale.Migrations
                     b.ToTable("Payment");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.PaymentType", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<int>("Code")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("PaymentType");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1414,6 +1428,39 @@ namespace OpenSale.Migrations
                     b.HasIndex("CSTId");
 
                     b.ToTable("TaxClassification");
+                });
+
+            modelBuilder.Entity("PaymentOptions", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DescriptionNF")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("EnableChange")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnableCheckLimit")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnableGenerateFinancials")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnablePayment")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EnableReceiving")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.ToTable("PaymentOptions");
                 });
 
             modelBuilder.Entity("CESTNCM", b =>
