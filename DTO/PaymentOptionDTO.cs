@@ -6,10 +6,10 @@ namespace OpenSale.DTO;
 public class PaymentOptionsDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "Descrição é obrigatória.")]
-    [StringLength(200, ErrorMessage = "Descrição deve possuir no máximo 200 caracteres.")]
+    [StringLength(30, MinimumLength = 15, ErrorMessage = "Descrição deve possuir entre 15 e 30 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
-    [StringLength(200, ErrorMessage = "Descrição NF deve possuir no máximo 200 caracteres.")]
+    [StringLength(30, MinimumLength = 15, ErrorMessage = "Descrição NF deve possuir entre 15 e 30 caracteres.")]
     public string DescriptionNF { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Tipo é obrigatório.")]
