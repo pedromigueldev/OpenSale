@@ -21,14 +21,14 @@ public enum SefazStatus
 
 public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
 {
-    [StringLength(20, ErrorMessage = "Número da nota deve ter no máximo 20 caracteres.")]
+    [StringLength(10, ErrorMessage = "Número da nota deve ter no máximo 10 caracteres.")]
     public string InvoiceNumber { get; set; } = string.Empty;
 
-    [StringLength(5, ErrorMessage = "Série deve ter no máximo 5 caracteres.")]
-    public string Series { get; set; } = string.Empty;
+    [StringLength(maximumLength: 999, ErrorMessage = "Série deve ser no máximo 999")]
+    public int Series { get; set; }
 
     [StringLength(44, ErrorMessage = "Chave de acesso deve ter 44 caracteres.")]
-    public string AccessKey { get; set; } = string.Empty;
+    public string? AccessKey { get; set; } = string.Empty;
 
     public SefazStatus? SefazStatus { get; set; }
 
@@ -39,9 +39,6 @@ public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
     public string ReturnReason { get; set; } = string.Empty;
 
     public string XmlContent { get; set; } = string.Empty;
-    
-    [StringLength(500, ErrorMessage = "Localização do XML deve ter no máximo 500 caracteres.")]
-    public string XmlLocation { get; set; } = string.Empty;
     
     [StringLength(64, ErrorMessage = "Hash do XML deve ter no máximo 64 caracteres.")]
     public string XmlHash { get; set; } = string.Empty;
@@ -85,30 +82,6 @@ public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
             yield return new ValidationResult(
                 "Chave de acesso deve ter exatamente 44 caracteres.",
                 [nameof(AccessKey)]);
-        }
-
-        if (!string.IsNullOrEmpty(InvoiceNumber) && string.IsNullOrEmpty(Series))
-        {
-            yield return new ValidationResult(
-                "Série é obrigatória quando o número da nota é informado.",
-                [nameof(Series)]);
-        }
-
-        if (!string.IsNullOrEmpty(Series) && string.IsNullOrEmpty(InvoiceNumber))
-        {
-            yield return new ValidationResult(
-                "Número da nota é obrigatório quando a série é informada.",
-                [nameof(InvoiceNumber)]);
-        }
-
-        if (!string.IsNullOrEmpty(AccessKey))
-        {
-            if (string.IsNullOrEmpty(InvoiceNumber) || string.IsNullOrEmpty(Series))
-            {
-                yield return new ValidationResult(
-                    "Número da nota e série são obrigatórios quando a chave de acesso é informada.",
-                    [nameof(InvoiceNumber), nameof(Series)]);
-            }
         }
 
         if (!IsFiscalDataValid())

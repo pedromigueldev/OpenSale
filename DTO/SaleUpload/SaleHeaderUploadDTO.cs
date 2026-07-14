@@ -22,7 +22,11 @@ public enum SaleOperationType
     [Description("Cancelamento")]
     Cancellation,
     [Description("Troca")]
-    Exchange
+    Exchange,
+    [Description("Recebimento")]
+    Receive,
+    [Description("Pagamento")]
+    Payment
 }
 
 public class SaleHeaderUploadDTO : BaseDTO, IValidatableObject

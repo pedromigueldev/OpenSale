@@ -19,7 +19,7 @@ public class SaleItemUploadDTO : BaseDTO, IValidatableObject
     public string ProductDescription { get; set; } = string.Empty;
 
     // Quantidade e Valores
-    [StringLength(10, ErrorMessage = "Unidade deve ter no máximo 10 caracteres.")]
+    [StringLength(3, ErrorMessage = "Unidade deve ter no máximo 3 caracteres.")]
     public string Unit { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Quantidade é obrigatória.")]
@@ -44,31 +44,31 @@ public class SaleItemUploadDTO : BaseDTO, IValidatableObject
     public bool IsCancelled { get; set; }
 
     // Dados tributários
-    [StringLength(10, ErrorMessage = "NCM deve ter no máximo 10 caracteres.")]
+    [StringLength(maximumLength: 8, MinimumLength = 8, ErrorMessage = "NCM deve ter extamente 8 caracteres.")]
     public string Ncm { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "CEST deve ter no máximo 10 caracteres.")]
+    [StringLength(maximumLength: 7, MinimumLength = 7, ErrorMessage = "CEST deve ter extamente 7 caracteres.")]
     public string Cest { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "CFOP deve ter no máximo 10 caracteres.")]
+    [StringLength(maximumLength: 4, MinimumLength = 4, ErrorMessage = "CFOP deve ter extamente 4 caracteres.")]
     public string Cfop { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "CST deve ter no máximo 10 caracteres.")]
+    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CST deve ter extamente 3 caracteres.")]
     public string Cst { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "CSOSN deve ter no máximo 10 caracteres.")]
+    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CSOSN deve ter extamente 3 caracteres.")]
     public string Csosn { get; set; } = string.Empty;
     
-    [StringLength(20, ErrorMessage = "Classificação tributária deve ter no máximo 20 caracteres.")]
+    [StringLength(maximumLength: 6, MinimumLength = 6, ErrorMessage = "Classificação tributária deve ter extamente 6 caracteres.")]
     public string TaxClassification { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "Alíquota ICMS deve ter no máximo 10 caracteres.")]
-    public string IcmsAliquot { get; set; } = string.Empty;
+    [Range(0, 100, ErrorMessage = "Alíquota ICMS deve estar entre 0 e 100.")]
+    public decimal IcmsAliquot { get; set; }
     
-    [StringLength(10, ErrorMessage = "Alíquota PIS deve ter no máximo 10 caracteres.")]
+    [Range(0, 100, ErrorMessage = "Alíquota PIS deve estar entre 0 e 100.")]
     public string PisAliquot { get; set; } = string.Empty;
     
-    [StringLength(10, ErrorMessage = "Alíquota COFINS deve ter no máximo 10 caracteres.")]
+    [Range(0, 100, ErrorMessage = "Alíquota COFINS deve estar entre 0 e 100.")]
     public string CofinsAliquot { get; set; } = string.Empty;
 
     public bool IsValidTotal()

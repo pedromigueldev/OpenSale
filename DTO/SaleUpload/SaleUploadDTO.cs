@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.FluentUI.AspNetCore.Components.Extensions;
+using OpenSale.Context;
 
 namespace OpenSale.DTO;
 
@@ -7,9 +9,7 @@ public class SaleUploadDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "Cabeçalho da venda é obrigatório.")]
     public required SaleHeaderUploadDTO Header { get; set; }
 
-    [Required(ErrorMessage = "Itens da venda são obrigatórios.")]
-    [MinLength(1, ErrorMessage = "Pelo menos um item deve ser informado.")]
-    public required List<SaleItemUploadDTO> Items { get; set; }
+    public List<SaleItemUploadDTO> Items { get; set; } = [];
 
     public List<SalePaymentUploadDTO> Payments { get; set; } = [];
 
@@ -19,20 +19,37 @@ public class SaleUploadDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        // Se a venda está concluída, deve ter pagamentos
-        if (Header != null && Header.SaleStatus == SaleHeaderStatus.CLOSED)
+        var dbContext = validationContext.GetRequiredService<ApiContext>();
+        if (dbContext is null)
         {
-            if (Payments == null || Payments.Count == 0)
-            {
-                yield return new ValidationResult(
-                    "Venda concluída deve ter pelo menos uma forma de pagamento.",
-                    [nameof(Payments)]);
-            }
+            yield return new ValidationResult($"Validation failed due to internal error.", []);
+            yield break;
         }
 
-        // Validar soma dos pagamentos
         if (Payments != null && Payments.Count != 0 && Header != null)
         {
+            foreach (var paym in Payments)
+            {
+                var option = paym.FindPaymentOption(dbContext);
+                if (option is not null)
+                {
+                    if (Header.OperationType == SaleOperationType.Receive && !option.EnableReceiving)
+                    {
+                        yield return new ValidationResult(
+                            $"Header está como {Header.OperationType.GetDescription()} mas está desabilitado para recebimento",
+                            [nameof(Header)]);
+                    }
+
+                    if (Header.OperationType == SaleOperationType.Payment && !option.EnablePayment)
+                    {
+                        yield return new ValidationResult(
+                            $"Header está como {Header.OperationType.GetDescription()} mas está desabilitado para pagamento",
+                            [nameof(Header)]);
+                    }
+                }
+
+            }
+
             var totalPayments = Payments.Sum(p => p.AmountReceived);
             if (Math.Abs(totalPayments - Header.NetTotal) > 0.01m)
             {
