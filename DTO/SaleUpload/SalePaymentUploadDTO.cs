@@ -33,69 +33,42 @@ public class SalePaymentUploadDTO : BaseDTO, IValidatableObject
 
     public int? TefTransactionId { get; set; }
 
-    public PaymentOptions? FindPaymentOption(ApiContext dbContext)
+    public PaymentType? FindPaymentType(ApiContext dbContext)
     {
-        return dbContext.PaymentOptions
+        return dbContext.PaymentType
             .FirstOrDefault(p => p.ShortId == PaymentMethod);
     }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         var dbContext = validationContext.GetRequiredService<ApiContext>();
-        if (dbContext is null)
-        {
-            yield return new ValidationResult($"Validation failed due to internal error.", []);
-            yield break;
-        }
 
-        var paymentOption = FindPaymentOption(dbContext);
-
-        if (paymentOption is null)
+        var paymentType = FindPaymentType(dbContext);
+        if (paymentType is null)
         {
             yield return new ValidationResult(
-                $"Forma de pagamento '{PaymentMethod}' não encontrada no sistema. Verifique o cadastro de PaymentOptions.",
+                $"Forma de pagamento '{PaymentMethod}' não encontrada.",
                 [nameof(PaymentMethod)]);
             yield break;
         }
-                
-        if (Change > 0 && !paymentOption.EnableChange)
+
+        var description = paymentType.Description;
+        var isPix = description.Contains("PIX", StringComparison.OrdinalIgnoreCase);
+        var isCard = description.Contains("Cartão", StringComparison.OrdinalIgnoreCase);
+        var isCreditCard = description.Contains("Cartão Crédito", StringComparison.OrdinalIgnoreCase);
+
+        if (AmountReceived <= 0)
         {
             yield return new ValidationResult(
-                $"A forma de pagamento '{PaymentMethod}' não permite troco.",
-                [nameof(Change)]);
+                "Valor recebido deve ser maior que zero.",
+                [nameof(AmountReceived)]);
         }
 
-        var isElectronic = !paymentOption.Description.Contains("Dinheiro") && 
-                          !paymentOption.Description.Contains("Cheque") && 
-                          !paymentOption.Description.Contains("Crédito Interno");
-
-        if (isElectronic)
+        if (Change < 0)
         {
-            var errorFields = new List<string>();
-
-            if (string.IsNullOrEmpty(Nsu))
-                errorFields.Add(nameof(Nsu));
-            
-            if (string.IsNullOrEmpty(AuthorizationCode))
-                errorFields.Add(nameof(AuthorizationCode));
-
-            if (paymentOption.Description.Contains("Cartão") && string.IsNullOrEmpty(CardBrand))
-                errorFields.Add(nameof(CardBrand));
-
-            if (paymentOption.Description.Contains("PIX") && string.IsNullOrEmpty(TxId))
-                errorFields.Add(nameof(TxId));
-
-            if (paymentOption.Description.Contains("Cartão") && string.IsNullOrEmpty(AcquirerCnpj))
-                errorFields.Add(nameof(AcquirerCnpj));
-
-            if (paymentOption.Description.Contains("Cartão Crédito") && Installments.HasValue && Installments.Value > 1)
-                if (Installments.Value < 2 || Installments.Value > 24)
-                    errorFields.Add(nameof(Installments));
-
-            if (errorFields.Count != 0)
-                yield return new ValidationResult(
-                    $"Dados da transação eletrônica incompletos. Campos obrigatórios: {string.Join(", ", errorFields)}",
-                    errorFields);
+            yield return new ValidationResult(
+                "Troco deve ser maior ou igual a zero.",
+                [nameof(Change)]);
         }
 
         if (Change > AmountReceived)
@@ -105,40 +78,72 @@ public class SalePaymentUploadDTO : BaseDTO, IValidatableObject
                 [nameof(Change)]);
         }
 
-        if (AmountReceived <= 0)
+        if (isPix && Change > 0)
         {
-            yield return new ValidationResult(
-                "Valor recebido deve ser maior que zero.",
-                [nameof(AmountReceived)]);
-        }
-
-        if (paymentOption.Description.Contains("Cartão Crédito") && Installments.HasValue)
-            if (Installments.Value < 1)
-                yield return new ValidationResult(
-                    "Cartão de crédito deve ter pelo menos 1 parcela.",
-                    [nameof(Installments)]);
-
-        if (paymentOption.Description.Contains("PIX") && Change > 0)
             yield return new ValidationResult(
                 "PIX não permite troco.",
                 [nameof(Change)]);
+        }
 
-        if (!string.IsNullOrEmpty(AcquirerCnpj))
+        if (isCard)
         {
-            var cnpj = AcquirerCnpj.Replace(".", "").Replace("-", "").Replace("/", "");
+            var missing = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(Nsu))
+                missing.Add(nameof(Nsu));
+
+            if (string.IsNullOrWhiteSpace(AuthorizationCode))
+                missing.Add(nameof(AuthorizationCode));
+
+            if (string.IsNullOrWhiteSpace(CardBrand))
+                missing.Add(nameof(CardBrand));
+
+            if (string.IsNullOrWhiteSpace(AcquirerCnpj))
+                missing.Add(nameof(AcquirerCnpj));
+
+            if (missing.Count > 0)
+            {
+                yield return new ValidationResult(
+                    $"Campos obrigatórios para pagamento com cartão: {string.Join(", ", missing)}",
+                    missing);
+            }
+
+            var cnpj = new string([.. AcquirerCnpj.Where(char.IsLetterOrDigit)]);
+
             if (cnpj.Length != 14)
             {
                 yield return new ValidationResult(
-                    "CNPJ da credenciadora deve ter 14 dígitos.",
+                    "CNPJ da credenciadora deve conter 14 caracteres alfanuméricos.",
                     [nameof(AcquirerCnpj)]);
             }
         }
 
-        if (paymentOption.Description.Contains("PIX") && !string.IsNullOrEmpty(E2EId))
+        if (isCreditCard)
         {
-            yield return new ValidationResult(
-                "E2EId deve existir quando houver PIX.",
-                [nameof(E2EId)]);
+            if (!Installments.HasValue || Installments.Value < 1 || Installments.Value > 24)
+            {
+                yield return new ValidationResult(
+                    "Cartão de crédito deve possuir entre 1 e 24 parcelas.",
+                    [nameof(Installments)]);
+            }
+        }
+
+        if (isPix)
+        {
+            var missing = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(TxId))
+                missing.Add(nameof(TxId));
+
+            if (string.IsNullOrWhiteSpace(E2EId))
+                missing.Add(nameof(E2EId));
+
+            if (missing.Count > 0)
+            {
+                yield return new ValidationResult(
+                    $"Campos obrigatórios para PIX: {string.Join(", ", missing)}",
+                    missing);
+            }
         }
     }
 }

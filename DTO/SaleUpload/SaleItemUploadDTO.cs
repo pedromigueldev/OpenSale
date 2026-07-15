@@ -44,22 +44,22 @@ public class SaleItemUploadDTO : BaseDTO, IValidatableObject
     public bool IsCancelled { get; set; }
 
     // Dados tributários
-    [StringLength(maximumLength: 8, MinimumLength = 8, ErrorMessage = "NCM deve ter exatamente 8 caracteres.")]
+    [StringLength(maximumLength: 8, MinimumLength = 8, ErrorMessage = "NCM deve ter extamente 8 caracteres.")]
     public string Ncm { get; set; } = string.Empty;
     
-    [StringLength(maximumLength: 7, MinimumLength = 7, ErrorMessage = "CEST deve ter exatamente 7 caracteres.")]
+    [StringLength(maximumLength: 7, MinimumLength = 7, ErrorMessage = "CEST deve ter extamente 7 caracteres.")]
     public string Cest { get; set; } = string.Empty;
     
-    [StringLength(maximumLength: 4, MinimumLength = 4, ErrorMessage = "CFOP deve ter exatamente 4 caracteres.")]
+    [StringLength(maximumLength: 4, MinimumLength = 4, ErrorMessage = "CFOP deve ter extamente 4 caracteres.")]
     public string Cfop { get; set; } = string.Empty;
     
-    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CST deve ter exatamente 3 caracteres.")]
+    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CST deve ter extamente 3 caracteres.")]
     public string Cst { get; set; } = string.Empty;
     
-    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CSOSN deve ter exatamente 3 caracteres.")]
+    [StringLength(maximumLength: 3, MinimumLength = 3, ErrorMessage = "CSOSN deve ter extamente 3 caracteres.")]
     public string Csosn { get; set; } = string.Empty;
     
-    [StringLength(maximumLength: 6, MinimumLength = 6, ErrorMessage = "Classificação tributária deve ter exatamente 6 caracteres.")]
+    [StringLength(maximumLength: 6, MinimumLength = 6, ErrorMessage = "Classificação tributária deve ter extamente 6 caracteres.")]
     public string TaxClassification { get; set; } = string.Empty;
     
     [Range(0, 100, ErrorMessage = "Alíquota ICMS deve estar entre 0 e 100.")]
