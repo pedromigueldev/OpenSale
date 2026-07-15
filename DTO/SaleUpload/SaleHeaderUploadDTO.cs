@@ -183,3 +183,109 @@ public class SaleHeaderUploadDTO : BaseDTO, IValidatableObject
         }
     }
 }
+
+public static class SaleHeaderUploadMapper
+{
+    extension(Model.SaleUpload.SaleHeaderUpload model)
+    {
+        public SaleHeaderUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new SaleHeaderUploadDTO();
+
+            return new SaleHeaderUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                StoreId = model.StoreId,
+                PosNumber = model.PosNumber,
+                SaleDate = model.SaleDate,
+                SequentialNumber = model.SequentialNumber,
+
+                OperationType = model.OperationType,
+                FiscalDocumentType = model.FiscalDocumentType,
+                SaleStatus = model.SaleStatus,
+
+                GrossTotal = model.GrossTotal,
+                DiscountTotal = model.DiscountTotal,
+                AdditionTotal = model.AdditionTotal,
+                NetTotal = model.NetTotal,
+
+                ClientId = model.ClientId,
+                CpfOnInvoice = model.CpfOnInvoice,
+                OrderOrigin = model.OrderOrigin,
+                Operator = model.Operator,
+                Observation = model.Observation,
+
+                OpeningDateTime = model.OpeningDateTime,
+                ClosingDateTime = model.ClosingDateTime
+            };
+        }
+
+        public SaleHeaderUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new SaleHeaderUploadDTO();
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(SaleHeaderUploadDTO dto)
+    {
+        public Model.SaleUpload.SaleHeaderUpload DTOToModel()
+        {
+            return new Model.SaleUpload.SaleHeaderUpload
+            {
+                Id = dto.Id,
+                ShortId = dto.ShortId,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
+
+                StoreId = dto.StoreId,
+                PosNumber = dto.PosNumber,
+                SaleDate = dto.SaleDate,
+                SequentialNumber = dto.SequentialNumber,
+
+                OperationType = dto.OperationType,
+                FiscalDocumentType = dto.FiscalDocumentType,
+                SaleStatus = dto.SaleStatus,
+
+                GrossTotal = dto.GrossTotal,
+                DiscountTotal = dto.DiscountTotal,
+                AdditionTotal = dto.AdditionTotal,
+                NetTotal = dto.NetTotal,
+
+                ClientId = dto.ClientId,
+                CpfOnInvoice = dto.CpfOnInvoice,
+                OrderOrigin = dto.OrderOrigin,
+                Operator = dto.Operator,
+                Observation = dto.Observation,
+
+                OpeningDateTime = dto.OpeningDateTime,
+                ClosingDateTime = dto.ClosingDateTime
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.SaleHeaderUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto);
+
+            if (!Validator.TryValidateObject(dto, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return dto.DTOToModel();
+        }
+    }
+}

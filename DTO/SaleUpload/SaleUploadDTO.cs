@@ -51,9 +51,80 @@ public class SaleUploadDTO : BaseDTO, IValidatableObject
     }
 }
 
-public static class SaleUploadExt {
-    extension (Model.SaleUpload.SaleUpload saleUpload)
+public static class SaleUploadMapper
+{
+    extension(Model.SaleUpload.SaleUpload model)
     {
-        
+        public SaleUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new SaleUploadDTO
+                {
+                    Header = new SaleHeaderUploadDTO()
+                };
+
+            return new SaleUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                Header = model.Header.ModelToDTO(),
+                Items = [.. model.Items.Select(e => e.ModelToDTO())],
+                Payment = model.Payment?.ModelToDTO(),
+                FiscalData = model.FiscalData?.ModelToDTO(),
+                TefTransaction = model.TefTransaction?.ModelToDTO()
+            };
+        }
+
+        public SaleUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new SaleUploadDTO
+                {
+                    Header = new SaleHeaderUploadDTO()
+                };
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(SaleUploadDTO saleUpload)
+    {
+        public Model.SaleUpload.SaleUpload DTOToModel()
+        {
+            return new()
+            {
+                Id = saleUpload.Id,
+                ShortId = saleUpload.ShortId,
+                CreatedAt = saleUpload.CreatedAt,
+                UpdatedAt = saleUpload.UpdatedAt,
+
+                Header = saleUpload.Header.DTOToModel(),
+                Items = [.. saleUpload.Items.Select(e => e.DTOToModel())],
+                Payment = saleUpload.Payment?.DTOToModel(),
+                FiscalData = saleUpload.FiscalData?.DTOToModel(),
+                TefTransaction = saleUpload.TefTransaction?.DTOToModel()
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.SaleUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(saleUpload);
+
+            if (!Validator.TryValidateObject(saleUpload, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return saleUpload.DTOToModel();
+        }
     }
 }

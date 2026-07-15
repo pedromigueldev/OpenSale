@@ -66,10 +66,10 @@ public class SaleItemUploadDTO : BaseDTO, IValidatableObject
     public decimal IcmsAliquot { get; set; }
     
     [Range(0, 100, ErrorMessage = "Alíquota PIS deve estar entre 0 e 100.")]
-    public string PisAliquot { get; set; } = string.Empty;
+    public decimal PisAliquot { get; set; }
     
     [Range(0, 100, ErrorMessage = "Alíquota COFINS deve estar entre 0 e 100.")]
-    public string CofinsAliquot { get; set; } = string.Empty;
+    public decimal CofinsAliquot { get; set; }
 
     public bool IsValidTotal()
     {
@@ -91,6 +91,116 @@ public class SaleItemUploadDTO : BaseDTO, IValidatableObject
             yield return new ValidationResult(
                 "Total do item inválido. Deve ser igual a (Quantidade × Preço) - Desconto + Acréscimo.",
                 [nameof(TotalItem)]);
+        }
+    }
+}
+
+public static class SaleItemUploadMapper
+{
+    extension(Model.SaleUpload.SaleItemUpload model)
+    {
+        public SaleItemUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new SaleItemUploadDTO();
+
+            return new SaleItemUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                ItemSequential = model.ItemSequential,
+                ProductId = model.ProductId,
+                Ean = model.Ean,
+                ProductDescription = model.ProductDescription,
+
+                Unit = model.Unit,
+                Quantity = model.Quantity,
+                UnitPrice = model.UnitPrice,
+                Discount = model.Discount,
+                Addition = model.Addition,
+                TotalItem = model.TotalItem,
+
+                IsCancelled = model.IsCancelled,
+
+                Ncm = model.Ncm,
+                Cest = model.Cest,
+                Cfop = model.Cfop,
+                Cst = model.Cst,
+                Csosn = model.Csosn,
+                TaxClassification = model.TaxClassification,
+
+                IcmsAliquot = model.IcmsAliquot,
+                PisAliquot = model.PisAliquot,
+                CofinsAliquot = model.CofinsAliquot
+            };
+        }
+
+        public SaleItemUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new SaleItemUploadDTO();
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(SaleItemUploadDTO dto)
+    {
+        public Model.SaleUpload.SaleItemUpload DTOToModel()
+        {
+            return new Model.SaleUpload.SaleItemUpload
+            {
+                Id = dto.Id,
+                ShortId = dto.ShortId,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
+
+                ItemSequential = dto.ItemSequential,
+                ProductId = dto.ProductId,
+                Ean = dto.Ean,
+                ProductDescription = dto.ProductDescription,
+
+                Unit = dto.Unit,
+                Quantity = dto.Quantity,
+                UnitPrice = dto.UnitPrice,
+                Discount = dto.Discount,
+                Addition = dto.Addition,
+                TotalItem = dto.TotalItem,
+
+                IsCancelled = dto.IsCancelled,
+
+                Ncm = dto.Ncm,
+                Cest = dto.Cest,
+                Cfop = dto.Cfop,
+                Cst = dto.Cst,
+                Csosn = dto.Csosn,
+                TaxClassification = dto.TaxClassification,
+
+                IcmsAliquot = dto.IcmsAliquot,
+                PisAliquot = dto.PisAliquot,
+                CofinsAliquot = dto.CofinsAliquot
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.SaleItemUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto);
+
+            if (!Validator.TryValidateObject(dto, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return dto.DTOToModel();
         }
     }
 }

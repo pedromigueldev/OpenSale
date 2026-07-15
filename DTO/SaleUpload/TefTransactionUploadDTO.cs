@@ -148,3 +148,105 @@ public class TefTransactionUploadDTO : BaseDTO, IValidatableObject
         }
     }
 }
+
+public static class TefTransactionUploadMapper
+{
+    extension(Model.SaleUpload.TefTransactionUpload model)
+    {
+        public TefTransactionUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new TefTransactionUploadDTO();
+
+            return new TefTransactionUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                PosNumber = model.PosNumber,
+                TefDate = model.TefDate,
+                TefSequential = model.TefSequential,
+                PaymentSequential = model.PaymentSequential,
+                TefOrderId = model.TefOrderId,
+
+                Modality = model.Modality,
+                PaymentMethod = model.PaymentMethod,
+                TransactionType = model.TransactionType,
+                Installments = model.Installments,
+
+                Status = model.TefStatus,
+                CancellationReason = model.CancellationReason,
+
+                Nsu = model.Nsu,
+                AuthorizationCode = model.AuthorizationCode,
+                CardBrand = model.CardBrand,
+                AcquirerCnpj = model.AcquirerCnpj,
+
+                SaleHeaderId = model.SaleHeaderId
+            };
+        }
+
+        public TefTransactionUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new TefTransactionUploadDTO();
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(TefTransactionUploadDTO dto)
+    {
+        public Model.SaleUpload.TefTransactionUpload DTOToModel()
+        {
+            return new Model.SaleUpload.TefTransactionUpload
+            {
+                Id = dto.Id,
+                ShortId = dto.ShortId,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
+
+                PosNumber = dto.PosNumber,
+                TefDate = dto.TefDate,
+                TefSequential = dto.TefSequential,
+                PaymentSequential = dto.PaymentSequential,
+                TefOrderId = dto.TefOrderId,
+
+                Modality = dto.Modality,
+                PaymentMethod = dto.PaymentMethod,
+                TransactionType = dto.TransactionType,
+                Installments = dto.Installments,
+
+                TefStatus = dto.Status,
+                CancellationReason = dto.CancellationReason,
+
+                Nsu = dto.Nsu,
+                AuthorizationCode = dto.AuthorizationCode,
+                CardBrand = dto.CardBrand,
+                AcquirerCnpj = dto.AcquirerCnpj,
+
+                SaleHeaderId = dto.SaleHeaderId
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.TefTransactionUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto);
+
+            if (!Validator.TryValidateObject(dto, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return dto.DTOToModel();
+        }
+    }
+}

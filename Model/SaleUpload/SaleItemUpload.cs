@@ -21,7 +21,7 @@ public class SaleItemUpload : BaseModel
     public string Cst { get; set; } = string.Empty;
     public string Csosn { get; set; } = string.Empty;
     public string TaxClassification { get; set; } = string.Empty;
-    public string PisAliquot { get; set; } = string.Empty;
-    public string CofinsAliquot { get; set; } = string.Empty;
+    public decimal PisAliquot { get; set; }
+    public decimal CofinsAliquot { get; set; }
     public decimal IcmsAliquot { get; set; }
 }

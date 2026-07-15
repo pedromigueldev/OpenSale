@@ -147,3 +147,93 @@ public class SalePaymentUploadDTO : BaseDTO, IValidatableObject
         }
     }
 }
+
+public static class SalePaymentUploadMapper
+{
+    extension(Model.SaleUpload.SalePaymentUpload model)
+    {
+        public SalePaymentUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new SalePaymentUploadDTO();
+
+            return new SalePaymentUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                PaymentSequential = model.PaymentSequential,
+                PaymentMethod = model.PaymentMethod,
+                AmountReceived = model.AmountReceived,
+                Change = model.Change,
+
+                Nsu = model.Nsu,
+                AuthorizationCode = model.AuthorizationCode,
+                CardBrand = model.CardBrand,
+                Installments = model.Installments,
+
+                TxId = model.TxId,
+                E2EId = model.E2EId,
+                AcquirerCnpj = model.AcquirerCnpj,
+                TefTransactionId = model.TefTransactionId
+            };
+        }
+
+        public SalePaymentUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new SalePaymentUploadDTO();
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(SalePaymentUploadDTO dto)
+    {
+        public Model.SaleUpload.SalePaymentUpload DTOToModel()
+        {
+            return new Model.SaleUpload.SalePaymentUpload
+            {
+                Id = dto.Id,
+                ShortId = dto.ShortId,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
+
+                PaymentSequential = dto.PaymentSequential,
+                PaymentMethod = dto.PaymentMethod,
+                AmountReceived = dto.AmountReceived,
+                Change = dto.Change,
+
+                Nsu = dto.Nsu,
+                AuthorizationCode = dto.AuthorizationCode,
+                CardBrand = dto.CardBrand,
+                Installments = dto.Installments,
+
+                TxId = dto.TxId,
+                E2EId = dto.E2EId,
+                AcquirerCnpj = dto.AcquirerCnpj,
+                TefTransactionId = dto.TefTransactionId
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.SalePaymentUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto);
+
+            if (!Validator.TryValidateObject(dto, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return dto.DTOToModel();
+        }
+    }
+}

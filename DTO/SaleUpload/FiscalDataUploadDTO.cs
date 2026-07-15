@@ -24,7 +24,7 @@ public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
     [StringLength(10, ErrorMessage = "Número da nota deve ter no máximo 10 caracteres.")]
     public string InvoiceNumber { get; set; } = string.Empty;
 
-    [StringLength(maximumLength: 999, ErrorMessage = "Série deve ser no máximo 999")]
+    [Range(0, 999, ErrorMessage = "Série deve ser no máximo 999")]
     public int Series { get; set; }
 
     [StringLength(44, ErrorMessage = "Chave de acesso deve ter 44 caracteres.")]
@@ -172,6 +172,96 @@ public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
             yield return new ValidationResult(
                 "Data de cancelamento é obrigatória quando o status é Cancelado.",
                 [nameof(CancellationDateTime)]);
+        }
+    }
+}
+
+public static class FiscalDataUploadMapper
+{
+    extension(Model.SaleUpload.FiscalDataUpload model)
+    {
+        public FiscalDataUploadDTO ShallowModelToDTO()
+        {
+            if (model is null)
+                return new FiscalDataUploadDTO();
+
+            return new FiscalDataUploadDTO
+            {
+                Id = model.Id,
+                ShortId = model.ShortId,
+                CreatedAt = model.CreatedAt,
+                UpdatedAt = model.UpdatedAt,
+
+                InvoiceNumber = model.InvoiceNumber,
+                Series = model.Series,
+                AccessKey = model.AccessKey,
+                SefazStatus = model.SefazStatus,
+                Protocol = model.Protocol,
+                ReturnReason = model.ReturnReason,
+                XmlContent = model.XmlContent,
+                XmlHash = model.XmlHash,
+                EmissionDateTime = model.EmissionDateTime,
+                AuthorizationDateTime = model.AuthorizationDateTime,
+                CancellationDateTime = model.CancellationDateTime,
+                CancellationProtocol = model.CancellationProtocol,
+                CancellationReason = model.CancellationReason,
+                CancellationXml = model.CancellationXml
+            };
+        }
+
+        public FiscalDataUploadDTO ModelToDTO()
+        {
+            if (model is null)
+                return new FiscalDataUploadDTO();
+
+            return model.ShallowModelToDTO();
+        }
+    }
+
+    extension(FiscalDataUploadDTO dto)
+    {
+        public Model.SaleUpload.FiscalDataUpload DTOToModel()
+        {
+            return new Model.SaleUpload.FiscalDataUpload
+            {
+                Id = dto.Id,
+                ShortId = dto.ShortId,
+                CreatedAt = dto.CreatedAt,
+                UpdatedAt = dto.UpdatedAt,
+
+                InvoiceNumber = dto.InvoiceNumber,
+                Series = dto.Series,
+                AccessKey = dto.AccessKey,
+                SefazStatus = dto.SefazStatus,
+                Protocol = dto.Protocol,
+                ReturnReason = dto.ReturnReason,
+                XmlContent = dto.XmlContent,
+                XmlHash = dto.XmlHash,
+                EmissionDateTime = dto.EmissionDateTime,
+                AuthorizationDateTime = dto.AuthorizationDateTime,
+                CancellationDateTime = dto.CancellationDateTime,
+                CancellationProtocol = dto.CancellationProtocol,
+                CancellationReason = dto.CancellationReason,
+                CancellationXml = dto.CancellationXml
+            };
+        }
+
+        public Either<ValidationResult, Model.SaleUpload.FiscalDataUpload> ToDomain()
+        {
+            var validationResults = new List<ValidationResult>();
+            var context = new ValidationContext(dto);
+
+            if (!Validator.TryValidateObject(dto, context, validationResults, true))
+            {
+                var firstError = validationResults.First();
+
+                return new ValidationResult(
+                    firstError.MemberNames.FirstOrDefault() ?? "",
+                    [firstError.ErrorMessage ?? ""]
+                );
+            }
+
+            return dto.DTOToModel();
         }
     }
 }
