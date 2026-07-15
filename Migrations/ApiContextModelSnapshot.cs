@@ -1072,6 +1072,350 @@ namespace OpenSale.Migrations
                     b.ToTable("ProductUnit");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.FiscalDataUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("AccessKey")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("AuthorizationDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CancellationDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CancellationProtocol")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CancellationReason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CancellationXml")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("EmissionDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Protocol")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReturnReason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SefazStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Series")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("XmlContent")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("XmlHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("FiscalDataUpload");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleHeaderUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<decimal>("AdditionTotal")
+                        .HasColumnType("numeric");
+
+                    b.Property<int?>("ClientId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ClosingDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CpfOnInvoice")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("DiscountTotal")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("FiscalDocumentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("GrossTotal")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NetTotal")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Observation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OpeningDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OperationType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OrderOrigin")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PosNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SaleDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SaleStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SequentialNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("integer");
+
+                    b.ToTable("SaleHeaderUpload");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleItemUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<decimal>("Addition")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Cest")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Cfop")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CofinsAliquot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Csosn")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Cst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Ean")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IcmsAliquot")
+                        .HasColumnType("numeric");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ItemSequential")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Ncm")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PisAliquot")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProductDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid?>("SaleUploadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TaxClassification")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TotalItem")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
+
+                    b.HasIndex("SaleUploadId");
+
+                    b.ToTable("SaleItemUpload");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SalePaymentUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("AcquirerCnpj")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("AmountReceived")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("AuthorizationCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CardBrand")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Change")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("E2EId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("Installments")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nsu")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PaymentSequential")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TefTransactionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TxId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("SalePaymentUpload");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid?>("FiscalDataId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("HeaderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TefTransactionId")
+                        .HasColumnType("uuid");
+
+                    b.HasIndex("FiscalDataId");
+
+                    b.HasIndex("HeaderId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("TefTransactionId");
+
+                    b.ToTable("SaleUploads");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.TefTransactionUpload", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<string>("AcquirerCnpj")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AuthorizationCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CancellationReason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CardBrand")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("Installments")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Modality")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Nsu")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("PaymentSequential")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PosNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("SaleHeaderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("TefDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TefOrderId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TefSequential")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TefStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TransactionType")
+                        .HasColumnType("integer");
+
+                    b.ToTable("TefTransactionUpload");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Section", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -1877,6 +2221,42 @@ namespace OpenSale.Migrations
                     b.Navigation("SupplierSaleUnit");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleItemUpload", b =>
+                {
+                    b.HasOne("OpenSale.Model.SaleUpload.SaleUpload", null)
+                        .WithMany("Items")
+                        .HasForeignKey("SaleUploadId");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleUpload", b =>
+                {
+                    b.HasOne("OpenSale.Model.SaleUpload.FiscalDataUpload", "FiscalData")
+                        .WithMany()
+                        .HasForeignKey("FiscalDataId");
+
+                    b.HasOne("OpenSale.Model.SaleUpload.SaleHeaderUpload", "Header")
+                        .WithMany()
+                        .HasForeignKey("HeaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.SaleUpload.SalePaymentUpload", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId");
+
+                    b.HasOne("OpenSale.Model.SaleUpload.TefTransactionUpload", "TefTransaction")
+                        .WithMany()
+                        .HasForeignKey("TefTransactionId");
+
+                    b.Navigation("FiscalData");
+
+                    b.Navigation("Header");
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("TefTransaction");
+                });
+
             modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
                 {
                     b.HasOne("OpenSale.Model.Stock", "Stock")
@@ -1976,6 +2356,11 @@ namespace OpenSale.Migrations
                     b.Navigation("Prices");
 
                     b.Navigation("Suppliers");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleUpload", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>

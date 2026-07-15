@@ -50,3 +50,10 @@ public class SaleUploadDTO : BaseDTO, IValidatableObject
         }
     }
 }
+
+public static class SaleUploadExt {
+    extension (Model.SaleUpload.SaleUpload saleUpload)
+    {
+        
+    }
+}
