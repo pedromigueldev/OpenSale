@@ -41,7 +41,7 @@ public enum TefTransactionType
     Reversal
 }
 
-public class TefTransactionUploadDTO : BaseDTO, IValidatableObject
+public class TefTransactionUploadDTO : IValidatableObject
 {
     [Required(ErrorMessage = "PDV number is required")]
     public int PosNumber { get; set; }
@@ -160,11 +160,6 @@ public static class TefTransactionUploadMapper
 
             return new TefTransactionUploadDTO
             {
-                Id = model.Id,
-                ShortId = model.ShortId,
-                CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt,
-
                 PosNumber = model.PosNumber,
                 TefDate = model.TefDate,
                 TefSequential = model.TefSequential,
@@ -203,11 +198,6 @@ public static class TefTransactionUploadMapper
         {
             return new Model.SaleUpload.TefTransactionUpload
             {
-                Id = dto.Id,
-                ShortId = dto.ShortId,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
-
                 PosNumber = dto.PosNumber,
                 TefDate = dto.TefDate,
                 TefSequential = dto.TefSequential,

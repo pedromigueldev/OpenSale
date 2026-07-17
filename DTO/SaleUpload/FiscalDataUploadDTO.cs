@@ -19,7 +19,7 @@ public enum SefazStatus
     Pending
 }
 
-public class FiscalDataUploadDTO : BaseDTO, IValidatableObject
+public class FiscalDataUploadDTO : IValidatableObject
 {
     [StringLength(10, ErrorMessage = "Número da nota deve ter no máximo 10 caracteres.")]
     public string InvoiceNumber { get; set; } = string.Empty;
@@ -187,11 +187,6 @@ public static class FiscalDataUploadMapper
 
             return new FiscalDataUploadDTO
             {
-                Id = model.Id,
-                ShortId = model.ShortId,
-                CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt,
-
                 InvoiceNumber = model.InvoiceNumber,
                 Series = model.Series,
                 AccessKey = model.AccessKey,
@@ -224,11 +219,6 @@ public static class FiscalDataUploadMapper
         {
             return new Model.SaleUpload.FiscalDataUpload
             {
-                Id = dto.Id,
-                ShortId = dto.ShortId,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
-
                 InvoiceNumber = dto.InvoiceNumber,
                 Series = dto.Series,
                 AccessKey = dto.AccessKey,

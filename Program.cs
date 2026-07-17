@@ -25,14 +25,12 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opt =>
 {
     opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "MyAPI", Version = "v1" });
 });
-
-
-builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
@@ -151,12 +149,8 @@ builder.Services.AddSingleton<IEmailSender<IdentityUser>, IdentityNoOpEmailSende
 
 var app = builder.Build();
 app.Services.UseScheduler(sch => sch.Schedule<EncarteInvocable>().DailyAtHour(0).RunOnceAtStart());
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 Console.WriteLine("Application is starting, beginning warm-up...");
 

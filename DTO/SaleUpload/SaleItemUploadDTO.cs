@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OpenSale.DTO;
 
-public class SaleItemUploadDTO : BaseDTO, IValidatableObject
+public class SaleItemUploadDTO : IValidatableObject
 {
     // Identificação
     [Required(ErrorMessage = "Sequencial do item é obrigatório.")]
@@ -106,11 +106,6 @@ public static class SaleItemUploadMapper
 
             return new SaleItemUploadDTO
             {
-                Id = model.Id,
-                ShortId = model.ShortId,
-                CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt,
-
                 ItemSequential = model.ItemSequential,
                 ProductId = model.ProductId,
                 Ean = model.Ean,
@@ -153,11 +148,6 @@ public static class SaleItemUploadMapper
         {
             return new Model.SaleUpload.SaleItemUpload
             {
-                Id = dto.Id,
-                ShortId = dto.ShortId,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
-
                 ItemSequential = dto.ItemSequential,
                 ProductId = dto.ProductId,
                 Ean = dto.Ean,

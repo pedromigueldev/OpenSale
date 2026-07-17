@@ -4,7 +4,7 @@ using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
-public class SalePaymentUploadDTO : BaseDTO, IValidatableObject
+public class SalePaymentUploadDTO : IValidatableObject
 {
     [Required(ErrorMessage = "Sequencial do pagamento é obrigatório.")]
     [Range(1, int.MaxValue, ErrorMessage = "Sequencial do pagamento deve ser maior que zero.")]
@@ -36,7 +36,7 @@ public class SalePaymentUploadDTO : BaseDTO, IValidatableObject
     public PaymentType? FindPaymentType(ApiContext dbContext)
     {
         return dbContext.PaymentType
-            .FirstOrDefault(p => p.ShortId == PaymentMethod);
+            .FirstOrDefault(p => p.Code == PaymentMethod);
     }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -159,11 +159,6 @@ public static class SalePaymentUploadMapper
 
             return new SalePaymentUploadDTO
             {
-                Id = model.Id,
-                ShortId = model.ShortId,
-                CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt,
-
                 PaymentSequential = model.PaymentSequential,
                 PaymentMethod = model.PaymentMethod,
                 AmountReceived = model.AmountReceived,
@@ -196,11 +191,6 @@ public static class SalePaymentUploadMapper
         {
             return new Model.SaleUpload.SalePaymentUpload
             {
-                Id = dto.Id,
-                ShortId = dto.ShortId,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
-
                 PaymentSequential = dto.PaymentSequential,
                 PaymentMethod = dto.PaymentMethod,
                 AmountReceived = dto.AmountReceived,

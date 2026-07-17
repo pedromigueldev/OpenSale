@@ -46,8 +46,9 @@ public enum SaleOperationType
     AccountsReceivableReceipt = 10
 }
 
-public class SaleHeaderUploadDTO : BaseDTO, IValidatableObject
+public class SaleHeaderUploadDTO : IValidatableObject
 {
+    public Guid Id { get; set; }
     [Required(ErrorMessage = "ID da loja é obrigatório.")]
     public int StoreId { get; set; }
 
@@ -196,9 +197,6 @@ public static class SaleHeaderUploadMapper
             return new SaleHeaderUploadDTO
             {
                 Id = model.Id,
-                ShortId = model.ShortId,
-                CreatedAt = model.CreatedAt,
-                UpdatedAt = model.UpdatedAt,
 
                 StoreId = model.StoreId,
                 PosNumber = model.PosNumber,
@@ -241,9 +239,6 @@ public static class SaleHeaderUploadMapper
             return new Model.SaleUpload.SaleHeaderUpload
             {
                 Id = dto.Id,
-                ShortId = dto.ShortId,
-                CreatedAt = dto.CreatedAt,
-                UpdatedAt = dto.UpdatedAt,
 
                 StoreId = dto.StoreId,
                 PosNumber = dto.PosNumber,
