@@ -40,23 +40,6 @@
                             <FluentLabel Typo="Typography.EmailHeader" Weight="FontWeight.Bold">
                                 CST
                             </FluentLabel>
-
-                            @if (Model.CST is not null)
-                            {
-                                <FluentGrid>
-                                    <FluentGridItem ColumnSpan="4">
-                                        <small class="text-muted">Código</small>
-                                        <div class="fw-semibold">@Model.CST.CSTCode</div>
-                                    </FluentGridItem>
-
-                                    <FluentGridItem ColumnSpan="8">
-                                        <small class="text-muted">Descrição</small>
-                                        <div class="fw-semibold text-truncate">
-                                            @Model.CST.Description
-                                        </div>
-                                    </FluentGridItem>
-                                </FluentGrid>
-                            }
                         </FluentStack>
                     </FluentCard>
 

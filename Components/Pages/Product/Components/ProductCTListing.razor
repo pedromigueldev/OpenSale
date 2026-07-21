@@ -28,7 +28,7 @@
                 @bind-SelectedItems="@SelectedItems" 
                 SelectFromEntireRow
             />
-            <PropertyColumn Sortable="true" Title="CST" Property="@(c => c!.CST != null ? c.CST.Code : string.Empty)" Align="Align.Start" />
+            <PropertyColumn Sortable="true" Title="CST" Property="@(c => @$"{c.TableADTO.Code}{c.TableBDTO.Code}")" Align="Align.Start" />
             <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
             <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
         </FluentDataGrid>

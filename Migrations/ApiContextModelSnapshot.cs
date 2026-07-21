@@ -1750,9 +1750,6 @@ namespace OpenSale.Migrations
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
 
-                    b.Property<Guid>("CSTId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1760,6 +1757,12 @@ namespace OpenSale.Migrations
                     b.PrimitiveCollection<int[]>("EletronicFiscalDocument")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<Guid>("TableAId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TableBId")
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("TaxBaseReduction")
                         .HasColumnType("numeric");
@@ -1770,7 +1773,9 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("TaxRateReduction")
                         .HasColumnType("numeric");
 
-                    b.HasIndex("CSTId");
+                    b.HasIndex("TableAId");
+
+                    b.HasIndex("TableBId");
 
                     b.ToTable("TaxClassification");
                 });
@@ -2319,13 +2324,21 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
                 {
-                    b.HasOne("OpenSale.Model.CST", "CST")
+                    b.HasOne("OpenSale.Model.TableA", "TableA")
                         .WithMany()
-                        .HasForeignKey("CSTId")
+                        .HasForeignKey("TableAId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CST");
+                    b.HasOne("OpenSale.Model.TableB", "TableB")
+                        .WithMany()
+                        .HasForeignKey("TableBId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TableA");
+
+                    b.Navigation("TableB");
                 });
 
             modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>

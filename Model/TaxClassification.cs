@@ -6,9 +6,13 @@ namespace OpenSale.Model;
 
 public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, TaxClassification>
 {
-    [ForeignKey("CST")]
-    public Guid CSTId { get; set; }
-    public virtual CST CST { get; set; } = default!;
+    [ForeignKey(nameof(TableA))]
+    public Guid TableAId { get; set; }
+    [ForeignKey(nameof(TableB))]
+    public Guid TableBId { get; set; }
+    public virtual TableA? TableA { get; set; }
+    public virtual TableB? TableB { get; set; }
+
     public string Description { get; set; } = string.Empty;
     [Range(0, 100)]
     public decimal TaxBaseReduction { get; set; }
@@ -23,37 +27,46 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
             Id = dto.Id,
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
-            CSTId = dto.CST is not null ? dto.CST.Id : new (),
             Description = dto.Description,
             TaxBaseReduction = dto.TaxBaseReduction,
             TaxRateReduction = dto.TaxRateReduction,
             TaxIndicator = dto.TaxIndicator,
             EletronicFiscalDocument = dto.EletronicFiscalDocument,
+            TableAId = dto.TableAId,
+            TableBId = dto.TableBId,
         };
     }
 
     public static TaxClassificationDTO ModelToDTO(TaxClassification model)
     {
+        if (model.TableA == null || model.TableB == null) 
+            throw new InvalidOperationException("Table A and B may not be null");
+            
         var dto = new TaxClassificationDTO
         {
             Id = model.Id,
             CreatedAt = model.CreatedAt,
             UpdatedAt = model.UpdatedAt,
             ShortId = model.ShortId,
-            CSTId = model.CSTId,
             Description = model.Description,
             TaxBaseReduction = model.TaxBaseReduction,
             TaxRateReduction = model.TaxRateReduction,
             TaxIndicator = model.TaxIndicator,
             EletronicFiscalDocument = model.EletronicFiscalDocument,
-            CST = model.CST is not null ? CST.ModelToDTO(model.CST) : new ()
+            TableADTO = TableA.ModelToDTO(model.TableA ?? new ()),
+            TableBDTO = TableB.ModelToDTO(model.TableB ?? new ())
         };
         return dto;
     }
 
     public void SetFromDTO(TaxClassificationDTO dto)
     {
-        CSTId = dto.CSTId;
+        if (dto.TableAId != Guid.Empty)
+            TableAId = dto.TableAId;
+
+        if (dto.TableBId != Guid.Empty)
+            TableBId = dto.TableBId;
+
         Description = dto.Description;
         TaxBaseReduction = dto.TaxBaseReduction;
         TaxRateReduction = dto.TaxRateReduction;

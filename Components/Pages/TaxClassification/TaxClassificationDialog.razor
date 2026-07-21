@@ -30,24 +30,14 @@
             
             @* TABLE A AND B Dropdown *@
             <div>
-                <TableASelector @bind-Value="tableADTO" />
+                <GenSelector TOption="TableADTO" Label="Tabela A" OptionText="@(t => $"{t.Code} - {t.Description}")" @bind-Value="Content.TableADTO" />
             </div>
+            <ValidationMessage For="@(() => Content.TableAId)" />
 
             <div>
-                <TableBSelector @bind-Value="tableBDTO" />
+                <GenSelector TOption="TableBDTO" Label="Tabela B" OptionText="@(t => $"{t.Code} - {t.Description}")" @bind-Value="Content.TableBDTO" />
             </div>
-
-            @if(tableADTO.Code != string.Empty && tableBDTO.Code != string.Empty) {
-                @* CST Dropdown *@
-                <div>
-                    <CSTSelector 
-                        @bind-Value="selectedCST" 
-                        TableACode="@tableADTO.Code" 
-                        TableBCode="@tableBDTO.Code" 
-                    />
-                </div>
-            }
-            <ValidationMessage For="@(() => Content.CSTId)" />
+            <ValidationMessage For="@(() => Content.TableBId)" />
             
             @* Description *@
             <FluentTextField @bind-Value="@Content.Description" 
@@ -118,28 +108,7 @@
                     />
 
             <ValidationMessage For="@(() => Content.EletronicFiscalDocument)" />
-            
-            @* Display selected CST info *@
-            @if (Content.CST != null)
-            {
-                <FluentCard Style="margin-top: 16px; background-color: var(--neutral-layer-2);">
-                    <FluentStack Gap="8">
-                        <FluentLabel Typo="Typography.EmailHeader" Weight="FontWeight.Bold">
-                            CST Selecionado:
-                        </FluentLabel>
-                        <FluentGrid>
-                            <FluentGridItem ColumnSpan="4">
-                                <FluentLabel Typo="Typography.Body">Código:</FluentLabel>
-                                <FluentLabel Typo="Typography.Body">@Content.CST.CSTCode</FluentLabel>
-                            </FluentGridItem>
-                            <FluentGridItem ColumnSpan="8">
-                                <FluentLabel Typo="Typography.Body">Descrição:</FluentLabel>
-                                <FluentLabel Typo="Typography.Body">@Content.CST.Description</FluentLabel>
-                            </FluentGridItem>
-                        </FluentGrid>
-                    </FluentStack>
-                </FluentCard>
-            }
+
         </FluentStack>
 </FluentDialogBody>
 
@@ -171,32 +140,12 @@
         set => Content.EletronicFiscalDocument = value.ToList();
     }
 
-
-    private TableADTO tableADTO { get; set; } = new ();
-    private TableBDTO tableBDTO { get; set; } = new ();
-
-    private CSTDTO selectedCST { 
-        get => field; 
-        set {
-            field = value;
-            if (value.Id != Guid.Empty) {
-                Content.CST = field;
-                Content.CSTId = field.Id;
-            }
-        }
-    } = new ();
-
     private bool _searchInitialized;
     protected override async Task OnParametersSetAsync()
     {   
-        if (Content.CST?.TableA?.Id == Guid.Empty || Content.CST?.TableB?.Id == Guid.Empty || _searchInitialized) {
+        if (_searchInitialized) {
             return;
         }
-        
-        if (Content.CST?.TableA is not null)
-            tableADTO = Content.CST.TableA;
-        if (Content.CST?.TableB is not null)
-            tableBDTO = Content.CST.TableB;
 
         await InvokeAsync(StateHasChanged);
         _searchInitialized = true;

@@ -306,7 +306,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             SectionId = dto.Section?.Id ?? new(),
             GroupId = dto.Group?.Id ?? new(),
             SubgroupId = dto.Subgroup?.Id ?? new(),
-            CSTId = dto.CST?.Id ?? new(),
+            // CSTId = dto.CST?.Id ?? new(),
             TaxClassificationId = dto.TaxClassification?.Id ?? new(),
             NCMId = dto.NCM?.Id ?? new(),
             CestId = dto.CEST?.Id ?? new(),
@@ -348,8 +348,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             Section = model.Section is not null ? Section.ModelToDTO(model.Section) : null,
             Group = model.Group is not null ? Group.ModelToDTO(model.Group) : null,
             Subgroup = model.Subgroup is not null ? Subgroup.ModelToDTO(model.Subgroup) : null,
-            CST = model.CST is not null ? CST.ModelToDTO(model.CST) : null,
-            TaxClassification = model.TaxClassification is not null ? TaxClassification.ModelToDTO(model.TaxClassification) : null,
+            // CST = model.CST is not null ? CST.ModelToDTO(model.CST) : null,
+            TaxClassification = TaxClassification.ModelToDTO(model.TaxClassification),
             NCM = model.NCM is not null ? NCM.ModelToDTO(model.NCM) : null,
             CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
@@ -394,7 +394,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             SectionId = model.Section?.Id ?? new(),
             GroupId = model.Group?.Id ?? new(),
             SubgroupId = model.Subgroup?.Id ?? new(),
-            CSTId = model.CST?.Id ?? new(),
+            // CSTId = model.CST?.Id ?? new(),
             TaxClassificationId = model.TaxClassification?.Id ?? new(),
             NCMId = model.NCM?.Id ?? new(),
             CestId = model.Cest?.Id ?? new(),
@@ -477,8 +477,8 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         if (dto.Subgroup != null && dto.Subgroup.Id != Guid.Empty)
             SubgroupId = dto.Subgroup.Id;
 
-        if (dto.CST != null && dto.CST.Id != Guid.Empty)
-            CSTId = dto.CST.Id;
+        // if (dto.CST != null && dto.CST.Id != Guid.Empty)
+        //     CSTId = dto.CST.Id;
 
         if (dto.TaxClassification != null && dto.TaxClassification.Id != Guid.Empty)
             TaxClassificationId = dto.TaxClassification.Id;
