@@ -204,6 +204,31 @@ public static class FiscalDataUploadMapper
             };
         }
 
+        public void SetFromDTO(FiscalDataUploadDTO? dto)
+        {
+            if (dto is null)
+                return;
+
+            model.InvoiceNumber = dto.InvoiceNumber;
+            model.Series = dto.Series;
+            model.AccessKey = dto.AccessKey;
+
+            model.SefazStatus = dto.SefazStatus;
+            model.Protocol = dto.Protocol;
+            model.ReturnReason = dto.ReturnReason;
+
+            model.XmlContent = dto.XmlContent;
+            model.XmlHash = dto.XmlHash;
+
+            model.EmissionDateTime = dto.EmissionDateTime;
+            model.AuthorizationDateTime = dto.AuthorizationDateTime;
+            model.CancellationDateTime = dto.CancellationDateTime;
+
+            model.CancellationProtocol = dto.CancellationProtocol;
+            model.CancellationReason = dto.CancellationReason;
+            model.CancellationXml = dto.CancellationXml;
+        }
+
         public FiscalDataUploadDTO ModelToDTO()
         {
             if (model is null)

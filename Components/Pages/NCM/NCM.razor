@@ -65,41 +65,65 @@
         file.PropertyChanged += OnFilePropertyChanged;
     }
     
-    private async void OnFilePropertyChanged(object? sender, PropertyChangedEventArgs e)
+   private async void OnFilePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
+        await InvokeAsync(async () =>
         {
-            if (file.RecordsProcessed % 10 == 0) {
-                await DataGrid.RefreshDataAsync();
-            }
-        }
-
-        if (e.PropertyName == nameof(FileProcessingRequest.ProcessFinished)) {
-            if (file.ProcessFinished) {
-                file.ProcessFinished = false;
-                ToastService.ShowToast(ToastIntent.Success, $"Adicionados {file.AddedField}.", 5000);
-
-                if (file.RemovedFields > 0)
-                    ToastService.ShowToast(ToastIntent.Warning, $"Inativados {file.RemovedFields}.", 5000);
-
-                if (file.UpdatedFields > 0)
-                    ToastService.ShowToast(ToastIntent.Upload, $"Atualizados {file.UpdatedFields}.", 5000);
-                    
-                await DataGrid.RefreshDataAsync();
-            }
-        }
-
-        if (e.PropertyName == nameof(FileProcessingRequest.ProcessedFailed)) {
-            if (file.ProcessedFailed) {
-                if (!string.IsNullOrWhiteSpace(file.ErrorMessage)) {
-                    ToastService.ShowToast(ToastIntent.Error, $"{file.ErrorMessage}.", 5000);
+            if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
+            {
+                if (file.RecordsProcessed % 10 == 0)
+                {
                     await DataGrid.RefreshDataAsync();
-                    return;
                 }
             }
-        }
 
-        await InvokeAsync(StateHasChanged);
+            if (e.PropertyName == nameof(FileProcessingRequest.ProcessFinished))
+            {
+                if (file.ProcessFinished)
+                {
+                    file.ProcessFinished = false;
+
+                    ToastService.ShowToast(
+                        ToastIntent.Success,
+                        $"Adicionados {file.AddedField}.",
+                        5000);
+
+                    if (file.RemovedFields > 0)
+                    {
+                        ToastService.ShowToast(
+                            ToastIntent.Warning,
+                            $"Inativados {file.RemovedFields}.",
+                            5000);
+                    }
+
+                    if (file.UpdatedFields > 0)
+                    {
+                        ToastService.ShowToast(
+                            ToastIntent.Upload,
+                            $"Atualizados {file.UpdatedFields}.",
+                            5000);
+                    }
+
+                    await DataGrid.RefreshDataAsync();
+                }
+            }
+
+            if (e.PropertyName == nameof(FileProcessingRequest.ProcessedFailed))
+            {
+                if (file.ProcessedFailed &&
+                    !string.IsNullOrWhiteSpace(file.ErrorMessage))
+                {
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        $"{file.ErrorMessage}.",
+                        5000);
+
+                    await DataGrid.RefreshDataAsync();
+                }
+            }
+
+            StateHasChanged();
+        });
     }
     
     public void Dispose()

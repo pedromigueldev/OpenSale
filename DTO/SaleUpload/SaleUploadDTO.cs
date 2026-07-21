@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components.Extensions;
 using OpenSale.Context;
@@ -10,7 +11,7 @@ public class SaleUploadDTO : IValidatableObject
     [Required(ErrorMessage = "Cabeçalho da venda é obrigatório.")]
     public required SaleHeaderUploadDTO Header { get; set; }
 
-    public List<SaleItemUploadDTO> Items { get; set; } = [];
+    public List<SaleItemUploadDTO>? Items { get; set; }
 
     public SalePaymentUploadDTO? Payment { get; set; }
 
@@ -18,113 +19,177 @@ public class SaleUploadDTO : IValidatableObject
 
     public TefTransactionUploadDTO? TefTransaction { get; set; }
 
+    public bool Equals(SaleUploadDTO? other)
+    {
+        return Header.StoreId == other?.Header.StoreId 
+            && Header.PosNumber == other?.Header.PosNumber
+            && Header.SequentialNumber == other?.Header.SequentialNumber
+            && Header.SaleDate == other?.Header.SaleDate;
+    }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         var dbContext = validationContext.GetRequiredService<ApiContext>();
+
         if (dbContext is null)
         {
-            yield return new ValidationResult($"Validation failed due to internal error.", []);
+            yield return new ValidationResult(
+                "Validation failed due to internal error.",
+                []);
             yield break;
         }
 
-        if (!dbContext.Store.Any(Header.StoreId.Equals))
+        foreach (var result in ValidateStore(dbContext))
+            yield return result;
+
+        foreach (var result in ValidatePayment())
+            yield return result;
+
+        foreach (var result in ValidateItems(dbContext))
+            yield return result;
+
+        foreach (var result in ValidateTef())
+            yield return result;
+    }
+
+    private IEnumerable<ValidationResult> ValidateStore(ApiContext dbContext)
+    {
+        if (!dbContext.Store.Any(e => Header.StoreId.Equals(e.ShortId)))
         {
-            yield return new ValidationResult($"StoreId não econtrada: {Header.StoreId}", [nameof(Header)]);
+            yield return new ValidationResult(
+                $"StoreId não encontrada: {Header.StoreId}",
+                [nameof(Header)]);
+        }
+    }
+
+    private IEnumerable<ValidationResult> ValidatePayment()
+    {
+        if (Payment is null)
             yield break;
-        }
 
-        if (Payment != null && Header != null)
+        var expectedAmount = Header.NetTotal + Payment.Change;
+
+        if (Math.Abs(Payment.AmountReceived - expectedAmount) > 0.01m)
         {
-            var expectedAmount = Header.NetTotal + Payment.Change;
-            if (Math.Abs(Payment.AmountReceived - expectedAmount) > 0.01m)
-            {
-                yield return new ValidationResult(
-                    $"Valor do pagamento ({Payment.AmountReceived:F2}) não confere com o total líquido da venda ({Header.NetTotal:F2}) + troco ({Payment.Change:F2}). Valor esperado: {expectedAmount:F2}.",
-                    [nameof(Payment)]);
-            }
+            yield return new ValidationResult(
+                $"Valor do pagamento ({Payment.AmountReceived:F2}) não confere com o total líquido da venda ({Header.NetTotal:F2}) + troco ({Payment.Change:F2}). Valor esperado: {expectedAmount:F2}.",
+                [nameof(Payment)]);
         }
+    }
 
-        if (Items != null && Items.Count != 0)
+    private IEnumerable<ValidationResult> ValidateItems(ApiContext dbContext)
+    {
+        if (Items is null || Items.Count == 0)
+            yield break;
+
+        var productIds = Items
+            .Where(i => i.ProductId.HasValue)
+            .Select(i => i.ProductId!.Value)
+            .Distinct()
+            .ToList();
+
+        var eans = Items
+            .Where(i => !string.IsNullOrWhiteSpace(i.Ean))
+            .Select(i => i.Ean!)
+            .Distinct()
+            .ToList();
+
+        var units = Items
+            .Select(i => i.Unit)
+            .Distinct()
+            .ToList();
+
+        foreach (var result in ValidateProductIds(dbContext, productIds))
+            yield return result;
+
+        foreach (var result in ValidateEans(dbContext, eans))
+            yield return result;
+
+        foreach (var result in ValidateUnits(dbContext, units))
+            yield return result;
+    }
+
+    private static IEnumerable<ValidationResult> ValidateProductIds(ApiContext dbContext,List<int> productIds)
+    {
+        if (productIds.Count == 0)
+            yield break;
+
+        var existingIds = dbContext.Product
+            .Where(p => productIds.Contains(p.ShortId))
+            .Select(p => p.ShortId)
+            .ToHashSet();
+
+        var missing = productIds
+            .Where(id => !existingIds.Contains(id))
+            .ToList();
+
+        if (missing.Count > 0)
         {
-            var productIds = Items
-                .Where(i => i.ProductId.HasValue)
-                .Select(i => i.ProductId!.Value)
-                .Distinct()
-                .ToList();
-
-            var eans = Items
-                .Where(i => !string.IsNullOrEmpty(i.Ean))
-                .Select(i => i.Ean!)
-                .Distinct()
-                .ToList();
-
-            if (productIds.Count == 0 && eans.Count == 0)
-                yield break;
-
-            var existingProducts = dbContext.Product
-                .Where(p =>
-                    (productIds.Count > 0 && productIds.Contains(p.ShortId)) ||
-                    (eans.Count > 0 && p.EANs.Any(e => eans.Contains(e.EANString)))
-                )
-                .Select(p => new
-                {
-                    p.ShortId,
-                    EANs = p.EANs.Select(e => e.EANString).ToList()
-                })
-                .ToList();
-
-            var existingProductIds = existingProducts
-                .Select(p => p.ShortId)
-                .ToHashSet();
-
-            var existingEans = existingProducts
-                .SelectMany(p => p.EANs)
-                .ToHashSet();
-
-            if (productIds.Count > 0)
-            {
-                var missingProductIds = productIds
-                    .Where(id => !existingProductIds.Contains(id))
-                    .ToList();
-
-                if (missingProductIds.Count != 0)
-                {
-                    var missingIds = string.Join(", ", missingProductIds);
-                    yield return new ValidationResult(
-                        $"Os seguintes ProductIds não foram encontrados no sistema: {missingIds}.",
-                        [nameof(Items)]);
-                    yield break;
-                }
-            }
-
-            if (eans.Count > 0)
-            {
-                var missingEans = eans
-                    .Where(ean => !existingEans.Contains(ean))
-                    .ToList();
-
-                if (missingEans.Count != 0)
-                {
-                    var missingEanList = string.Join(", ", missingEans);
-                    yield return new ValidationResult(
-                        $"Os seguintes EANs não foram encontrados no sistema: {missingEanList}.",
-                        [nameof(Items)]);
-                    yield break;
-                }
-            }
+            yield return new ValidationResult(
+                $"Os seguintes ProductIds não foram encontrados: {string.Join(", ", missing)}.",
+                [nameof(Items)]);
         }
+    }
 
-        if (TefTransaction != null)
+    private static IEnumerable<ValidationResult> ValidateEans(ApiContext dbContext, List<string> eans)
+    {
+        if (eans.Count == 0)
+            yield break;
+
+        var existing = dbContext.Product
+            .SelectMany(p => p.EANs)
+            .Where(e => eans.Contains(e.EANString))
+            .Select(e => e.EANString)
+            .ToHashSet();
+
+        var missing = eans
+            .Where(e => !existing.Contains(e))
+            .ToList();
+
+        if (missing.Count > 0)
         {
-            if (Header != null && Header.SaleStatus == SaleHeaderStatus.CLOSED)
-            {
-                if (TefTransaction.SaleHeaderId.HasValue && TefTransaction.SaleHeaderId != Header.Id)
-                {
-                    yield return new ValidationResult(
-                        $"TEF {TefTransaction.TefSequential} está vinculado a outra venda.",
-                        [$"TefTransactions[{TefTransaction}]"]);
-                }
-            }
+            yield return new ValidationResult(
+                $"Os seguintes EANs não foram encontrados: {string.Join(", ", missing)}.",
+                [nameof(Items)]);
+        }
+    }
+
+    private static IEnumerable<ValidationResult> ValidateUnits(ApiContext dbContext, List<string> units)
+    {
+        if (units.Count == 0)
+            yield break;
+
+        var existing = dbContext.ProductUnit
+            .Where(u => units.Contains(u.DescriptionReduced))
+            .Select(u => u.DescriptionReduced)
+            .ToHashSet();
+
+        var missing = units
+            .Where(u => !existing.Contains(u))
+            .ToList();
+
+        if (missing.Count > 0)
+        {
+            yield return new ValidationResult(
+                $"As seguintes unidades não foram encontradas: {string.Join(", ", missing)}.",
+                [nameof(Items)]);
+        }
+    }
+
+    private IEnumerable<ValidationResult> ValidateTef()
+    {
+        if (TefTransaction is null)
+            yield break;
+
+        if (Header.SaleStatus != SaleHeaderStatus.CLOSED)
+            yield break;
+
+        if (TefTransaction.SaleHeaderId.HasValue &&
+            TefTransaction.SaleHeaderId != Header.Id)
+        {
+            yield return new ValidationResult(
+                $"TEF {TefTransaction.TefSequential} está vinculado a outra venda.",
+                [$"TefTransactions[{TefTransaction}]"]);
         }
     }
 }
@@ -170,7 +235,7 @@ public static class SaleUploadMapper
             return new()
             {
                 Header = saleUpload.Header.DTOToModel(),
-                Items = [.. saleUpload.Items.Select(e => e.DTOToModel())],
+                Items = [.. (saleUpload.Items ?? []).Select(e => e.DTOToModel())],
                 Payment = saleUpload.Payment?.DTOToModel(),
                 FiscalData = saleUpload.FiscalData?.DTOToModel(),
                 TefTransaction = saleUpload.TefTransaction?.DTOToModel()

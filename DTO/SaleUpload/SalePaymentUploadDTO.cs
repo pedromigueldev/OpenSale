@@ -176,6 +176,27 @@ public static class SalePaymentUploadMapper
             };
         }
 
+        public void SetFromDTO(SalePaymentUploadDTO? dto)
+        {
+            if (dto is null)
+                return;
+
+            model.PaymentSequential = dto.PaymentSequential;
+            model.PaymentMethod = dto.PaymentMethod;
+            model.AmountReceived = dto.AmountReceived;
+            model.Change = dto.Change;
+
+            model.Nsu = dto.Nsu;
+            model.AuthorizationCode = dto.AuthorizationCode;
+            model.CardBrand = dto.CardBrand;
+            model.Installments = dto.Installments;
+
+            model.TxId = dto.TxId;
+            model.E2EId = dto.E2EId;
+            model.AcquirerCnpj = dto.AcquirerCnpj;
+            model.TefTransactionId = dto.TefTransactionId;
+        }
+
         public SalePaymentUploadDTO ModelToDTO()
         {
             if (model is null)

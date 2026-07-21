@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 using OpenSale.DTO;
 
 namespace OpenSale.Model.SaleUpload;
-
 public class SaleHeaderUpload : BaseModel
 {
     public int StoreId { get; set; }

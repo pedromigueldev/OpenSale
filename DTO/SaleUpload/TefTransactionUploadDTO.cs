@@ -183,6 +183,33 @@ public static class TefTransactionUploadMapper
             };
         }
 
+        public void SetFromDTO(TefTransactionUploadDTO? dto)
+        {
+            if (dto is null)
+                return;
+
+            model.PosNumber = dto.PosNumber;
+            model.TefDate = dto.TefDate;
+            model.TefSequential = dto.TefSequential;
+            model.PaymentSequential = dto.PaymentSequential;
+            model.TefOrderId = dto.TefOrderId;
+
+            model.Modality = dto.Modality;
+            model.PaymentMethod = dto.PaymentMethod;
+            model.TransactionType = dto.TransactionType;
+            model.Installments = dto.Installments;
+
+            model.TefStatus = dto.Status;
+            model.CancellationReason = dto.CancellationReason;
+
+            model.Nsu = dto.Nsu;
+            model.AuthorizationCode = dto.AuthorizationCode;
+            model.CardBrand = dto.CardBrand;
+            model.AcquirerCnpj = dto.AcquirerCnpj;
+
+            model.SaleHeaderId = dto.SaleHeaderId;
+        }
+
         public TefTransactionUploadDTO ModelToDTO()
         {
             if (model is null)

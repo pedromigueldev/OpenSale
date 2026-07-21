@@ -1192,6 +1192,9 @@ namespace OpenSale.Migrations
                     b.Property<int>("StoreId")
                         .HasColumnType("integer");
 
+                    b.HasIndex("StoreId", "PosNumber", "SaleDate", "SequentialNumber")
+                        .IsUnique();
+
                     b.ToTable("SaleHeaderUpload");
                 });
 
@@ -1210,9 +1213,8 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("CofinsAliquot")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<decimal>("CofinsAliquot")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Csosn")
                         .IsRequired()
@@ -1242,9 +1244,8 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("PisAliquot")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<decimal>("PisAliquot")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("ProductDescription")
                         .IsRequired()
