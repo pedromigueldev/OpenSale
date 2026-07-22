@@ -26,7 +26,7 @@ public class SaleUploadController(
             .FirstOrDefaultAsync(s =>
                 s.Header.StoreId == saleUploadDTO.Header.StoreId &&
                 s.Header.PosNumber == saleUploadDTO.Header.PosNumber &&
-                s.Header.SaleDate == saleUploadDTO.Header.SaleDate &&
+                s.Header.SaleDate == saleUploadDTO.Header.SaleDate.ToUniversalTime() &&
                 s.Header.SequentialNumber == saleUploadDTO.Header.SequentialNumber);
 
         if (existingSale != null)
@@ -74,18 +74,21 @@ public class SaleUploadController(
             .Include(e => e.Store)
             .Where(e => e.Store!.ShortId == saleUploadDTO.Header.StoreId)
             .Select(e => e.Id)
-            .FirstAsync();
+            .FirstOrDefaultAsync();
 
         if (saleUploadDTO.Items is null || saleUploadDTO.Items.Count == 0)
         {
             throw new InvalidOperationException("Venda deve possuir itens para ser criada.");
         }
 
+        var productIds = saleUploadDTO.Items
+            .Where(i => i.ProductId is not null)
+            .Select(i => i.ProductId!)
+            .Distinct()
+            .ToList();
+
         var products = await context.Product
-            .Where(p => saleUploadDTO.Items
-                .Where(i => i.ProductId.HasValue)
-                .Select(i => i.ProductId!.Value)
-                .Contains(p.ShortId))
+            .Where(p => productIds.Contains(p.ShortId))
             .ToListAsync();
 
         var stockFlows = products.Select(p => new StockFlowsDTO

@@ -252,9 +252,9 @@ public static class FiscalDataUploadMapper
                 ReturnReason = dto.ReturnReason,
                 XmlContent = dto.XmlContent,
                 XmlHash = dto.XmlHash,
-                EmissionDateTime = dto.EmissionDateTime,
-                AuthorizationDateTime = dto.AuthorizationDateTime,
-                CancellationDateTime = dto.CancellationDateTime,
+                EmissionDateTime = dto.EmissionDateTime?.ToUniversalTime(),
+                AuthorizationDateTime = dto.AuthorizationDateTime?.ToUniversalTime(),
+                CancellationDateTime = dto.CancellationDateTime?.ToUniversalTime(),
                 CancellationProtocol = dto.CancellationProtocol,
                 CancellationReason = dto.CancellationReason,
                 CancellationXml = dto.CancellationXml

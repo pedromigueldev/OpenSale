@@ -242,7 +242,7 @@ public static class SaleHeaderUploadMapper
 
                 StoreId = dto.StoreId,
                 PosNumber = dto.PosNumber,
-                SaleDate = dto.SaleDate,
+                SaleDate = dto.SaleDate.ToUniversalTime(),
                 SequentialNumber = dto.SequentialNumber,
 
                 OperationType = dto.OperationType,
@@ -260,8 +260,8 @@ public static class SaleHeaderUploadMapper
                 Operator = dto.Operator,
                 Observation = dto.Observation,
 
-                OpeningDateTime = dto.OpeningDateTime,
-                ClosingDateTime = dto.ClosingDateTime
+                OpeningDateTime = dto.OpeningDateTime.ToUniversalTime(),
+                ClosingDateTime = dto.ClosingDateTime?.ToUniversalTime()
             };
         }
 

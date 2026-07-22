@@ -21,10 +21,10 @@ public enum EletronicFiscalDocument
 
 public class TaxClassificationDTO : BaseDTO, IValidatableObject
 {    
-    [NotEmptyGuid(ErrorMessage = "O campo de tabela A é obrigatório.")]
+    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela A é obrigatório.")]
     public Guid TableAId { get; set; }
     
-    [NotEmptyGuid(ErrorMessage = "O campo de tabela B é obrigatório.")]
+    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela B é obrigatório.")]
     public Guid TableBId { get; set; }
 
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]

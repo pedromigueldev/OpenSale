@@ -11,35 +11,60 @@
         </FluentLabel>
     </FluentStack>
 </FluentDialogHeader>
-
-@* Footer *@
-<FluentDialogFooter>
-    <FluentButton Appearance="Appearance.Accent" OnClick="@SaveAsync">Salvar</FluentButton>
-    <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Não</FluentButton>
-</FluentDialogFooter>
-
 @* Body *@
-<FluentDialogBody>
-    <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-          <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
-          <FluentAutocomplete 
-                    TOption="NcmDTO"
-                    @ref="NCMList"
-                    Style="max-width: 750px"
-                    MaxAutoHeight="800px"
-                    Placeholder="NCMs"
-                    OptionComparer="MyComparer.Instance"
-                    ShowProgressIndicator="IsSearching"
-                    OnOptionsSearch="@OnSearchNcmAsync"
-                    OptionText="@(item => $"{item.NCMId} - {item.Description}")"
-                    OptionStyle="min-height: 40px;"
-                    @bind-SelectedOptions="@SelectedNcms" 
-                    />
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentTextField @bind-Value="CestIdDisplay">
+                Cod. do CEST:
+            </FluentTextField>
+            <FluentValidationMessage For="@(() => Content.CestId)" />
+            <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
+            <FluentValidationMessage For="@(() => Content.Description)" />
+            <FluentAutocomplete 
+                        TOption="NcmDTO"
+                        @ref="NCMList"
+                        Style="max-width: 750px"
+                        MaxAutoHeight="800px"
+                        Placeholder="NCMs"
+                        OptionComparer="MyComparer.Instance"
+                        ShowProgressIndicator="IsSearching"
+                        OnOptionsSearch="@OnSearchNcmAsync"
+                        OptionText="@(item => $"{item.NCMId} - {item.Description}")"
+                        OptionStyle="min-height: 40px;"
+                        @bind-SelectedOptions="@SelectedNcms" 
+                        />
+            <FluentValidationMessage For="@(() => Content.NCMs)" />
+        </FluentStack>
+    </FluentDialogBody>
 
-    </FluentStack>
-</FluentDialogBody>
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Não</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
 
 @code {
+    private string CestIdDisplay
+    {
+        get => Content.CestId.ToString().PadLeft(7, '0');
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                Content.CestId = 0;
+                return;
+            }
+
+            if (value.EndsWith("0"))
+                value = value[..^1];
+
+            if (int.TryParse(value, out var result))
+                Content.CestId = result;
+        }
+    }
     private bool IsSearching;
     private IEnumerable<NcmDTO> SelectedNcms
     {

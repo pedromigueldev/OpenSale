@@ -246,16 +246,10 @@ public class SaleUploadDTO : IValidatableObject
 
             if (!string.IsNullOrWhiteSpace(item.Unit))
             {
-                if (product.SaleUnit == null)
+                if (product.SaleUnit is not null && !string.Equals(product.SaleUnit.DescriptionReduced, item.Unit, StringComparison.OrdinalIgnoreCase))
                 {
                     yield return new ValidationResult(
-                        $"Product {product.ShortId} does not have a sale unit configured.",
-                        [$"Items[{itemIndex}].Unit"]);
-                }
-                else if (!string.Equals(product.SaleUnit.DescriptionReduced, item.Unit, StringComparison.OrdinalIgnoreCase))
-                {
-                    yield return new ValidationResult(
-                        $"Unit '{item.Unit}' does not match product's sale unit '{product.SaleUnit.DescriptionReduced}' for product {product.ShortId}.",
+                        $"A unidade '{item.Unit}' não corresponde à unidade de venda '{product.SaleUnit.DescriptionReduced}' do produto {product.ShortId}.",
                         [$"Items[{itemIndex}].Unit"]);
                 }
             }
@@ -265,68 +259,38 @@ public class SaleUploadDTO : IValidatableObject
                 if (product.NCM == null)
                 {
                     yield return new ValidationResult(
-                        $"Product {product.ShortId} does not have an NCM configured.",
+                        $"O produto {product.ShortId} não possui um NCM configurado.",
                         [$"Items[{itemIndex}].Ncm"]);
                 }
                 else if (!string.Equals(product.NCM.NCMId, item.Ncm, StringComparison.OrdinalIgnoreCase))
                 {
                     yield return new ValidationResult(
-                        $"NCM '{item.Ncm}' does not match product's NCM '{product.NCM.NCMId}' for product {product.ShortId}.",
+                        $"O NCM '{item.Ncm}' não corresponde ao NCM '{product.NCM.NCMId}' do produto {product.ShortId}.",
                         [$"Items[{itemIndex}].Ncm"]);
                 }
             }
 
             if (!string.IsNullOrWhiteSpace(item.Cest))
             {
-                if (product.Cest == null)
+                if (product.Cest is not null && !string.Equals(product.Cest.CestIdCode, item.Cest, StringComparison.OrdinalIgnoreCase))
                 {
                     yield return new ValidationResult(
-                        $"Product {product.ShortId} does not have a CEST configured.",
+                        $"O CEST '{item.Cest}' não corresponde ao CEST '{product.Cest.CestId}' do produto {product.ShortId}.",
                         [$"Items[{itemIndex}].Cest"]);
                 }
-                else if (!string.Equals(product.Cest.CestId.ToString() ?? "", item.Cest, StringComparison.OrdinalIgnoreCase))
-                {
-                    yield return new ValidationResult(
-                        $"CEST '{item.Cest}' does not match product's CEST '{product.Cest.CestId}' for product {product.ShortId}.",
-                        [$"Items[{itemIndex}].Cest"]);
-                }
-            }
-
-            var price = product.Prices.FirstOrDefault(p => p.Store.ShortId == Header.StoreId);
-            if (price != null)
-            {
-                if (Math.Abs(item.UnitPrice - price.SalePrice) > 0.01m)
-                {
-                    yield return new ValidationResult(
-                        $"Unit price {item.UnitPrice:F2} does not match product's sale price {price.SalePrice:F2} for product {product.ShortId} (Store: {Header.StoreId}).",
-                        [$"Items[{itemIndex}].UnitPrice"]);
-                }
-
-                if (item.Discount > 0 && item.Discount > product.MaxDiscount)
-                {
-                    yield return new ValidationResult(
-                        $"Discount {item.Discount:F2} exceeds max discount {product.MaxDiscount:F2} for product {product.ShortId}.",
-                        [$"Items[{itemIndex}].Discount"]);
-                }
-            }
-            else
-            {
-                yield return new ValidationResult(
-                    $"No price configured for product {product.ShortId} in store {Header.StoreId}.",
-                    [$"Items[{itemIndex}].UnitPrice"]);
             }
 
             if (product.InactivationDate != default && product.InactivationDate <= DateTime.Now)
             {
                 yield return new ValidationResult(
-                    $"Product {product.ShortId} is inactive since {product.InactivationDate:d}.",
+                    $"O produto {product.ShortId} está inativo desde {product.InactivationDate:d}.",
                     [$"Items[{itemIndex}].ProductId"]);
             }
 
             if (string.IsNullOrWhiteSpace(item.Ean) && product.EANs.Count != 0)
             {
                 yield return new ValidationResult(
-                    $"Product {product.ShortId} has EANs configured but no EAN was provided in the sale item. Consider using EAN for better traceability.",
+                    $"O produto {product.ShortId} possui EAN(s) cadastrado(s), mas nenhum EAN foi informado no item da venda. Considere informar o EAN para melhor rastreabilidade.",
                     [$"Items[{itemIndex}].Ean"]);
             }
         }
@@ -334,7 +298,7 @@ public class SaleUploadDTO : IValidatableObject
 
     private IEnumerable<ValidationResult> ValidateTef()
     {
-        if (TefTransaction is null)
+         if (TefTransaction is null)
             yield break;
 
         if (Header.SaleStatus != SaleHeaderStatus.CLOSED)
