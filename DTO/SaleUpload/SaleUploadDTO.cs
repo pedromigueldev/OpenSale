@@ -36,6 +36,11 @@ public class SaleUploadDTO : IValidatableObject
             yield break;
         }
 
+        if (Header.FiscalDocumentType == "NFC-e" && FiscalData?.XmlContent == string.Empty)
+        {
+            yield return new ValidationResult("Tipo NFC-e percisa de xml válido", [nameof(Header.FiscalDocumentType)]);
+        }
+
         foreach (var result in ValidateStore(dbContext))
             yield return result;
 
@@ -97,7 +102,6 @@ public class SaleUploadDTO : IValidatableObject
             .Distinct()
             .ToList();
 
-        // Validate basic existence first
         foreach (var result in ValidateProductIds(dbContext, productIds))
             yield return result;
 
@@ -107,7 +111,6 @@ public class SaleUploadDTO : IValidatableObject
         foreach (var result in ValidateUnits(dbContext, units))
             yield return result;
 
-        // If any basic validation failed, skip detailed validation
         if (productIds.Count > 0 || eans.Count > 0)
         {
             foreach (var result in ValidateProductData(dbContext, productIds, eans))
