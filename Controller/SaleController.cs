@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
@@ -13,8 +14,28 @@ namespace OpenSale.Controller;
 public class SaleUploadController(IDbContextFactory<ApiContext> contextFactory, IService<StockFlowsDTO> service) : ControllerBase
 {
     [HttpPost]
-    public async Task<ActionResult> SaleUpload([FromBody] SaleUploadDTO saleUploadDTO)
+    public async Task<IActionResult> SaleUpload([FromServices] IServiceProvider serviceProvider)
     {
+        var saleUploadDTO = await Request.ReadFromJsonAsync<SaleUploadDTO>();
+        
+        if (saleUploadDTO is null)
+            return BadRequest("Invalid request body");
+        
+        var validationContext = new ValidationContext(
+            saleUploadDTO, 
+            serviceProvider, null
+        );
+        
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(saleUploadDTO, validationContext, validationResults, true);
+        
+        if (!isValid)
+        {
+            var errors = validationResults.Select(r => r.ErrorMessage);
+            var errorMessages = string.Join(" ", errors);
+            return UnprocessableEntity(new { errors });
+        }
+
         await using var context = await contextFactory.CreateDbContextAsync();
 
         var existingSale = await context.SaleUploads

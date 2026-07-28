@@ -17,6 +17,7 @@
                         <FluentNavLink Match="NavLinkMatch.All" Href="Account" Icon="@(new Icons.Regular.Size20.Person())">Perfil</FluentNavLink>
                         @if (context.User.IsInRole("Admin")) {
                             <FluentNavLink Match="NavLinkMatch.All" Href="Account/Admin" Icon="@(new Icons.Regular.Size20.People())">Usuários</FluentNavLink>
+                            <FluentNavLink Match="NavLinkMatch.All" Href="subsystems" Icon="@(new Icons.Regular.Size20.People())">Subsitemas</FluentNavLink>
                         }
                     </FluentNavGroup>
 

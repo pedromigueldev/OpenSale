@@ -1,0 +1,118 @@
+@page "/subsystems"
+
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@inject IViewModel<SubsystemDTO> ViewModel
+
+@rendermode InteractiveServer
+
+<FluentMenuProvider />
+
+<HeaderBar Title="Subsistemas registrados">
+    <Actions>
+        <SearchDebounced
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="@ViewModel.SearchString"
+            Placeholder="Pesquise por Id ou descrição" />
+    </Actions>
+
+    <BottomContent>
+        <p>Listagem de subsistemas</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid
+    @ref="DataGrid"
+    DisplayMode="DataGridDisplayMode.Table"
+    ItemsProvider="ViewModel.GetDataAsync"
+    Pagination="@ViewModel.Pagination"
+    EmptyContent="EmptyLabel"
+    TGridItem="SubsystemDTO">
+
+    <PropertyColumn
+        Title="Id"
+        Property="@(x => x.ShortId)"
+        Sortable="true" />
+
+    <PropertyColumn
+        Title="Descrição"
+        Property="@(x => x.MachineName)"
+        Sortable="true" />
+
+    <PropertyColumn
+        Title="Descrição"
+        Property="@(x => x.Description)"
+        Sortable="true" />
+
+    <PropertyColumn
+        Title="Estado"
+        Property="@(x => (x.IsActive ?? false) ? "Ativo" : "Inativo")"
+        Sortable="true" />
+
+    <TemplateColumn Title="Ações" Align="Align.End">
+        @if (context.IsActive == true) {
+            <FluentButton  OnClick="@(() => FlipActivation(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.LockClosed())" Color="Color.Accent" Slot="start" />
+                Desativar
+            </FluentButton>
+        } else {
+            <FluentButton OnClick="@(() => FlipActivation(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Open())" Color="Color.Accent" Slot="start" />
+                Ativar
+            </FluentButton>
+        }
+    </TemplateColumn>
+
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+
+    private RenderFragment EmptyLabel => @<h5>Não há meios de pagamento cadastrados...</h5>;
+
+    public required FluentDataGrid<SubsystemDTO> DataGrid { get; set; }
+    
+    private async Task FlipActivation(SubsystemDTO dto)
+    {
+        var str = dto.IsActive == true ? "desativar" : "ativar";
+        DialogParameters parameters = new()
+        {
+            Title = $"Deseja {str} esse subsistema?",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog =
+            await DialogService.ShowDialogAsync<StandardMessageDialog>(
+                $"OpenSale vai {str} subsistema para envio de vendas.",
+                parameters);
+
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+            return;
+
+        dto.IsActive = !dto.IsActive;
+
+        var res = await ViewModel.EditAsync(dto);
+
+        res.Match(
+            success =>
+            {
+                ToastService.ShowToast(ToastIntent.Success, "Removido com sucesso!", 5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000);
+            });
+
+        await DataGrid.RefreshDataAsync();
+    }
+}

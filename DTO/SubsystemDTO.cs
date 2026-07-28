@@ -161,6 +161,7 @@ public static class SubsystemMapper
                 MachineName = model.MachineName,
                 Version = model.Version,
                 APIKey = model.APIKey,
+                IsActive = model.IsActive,
                 CreatedAt = model.CreatedAt,
                 UpdatedAt = model.UpdatedAt
             };
@@ -191,7 +192,8 @@ public static class SubsystemMapper
                 Description = dto.Description,
                 MachineName = dto.MachineName,
                 Version = dto.Version,
-                APIKey = dto.APIKey
+                APIKey = dto.APIKey,
+                IsActive = dto.IsActive ?? false
             };
         }
 

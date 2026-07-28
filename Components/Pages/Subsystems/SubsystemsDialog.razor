@@ -1,0 +1,163 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Model
+
+@inject IToastService ToastService
+@* @inject IViewModel<PaymentOptionsDTO> ViewModel  *@
+@implements IDialogContentComponent<PaymentOptionsDTO>
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync" OnInvalidSubmit="@(() => Validate())">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentTextField
+            Style="width:100%"
+            @bind-Value="Content.Description"
+            Placeholder="Ex: Cartão de Crédito">
+            Descrição
+        </FluentTextField>
+        <FluentValidationMessage For="@(() => Content.Description)" />
+
+        @if (Content.Type == 99) {
+            <FluentTextField
+                Style="width:100%"
+                @bind-Value="Content.DescriptionNF"
+                Placeholder="Descrição para Nota Fiscal">
+                Descrição NF
+            </FluentTextField>
+            <FluentValidationMessage For="@(() => Content.DescriptionNF)" />
+        }
+
+        <div>
+            <GenSelector TOption="PaymentTypeDTO" Label="Especie:" OptionText="@(s => $"{s.Code.ToString().PadLeft(3, '0')} {s.Description}")" @bind-Value="paymentType" />
+            @if (Content.Type != 0) {
+                <FluentLabel Class="py-2">Selecionado especie @Content.Type.ToString().PadLeft(3, '0')</FluentLabel>
+            }
+        </div>
+
+        <FluentValidationMessage For="@(() => Content.Type)" />
+
+        <FluentStack Orientation="Orientation.Horizontal" Style="margin-top:16px; gap:32px;">
+
+            <FluentStack Orientation="Orientation.Vertical">    
+
+                <FluentCheckbox @bind-Value="Content.EnableChange">
+                    Permite Troco
+                </FluentCheckbox>
+
+                <FluentCheckbox @bind-Value="Content.EnablePayment">
+                    Permite Pagamento
+                </FluentCheckbox>
+
+                <FluentCheckbox @bind-Value="Content.EnableReceiving">
+                    Permite Recebimento
+                </FluentCheckbox>
+
+            </FluentStack>
+
+            <FluentStack Orientation="Orientation.Vertical">
+
+                <FluentCheckbox
+                    Value="Content.EnableGenerateFinancials"
+                    ValueChanged="OnGenerateFinancialsChanged">
+                    Gerar Financeiro
+                </FluentCheckbox>
+
+                <FluentCheckbox
+                    @bind-Value="Content.EnableCheckLimit"
+                    Disabled="@(!Content.EnableGenerateFinancials)">
+                    Verificar Limite
+                </FluentCheckbox>
+
+            </FluentStack>
+
+        </FluentStack>
+
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">
+            Salvar
+        </FluentButton>
+
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">
+            Cancelar
+        </FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    PaymentTypeDTO? paymentType {
+        get;
+        set {
+            field = value;
+            Content.Type = value switch {
+                null => 0,
+                var a  => a.Code
+            };
+        }
+    }
+
+    [Parameter]
+    public PaymentOptionsDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    private bool Validate()
+    {
+        var validationResults = new List<ValidationResult>();
+        var ctx = new ValidationContext(Content);
+
+        Validator.TryValidateObject(Content, ctx, validationResults, true);
+        validationResults.AddRange(Content.Validate(ctx));
+
+        if (validationResults.Any())
+        {
+            foreach (var result in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    result.ErrorMessage ?? "Erro de validação",
+                    4000);
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (!Validate())
+            return;
+
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private void OnGenerateFinancialsChanged(bool value)
+    {
+        Content.EnableGenerateFinancials = value;
+
+        if (!value)
+        {
+            Content.EnableCheckLimit = false;
+        }
+    }
+
+}

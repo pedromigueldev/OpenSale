@@ -115,6 +115,7 @@ builder.Services.AddScoped<IViewModel<DebtDTO>, DebtViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentDTO>, PaymentViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentOptionsDTO>, PaymentOptionsViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentTypeDTO>, PaymentTypeViewModel>();
+builder.Services.AddScoped<IViewModel<SubsystemDTO>, SubsystemsViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();
