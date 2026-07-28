@@ -1640,6 +1640,37 @@ namespace OpenSale.Migrations
                     b.ToTable("Subgroup");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Subsystem", b =>
+                {
+                    b.HasBaseType("OpenSale.Model.BaseModel");
+
+                    b.Property<Guid>("APIKey")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MachineName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("StoreId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Version")
+                        .HasColumnType("text");
+
+                    b.HasIndex("StoreId1");
+
+                    b.ToTable("Subsystems");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
                 {
                     b.HasBaseType("OpenSale.Model.BaseModel");
@@ -2320,6 +2351,15 @@ namespace OpenSale.Migrations
                         .IsRequired();
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Subsystem", b =>
+                {
+                    b.HasOne("OpenSale.Model.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId1");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>

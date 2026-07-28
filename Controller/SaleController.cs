@@ -2,15 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Extensions;
 using OpenSale.Services;
 
 namespace OpenSale.Controller;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-public class SaleUploadController(
-    IDbContextFactory<ApiContext> contextFactory,
-    IService<StockFlowsDTO> service) : ControllerBase
+[SubsystemAuthorize] // Apply to all actions in this controller
+public class SaleUploadController(IDbContextFactory<ApiContext> contextFactory, IService<StockFlowsDTO> service) : ControllerBase
 {
     [HttpPost]
     public async Task<ActionResult> SaleUpload([FromBody] SaleUploadDTO saleUploadDTO)
