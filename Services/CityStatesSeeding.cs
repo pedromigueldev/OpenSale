@@ -4,6 +4,7 @@ using CsvHelper.Configuration;
 using System.Globalization;
 using System.Reflection;
 using OpenSale.Context;
+using OpenSale.Model;
 using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.DTO;
@@ -238,9 +239,31 @@ public class Seed
 
     public static async Task InitializeDefaultUserAsync(IServiceProvider serviceProvider)
     {
-        var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var userManager = serviceProvider.GetRequiredService<UserManager<User>>();
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
+        // Create Admin role if it doesn't exist
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            var role = new IdentityRole("Admin");
+            await roleManager.CreateAsync(role);
+            Console.WriteLine("Admin role created.");
+        }
+
+        if (!await roleManager.RoleExistsAsync("Vendedor"))
+        {
+            var role = new IdentityRole("Vendedor");
+            await roleManager.CreateAsync(role);
+            Console.WriteLine("Vendedor role created.");
+        }
+
+        if (!await roleManager.RoleExistsAsync("Gerente"))
+        {
+            var role = new IdentityRole("Gerente");
+            await roleManager.CreateAsync(role);
+            Console.WriteLine("Gerente role created.");
+        }
+        
         // Check if admin user already exists
         var existingUser = await userManager.FindByEmailAsync("stubsuporte@suporte.com");
         if (existingUser != null)
@@ -249,20 +272,14 @@ public class Seed
             return;
         }
 
-        // Create Admin role if it doesn't exist
-        if (!await roleManager.RoleExistsAsync("Admin"))
-        {
-            var adminRole = new IdentityRole("Admin");
-            await roleManager.CreateAsync(adminRole);
-            Console.WriteLine("Admin role created.");
-        }
 
         // Create default user
-        var user = new IdentityUser
+        var user = new User
         {
             Email = "stubsuporte@suporte.com",
             UserName = "stubsuporte@suporte.com",
-            EmailConfirmed = true
+            EmailConfirmed = true,
+            IsActive = true
         };
 
         var result = await userManager.CreateAsync(user, "sen.Stubsuporte.idk!0");

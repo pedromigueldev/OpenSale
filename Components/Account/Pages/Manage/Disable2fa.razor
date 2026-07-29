@@ -2,8 +2,9 @@
 
 @using Microsoft.AspNetCore.Identity
 @using OpenSale.Context
+@using OpenSale.Model
 
-@inject UserManager<IdentityUser> UserManager
+@inject UserManager<User> UserManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<Disable2fa> Logger
 
@@ -30,7 +31,7 @@
 </div>
 
 @code {
-    private IdentityUser? user;
+    private User? user;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;

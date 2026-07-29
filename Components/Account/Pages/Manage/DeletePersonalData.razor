@@ -3,9 +3,10 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Identity
 @using OpenSale.Context
+@using OpenSale.Model
 
-@inject UserManager<IdentityUser> UserManager
-@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<User> UserManager
+@inject SignInManager<User> SignInManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<DeletePersonalData> Logger
 
@@ -39,7 +40,7 @@
 
 @code {
     private string? message;
-    private IdentityUser? user;
+    private User? user;
     private bool requirePassword;
 
     [CascadingParameter]

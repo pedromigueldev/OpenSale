@@ -1,0 +1,212 @@
+@page "/Account/Admin"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IUserViewModel ViewModel
+@rendermode InteractiveServer
+
+<HeaderBar Title="Painel do ADMIN">
+    <Actions>
+        <SearchDebounced @bind-Value="ViewModel.SearchString"
+                         OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" Placeholder="Pesquisar usuários..."
+                         AutoComplete="off" />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">
+            Criar novo usuário
+        </FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Configurações de usuário.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid" style="height: min-content;"
+                GridTemplateColumns=" 1fr 1fr 1fr auto auto auto" ItemsProvider="ViewModel.GetDataAsync" TGridItem="UserDTO"
+                EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    <PropertyColumn Title="Nome" Property="@(c => c!.UserName)" Align="Align.Start" />
+    <PropertyColumn Title="Email" Property="@(c => c!.Email)" Align="Align.Start" />
+    <TemplateColumn Title="Cargos" Align="Align.Start">
+        <div class="d-flex gap-1 flex-wrap">
+            @foreach (var role in context.Roles)
+            {
+                <FluentBadge Appearance="Appearance.Neutral">@role</FluentBadge>
+            }
+        </div>
+    </TemplateColumn>
+    <TemplateColumn Title="Status" Align="Align.Center">
+        @if (context.IsActive)
+        {
+            <FluentBadge Appearance="Appearance.Accent">Ativo</FluentBadge>
+        }
+        else
+        {
+            <FluentBadge Appearance="Appearance.Lightweight">Inativo</FluentBadge>
+        }
+    </TemplateColumn>
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentButton OnClick="() => ActionEdit(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+            Editar
+        </FluentButton>
+        <FluentButton OnClick="() => ActionToggleIsActive(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
+            @(context.IsActive ? "Desativar" : "Ativar")
+        </FluentButton>
+        <FluentButton OnClick="() => ActionDelete(context)">
+            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+            Excluir
+        </FluentButton>
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@ViewModel.Pagination" />
+
+@code {
+    private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
+    private FluentDataGrid<UserDTO> DataGrid { get; set; } = default!;
+    private async Task ActionCreate()
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Criação de usuário",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new UserDTO
+        {
+            IsActive = true,
+            EmailConfirmed = false,
+            PhoneNumberConfirmed = false,
+            TwoFactorEnabled = false,
+            LockoutEnabled = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountAdminCreateUserDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled && result.Data != null)
+        {
+            var (userDto, password) = ((UserDTO, string))result.Data;
+
+            var createResult = await ViewModel.CreateAsync(userDto, password);
+
+            createResult.Match(
+                user =>
+                {
+                    ToastService.ShowToast(ToastIntent.Success, $"Usuário {user.UserName} criado com sucesso!", 5000);
+                },
+                error =>
+                {
+                    ToastService.ShowToast(ToastIntent.Error, $"Erro ao criar usuário: {error.Description}", 5000);
+                }
+            );
+
+            // Refresh the grid
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionEdit(UserDTO userDto)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Edição de usuário: {userDto.UserName}",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountAdminCreateUserDialog>(userDto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled && result.Data != null)
+        {
+            var (updatedUserDto, password) = ((UserDTO, string))result.Data;
+
+            var editResult = await ViewModel.EditAsync(updatedUserDto);
+
+            editResult.Match(
+                user =>
+                {
+                    ToastService.ShowToast(ToastIntent.Success, $"Usuário {user.UserName} atualizado com sucesso!", 5000);
+                },
+                error =>
+                {
+                    ToastService.ShowToast(ToastIntent.Error, $"Erro ao atualizar usuário: {error.Description}", 5000);
+                }
+            );
+
+            // Refresh the grid
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionToggleIsActive(UserDTO userDto)
+    {
+        userDto.IsActive = !userDto.IsActive;
+
+        var editResult = await ViewModel.EditAsync(userDto);
+
+        editResult.Match(
+            user =>
+            {
+                ToastService.ShowToast(ToastIntent.Success, $"Usuário {user.UserName} {(user.IsActive ? "ativado" : "desativado")} com sucesso!", 5000);
+            },
+            error =>
+            {
+                ToastService.ShowToast(ToastIntent.Error, $"Erro ao atualizar usuário: {error.Description}", 5000);
+            }
+        );
+
+        // Refresh the grid
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async Task ActionDelete(UserDTO userDto)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Confirmar exclusão",
+            TitleTypo = Typography.H4,
+            Width = "400px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir o usuário {userDto.UserName}?", parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var deleteResult = await ViewModel.DeleteAsync(userDto.Id.ToString());
+
+            deleteResult.Match(
+                success =>
+                {
+                    if (success)
+                    {
+                        ToastService.ShowToast(ToastIntent.Success, $"Usuário {userDto.UserName} excluído com sucesso!", 5000);
+                    }
+                    else
+                    {
+                        ToastService.ShowToast(ToastIntent.Error, $"Erro ao excluir usuário.", 5000);
+                    }
+                },
+                error =>
+                {
+                    ToastService.ShowToast(ToastIntent.Error, $"Erro ao excluir usuário: {error.Description}", 5000);
+                }
+            );
+
+            // Refresh the grid
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}

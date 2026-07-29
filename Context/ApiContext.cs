@@ -8,7 +8,7 @@ using OpenSale.Model.SaleUpload;
 
 namespace OpenSale.Context;
 
-public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<IdentityUser>(options)
+public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<User>(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

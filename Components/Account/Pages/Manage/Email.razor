@@ -6,9 +6,10 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using OpenSale.Context
+@using OpenSale.Model
 
-@inject UserManager<IdentityUser> UserManager
-@inject IEmailSender<IdentityUser> EmailSender
+@inject UserManager<User> UserManager
+@inject IEmailSender<User> EmailSender
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
@@ -55,7 +56,7 @@
 
 @code {
     private string? message;
-    private IdentityUser? user;
+    private User? user;
     private string? email;
     private bool isEmailConfirmed;
 

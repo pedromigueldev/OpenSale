@@ -1,0 +1,240 @@
+@implements IDialogContentComponent<UserDTO>
+@using Microsoft.FluentUI.AspNetCore.Components
+@using OpenSale.DTO
+@using OpenSale.Extensions
+
+@* Header *@
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.PersonAdd())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+@* Body *@
+<FluentDialogBody>
+    <EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+        <DataAnnotationsValidator />
+
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <!-- Email -->
+            <FluentTextField
+                @bind-Value="@Content.Email"
+                Placeholder="usuario@exemplo.com"
+                TextFieldType="TextFieldType.Email"
+                Required="true">
+                Email:
+            </FluentTextField>
+            <ValidationMessage For="@(() => Content.Email)" class="text-danger small" />
+
+            <!-- Username -->
+            <FluentTextField
+                @bind-Value="@Content.UserName"
+                Placeholder="Nome de usuário"
+                Required="true">
+                Nome de Usuário:
+            </FluentTextField>
+            <ValidationMessage For="@(() => Content.UserName)" class="text-danger small" />
+
+            <!-- Phone Number -->
+            <InputMask TextFieldType="TextFieldType.Tel" Placeholder="(00) 00000-0000" Label="Telefone" @bind-Value="Content.PhoneNumber" data-mask="(00) 00000-0000" style="width: 100%;" />
+            <ValidationMessage For="@(() => Content.PhoneNumber)" class="text-danger small" />
+
+            <!-- Password -->
+            @if (IsEditMode)
+            {
+                <FluentLabel Typo="Typography.Body" Style="color: var(--color-neutral-foreground-hint);">
+                    Deixe em branco para manter a senha atual
+                </FluentLabel>
+            }
+            <FluentTextField
+                @bind-Value="@passwords.Password"
+                @bind-Value:after="CheckPasswordMatch"
+                Placeholder="Senha"
+                TextFieldType="TextFieldType.Password"
+                Required="@(!IsEditMode)">
+                Senha:
+            </FluentTextField>
+            @if (!IsEditMode)
+            {
+                <ValidationMessage For="@(() => passwords.Password)" class="text-danger small" />
+            }
+
+            <!-- Confirm Password -->
+            @if (!IsEditMode || !string.IsNullOrEmpty(passwords.Password))
+            {
+                <FluentTextField
+                    @bind-Value="@passwords.ConfirmPassword"
+                    @bind-Value:after="CheckPasswordMatch"
+                    Placeholder="Confirmar senha"
+                    TextFieldType="TextFieldType.Password"
+                    Required="@(!IsEditMode)">
+                    Confirmar Senha:
+                </FluentTextField>
+                @if (!IsEditMode)
+                {
+                    <ValidationMessage For="@(() => passwords.ConfirmPassword)" class="text-danger small" />
+                }
+            }
+
+            <!-- Password Match Indicator -->
+            @if (!string.IsNullOrEmpty(passwords.Password) && !string.IsNullOrEmpty(passwords.ConfirmPassword))
+            {
+                <FluentStack Orientation="Orientation.Horizontal" Gap="4" VerticalAlignment="VerticalAlignment.Center">
+                    @if (PasswordsMatch)
+                    {
+                        <FluentIcon Value="@(new Icons.Regular.Size24.Checkmark())" Color="Color.Success"/>
+                        <FluentLabel Typo="Typography.Body" Style="color: var(--color-success);">
+                            As senhas coincidem
+                        </FluentLabel>
+                    }
+                    else
+                    {
+                        <FluentIcon Value="@(new Icons.Regular.Size24.Dismiss())" Color="Color.Error"/>
+                        <FluentLabel Typo="Typography.Body" Style="color: var(--color-error);">
+                            As senhas não coincidem
+                        </FluentLabel>
+                    }
+                </FluentStack>
+            }
+
+            <!-- Roles -->
+            <FluentLabel>Funções:</FluentLabel>
+            <FluentStack Orientation="Orientation.Vertical" Gap="8">
+                <FluentCheckbox
+                    Label="Admin"
+                    Value="@IsAdminRoleSelected"
+                    ValueChanged="@((value) => ToggleRole("Admin", value))" />
+                <FluentCheckbox
+                    Label="User"
+                    Value="@IsUserRoleSelected"
+                    ValueChanged="@((value) => ToggleRole("Vendedor", value))" />
+                <FluentCheckbox
+                    Label="Manager"
+                    Value="@IsManagerRoleSelected"
+                    ValueChanged="@((value) => ToggleRole("Gerente", value))" />
+            </FluentStack>
+
+            <!-- Additional Options -->
+            <FluentLabel>Opções Adicionais:</FluentLabel>
+            <FluentStack Orientation="Orientation.Vertical" Gap="8">
+                <FluentCheckbox
+                    Label="Usuário Ativo"
+                    Value="@Content.IsActive"
+                    ValueChanged="(value) => Content.IsActive = value" />
+                @* <FluentCheckbox
+                    Label="Email Confirmado"
+                    Value="@Content.EmailConfirmed"
+                    ValueChanged="(value) => Content.EmailConfirmed = value" />
+                <FluentCheckbox
+                    Label="Telefone Confirmado"
+                    Value="@Content.PhoneNumberConfirmed"
+                    ValueChanged="(value) => Content.PhoneNumberConfirmed = value" />
+                <FluentCheckbox
+                    Label="Autenticação de Dois Fatores"
+                    Value="@Content.TwoFactorEnabled"
+                    ValueChanged="(value) => Content.TwoFactorEnabled = value" />
+                <FluentCheckbox
+                    Label="Bloqueio Habilitado"
+                    Value="@Content.LockoutEnabled"
+                    ValueChanged="(value) => Content.LockoutEnabled = value" /> *@
+            </FluentStack>
+        </FluentStack>
+        <ValidationSummary class="alert alert-danger mt-3" />
+    </EditForm>
+</FluentDialogBody>
+
+@* Footer *@
+<FluentDialogFooter>
+    <FluentButton
+        Appearance="Appearance.Accent"
+        OnClick="@SaveAsync"
+        Disabled="@(IsEditMode ? (!string.IsNullOrEmpty(passwords.Password) && !PasswordsMatch) : (!PasswordsMatch || string.IsNullOrEmpty(passwords.Password)))">
+        Salvar
+    </FluentButton>
+    <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
+</FluentDialogFooter>
+
+@code {
+    [Parameter]
+    public UserDTO Content { get; set; } = default!;
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+
+    public Passwords passwords { get; set; } = new ();
+
+    private bool PasswordsMatch { get; set; }
+    private bool IsEditMode => Content.Id != Guid.Empty;
+
+    private bool IsAdminRoleSelected => Content.Roles.Contains("Admin");
+    private bool IsUserRoleSelected => Content.Roles.Contains("Vendedor");
+    private bool IsManagerRoleSelected => Content.Roles.Contains("Gerente");
+
+    private void ToggleRole(string role, bool isSelected)
+    {
+        if (isSelected)
+        {
+            if (!Content.Roles.Contains(role))
+            {
+                Content.Roles.Add(role);
+            }
+        }
+        else
+        {
+            Content.Roles.Remove(role);
+        }
+        StateHasChanged();
+    }
+
+    private void CheckPasswordMatch()
+    {
+        // In edit mode, if no password is entered, consider it valid
+        if (IsEditMode && string.IsNullOrEmpty(passwords.Password))
+        {
+            PasswordsMatch = true;
+        }
+        else
+        {
+            PasswordsMatch = !string.IsNullOrEmpty(passwords.Password) &&
+                            !string.IsNullOrEmpty(passwords.ConfirmPassword) &&
+                            passwords.Password == passwords.ConfirmPassword;
+        }
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        // In create mode, password is required
+        if (!IsEditMode)
+        {
+            if (passwords.Password != passwords.ConfirmPassword)
+                return;
+
+            if (string.IsNullOrWhiteSpace(passwords.Password))
+                return;
+        }
+        // In edit mode, if password is provided, it must match
+        else if (!string.IsNullOrEmpty(passwords.Password))
+        {
+            if (passwords.Password != passwords.ConfirmPassword)
+                return;
+        }
+
+        await Dialog.CloseAsync((Content, passwords.Password));
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    public class Passwords {
+        [PasswordValidatorAttribute]
+        public string Password { get; set; } = string.Empty;
+        [PasswordValidatorAttribute]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}
