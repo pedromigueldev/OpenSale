@@ -9,7 +9,6 @@ using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.DTO;
 using ExcelDataReader;
-using OpenSale.Model;
 
 namespace OpenSale.Services;
 public class Seed

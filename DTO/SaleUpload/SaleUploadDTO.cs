@@ -5,6 +5,19 @@ using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
+public class SaleUploadPost
+{
+        public required SaleHeaderUploadDTO Header { get; set; }
+
+        public List<SaleItemUploadDTO>? Items { get; set; }
+
+        public SalePaymentUploadDTO? Payment { get; set; }
+
+        public FiscalDataUploadDTO? FiscalData { get; set; } = new();
+
+        public TefTransactionUploadDTO? TefTransaction { get; set; }
+}
+
 public class SaleUploadDTO : IValidatableObject
 {
     [Required(ErrorMessage = "Cabeçalho da venda é obrigatório.")]

@@ -1,9 +1,10 @@
 @page "/subsystems"
+@using Microsoft.AspNetCore.Authorization
 
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject IViewModel<SubsystemDTO> ViewModel
-
+@attribute [Authorize(Roles = "Admin")]
 @rendermode InteractiveServer
 
 <FluentMenuProvider />

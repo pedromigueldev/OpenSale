@@ -1,4 +1,8 @@
 ﻿@using OpenSale.Components.Account.Shared
+@using Microsoft.AspNetCore.Identity
+@using OpenSale.Model
+@inject SignInManager<User> SignInManager
+@inject ILogger<NavMenu> Logger
 @rendermode InteractiveServer
 
 <AuthorizeView>
@@ -15,6 +19,9 @@
                 <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Title="Navigation menu">
                     <FluentNavGroup class="user-navgroup" Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" Tooltip="Seção de usuário" Icon="@(new Icons.Regular.Size24.Person())">
                         <FluentNavLink Match="NavLinkMatch.All" Href="Account" Icon="@(new Icons.Regular.Size20.Person())">Perfil</FluentNavLink>
+                        <FluentNavLink Href="/logout" Icon="@(new Icons.Regular.Size20.SignOut())">
+                            Sair
+                        </FluentNavLink>
                         @if (context.User.IsInRole("Admin")) {
                             <FluentNavLink Match="NavLinkMatch.All" Href="Account/Admin" Icon="@(new Icons.Regular.Size20.People())">Usuários</FluentNavLink>
                             <FluentNavLink Match="NavLinkMatch.All" Href="subsystems" Icon="@(new Icons.Regular.Size20.System())">Subsitemas</FluentNavLink>

@@ -14,12 +14,16 @@ namespace OpenSale.Controller;
 public class SaleUploadController(IDbContextFactory<ApiContext> contextFactory, IService<StockFlowsDTO> service) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> SaleUpload([FromServices] IServiceProvider serviceProvider)
+    public async Task<IActionResult> SaleUpload([FromBody] SaleUploadPost saleUpload, [FromServices] IServiceProvider serviceProvider)
     {
-        var saleUploadDTO = await Request.ReadFromJsonAsync<SaleUploadDTO>();
-        
-        if (saleUploadDTO is null)
-            return BadRequest("Invalid request body");
+        var saleUploadDTO = new SaleUploadDTO
+        {
+            Header = saleUpload.Header,
+            FiscalData = saleUpload.FiscalData,
+            Items = saleUpload.Items,
+            Payment = saleUpload.Payment,
+            TefTransaction = saleUpload.TefTransaction
+        };
         
         var validationContext = new ValidationContext(
             saleUploadDTO, 

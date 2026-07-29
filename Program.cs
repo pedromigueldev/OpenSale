@@ -15,7 +15,6 @@ using OpenSale.Components.Account;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSale.Components.Pages.Encarte;
 using Coravel;
-using OpenSale.Model;
 
 
 var builder = WebApplication.CreateBuilder(args);

@@ -11,11 +11,11 @@ namespace OpenSale.Services;
 public class DebtLiquidationService
 (IDbContextFactory<ApiContext> ContextFactory,
  ILogger<DebtLiquidationService> Logger,
- UserManager<IdentityUser> userManager,
+ UserManager<User> userManager,
  IHttpContextAccessor httpContextAccessor) : IDebtLiquidationService
 {
 
-    public async Task<IdentityUser?> GetCurrentUserAsync()
+    public async Task<User?> GetCurrentUserAsync()
     {
         var principal = httpContextAccessor.HttpContext?.User;
 
