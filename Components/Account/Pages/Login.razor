@@ -17,71 +17,57 @@
 
 <PageTitle>Log in</PageTitle>
 
-<style>
-    .login-background {
-        background-image: url('/login-hero.svg');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        width: 80%;
-    }
-</style>
-<div class="p-4 card shadow row login-background">
+<div class="p-4 shadow row login-background">
     <div class="col-lg-5">
         <section>
             <StatusMessage Message="@errorMessage" />
             <EditForm Model="@Input" method="post" OnSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
                 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
-                    <FluentLabel Typo="Typography.H1">Use sua conta para entrar.</FluentLabel>
+                    <FluentLabel Typo="Typography.H1" Color="Color.Accent" Weight="FontWeight.Bolder">Use sua conta para entrar.</FluentLabel>
                     <ValidationSummary class="text-danger" role="alert" />
                     <div style="width: 100%;">
                         <FluentInputLabel for="Input.Email" class="form-label">Email</FluentInputLabel>
-                        <InputText @bind-Value="Input.Email"
-                                id="Input.Email"
-                                name="Input.Email"
-                                autocomplete="username webauthn"
-                                aria-required="true"
-                                placeholder="name@example.com"
-                                class="fluent-input p-2 rounded-2"
-                                style="width: 100%" />
+                        <FluentTextField 
+                            @bind-Value="Input.Email"
+                            id="Input.Email"
+                            name="Input.Email"
+                            autocomplete="username webauthn"
+                            aria-required="true"
+                            placeholder="name@example.com"
+                            style="width: 100%" />
                         <ValidationMessage For="() => Input.Email" class="text-danger" />
                     </div>
-
                     <div style="width: 100%;">
                         <FluentInputLabel for="Input.Password" class="form-label">Senha</FluentInputLabel>
-                        <InputText @bind-Value="Input.Password"
-                                id="Input.Password"
-                                name="Input.Password"
-                                type="password"
-                                autocomplete="current-password"
-                                aria-required="true"
-                                placeholder="Senha"
-                                class="fluent-input p-2 rounded-2"
-                                style="width: 100%" />
+                        <FluentTextField 
+                            @bind-Value="Input.Password"
+                            id="Input.Password"
+                            name="Input.Password"
+                            type="password"
+                            autocomplete="current-password"
+                            aria-required="true"
+                            placeholder="Senha"
+                            style="width: 100%" />
                         <ValidationMessage For="() => Input.Password" class="text-danger" />
                     </div>
-                    <FluentCheckbox @bind-Value="Input.RememberMe" class="darker-border-checkbox form-check-input" Label="Relembrar"/>
+
+                    @* <FluentCheckbox @bind-Value="Input.RememberMe" class="darker-border-checkbox form-check-input" Label="Relembrar"/> *@
+                    
                     <FluentStack style="display: flex;" HorizontalAlignment="HorizontalAlignment.SpaceBetween">
                         <FluentButton type="ButtonType.Submit" Appearance="Appearance.Accent" style="flex: 1">Entrar</FluentButton>
-                        <PasskeySubmit Appearance="Appearance.Neutral" Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email">Login com passkey</PasskeySubmit>
+                        @* <PasskeySubmit Appearance="Appearance.Neutral" Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email">Login com passkey</PasskeySubmit> *@
                     </FluentStack>
+                    
                     <FluentStack Orientation="Orientation.Vertical">
-                        <FluentNavLink href="Account/ForgotPassword">Esqueceu a senha?</FluentNavLink>
+                        @* <FluentNavLink href="Account/ForgotPassword">Esqueceu a senha?</FluentNavLink> *@
                         @* <FluentNavLink href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Registrar novo usuário</FluentNavLink> *@
-                        <FluentNavLink href="Account/ResendEmailConfirmation">Reenviar email de confirmação</FluentNavLink>
+                        @* <FluentNavLink href="Account/ResendEmailConfirmation">Reenviar email de confirmação</FluentNavLink> *@
                     </FluentStack>
                 </FluentStack>
             </EditForm>
         </section>
     </div>
-@* <div class="col-lg-4 col-lg-offset-2">
-        <section>
-            <h3>Use another service to log in.</h3>
-            <hr />
-            <ExternalLoginPicker />
-        </section>
-    </div> *@
 </div>
 
 @code {
