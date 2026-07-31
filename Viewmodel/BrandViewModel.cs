@@ -58,6 +58,6 @@ public class BrandViewModel(IService<BrandDTO> service) : IViewModel<BrandDTO>
 
     public Task<Either<IEnumerable<BrandDTO>, Error>> SearchAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        return service.GetAllAsync(filter);
     }
 }

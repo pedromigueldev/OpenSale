@@ -2,19 +2,51 @@
 @inject IToastService ToastService
 @inject IViewModel<TOption> ViewModel
 <style>
-    fluent-option {
+    /* Make the dropdown match input width */
+    ::deep .fluent-autocomplete {
+        width: 100% !important;
+    }
+
+    ::deep .fluent-autocomplete .dropdown {
+        width: 100% !important;
+        min-width: unset !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    ::deep .fluent-autocomplete .dropdown .fluent-option {
         white-space: normal !important;
         word-break: break-word;
         overflow-wrap: anywhere;
         min-height: max-content !important;
         padding: 8px;
-        max-width: 800px;
+        width: 100% !important;
+        box-sizing: border-box !important;
     }
 
+    ::deep .fluent-autocomplete .dropdown .fluent-option::part(label) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+        width: 100%;
+    }
+
+    /* Ensure the input itself matches */
+    ::deep .fluent-autocomplete .control {
+        width: 100% !important;
+    }
+
+    /* For the multiline label */
     .multiline-label::part(label) {
         white-space: normal;
         overflow-wrap: anywhere;
         line-height: 1.4;
+    }
+
+    /* Override any max-width restrictions */
+    ::deep .fluent-autocomplete .popup {
+        max-width: 100% !important;
+        width: 100% !important;
     }
 </style>
 

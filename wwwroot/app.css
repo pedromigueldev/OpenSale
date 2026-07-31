@@ -239,63 +239,6 @@
   }
 }
 
-/* -----------------------------------------------------------
-   MANUAL DARK MODE TOGGLE (optional)
-   Apply dark class to body or html element
-   ----------------------------------------------------------- */
-html.dark-mode {
-  /* Same overrides as @media (prefers-color-scheme: dark) */
-  --neutral-0:   #14181B;
-  --neutral-25:  #1A1F23;
-  --neutral-50:  #20262B;
-  --neutral-100: #2A3137;
-  --neutral-200: #3A4248;
-  --neutral-300: #4F585F;
-  --neutral-400: #6B757D;
-  --neutral-500: #8C969E;
-  --neutral-600: #B7BFC5;
-  --neutral-700: #D5DBDF;
-  --neutral-800: #E8ECEF;
-  --neutral-900: #F4F6F8;
-
-  --bg-canvas:      var(--neutral-25);
-  --bg-surface:     var(--neutral-0);
-  --bg-sunken:      var(--neutral-50);
-  --bg-raised:      var(--neutral-25);
-  --bg-overlay:     rgba(0, 0, 0, 0.65);
-
-  --fg-primary:     var(--neutral-900);
-  --fg-secondary:   var(--neutral-600);
-  --fg-tertiary:    var(--neutral-500);
-  --fg-disabled:    var(--neutral-400);
-  --fg-link:        var(--accent-400);
-  --fg-link-hover:  var(--accent-300);
-
-  --border-subtle:  var(--neutral-100);
-  --border-default: var(--neutral-200);
-  --border-strong:  var(--neutral-300);
-  --border-focus:   var(--accent-400);
-  --border-brand:   var(--brand-400);
-
-  --action-secondary-bg:        var(--neutral-50);
-  --action-secondary-bg-hover:  var(--neutral-100);
-  --action-secondary-bg-press:  var(--neutral-200);
-  --action-secondary-fg:        var(--neutral-900);
-  --action-secondary-border:    var(--neutral-200);
-
-  --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md:  0 4px 8px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
-  --shadow-lg:  0 12px 24px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.2);
-  --shadow-xl:  0 24px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.3);
-
-  --ring-focus: 0 0 0 3px rgba(58, 160, 187, 0.35);
-}
-
-/* -----------------------------------------------------------
-   Override Fluent UI default design tokens
-   These will automatically respond to the dark mode changes
-   ----------------------------------------------------------- */
 fluent-design-system-provider {
   --accent-fill-rest: var(--brand-500);
   --accent-fill-hover: var(--brand-600);
@@ -335,7 +278,7 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-normal);
   margin: 0;
-  color: var(--fg-primary);
+  color: var(--neutral-foreground-rest) !important;
   background-color: var(--bg-surface) !important;
 }
 
