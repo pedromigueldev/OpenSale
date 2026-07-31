@@ -10,14 +10,45 @@
         <RedirectToLogin />
     </NotAuthorized>
     <Authorized>
-        <div class="navmenu MidNav">
-            <input type="checkbox" title="Menu expand/collapse toggle" id="navmenu-toggle" class="navmenu-icon" />
-            <label for="navmenu-toggle" class="navmenu-icon">
-                <FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" />
-            </label>
-            <nav class="sitenav" aria-labelledby="main-menu">
-                <FluentNavMenu @bind-Expanded="@Expanded" Collapsible="true"  CollapsedChildNavigation="true" Id="main-menu" Title="Navigation menu">
-                    <FluentNavGroup class="user-navgroup" Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" Tooltip="Seção de usuário" Icon="@(new Icons.Regular.Size24.Person())">
+        <!-- Mobile Overlay -->
+        @if (IsMobile && IsMenuOpen)
+        {
+            <div class="mobile-overlay" @onclick="() => IsMenuOpen = false" @onkeydown="() => {}"></div>
+        }
+
+        <!-- Mobile Navigation Bar -->
+        @if (IsMobile)
+        {
+            <div class="mobile-navbar">
+                <button class="mobile-hamburger-button" @onclick="ToggleMenu" aria-label="Toggle navigation menu">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" />
+                </button>
+                <span class="mobile-app-title">OpenSale</span>
+                <div class="mobile-navbar-spacer"></div>
+            </div>
+        }
+
+        <!-- Sidebar -->
+        <div class="navmenu MidNav @(IsMobile ? "mobile-view" : "") @(IsMobile && IsMenuOpen ? "mobile-open" : "")">
+            <div class="navmenu-header">
+                <button class="close-sidebar-button" @onclick="ToggleMenu" aria-label="Close navigation menu">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.Dismiss())" Color="Color.Fill" />
+                </button>
+                <span class="sidebar-title">OpenSale</span>
+            </div>
+            
+            <nav class="sitenav @(IsMobile ? (IsMenuOpen ? "mobile-open" : "mobile-closed") : "")" aria-labelledby="main-menu">
+                <FluentNavMenu @bind-Expanded="@Expanded" 
+                               Collapsible="true"  
+                               CollapsedChildNavigation="true" 
+                               Id="main-menu" 
+                               Title="Navigation menu"
+                               Class="@(IsMobile ? "mobile-nav-menu" : "")">
+                    
+                    <FluentNavGroup class="user-navgroup" 
+                                    Title="@context.User.Identity?.Name?.Split("@")[0].ToUpper()" 
+                                    Tooltip="Seção de usuário" 
+                                    Icon="@(new Icons.Regular.Size24.Person())">
                         <FluentNavLink Match="NavLinkMatch.All" Href="Account" Icon="@(new Icons.Regular.Size20.Person())">Perfil</FluentNavLink>
                         <FluentNavLink Href="/logout" Icon="@(new Icons.Regular.Size20.SignOut())">
                             Sair
@@ -69,23 +100,45 @@
 @code {
     [Inject]
     public NavigationManager? NavigationManager { get; set; }
+    
     bool Expanded = true;
+    bool IsMenuOpen = false;
+    bool IsMobile = false;
     private string? currentUrl;
+    
     protected override void OnInitialized()
     {
         currentUrl = NavigationManager?.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager?.LocationChanged += OnLocationChanged;
+        CheckMobile();
     }
-
+    
+    private void CheckMobile()
+    {
+        // You can use a service or inject IJSRuntime to get viewport size
+        // For now, we'll use a simple approach or you can set this via CSS
+        IsMobile = true; // Default to mobile, or use a service to determine
+    }
+    
+    private void ToggleMenu()
+    {
+        IsMenuOpen = !IsMenuOpen;
+        StateHasChanged();
+    }
+    
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager?.ToBaseRelativePath(e.Location);
+        // Close mobile menu on navigation
+        if (IsMobile)
+        {
+            IsMenuOpen = false;
+        }
         StateHasChanged();
     }
-
+    
     public void Dispose()
     {
         NavigationManager?.LocationChanged -= OnLocationChanged;
     }
-
 }

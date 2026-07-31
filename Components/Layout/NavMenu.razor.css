@@ -1,26 +1,267 @@
 ﻿.MidNav {
-  background-color: var(--navbar-accent);
-  border-radius: 10px;
-  margin: 10px 10px 10px 10px;
+  background-color: var(--brand-500);
+  margin: 0px 10px 0px 0px;
   padding: 5px;
-  transition: all 180ms cubic-bezier(0.68, 0, 0.08, 1.04) ;
+  transition: all var(--duration-normal) var(--ease-standard);
+  color: white;
+  --accent-fill-rest: var(--brand-300);
+  position: relative;
 }
 
-@supports(border-radius: superellipse) {
-  .MidNav {
-    border-radius: superellipse(1.7); 
+/* Mobile Navigation Bar - Fixed at top */
+.mobile-navbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: var(--brand-500);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px1;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.mobile-hamburger-button {
+  background: none;
+  border: none;
+  color: white !important;
+  cursor: pointer;
+  padding: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+  min-width: 44px;
+  min-height: 44px;
+  --neutral-fill-rest: var(--brand-300);
+}
+
+.mobile-hamburger-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.mobile-hamburger-button:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.mobile-app-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: white;
+}
+
+.mobile-navbar-spacer {
+  flex: 1;
+}
+
+.navmenu-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.close-sidebar-button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+  min-width: 44px;
+  min-height: 44px;
+  --neutral-fill-rest: var(--brand-300);
+}
+
+.close-sidebar-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.close-sidebar-button:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: white;
+  margin-left: var(--space-2);
+}
+
+/* Mobile Overlay */
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  animation: fadeIn 0.3s ease;
+  backdrop-filter: blur(4px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
+/* Mobile specific styles - Floating Sidebar */
 @media (max-width: 600px) {
-  .MidNav { 
-    background-color: #bcdbff;
-    border-radius: 10px;
-    margin: 10px 10px 10px 10px;
-    padding: 20px;
-    width: unset;
+  .mobile-navbar {
+    display: flex;
   }
+  
+  .MidNav { 
+    background-color: var(--brand-500);
+    margin: 0;
+    padding: var(--space-3);
+    width: 320px;
+    max-width: 85vw;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: -340px;
+    z-index: 1000;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.3);
+    transition: left var(--duration-normal) var(--ease-standard);
+    border-radius: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  
+  .MidNav.mobile-open {
+    left: 0;
+  }
+  
+  .MidNav.mobile-view .navmenu-header {
+    padding: var(--space-2) var(--space-1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: var(--space-3);
+  }
+  
+  .MidNav.mobile-view .close-sidebar-button {
+    color: white;
+  }
+  
+  .MidNav.mobile-view .sidebar-title {
+    color: white;
+  }
+  
+  .sitenav {
+    transition: all var(--duration-normal) var(--ease-standard);
+    overflow: hidden;
+  }
+  
+  .sitenav.mobile-closed {
+    max-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .sitenav.mobile-open {
+    max-height: calc(100vh - 80px);
+    opacity: 1;
+    visibility: visible;
+    margin-top: var(--space-2);
+    padding: var(--space-2) 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  
+  .mobile-nav-menu {
+    --neutral-fill-stealth-rest: rgba(255, 255, 255, 0);
+    --neutral-fill-secondary-rest: rgba(255, 255, 255, 0.1);
+  }
+  
+  .mobile-nav-menu ::deep .positioning-region {
+    background-color: transparent !important;
+    border-radius: var(--radius-md);
+    width: 100% !important;
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-link:hover .positioning-region {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-link.active .positioning-region {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+  }
+  
+  /* Improved touch targets for mobile */
+  .mobile-nav-menu ::deep .fluent-nav-link {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-group .heading {
+    padding: var(--space-3);
+    font-size: var(--text-md);
+  }
+  
+  /* Custom scrollbar for sidebar */
+  .MidNav::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  .MidNav::-webkit-scrollbar-thumb {
+    background-color: rgba(255,255,255,0.3);
+    border-radius: 2px;
+  }
+  
+  .MidNav::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+  
+  /* Add padding to content to account for fixed navbar */
+  body {
+    padding-top: 56px;
+  }
+}
 
+/* Desktop styles */
+@media (min-width: 601px) {
+  .mobile-navbar {
+    display: none !important;
+  }
+  
+  .MidNav {
+    height: 100%;
+    position: relative;
+    left: 0 !important;
+    width: auto;
+  }
+  
+  .navmenu-header {
+    display: none;
+  }
+  
+  .sitenav {
+    display: block !important;
+    max-height: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  
+  .mobile-overlay {
+    display: none !important;
+  }
 }
 
 ::deep * > .positioning-region {
@@ -35,21 +276,46 @@
 }
 
 ::deep #main-menu {
-  transition: all 180ms cubic-bezier(0.68, 0, 0.08, 1.04) ;
+  transition: all var(--duration-normal) var(--ease-standard);
 }
 
 ::deep .user-navgroup > .fluent-nav-link .positioning-region {
-  border-radius: 12px;
-  padding: 12px 0;
-  border: 2px solid rgba(42, 88, 204, 0.5);
-  transition: all 0.3s ease;
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) 0;
+  border: 2px solid var(--brand-400);
+  transition: all var(--duration-slow) var(--ease-standard);
 }
 
 ::deep .user-navgroup:hover > .fluent-nav-link .positioning-region {
-  box-shadow: 0 .5px 5px rgba(102, 126, 234, 0.5), 0 4px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 .5px 5px var(--brand-300), 0 4px 8px var(--shadow-md);
 }
 
 ::deep .user-navgroup .heading {
-  font-weight: 600;
-  font-size: 1.1em;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
+}
+
+/* Mobile specific styles for the sidebar */
+@media (max-width: 600px) {
+  .mobile-nav-menu ::deep .user-navgroup > .fluent-nav-link .positioning-region {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-link {
+    border-radius: var(--radius-md);
+    margin: var(--space-1) 0;
+  }
+  
+  /* Ensure icons are visible on dark background */
+  .mobile-nav-menu ::deep .fluent-nav-link .icon {
+    color: white;
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-link .label {
+    color: white;
+  }
+  
+  .mobile-nav-menu ::deep .fluent-nav-group .heading .label {
+    color: white;
+  }
 }

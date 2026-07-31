@@ -2,7 +2,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background-color: var(--bs-body-bg);
+    background-color: var(--bg-surface);
     display: flex;
     flex-direction: column;
     padding-bottom: 1rem;
