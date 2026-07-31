@@ -31,15 +31,14 @@
         <!-- Sidebar -->
         <div class="navmenu MidNav @(IsMobile ? "mobile-view" : "") @(IsMobile && IsMenuOpen ? "mobile-open" : "")">
             <div class="navmenu-header">
+                <span class="sidebar-title">OpenSale</span>
                 <button class="close-sidebar-button" @onclick="ToggleMenu" aria-label="Close navigation menu">
                     <FluentIcon Value="@(new Icons.Regular.Size20.Dismiss())" Color="Color.Fill" />
                 </button>
-                <span class="sidebar-title">OpenSale</span>
             </div>
             
             <nav class="sitenav @(IsMobile ? (IsMenuOpen ? "mobile-open" : "mobile-closed") : "")" aria-labelledby="main-menu">
                 <FluentNavMenu @bind-Expanded="@Expanded" 
-                               Collapsible="true"  
                                CollapsedChildNavigation="true" 
                                Id="main-menu" 
                                Title="Navigation menu"
