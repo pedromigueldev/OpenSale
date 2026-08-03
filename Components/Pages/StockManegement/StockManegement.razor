@@ -16,6 +16,7 @@
 @inject IService<StockFlowsDTO> StockFlowsService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <style>
     fluent-accordion-item::part(heading) {
@@ -96,15 +97,22 @@
     <PropertyColumn Title="Tipo" Align="Align.Center" Property="@(c => c.Direction.GetDescription())" />
     <PropertyColumn Title="Data" Align="Align.Center" Property="@(c => c.FlowDate.ToDateOnly())" />
     <PropertyColumn Title="Observação" Align="Align.Start" Property="@(c => c.Obs.TruncateWithEllipsis(50))" />
-    <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentButton OnClick="@(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="@(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem OnClick="(() => ActionEdit(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="(() => ActionDelete(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 

@@ -110,6 +110,12 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                     .ThenInclude(e => e.Store)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
+                        .ThenInclude(i => i.TaxClassification)
+                            .ThenInclude( t => t.TableA)
+                .Include(e => e.Items)
+                    .ThenInclude(i => i.Product)
+                        .ThenInclude(i => i.TaxClassification)
+                            .ThenInclude( t => t.TableB)
                 .AsNoTracking()
                 .AsQueryable();
 

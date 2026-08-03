@@ -7,6 +7,7 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <style>
     fluent-accordion-item::part(heading) {
@@ -66,21 +67,28 @@
         </FluentLabel>
     </TemplateColumn>
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="@(async () => {
-            var dto = new StockLocationDTO() {
-                Id = context.Id,
-                Description = context.Description,
-                Store = context.Store
-            };
-            await DialogWithAction(Action.Edit, dto);
-        })">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem  OnClick="@(async () => {
+                    var dto = new StockLocationDTO() {
+                        Id = context.Id,
+                        Description = context.Description,
+                        Store = context.Store
+                    };
+                    await DialogWithAction(Action.Edit, dto);
+                })">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="@(() => DialogWithAction(Action.Delete, context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 

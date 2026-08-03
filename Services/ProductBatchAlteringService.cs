@@ -137,7 +137,14 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Product.Include(p => p.Prices).Include(p => p.Brand).AsNoTracking().AsQueryable();
+            var query = _context.Product
+                .Include(p => p.Prices)
+                .Include(p => p.Brand)
+                .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableA)
+                .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableB)
+                .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {

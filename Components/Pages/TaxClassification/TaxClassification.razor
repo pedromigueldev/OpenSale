@@ -4,6 +4,7 @@
 @inject IDialogService DialogService
 @inject IViewModel<TaxClassificationDTO> ViewModel
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <HeaderBar Title="Classificação tributária"  >
     <Actions>
@@ -36,15 +37,23 @@
 
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem OnClick="(() => ActionEdit(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="(() => ActionDelete(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 

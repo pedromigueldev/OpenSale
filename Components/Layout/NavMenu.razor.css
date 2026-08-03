@@ -6,6 +6,8 @@
   color: white;
   --accent-fill-rest: var(--brand-300);
   position: relative;
+
+  overflow-y: auto;
 }
 
 /* Mobile Navigation Bar - Fixed at top */

@@ -44,15 +44,12 @@
             </div>
 
             <!-- Information about unit configuration -->
-            <div
-                style="margin-block: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--neutral-stroke-strong-rest);">
-                <div style="display: flex; align-items: flex-start;">
-                    <span style="margin-left: 0.25rem; flex: 1;">
-                        <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
-                        A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
-                    </span>
-                </div>
-            </div>
+            <Tip>
+                <span style="margin-left: 0.25rem; flex: 1;">
+                    <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
+                    A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
+                </span>
+            </Tip>
 
             <!-- Additional Product Attributes Panel -->
             <div class="row g-2">
@@ -114,27 +111,21 @@
                         <!-- Information about fractioned products -->
                         @if (Model.IsFractioned)
                         {
-                            <div
-                                style="margin-top: 1rem; padding: 0.5rem; background-color: #f8f9fa; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--accent-fill-rest);">
-                                <div style="display: flex; align-items: flex-start;">
-                                    <span style="margin-left: 0.25rem; flex: 1;">
-                                        Produto fracionado permite venda em quantidades fracionadas.
-                                    </span>
-                                </div>
-                            </div>
+                            <Tip>
+                                <span style="margin-left: 0.25rem; flex: 1;">
+                                    Produto fracionado permite venda em quantidades fracionadas.
+                                </span>
+                            </Tip>
                         }
 
                         <!-- Information about stock management -->
                         @if (!Model.HasStock)
                         {
-                            <div
-                                style="margin-top: 1rem; padding: 0.5rem; background-color: #fff8e6; border-radius: 3px; font-size: 0.875rem; border-left: 3px solid var(--warning);">
-                                <div style="display: flex; align-items: flex-start;">
-                                    <span style="margin-left: 0.25rem; flex: 1;">
-                                        Produto sem controle de estoque.
-                                    </span>
-                                </div>
-                            </div>
+                            <Tip>
+                                <span style="margin-left: 0.25rem; flex: 1;">
+                                    Produto sem controle de estoque.
+                                </span>
+                            </Tip>
                         }
                     </div>
                 </div>

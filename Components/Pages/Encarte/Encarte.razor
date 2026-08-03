@@ -4,6 +4,8 @@
 @inject IViewModel<EncarteDTO> ViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
+<FluentMenuProvider />
+
 <HeaderBar Title="Encarte"  >
     <Actions>
         <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
@@ -62,15 +64,22 @@
         @context.StartDate.ToString("dd/MM/yyyy") - @context.EndDate.ToString("dd/MM/yyyy")
     </TemplateColumn>
     <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem OnClick="(() => ActionEdit(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="(() => ActionDelete(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 

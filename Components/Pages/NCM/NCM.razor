@@ -5,9 +5,11 @@
 @inject IViewModel<NcmDTO> ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
+@inject NavigationManager Navigation
 @inject FileProcessingQueue ProcessingQueue
 @implements IDisposable
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <HeaderBar Title="NCM"  >
     <Actions>
@@ -40,17 +42,23 @@
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm.ToDateOnly())" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <NavLink Href="@($"NCM/edit/{context.ShortId}")" class="text-decoration-none">
-            <FluentButton>
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-                Editar
-            </FluentButton>
-        </NavLink>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+
+     <TemplateColumn Title="Ações" Align="Align.Center">
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem OnClick="@(() => Navigation.NavigateTo($"NCM/edit/{context.ShortId}"))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="(() => ActionDelete(context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 
