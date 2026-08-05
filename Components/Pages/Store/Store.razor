@@ -19,29 +19,14 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 3fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="StoreDTO"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="StoreDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="@(() => Navigation.NavigateTo($"store/edit/{context.ShortId}"))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                    Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ActionDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="StoreDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -56,6 +41,11 @@
     {
         await DataGrid.RefreshDataAsync();
     }
+
+    private async void ActionEdit(StoreDTO dto) {
+        Navigation.NavigateTo($"store/edit/{dto.ShortId}");
+    }
+    
     private async Task ActionDelete(StoreDTO dto)
     {
         DialogParameters parameters = new() {

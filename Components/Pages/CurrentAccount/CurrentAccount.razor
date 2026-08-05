@@ -22,7 +22,7 @@
 <FluentDataGrid 
     style="height: min-content;"
     @ref="DataGrid"
-    DisplayMode="DataGridDisplayMode.Table"
+    RowSize="DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     EmptyContent="EmptyLabel" 
     Pagination="@ViewModel.Pagination"
@@ -44,22 +44,8 @@
     <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.ShortName : "N/A")" Align="Align.Start" />
     <PropertyColumn Title="Agencia" Property="@(c => c.Agency ?? "N/A")" Align="Align.Start" />
     <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="(() => ActionEdit(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                    Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ActionDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="CurrentAccountDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 <FluentPaginator State="@ViewModel.Pagination" />

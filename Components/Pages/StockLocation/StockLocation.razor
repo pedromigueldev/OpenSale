@@ -9,14 +9,6 @@
 @rendermode InteractiveServer
 <FluentMenuProvider />
 
-<style>
-    fluent-accordion-item::part(heading) {
-        background-color: var(--navbar-accent);
-        border-top-left-radius: 5px;
-        border-top-right-radius: 5px;
-    }
-</style>
-
 <HeaderBar Title="Estoques">
     <Actions>
         <SearchDebounced 
@@ -49,7 +41,6 @@
 
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="1fr 5fr auto auto"
                 RowSize="DataGridRowSize.Medium"
                 TGridItem="StockLocationDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
@@ -61,12 +52,8 @@
                 ">
     <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Loja" Align="Align.Start">
-        <FluentLabel>
-            @context.Store?.Name
-        </FluentLabel>
-    </TemplateColumn>
-    <TemplateColumn Title="Ações" Align="Align.Center">
+    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => $"{c.Store!.Name}")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
         <FluentMenuButton Text="Ações"
                         ButtonAppearance="Appearance.Neutral"
                         IconEnd="@(new Icons.Regular.Size16.ChevronDown())">

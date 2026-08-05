@@ -23,7 +23,7 @@
 <FluentDataGrid 
     style="height: min-content;"
     @ref="DataGrid"
-    DisplayMode="DataGridDisplayMode.Table"
+    RowSize="DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination"
@@ -59,24 +59,24 @@
         Sortable="true"
         Title="Valor"
         Property="@(d => d.Amount)"
-        Align="Align.End" />
+        Align="Align.Start" />
 
     <PropertyColumn
         Sortable="true"
         Title="Saldo restante"
         Property="@(d => d.RemainingBalance)"
-        Align="Align.End" />
+        Align="Align.Start" />
 
-    <TemplateColumn Title="Situacao" Align="Align.Center">
+    <TemplateColumn Title="Situacao" Align="Align.Start">
         <FluentBadge>
             @context.Situation
         </FluentBadge>
     </TemplateColumn>
 
-    <TemplateColumn Title="Ações" Align="Align.Center">
+    <TemplateColumn Title="Ações" Align="Align.End">
         <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+                        ButtonAppearance="Appearance.Stealth"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())" >
             
             <FluentMenuItem OnClick="@(() => ActionEdit(context))"
                             Disabled="@(context.Situation != Model.DebtSituation.ABERTO)">

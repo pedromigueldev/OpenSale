@@ -24,29 +24,14 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="clientgrid"
-    GridTemplateColumns="1fr 3fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ClientDTO"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ClientDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="@(() => Navigation.NavigateTo($"client/edit/{context.ShortId}"))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ClientDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+         <ActionColumn TItem="ClientDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 <FluentPaginator State="@ViewModel.Pagination" />
@@ -60,7 +45,11 @@
     }
 
     private RenderFragment EmptyLabel => @<h5>Não há clientes cadastrados...</h5>;
-    private async Task ClientDelete(ClientDTO client)
+
+    private async void ActionEdit (ClientDTO dto) {
+        Navigation.NavigateTo($"client/edit/{dto.ShortId}");
+    }
+    private async Task ActionDelete(ClientDTO client)
     {
         DialogParameters parameters = new()
         {

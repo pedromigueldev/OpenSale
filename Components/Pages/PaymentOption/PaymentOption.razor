@@ -30,7 +30,7 @@
 
 <FluentDataGrid
     @ref="DataGrid"
-    DisplayMode="DataGridDisplayMode.Table"
+    RowSize="DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     Pagination="@ViewModel.Pagination"
     EmptyContent="EmptyLabel"
@@ -46,37 +46,8 @@
         Property="@(x => x.Description)"
         Sortable="true" />
 
-    @* <TemplateColumn Title="Status" Align="Align.Center">
-        <FluentBadge Appearance="@(context.Active ? Appearance.Accent : Appearance.Neutral)">
-            @(context.Active ? "Ativo" : "Inativo")
-        </FluentBadge>
-    </TemplateColumn> *@
-
     <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentMenuButton
-            Text="Ações"
-            ButtonAppearance="Appearance.Neutral"
-            IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-
-            <FluentMenuItem OnClick="@(() => ActionEdit(context))">
-                <FluentIcon
-                    Value="@(new Icons.Regular.Size16.Edit())"
-                    Color="Color.Accent"
-                    Slot="start" />
-                Editar
-            </FluentMenuItem>
-
-            <FluentDivider />
-
-            <FluentMenuItem OnClick="@(() => ActionDelete(context))">
-                <FluentIcon
-                    Value="@(new Icons.Regular.Size16.Delete())"
-                    Color="Color.Error"
-                    Slot="start" />
-                Excluir
-            </FluentMenuItem>
-
-        </FluentMenuButton>
+        <ActionColumn TItem="PaymentOptionsDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 
 </FluentDataGrid>

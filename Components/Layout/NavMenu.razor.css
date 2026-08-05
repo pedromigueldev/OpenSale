@@ -24,7 +24,6 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 56px1;
-  margin-bottom: 20px;
   overflow: hidden;
 }
 
@@ -264,6 +263,9 @@
 ::deep * > .positioning-region {
   --neutral-fill-stealth-rest: rgba(255, 255, 255, 0);
   --neutral-fill-secondary-rest: rgba(255, 255, 255, 0.5);
+  --neutral-foreground-rest: rgb(255, 255, 255);
+  --tree-item-expand-collapse-hover: rgb(58, 58, 58);
+
   width: 300px !important;
 }
 

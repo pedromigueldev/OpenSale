@@ -22,8 +22,7 @@
 
 <FluentDataGrid
     style="height: min-content;" @ref="DataGrid"
-    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 4fr 1fr auto"
+    RowSize="@DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     TGridItem="SimilarDTO"
     EmptyContent="EmptyLabel"
@@ -32,22 +31,8 @@
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c!.ProductCount)" Align="Align.Start" />
-        <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="(() => ActionEdit(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                    Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ActionDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="SimilarDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 

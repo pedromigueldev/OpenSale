@@ -13,9 +13,9 @@
 
 <HeaderBar Title="NCM"  >
     <Actions>
-        <FluentSearch 
-            @bind-Value="ViewModel.SearchString"
-            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+        <SearchDebounced 
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="ViewModel.SearchString" 
             AutoComplete="off" 
             Placeholder="Pesquisar NCMs..."
         />
@@ -34,8 +34,7 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns=" 1fr 1fr 2fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
@@ -44,21 +43,7 @@
     <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
 
      <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="@(() => Navigation.NavigateTo($"NCM/edit/{context.ShortId}"))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                    Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ActionDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+        <ActionColumn TItem="NcmDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -137,6 +122,10 @@
     public void Dispose()
     {
         file.PropertyChanged -= OnFilePropertyChanged;
+    }
+
+    private async void ActionEdit (NcmDTO dto) {
+        Navigation.NavigateTo($"NCM/edit/{dto.ShortId}");
     }
 
     private async void ActionDelete(NcmDTO dto)

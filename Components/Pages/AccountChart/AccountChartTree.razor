@@ -7,14 +7,6 @@
 @inject IViewModel<AccountChartRegisterDTO> ViewModel
 @rendermode InteractiveServer
 
-<style>
-.buttonHover {
-    opacity: 0;
-}
-.buttonHover:hover {
-    opacity: 1;
-}
-</style>
 
 <FilterableTreeView Items="@Items"
                     SearchString="@SearchString"
@@ -24,7 +16,7 @@
                     
                     >
     <ItemTemplate>
-        <div @onclick="@(() => HandleRowClick(context))" style="cursor: pointer; width: 100%; display: contents">
+        <div @onclick="@(() => HandleRowClick(context))" style="cursor: pointer; width: 100%; display: contents;">
             <TreeItemContent context="@context"
                              OnEdit="OnEditItem"
                              OnAdd="OnCreate"

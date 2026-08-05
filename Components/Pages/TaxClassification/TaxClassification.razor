@@ -8,17 +8,12 @@
 
 <HeaderBar Title="Classificação tributária"  >
     <Actions>
-        <FluentSearch 
-            @bind-Value="ViewModel.SearchString"
-            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+         <SearchDebounced 
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="ViewModel.SearchString" 
             AutoComplete="off" 
             Placeholder="Pesquisar classificações..."
         />
-        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
-            Appearance="Appearance.Accent"
-            OnClick="(async () => await DataGrid.RefreshDataAsync())" >
-            Procurar
-        </FluentButton>
         <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova classificação</FluentButton>
     </Actions>
     <BottomContent>
@@ -28,8 +23,7 @@
 
 <FluentDataGrid 
     style="height: min-content;" @ref="DataGrid" 
-    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 4fr 1fr" 
+    RowSize="@DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync" 
     TGridItem="TaxClassificationDTO"
     EmptyContent="EmptyLabel" 
@@ -39,21 +33,7 @@
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
 
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem OnClick="(() => ActionEdit(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                    Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="(() => ActionDelete(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
+       <ActionColumn TItem="TaxClassificationDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 

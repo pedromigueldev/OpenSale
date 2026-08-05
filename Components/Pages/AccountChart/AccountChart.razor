@@ -18,20 +18,17 @@
 
 <HeaderBar Title="Plano de contas">
     <Actions>
-        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
-            <FluentSpacer />
-            <SearchDebounced 
-                @bind-Value="@SearchString" 
-                Placeholder="Buscar contas, subgrupos e grupo..." 
-                OnDeboundEnd="@AccountChartTreeRef.RefreshTree"    
-            />
-            <FluentButton OnClick="@(AccountChartTreeRef.CreateNewSection)" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                Adicionar seção
-            </FluentButton>
-            <FluentButton OnClick="@(() => lancados = !lancados)" Appearance="Appearance.Neutral" IconStart="@(new Icons.Regular.Size16.Add())">
-                Lancados diretamente
-            </FluentButton>
-        </FluentStack>
+        <SearchDebounced 
+            @bind-Value="@SearchString" 
+            Placeholder="Buscar contas, subgrupos e grupo..." 
+            OnDeboundEnd="@AccountChartTreeRef.RefreshTree"    
+        />
+        <FluentButton OnClick="@(AccountChartTreeRef.CreateNewSection)" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar seção
+        </FluentButton>
+        <FluentButton OnClick="@(() => lancados = !lancados)" Appearance="Appearance.Neutral" IconStart="@(new Icons.Regular.Size16.Add())">
+            Mostrar lancados diretamente
+        </FluentButton>
     </Actions>
     <BottomContent>
         <p>contas, subgrupos e grupo. <b>Total de contas:</b> @(AccountChartTreeRef.Items?.Count() ?? 0)</p>
