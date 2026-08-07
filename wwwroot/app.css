@@ -560,6 +560,12 @@ fluent-tree-item::part(content-region) {
     .fluent-data-grid thead tr {
         background: var(--fg-on-brand);
     }
+
+    .fluent-data-grid thead th > div { width: 100%; }
+    .fluent-data-grid thead th {
+        display: flex;
+        align-items: center;
+    }
     
     .fluent-data-grid .fluent-data-grid-row {
         display: flex !important;
@@ -572,12 +578,14 @@ fluent-tree-item::part(content-region) {
     }
 
     .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) {
-        background: var(--action-primary-bg);
-        border: 1px solid var(--brand-300) !important;
-        color: white
+        border: 3px dotted var(--accent-fill-rest);
+        border-bottom: none;
+        text-align: justify;
+        transition: all var(--duration-normal) var(--ease-standard);
     }
+    
     .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) td {
-        border-bottom: calc(var(--stroke-width)* 1px) solid var(--brand-300);
+        border-bottom: 3px dotted var(--brand-300);
     }
     
     .fluent-data-grid .fluent-data-grid-row td {

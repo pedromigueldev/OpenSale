@@ -5,6 +5,7 @@
 @inject IDialogService DialogService
 @inject IUserViewModel ViewModel
 @rendermode InteractiveServer
+<FluentMenuProvider />  
 
 <HeaderBar Title="Painel do ADMIN">
     <Actions>
@@ -43,19 +44,13 @@
             <FluentBadge Appearance="Appearance.Lightweight">Inativo</FluentBadge>
         }
     </TemplateColumn>
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="() => ActionEdit(context)">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="() => ActionToggleIsActive(context)">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
-            @(context.IsActive ? "Desativar" : "Ativar")
-        </FluentButton>
-        <FluentButton OnClick="() => ActionDelete(context)">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+     <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn Context="another_name" TItem="UserDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" >
+            <FluentMenuItem OnClick="() => ActionToggleIsActive(context)">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Status())" Color="Color.Warning" Slot="start" />
+                @(context.IsActive ? "Desativar" : "Ativar")
+            </FluentMenuItem>
+        </ActionColumn>
     </TemplateColumn>
 </FluentDataGrid>
 

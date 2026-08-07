@@ -15,6 +15,9 @@
                         Email
                     </FluentLabel>
                     <div Style="width: 100%">
+                        <FluentTextField Label="Email atual" Placeholder="Email atual" Disabled Value="@currentEmail" Style="width: 100%"/>
+                    </div>
+                    <div Style="width: 100%">
                         <FluentTextField 
                             Placeholder="Digite seu novo email"
                             @bind-Value="Input.NewEmail" Label="Novo email" Style="width: 100%"/>

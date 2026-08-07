@@ -14,11 +14,11 @@
         </FluentMenuItem>
     }
 
-    @if (ChildContent is not null)
-    {
-        <FluentDivider />
-        @ChildContent(Item)
-    }
+        @if (ChildContent is not null)
+        {
+            <FluentDivider />
+            @ChildContent(Item)
+        }
 
     @if (OnDelete.HasDelegate)
     {
