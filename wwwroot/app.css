@@ -527,6 +527,34 @@ fluent-tree-item::part(content-region) {
     padding-block: var(--space-1);
 }
 
+.login-background {
+    position: relative;
+    isolation: isolate;
+    width: 520px;
+    aspect-ratio: 1/1;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: filter var(--duration-normal) var(--ease-standard);
+}
+
+.login-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/login-hero.svg");
+    background-size: auto;
+    background-position: center;
+    background-blend-mode: exclusion;
+    filter: hue-rotate(270deg) saturate(1.8) brightness(1);
+    z-index: -1;
+}
+
+@media (prefers-color-scheme: dark) {
+    .login-background::after {
+        filter: invert(1) hue-rotate(120deg) saturate(1.8) brightness(1);
+    }
+}
+
 /* Mobile styles for data grid */
 @media (max-width: 900px) {
     table {
