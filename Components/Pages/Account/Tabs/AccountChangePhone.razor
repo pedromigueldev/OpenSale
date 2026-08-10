@@ -7,7 +7,7 @@
 
 <AuthorizeView>
     <Authorized Context="authContext">
-        <FluentCard Class="p-3">
+        <FluentStack>
             <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
                 <DataAnnotationsValidator />
                 <FluentStack Orientation="Orientation.Vertical" >
@@ -26,7 +26,7 @@
                     </div>
                 </FluentStack>
             </EditForm>
-        </FluentCard>
+        </FluentStack>
     </Authorized>
 </AuthorizeView>
 

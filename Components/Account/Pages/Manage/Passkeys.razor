@@ -1,5 +1,5 @@
 ﻿@page "/Account/Manage/Passkeys"
-
+@layout OpenSale.Components.Layout.IFrameLayout
 @using OpenSale.Context
 @using OpenSale.Model
 @using Microsoft.AspNetCore.Identity
@@ -12,10 +12,9 @@
 
 <PageTitle>Manage your passkeys</PageTitle>
 
-<h3>Manage your passkeys</h3>
+@* <h3>Manage your passkeys</h3> *@
 
-<StatusMessage />
-
+@* 
 @if (currentPasskeys is { Count: > 0 })
 {
     <table class="table">
@@ -45,20 +44,24 @@
 else
 {
     <p>No passkeys are registered.</p>
-}
+} *@
 
-<form @formname="add-passkey" @onsubmit="AddPasskey" method="post">
-    <AntiforgeryToken />
-    @if (currentPasskeys is { Count: >= MaxPasskeyCount })
-    {
-        <p class="text-danger">You have reached the maximum number of allowed passkeys. Please delete one before adding a new one.</p>
-    }
-    else
-    {
-        <PasskeySubmit Appearance="Appearance.Neutral" Operation="PasskeyOperation.Create" Name="Input" class="btn btn-primary">Add a new passkey</PasskeySubmit>
-    }
+<FluentStack Wrap HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center" VerticalGap="4" HorizontalGap="4" style="height: 100vh;">
+    <StatusMessage  />
 
-</form>
+    <form @formname="add-passkey" @onsubmit="AddPasskey" method="post" style="width: 100%;">
+        <AntiforgeryToken />
+        @if (currentPasskeys is { Count: >= MaxPasskeyCount })
+        {
+            <p class="text-danger">You have reached the maximum number of allowed passkeys. Please delete one before adding a new one.</p>
+        }
+        else
+        {
+            <PasskeySubmit style="width: 100%;" Appearance="Appearance.Accent" Operation="PasskeyOperation.Create" Name="Input">Adicionar passkey</PasskeySubmit>
+        }
+
+    </form>
+</FluentStack>
 
 @code {
     private const int MaxPasskeyCount = 100;

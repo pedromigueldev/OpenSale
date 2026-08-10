@@ -1,0 +1,15 @@
+{
+  "name": "OpenSale",
+  "short_name": "OpenSale",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F4C5C",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "midPRO.png",
+      "sizes": "516x516",
+      "type": "image/png"
+    }
+  ]
+}
