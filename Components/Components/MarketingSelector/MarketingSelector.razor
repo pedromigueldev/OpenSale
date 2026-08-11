@@ -18,7 +18,12 @@
     else
     {
         <FluentButton OnClick="OpenDialog" Appearance="Appearance.Neutral" AdditionalAttributes="@AdditionalAttributes">
-            @GetButtonText()
+            <span style="
+                word-break: break-all;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                white-space: normal;
+            ">@GetButtonText()</span>
         </FluentButton>
     }
 </FluentStack>
@@ -37,7 +42,7 @@
             return "Selecionar seção/grupo/subgrupo";
         }
 
-        return $"Seção: {Value.Section.Description} | Grupo: {Value.Group.Description} | Subgrupo: {Value.Subgroup.Description}";
+        return $@"Seção: {Value.Section.Description} | Grupo: {Value.Group.Description} | Subgrupo: {Value.Subgroup.Description}";
     }
 
     private async Task OpenDialog()
