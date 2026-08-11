@@ -564,7 +564,7 @@ fluent-tree-item::part(content-region) {
         opacity: 1 !important;
     }
     
-    fluent-search, fluent-button, a, .header-actions {
+    fluent-search, fluent-button, a, .header-actions, .fluent-autocomplete-multiselect {
         width: 100%;
     }
 
@@ -587,6 +587,10 @@ fluent-tree-item::part(content-region) {
     
     .fluent-data-grid thead tr {
         background: var(--fg-on-brand);
+    }
+
+    fluent-card .fluent-data-grid thead tr {
+        background-color: var(--fill-color);
     }
 
     .fluent-data-grid thead th > div { width: 100%; }
@@ -645,6 +649,9 @@ fluent-tree-item::part(content-region) {
         flex-direction: column;
         justify-content: center;
         align-items: center;
+    }
+    fluent-card .paginator {
+        background-color: var(--fill-color);
     }
 
     :root {

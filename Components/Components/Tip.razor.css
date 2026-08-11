@@ -1,5 +1,5 @@
 .dotted-container {
-    border: 2px dotted var(--accent-fill-rest);
+    border: 4px dotted var(--accent-fill-rest);
     padding: 20px;
     margin-block: 10px;
     text-align: justify;
