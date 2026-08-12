@@ -3,38 +3,32 @@
 @inject IViewModel<NcmDTO> ViewModel
 @rendermode InteractiveServer
 
-<FluentCard style="padding: 5px; margin-top: 5px">
+<FluentStack Orientation="Orientation.Vertical">
     <SearchDebounced
         @bind-Value="ViewModel.SearchString"
         OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
-        Style="width:100%"
         Placeholder="Pesquisar NCMs..." />
-    <FluentStack style=" overflow-y: scroll; height: 550px">
-        <FluentDataGrid 
-                @ref="DataGrid" 
-                Id="Entitygrid"
-                GridTemplateColumns="1fr 1fr 9fr 1fr" 
-                GenerateHeader="@GenerateHeaderOption.Sticky"
-                RowSize="@DataGridRowSize.Medium" 
-                ItemsProvider="ViewModel.GetDataAsync" 
-                TGridItem="NcmDTO"
-                EmptyContent="EmptyLabel" 
-                ShowHover
-                Pagination="@ViewModel.Pagination"
-            >
-            <SelectColumn 
-                SelectMode="@Mode"
-                Selectable="@(e => e.Description != string.Empty)"
-                @bind-SelectedItems="@SelectedItems" 
-                SelectFromEntireRow 
-            />
-            <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Center" />
-            <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
-            <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.End" />
-        </FluentDataGrid>
-    </FluentStack>
-    <FluentPaginator State="@ViewModel.Pagination" class="p-1"/>
-</FluentCard>
+    <FluentDataGrid 
+        @ref="DataGrid" 
+        ItemsProvider="ViewModel.GetDataAsync" 
+        DisplayMode="DataGridDisplayMode.Table"
+        TGridItem="NcmDTO"
+        EmptyContent="EmptyLabel" 
+        Pagination="@ViewModel.Pagination"
+        style="width: 100%;"
+    >
+        <SelectColumn 
+            SelectMode="@Mode"
+            Selectable="@(e => e.Description != string.Empty)"
+            @bind-SelectedItems="@SelectedItems" 
+            SelectFromEntireRow 
+        />
+        <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.Start" />
+    </FluentDataGrid>
+    <FluentPaginator State="@ViewModel.Pagination" style="width: 100%;" />
+</FluentStack>
 
 @code {
     [Parameter] public NcmDTO Value {get;set;} = default!;
