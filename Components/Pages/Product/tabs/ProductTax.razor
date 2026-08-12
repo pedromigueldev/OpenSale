@@ -1,28 +1,33 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.Product.Components
 @using System.ComponentModel.DataAnnotations
-
-<FluentGrid style="max-width: 1500px;">
+<style>
+    fluent-anchored-region {
+        transform: none !important;
+    }
+</style>
+<FluentGrid>
     <FluentGridItem md="6" xs="12" sm="12">
-            <FluentCard>
                 <FluentTabs Size="TabSize.Small">
                     <FluentTab Label="NCM" Id="tab-1-ncm">
                         <Content>
-                            <ProductNCMListing @bind-Value="Model.NCM" />
-                            <ValidationMessage For="@(() => Model.NCM)" />
+                            <FluentCard style="margin-top: 10px">
+                                <ProductNCMListing @bind-Value="Model.NCM" />
+                                <ValidationMessage For="@(() => Model.NCM)" />
+                            </FluentCard>
                         </Content>
                     </FluentTab>
-                    <FluentTab Label="Classificação tributária" Id="tab-1-ct">
-                        <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
-                        <ValidationMessage For="@(() => Model.TaxClassification)" /> 
+                    <FluentTab Label="Class. tributária" Id="tab-1-ct">
+                        <div>
+                            <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
+                            <ValidationMessage For="@(() => Model.TaxClassification)" /> 
+                        </div>
                     </FluentTab>
                 </FluentTabs>
-            </FluentCard>
     </FluentGridItem>
     <FluentGridItem md="6" sm="12">
-        <FluentCard Style="width:100%; height:auto;">
+        <FluentCard>
             <FluentStack Orientation="Orientation.Vertical">
-
                 <FluentLabel Typo="Typography.HeroTitle" Weight="FontWeight.Bold">
                     Resumo de Impostos
                 </FluentLabel>

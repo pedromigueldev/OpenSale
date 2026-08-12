@@ -23,9 +23,9 @@
             EmptyContent="EmptyLabel" 
             Pagination="@StoreViewModel.Pagination"
             DisplayMode="DataGridDisplayMode.Table"
+            Style="display: inline-table;"
             OnRowClick="@OnRowClick"
             ShowHover
-            Style="display: inline-table;"
             >
             <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
             <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
