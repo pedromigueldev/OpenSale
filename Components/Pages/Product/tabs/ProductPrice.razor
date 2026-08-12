@@ -8,43 +8,33 @@
 @inject IDialogService DialogService
 @rendermode InteractiveServer
 
-<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
-    HorizontalAlignment="HorizontalAlignment.Stretch">
-    <div class="row" style="width: 100%;">
-        <div class="col-lg-12 col-md-12" style="border: 1px solid #ccc;border-radius: 4px; height: min-content">
-            <FluentStack 
-                Width="100%"
-                Orientation="Orientation.Horizontal" 
-                VerticalAlignment="VerticalAlignment.Center" 
-                HorizontalAlignment="HorizontalAlignment.SpaceBetween">
-                <FluentStack
-                    class="m-2 mt-3"
-                    Width="100%"
-                    VerticalAlignment="VerticalAlignment.Bottom" 
-                    HorizontalAlignment="HorizontalAlignment.Start"
-                >
-                    <SearchDebounced 
-                        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-                        @bind-Value="StoreViewModel.SearchString"
-                        Placeholder="Pesquisar lojas..."
-                    />
-                </FluentStack>
-            </FluentStack>
-            <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-                GridTemplateColumns="1fr 8fr 1fr 2fr" ItemsProvider="StoreViewModel.GetDataAsync" TGridItem="StoreDTO"
-                EmptyContent="EmptyLabel" Pagination="@StoreViewModel.Pagination" ShowHover
-                OnRowClick="@OnRowClick"
-                >
-                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-                <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
-                <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
-                <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
-            </FluentDataGrid>
-
-            <FluentPaginator State="@StoreViewModel.Pagination" />
-        </div>
+<FluentCard Class="p-2">
+    <SearchDebounced 
+        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+        @bind-Value="StoreViewModel.SearchString"
+        Placeholder="Pesquisar lojas..."
+    />
+    <div class="overflow-auto">
+        <FluentDataGrid 
+            @ref="DataGrid" 
+            RowSize="@DataGridRowSize.Small" 
+            ItemsProvider="StoreViewModel.GetDataAsync" 
+            TGridItem="StoreDTO"
+            EmptyContent="EmptyLabel" 
+            Pagination="@StoreViewModel.Pagination"
+            DisplayMode="DataGridDisplayMode.Table"
+            OnRowClick="@OnRowClick"
+            ShowHover
+            Style="display: inline-table;"
+            >
+            <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+            <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
+            <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+            <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+        </FluentDataGrid>
     </div>
-</FluentStack>
+    <FluentPaginator State="@StoreViewModel.Pagination" />
+</FluentCard>
 
 @code {
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
