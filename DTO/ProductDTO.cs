@@ -156,16 +156,16 @@ public class ProductDTO : BaseDTO, IValidatableObject
     //     }
     // }
     
-    public TaxClassificationDTO TaxClassification
-    { 
-        get => field;
+    public TaxClassificationDTO? TaxClassification
+    {
+        get;
         set
         {
             field = value;
             if (value is not null)
                 TaxClassificationId = value.Id;
         } 
-    } = new ();
+    }
     
     public NcmDTO? NCM
     {
