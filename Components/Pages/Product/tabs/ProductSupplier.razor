@@ -5,66 +5,57 @@
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject IViewModel<ProductSupplierDTO> ViewModel
-<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
-    HorizontalAlignment="HorizontalAlignment.Stretch">
-    <div class="row" style="width: 100%;">
-        <div class="col-lg-12 col-md-12" style="border: 1px solid #ccc;border-radius: 4px; height: min-content">
-            <FluentStack 
-                Orientation="Orientation.Horizontal" 
-                Width="100%" 
-                VerticalAlignment="VerticalAlignment.Center" 
-                HorizontalAlignment="HorizontalAlignment.SpaceBetween">
-                <FluentStack 
-                    class="m-2 mt-3"
-                    Width="100%"
-                    VerticalAlignment="VerticalAlignment.Bottom" 
-                    HorizontalAlignment="HorizontalAlignment.Start"
-                >
-                    <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">NOvo Fornecedor</FluentButton>
-                    <SearchDebounced 
-                        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-                        @bind-Value="ViewModel.SearchString"
-                        Placeholder="Pesquisar Fornecedores..."
-                    />
-                </FluentStack>
-            </FluentStack>
-            <FluentDataGrid 
-                @ref="DataGrid" 
-                RowSize="@DataGridRowSize.Medium" 
-                Id="Entitygrid"
-                style="height: min-content;" 
-                GridTemplateColumns="1fr 8fr 3fr 4fr 1fr 1fr 1fr" 
-                Items="@Items"
-                TGridItem="ProductSupplierDTO"
-                EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination"
-                ShowHover
-                ItemKey="(e => e.ShortId.ToString())"
-                >
-                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-                <PropertyColumn Sortable="true"
-                    Title="Nome do Fornecedor"
-                    Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Name)"
-                    Align="Align.Start" />
-                <PropertyColumn Title="Referência" Property="@(c => c!.Code)" Align="Align.Start" />
-                <PropertyColumn Title="CPF/CGC" Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Document)" Align="Align.Start" />
-                <PropertyColumn Title="Multpl." Property="@(c => c!.Multiplier)" Align="Align.Start" />
-                <PropertyColumn Title="UN" Property="@(c => c.SupplierSaleUnit == null ? string.Empty : c.SupplierSaleUnit.DescriptionReduced)" Align="Align.Start" />
-                <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
-                    <FluentButton OnClick="@(() => ActionEdit(context))">   
-                        <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-                        Editar
-                    </FluentButton>
-                    <FluentButton OnClick="@(() => ActionDelete(context))">
-                        <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                        Excluir
-                    </FluentButton>
-                </TemplateColumn>
-            </FluentDataGrid>
 
-            <FluentPaginator State="@ViewModel.Pagination" />
-        </div>
+<FluentCard Class="p-2">
+    <FluentStack 
+                Wrap
+                Width="100%"
+                VerticalAlignment="VerticalAlignment.Bottom" 
+                HorizontalAlignment="HorizontalAlignment.Start"
+                VerticalGap="10"
+            >
+        <SearchDebounced 
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            @bind-Value="ViewModel.SearchString"
+            Placeholder="Pesquisar Fornecedores..."
+        />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo Fornecedor</FluentButton>
+    </FluentStack>
+    <div class="overflow-auto">
+        <FluentDataGrid 
+            @ref="DataGrid" 
+            RowSize="@DataGridRowSize.Small" 
+            ItemKey="(e => e.ShortId.ToString())"
+            EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination"
+            TGridItem="ProductSupplierDTO"
+            Items="@Items"
+            ShowHover
+            DisplayMode="DataGridDisplayMode.Table"
+            Style="display: inline-table;"
+            >
+            <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+            <PropertyColumn Sortable="true"
+                Title="Nome do Fornecedor"
+                Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Name)"
+                Align="Align.Start" />
+            <PropertyColumn Title="Referência" Property="@(c => c!.Code)" Align="Align.Start" />
+            <PropertyColumn Title="CPF/CGC" Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Document)" Align="Align.Start" />
+            <PropertyColumn Title="Multpl." Property="@(c => c!.Multiplier)" Align="Align.Start" />
+            <PropertyColumn Title="UN" Property="@(c => c.SupplierSaleUnit == null ? string.Empty : c.SupplierSaleUnit.DescriptionReduced)" Align="Align.Start" />
+            <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
+                <FluentButton OnClick="@(() => ActionEdit(context))">   
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                    Editar
+                </FluentButton>
+                <FluentButton OnClick="@(() => ActionDelete(context))">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                    Excluir
+                </FluentButton>
+            </TemplateColumn>
+        </FluentDataGrid>
     </div>
-</FluentStack>
+    <FluentPaginator State="@ViewModel.Pagination" />
+</FluentCard>
 
 @code {
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }

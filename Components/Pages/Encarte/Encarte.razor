@@ -4,25 +4,19 @@
 @inject IViewModel<EncarteDTO> ViewModel
 @inject IToastService ToastService
 @rendermode InteractiveServer
+<FluentMenuProvider />
+
 <HeaderBar Title="Encarte"  >
     <Actions>
-        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
-            <FluentSpacer></FluentSpacer>
-            <SearchDebounced
-                @bind-Value="ViewModel.SearchString"
-                @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
-                Placeholder="Pesquisar encartes..."
-                OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-            />
-            @* <NavLink Href="encarte/create">
-                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                    Adicionar encarte
-                </FluentButton>
-            </NavLink> *@
-            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" OnClick="ActionCreate">
-                Adicionar encarte
-            </FluentButton>
-        </FluentStack>
+        <SearchDebounced
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+            Placeholder="Pesquisar encartes..."
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+        />
+        <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())" OnClick="ActionCreate">
+            Adicionar encarte
+        </FluentButton>
     </Actions>
     <BottomContent>
         Listagem de encartes ativos...
@@ -31,14 +25,13 @@
 
 <FluentDataGrid
     style="height: min-content;" @ref="DataGrid"
-    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    RowSize="@DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     TGridItem="EncarteDTO"
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination"
-    DisplayMode="DataGridDisplayMode.Table"
     >
-    <TemplateColumn Title="Estado" Align="Align.Start">
+    <TemplateColumn Title="Estado">
         @if (context.EncarteStatus == Model.Status.ACTIVE)
         {
             <FluentBadge Color="Color.Success">@context.EncarteStatus.GetDescription()</FluentBadge>
@@ -56,21 +49,14 @@
             <FluentBadge>@context.EncarteStatus.ToString()</FluentBadge>
         }
     </TemplateColumn>
-    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Período" Align="Align.Center">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" />
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c.Description)" />
+    <TemplateColumn Title="Período">
         @context.StartDate.ToString("dd/MM/yyyy") - @context.EndDate.ToString("dd/MM/yyyy")
     </TemplateColumn>
-    <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nº Produtos" Property="@(c => c.Items.Count)" />
     <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+        <ActionColumn TItem="EncarteDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 

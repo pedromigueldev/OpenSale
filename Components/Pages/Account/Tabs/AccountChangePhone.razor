@@ -7,13 +7,16 @@
 
 <AuthorizeView>
     <Authorized Context="authContext">
-        <FluentCard Class="p-3">
+        <FluentStack>
             <EditForm Model="Model" OnValidSubmit="OnValidSubmit" style="width: 100%">
                 <DataAnnotationsValidator />
                 <FluentStack Orientation="Orientation.Vertical" >
                     <FluentLabel Typo="Typography.H4">
                         Número de telefone
                     </FluentLabel>
+                    <div Style="width: 100%">
+                        <FluentTextField Label="Telefone atual" Placeholder="Telefone atual" Disabled Value="@currentPhone" Style="width: 100%"/>
+                    </div>
                     <div Style="width: 100%">
                         <InputMask Placeholder="Digite um numero de telefone" Label="Telefone" @bind-Value="Model.Phone" data-mask="(00) 00000-0000" style="width: 100%;" />
                     </div>
@@ -23,12 +26,25 @@
                     </div>
                 </FluentStack>
             </EditForm>
-        </FluentCard>
+        </FluentStack>
     </Authorized>
 </AuthorizeView>
 
 @code {
+    private string? currentPhone;
     private InputModel Model { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        Either<UserDTO, Services.Error>? userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
+        userResult.Match(
+            userDto => currentPhone = userDto.PhoneNumber,
+            error => ToastService.ShowToast(ToastIntent.Error, error.Description)
+        );
+    }
     private async Task OnValidSubmit()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();

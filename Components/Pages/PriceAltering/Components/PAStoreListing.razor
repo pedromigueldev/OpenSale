@@ -15,11 +15,8 @@
         Style="width:100%"
         Placeholder="Pesquisar lojas..." />
 
-    <FluentStack Style="overflow-y: scroll; height: 550px" class="p-0">
+    <FluentStack>
         <FluentDataGrid @ref="DataGrid"
-                        Id="Entitygrid"
-                        GridTemplateColumns="1fr 4fr 2fr 2fr 2fr 1fr"
-                        GenerateHeader="GenerateHeaderOption.Sticky"
                         RowSize="DataGridRowSize.Medium"
                         ItemsProvider="ViewModel.GetDataAsync"
                         TGridItem="StoreDTO"
@@ -33,25 +30,25 @@
                           SelectedItems="@_selectedItems"
                           SelectedItemsChanged="@OnSelectionChanged" />
             <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
-            <TemplateColumn Title="P1" Align="Align.End">
+            <TemplateColumn Title="P1" Align="Align.Start">
                 @{
                     var price1 = GetPriceForStore(context);
-                    <text>@price1?.SalePrice.ToString("C")</text>
+                    <text>@(price1?.SalePrice.ToString("C") ?? "Sem info.")</text>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="P2" Align="Align.End">
+            <TemplateColumn Title="P2" Align="Align.Start">
                 @{
                     var price2 = GetPriceForStore(context);
-                    <text>@price2?.SalePrice2.ToString("C")</text>
+                    <text>@(price2?.SalePrice2.ToString("C") ?? "Sem info.")</text>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="P3" Align="Align.End">
+            <TemplateColumn Title="P3" Align="Align.Start">
                 @{
                     var price3 = GetPriceForStore(context);
-                    <text>@price3?.SalePrice3.ToString("C")</text>
+                    <text>@(price3?.SalePrice3.ToString("C") ?? "Sem info.")</text>
                 }
             </TemplateColumn>
-            <TemplateColumn Title="Ação">
+            <TemplateColumn Title="Ação" Align="Align.End">
                 <FluentButton Appearance="Appearance.Accent" OnClick="@(() => SelectSingle(context))">
                     Mostrar
                 </FluentButton>

@@ -5,6 +5,8 @@
 @inject IViewModel<CurrentAccountDTO> ViewModel
 
 @rendermode InteractiveServer
+<FluentMenuProvider />
+
 <HeaderBar Title="Contas corrente">
     <Actions>
         <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
@@ -20,7 +22,7 @@
 <FluentDataGrid 
     style="height: min-content;"
     @ref="DataGrid"
-    DisplayMode="DataGridDisplayMode.Table"
+    RowSize="DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     EmptyContent="EmptyLabel" 
     Pagination="@ViewModel.Pagination"
@@ -42,15 +44,8 @@
     <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.ShortName : "N/A")" Align="Align.Start" />
     <PropertyColumn Title="Agencia" Property="@(c => c.Agency ?? "N/A")" Align="Align.Start" />
     <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="CurrentAccountDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 <FluentPaginator State="@ViewModel.Pagination" />

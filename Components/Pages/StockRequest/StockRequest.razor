@@ -12,20 +12,17 @@
 
 <HeaderBar Title="Requisições de estoque">
     <Actions>
-        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
-            <FluentSpacer></FluentSpacer>
-            <SearchDebounced
-                @bind-Value="ViewModel.SearchString"
-                @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
-                Placeholder="Pesquisar requisições..."
-                OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-            />
-            <NavLink class="text-decoration-none" href="/stockRequisition/create">
-                <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                    Nova Requisição
-                </FluentButton>
-            </NavLink>
-        </FluentStack>
+        <SearchDebounced
+            @bind-Value="ViewModel.SearchString"
+            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+            Placeholder="Pesquisar requisições..."
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+        />
+        <NavLink class="text-decoration-none" href="/stockRequisition/create">
+            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+                Nova Requisição
+            </FluentButton>
+        </NavLink>
     </Actions>
     <BottomContent>
         Listagem de Requisições...
@@ -33,13 +30,13 @@
 </HeaderBar>
 
 <FluentDataGrid
-    style="height: min-content;" @ref="DataGrid"
-    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
+    style="height: min-content;" 
+    @ref="DataGrid"
+    RowSize="@DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync"
     TGridItem="StockRequestDTO"
     EmptyContent="EmptyLabel"
     Pagination="@ViewModel.Pagination"
-    DisplayMode="DataGridDisplayMode.Table"
     >
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Estado" Property="@(c => c.RequestStatus.GetDescription()!.ToUpper())" Align="Align.Start" />

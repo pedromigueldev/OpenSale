@@ -7,76 +7,52 @@
 @inject IViewModel<ProductDTO> ViewModel
 @inject IViewModel<StoreDTO> StoreViewModel
 @inject IDialogService DialogService
+@inject IToastService ToastService
 @inject NavigationManager Navigation
 @implements IDisposable
 @rendermode InteractiveServer
 
-<HeaderBar Title="Produto → Preços"  >
+<HeaderBar Title="Produto → Preços">
     <Actions>
-        <ProductSelector @bind-Value="productDTO" />
+        <GenSelector Style="min-width: 300px;"
+                     Placeholder="Pesquise EAN, COD e descrição"
+                     OptionText="@((p) => p?.DescriptionReduced)"
+                     @bind-Value="productDTO"
+                     AfterBind="OnProductSelected" />
     </Actions>
     <BottomContent>
         <p>Editando preços de produto.</p>
     </BottomContent>
 </HeaderBar>
+<FluentMenuProvider />
 
 @if (productDTO is not null && productDTO.Id != Guid.Empty)
 {
-    <div >
-        <FluentCard Style="padding: 8px">
+    <div class="px-1">
+        <FluentCard class="p-2">
             <FluentStack Orientation="Orientation.Horizontal"
                          HorizontalGap="16"
                          VerticalAlignment="VerticalAlignment.Center">
+                <div style="min-width:100px; min-height:100px; aspect-ratio: 1/1; background:#f3f3f3; display:flex; align-items:center; justify-content:center; align-self: center; font-size:12px; color:#888;">
+                    @if (productDTO.Image?.Length > 0)
+                    {
+                        <img src="@($"data:image/png;base64,{Convert.ToBase64String(productDTO.Image)}")"
+                             style="width:90px; height:90px; object-fit:cover; border-radius:8px; aspect-ratio: 1/1;" />
+                    }
+                    else
+                    {
+                        <text>Sem imagem</text>
+                    }
+                </div>
 
-                @* Image on the left *@
-                @if (productDTO.Image?.Length > 0)
-                {
-                    <img src="@($"data:image/png;base64,{Convert.ToBase64String(productDTO.Image)}")"
-                         style="width:90px;
-                                height:90px;
-                                object-fit:cover;
-                                border-radius:8px;" />
-                }
-                else
-                {
-                    <div style="width:100px;
-                                height:100px;
-                                background:#f3f3f3;
-                                border-radius:8px;
-                                display:flex;
-                                align-items:center;
-                                justify-content:center;
-                                font-size:12px;
-                                color:#888;">
-                        Sem imagem
-                    </div>
-                }
-
-                <FluentStack VerticalGap="12"
-                             Orientation="Orientation.Vertical">
-
-                    <FluentLabel Typo="Typography.H3">
-                        @productDTO.Description
-                    </FluentLabel>
-
-                    <FluentStack Orientation="Orientation.Horizontal" Gap="12">
-                        <FluentBadge Appearance="Appearance.Accent">
-                            Marca: @(productDTO.Brand?.Description ?? "-")
-                        </FluentBadge>
-
-                        <FluentBadge>
-                            Seção: @(productDTO.Section?.Description ?? "-")
-                        </FluentBadge>
-
-                        <FluentBadge>
-                            Grupo: @(productDTO.Group?.Description ?? "-")
-                        </FluentBadge>
-
-                        <FluentBadge>
-                            Subgrupo: @(productDTO.Subgroup?.Description ?? "-")
-                        </FluentBadge>
+                <FluentStack VerticalGap="12" Orientation="Orientation.Vertical">
+                    <FluentLabel Typo="Typography.H3">@productDTO.Description</FluentLabel>
+                    <FluentStack Orientation="Orientation.Horizontal" Gap="12" Wrap>
+                        <FluentBadge Appearance="Appearance.Accent">Marca: @(productDTO.Brand?.Description ?? "-")</FluentBadge>
+                        <FluentBadge>Seção: @(productDTO.Section?.Description ?? "-")</FluentBadge>
+                        <FluentBadge>Grupo: @(productDTO.Group?.Description ?? "-")</FluentBadge>
+                        <FluentBadge>Subgrupo: @(productDTO.Subgroup?.Description ?? "-")</FluentBadge>
                     </FluentStack>
-
                 </FluentStack>
             </FluentStack>
         </FluentCard>
@@ -84,14 +60,15 @@
 }
 
 <CascadingValue Value="productDTO">
-    <FluentTabs
-        @bind-ActiveTabId="ActiveTabId"
-        OnTabChange="HandleOnTabChange"
-        Size="TabSize.Large">
+    <FluentTabs class="mb-4"
+                @bind-ActiveTabId="ActiveTabId"
+                OnTabChange="HandleOnTabChange"
+                Size="TabSize.Large">
         <FluentTab Label="Lojas"
                    Icon="@(new Icons.Regular.Size24.ProductionCheckmark())"
                    Id="lojas"
-                   RenderContentWhenNotActive="true">
+                   RenderContentWhenNotActive="true"
+                   Style="padding: 0">
             <Content>
                 <PriceAlteringStoreView />
             </Content>
@@ -99,7 +76,8 @@
         <FluentTab Label="Preços"
                    Icon="@(new Icons.Regular.Size24.Wallet())"
                    Id="precos"
-                   RenderContentWhenNotActive="true">
+                   RenderContentWhenNotActive="true"
+                   Style="padding: 0">
             <Content>
                 <PriceAlteringMain InitialStoreId="@_storeId" />
             </Content>
@@ -108,9 +86,11 @@
 </CascadingValue>
 
 @code {
-    private ProductDTO productDTO { get; set; } = new();
+    private ProductDTO? productDTO { get; set; }
     private string ActiveTabId { get; set; } = "lojas";
     private string? _storeId;
+    private int? _productId;
+    private bool _isLoading;
 
     protected override void OnInitialized()
     {
@@ -124,11 +104,34 @@
         StateHasChanged();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _productId.HasValue && !_isLoading)
+        {
+            _isLoading = true;
+            var res = await ViewModel.LoadAsync(_productId.Value);
+            
+            res.Match(
+                entity => productDTO = entity,
+                error =>
+                {
+                    ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000);
+                    ClearProductFromUrl();
+                }
+            );
+            
+            _isLoading = false;
+            StateHasChanged();
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
     private void UpdateFromQuery(string url)
     {
         var uri = Navigation.ToAbsoluteUri(url);
         var query = QueryHelpers.ParseQuery(uri.Query);
 
+        // Update tab
         if (query.TryGetValue("tab", out var tabValue))
         {
             var tab = tabValue.ToString();
@@ -136,17 +139,68 @@
                 ActiveTabId = tab;
         }
 
+        // Update storeId
         _storeId = query.TryGetValue("storeId", out var storeIdValue)
             ? storeIdValue.ToString()
             : null;
+
+        // Update productId
+        if (query.TryGetValue("productId", out var productIdValue))
+        {
+            _productId = int.TryParse(productIdValue.ToString(), out var id) ? id : null;
+        }
+        else
+        {
+            _productId = null;
+        }
+    }
+
+    private void ClearProductFromUrl()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var query = QueryHelpers.ParseQuery(uri.Query);
+        
+        query.Remove("productId");
+        _productId = null;
+        productDTO = null;
+        
+        var dict = query.ToDictionary(k => k.Key, v => v.Value.ToString() ?? string.Empty);
+        var newUrl = QueryHelpers.AddQueryString(Navigation.BaseUri + "products/price", dict!);
+        Navigation.NavigateTo(newUrl, replace: true, forceLoad: false);
     }
 
     private async Task HandleOnTabChange(FluentTab tab)
     {
         if (tab != null && !string.IsNullOrEmpty(tab.Id))
         {
-            var newUrl = Navigation.GetUriWithQueryParameter("tab", tab.Id);
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var query = QueryHelpers.ParseQuery(uri.Query);
+            
+            query["tab"] = tab.Id;
+            
+            if (_productId.HasValue)
+                query["productId"] = _productId.Value.ToString();
+            
+            var dict = query.ToDictionary(k => k.Key, v => v.Value.ToString() ?? string.Empty);
+            var newUrl = QueryHelpers.AddQueryString(Navigation.BaseUri + "products/price", dict!);
             Navigation.NavigateTo(newUrl, replace: false, forceLoad: false);
+        }
+        await Task.CompletedTask;
+    }
+
+    private async Task OnProductSelected()
+    {
+        var selectedProduct = productDTO;
+        if (selectedProduct != null && selectedProduct.Id != Guid.Empty)
+        {
+            _productId = selectedProduct.ShortId;
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var query = QueryHelpers.ParseQuery(uri.Query);
+            query["productId"] = _productId.Value.ToString();
+            
+            var dict = query.ToDictionary(k => k.Key, v => v.Value.ToString() ?? string.Empty);
+            var newUrl = QueryHelpers.AddQueryString(Navigation.BaseUri + "products/price", dict!);
+            Navigation.NavigateTo(newUrl, replace: true, forceLoad: false);
         }
         await Task.CompletedTask;
     }

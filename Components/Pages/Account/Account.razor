@@ -1,4 +1,7 @@
 @page "/Account"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@using OpenSale.Components.Account.Pages.Manage
 @using OpenSale.Components.Pages.Account.Tabs
 @using OpenSale.Context
 @using OpenSale.DTO
@@ -13,22 +16,14 @@
             </BottomContent>
         </HeaderBar>
 
-        <div class="container-fluid mt-4">
-            <div class="row g-2">
-                <!-- Painel Esquerdo - Formulários de Alteração -->
-                <div Class="col-lg-7 mb-3">
-                    <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Alterar Dados</FluentLabel>
-                    <FluentStack HorizontalGap="0" Orientation="Orientation.Vertical">
-                        <AccountChangeEmail />
-                        <AccountChangePhone />
-                        <AccountChangePass />
-                    </FluentStack>
-                </div>
-
-                <!-- Painel Direito - Informações Cadastradas -->
-                <div class="col-lg-5">
-                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20" Class=" p-4">
-                        <FluentLabel Typo="Typography.H3" Weight="FontWeight.Bold" Class="mb-3">Informações da Conta</FluentLabel>
+        <div class="row g-3 pb-4">
+            <div class="col-12 col-lg-5 order-1 order-lg-2">
+                <FluentStack Class="h-100">
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20">
+                        <FluentLabel Typo="Typography.H3"
+                                    Weight="FontWeight.Bold">
+                            Informações da Conta
+                        </FluentLabel>
 
                         @if (errorMessage != null)
                         {
@@ -39,61 +34,92 @@
                         else if (userData != null)
                         {
                             <div class="user-info-section">
-                                <FluentLabel Typo="Typography.H6" Class="info-label">Email</FluentLabel>
-                                <FluentTextField Value="@userData.Email" Disabled Style="width: 100%" Class="mb-3" />
+                                <FluentLabel Typo="Typography.H6" Class="info-label">
+                                    Status da Conta
+                                </FluentLabel>
 
-                                <FluentLabel Typo="Typography.H6" Class="info-label">Nome de Usuário</FluentLabel>
-                                <FluentTextField Value="@userData.UserName" Disabled Style="width: 100%" Class="mb-3" />
-
-                                <FluentLabel Typo="Typography.H6" Class="info-label">Telefone</FluentLabel>
-                                <InputMask data-mask="(00) 00000-0000" @bind-Value="userData.PhoneNumber" Disabled Style="width: 100%" Class="mb-3" />
-
-                                <FluentDivider Class="my-3" />
-
-                                <FluentLabel Typo="Typography.H6" Class="info-label">Status da Conta</FluentLabel>
                                 <div class="status-section">
+
                                     <div class="status-item">
                                         <span class="status-icon @(userData.EmailConfirmed ? "success" : "warning")">
                                             @(userData.EmailConfirmed ? "✓" : "⚠")
                                         </span>
-                                        <span class="status-text">Email @(userData.EmailConfirmed ? "confirmado" : "não confirmado")</span>
+                                        <span>Email @(userData.EmailConfirmed ? "confirmado" : "não confirmado")</span>
                                     </div>
 
                                     <div class="status-item">
                                         <span class="status-icon @(userData.TwoFactorEnabled ? "success" : "neutral")">
                                             @(userData.TwoFactorEnabled ? "✓" : "○")
                                         </span>
-                                        <span class="status-text">Autenticação de dois fatores @(userData.TwoFactorEnabled ? "ativada" : "desativada")</span>
+                                        <span>Autenticação de dois fatores @(userData.TwoFactorEnabled ? "ativada" : "desativada")</span>
                                     </div>
 
                                     <div class="status-item">
                                         <span class="status-icon @(userData.IsActive ? "success" : "error")">
                                             @(userData.IsActive ? "✓" : "✗")
                                         </span>
-                                        <span class="status-text">Conta @(userData.IsActive ? "ativa" : "inativa")</span>
+                                        <span>Conta @(userData.IsActive ? "ativa" : "inativa")</span>
                                     </div>
+
                                 </div>
 
-                                @if (userData.Roles != null && userData.Roles.Count > 0)
+                                
+                                <iframe src="/Account/Manage/PasskeysList" 
+                                        style="width: 100%; height: 300px; border: none;"
+                                        sandbox="allow-scripts allow-forms allow-same-origin">
+                                </iframe>
+
+                                @if (userData.Roles?.Count > 0)
                                 {
-                                    <FluentDivider Class="my-3" />
-                                    <FluentLabel Typo="Typography.H6" Class="info-label">Perfis</FluentLabel>
-                                    <div class="roles-section">
+                                    <FluentDivider />
+
+                                    <FluentLabel Typo="Typography.H6">
+                                        Cargos
+                                    </FluentLabel>
+
+                                    <FluentStack Orientation="Orientation.Horizontal"
+                                                HorizontalGap="8"
+                                                Class="flex-wrap">
                                         @foreach (var role in userData.Roles)
                                         {
-                                            <FluentBadge Appearance="Appearance.Lightweight" Color="Color.Info">@role</FluentBadge>
+                                            <FluentBadge Appearance="Appearance.Accent"
+                                                        >
+                                                @role
+                                            </FluentBadge>
                                         }
-                                    </div>
+                                    </FluentStack>
                                 }
                             </div>
                         }
                         else
                         {
-                            <FluentLabel Typo="Typography.Body">Carregando informações do usuário...</FluentLabel>
+                            <FluentProgressRing />
+                            <FluentLabel>
+                                Carregando informações...
+                            </FluentLabel>
                         }
                     </FluentStack>
-                </div>
+                </FluentStack>
             </div>
+
+            <!-- Forms -->
+            <div class="col-12 col-lg-7 order-2 order-lg-1">
+                <FluentStack Orientation="Orientation.Vertical"
+                            VerticalGap="16">
+
+                    <FluentLabel Typo="Typography.H3"
+                                Weight="FontWeight.Bold">
+                        Alterar Dados
+                    </FluentLabel>
+
+                    <AccountChangeEmail />
+                    <AccountChangePhone />
+                    <AccountChangePass />
+                    <AccountChangePasskeys />
+
+                </FluentStack>
+            </div>
+
         </div>
     </Authorized>
 </AuthorizeView>

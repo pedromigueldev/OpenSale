@@ -2,8 +2,10 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
-@inject IViewModel<ProductDTO> ViewModel
+@inject NavigationManager Navigation
 
+@inject IViewModel<ProductDTO> ViewModel
+<FluentMenuProvider />
 <HeaderBar Title="Produtos"  >
     <Actions>
         <FluentSearch 
@@ -21,25 +23,16 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns=" 1fr 1fr 4fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductDTO"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome reduz." Property="@(c => c!.DescriptionReduced)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="CST" Property="@(c => @$"{c.TaxClassification.TableADTO.Code}{c.TaxClassification.TableBDTO.Code}")" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="CST" Property="@(c => c.TaxClassification != null ? $"{c.TaxClassification.TableADTO.Code ?? ""}{c.TaxClassification.TableBDTO.Code ?? ""}" : "")"  Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="CEST" Property="@(c => (c.CEST != null ? c.CEST.CestIdCode : ""))" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
-        <NavLink Href="@($"product/edit/{context.ShortId}")" class="text-decoration-none">
-            <FluentButton>
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-                Editar
-            </FluentButton>
-        </NavLink>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="ProductDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -48,6 +41,10 @@
 @code {
     private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
     private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
+    
+    private async void ActionEdit (ProductDTO dto) {
+        Navigation.NavigateTo($"product/edit/{dto.ShortId}");
+    }
     private async void ActionDelete(ProductDTO dto) {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",

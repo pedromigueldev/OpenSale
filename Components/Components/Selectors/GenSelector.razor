@@ -1,24 +1,8 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @inject IToastService ToastService
 @inject IViewModel<TOption> ViewModel
-<style>
-    fluent-option {
-        white-space: normal !important;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-        min-height: max-content !important;
-        padding: 8px;
-        max-width: 800px;
-    }
-
-    .multiline-label::part(label) {
-        white-space: normal;
-        overflow-wrap: anywhere;
-        line-height: 1.4;
-    }
-</style>
-
 <FluentAutocomplete 
+    Id="GenSelector"
     Class="multiline-label"
     @ref="autocomplete"
     TOption="TOption"
@@ -37,13 +21,14 @@
     AdditionalAttributes="@AdditionalAttributes"
     OptionClass="break-option"
     MaxAutoHeight="300px"
+    Style="@Style"
 />
 
 @code {
     private FluentAutocomplete<TOption>? autocomplete;
 
-    [Parameter, EditorRequired]
-    public string Label { get; set; } = default!;
+    [Parameter]
+    public string? Label { get; set; }
 
     [Parameter, EditorRequired]
     public Func<TOption, string?> OptionText { get; set; } = default!;
@@ -53,6 +38,7 @@
     [Parameter] public string Height { get; set; } = string.Empty;
     [Parameter] public bool Multiple { get; set; } = false;
     [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public virtual string? Style { get; set; }
 
     [Parameter] public TOption? Value { get; set; }
     [Parameter] public EventCallback<TOption?> ValueChanged { get; set; }

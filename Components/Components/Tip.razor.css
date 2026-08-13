@@ -1,0 +1,46 @@
+.dotted-container {
+    border: 4px dotted var(--accent-fill-rest);
+    padding: 20px;
+    margin-block: 10px;
+    text-align: justify;
+    border-radius: var(--radius-md);
+    transition: all var(--duration-normal) var(--ease-standard);
+    background-color: var(--neutral-layer-2);
+}
+
+/* Hover effect */
+.dotted-container:hover {
+    background-color: var(--neutral-layer-3);
+    border-color: var(--accent-fill-hover);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+    .dotted-container {
+        background-color: var(--neutral-layer-3);
+        border-color: var(--accent-fill-rest);
+    }
+
+    .dotted-container:hover {
+        background-color: var(--neutral-layer-4);
+        border-color: var(--accent-fill-hover);
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .dotted-container {
+        padding: 15px;
+        margin-block: 8px;
+        border-width: 1.5px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+    .dotted-container {
+        padding: 12px;
+        margin-block: 6px;
+    }
+}

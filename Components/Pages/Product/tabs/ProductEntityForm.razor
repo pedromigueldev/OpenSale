@@ -1,20 +1,18 @@
 @using System.ComponentModel.DataAnnotations
-@using OpenSale.Components.Components.Selectors
-@using OpenSale.Components.Pages.Product.Components
 @using OpenSale.Components.Pages.Product.tabs
-@using OpenSale.Model
 @inject NavigationManager Navigation
+<FluentMenuProvider />
 
 <CascadingValue Value="Model">
     <!-- Main Product Form -->
-    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit" class="mb-4">
         @if (Top is not null)
         {
             @Top
         }
         <DataAnnotationsValidator />
 
-        <FluentTabs @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size">
+        <FluentTabs  @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size" >
             <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="infromações">
                 <Content>
                     <ProductGeneralInfo />

@@ -7,13 +7,16 @@
 
 <AuthorizeView>
     <Authorized Context="authContext">
-        <FluentCard Class="p-3">
+        <FluentStack>
             <EditForm Model="Input" OnValidSubmit="OnValidSubmit" style="width: 100%">
                 <DataAnnotationsValidator />
                 <FluentStack Orientation="Orientation.Vertical" Style="width: 100%">
                     <FluentLabel Typo="Typography.H4">
                         Email
                     </FluentLabel>
+                    <div Style="width: 100%">
+                        <FluentTextField Label="Email atual" Placeholder="Email atual" Disabled Value="@currentEmail" Style="width: 100%"/>
+                    </div>
                     <div Style="width: 100%">
                         <FluentTextField 
                             Placeholder="Digite seu novo email"
@@ -25,7 +28,7 @@
                     </div>
                 </FluentStack>
             </EditForm>
-        </FluentCard>
+        </FluentStack>
     </Authorized>
 </AuthorizeView>
 

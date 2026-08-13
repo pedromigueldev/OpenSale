@@ -4,36 +4,16 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<style>
-.buttonHover {
-    opacity: 0;
-}
-
-.buttonHover:hover {
-    opacity: 1;
-}
-</style>
-<HeaderBar Title="Mercadologia"  >
+<HeaderBar Title="Mercadologia" >
     <Actions>
-        <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
-            <FluentSpacer></FluentSpacer>
-            <FluentTextField 
-                ValueChanged="FilterTree"
-                Placeholder="Buscar seções, grupos, subgrupos..."
-                Style="width: 300px; margin-right: 10px;">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Search())" Slot="start" />
-                @if (!string.IsNullOrWhiteSpace(SearchString))
-                {
-                    <FluentButton Appearance="Appearance.Stealth" BackgroundColor="transparent" Slot="end"
-                                OnClick="@(async () => { SearchString = string.Empty; await FilterTree(); })">
-                        <FluentIcon Value="@(new Icons.Regular.Size16.Dismiss())" />
-                    </FluentButton>
-                }
-            </FluentTextField>
-            <FluentButton OnClick="OnCreateSection" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                Adicionar seção
-            </FluentButton>
-        </FluentStack>
+        <SearchDebounced
+            @bind-Value="SearchString"
+            OnDeboundEnd="@(async () => { await FilterTree(SearchString); })"
+            Placeholder="Buscar seções, grupos, subgrupos..."
+           />
+        <FluentButton OnClick="OnCreateSection" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Adicionar seção
+        </FluentButton>
     </Actions>
     <BottomContent>
         <p>Seção, grupo e subgrupo. <b>Total de seções:</b> @(Items?.Count() ?? 0)</p>

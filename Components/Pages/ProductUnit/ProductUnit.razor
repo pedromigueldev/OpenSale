@@ -3,6 +3,7 @@
 @inject IDialogService DialogService
 @inject IProductUnitViewModel ViewModel
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <HeaderBar Title="Unidades"  >
     <Actions>
@@ -19,21 +20,13 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns=" 1fr 1fr 5fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductUnitDTO"
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ProductUnitDTO"
     EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Sigla" Property="@(c => c!.DescriptionReduced)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center" MinWidth="250px">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="ProductUnitDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 

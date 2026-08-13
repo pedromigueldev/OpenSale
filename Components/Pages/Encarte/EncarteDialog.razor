@@ -17,24 +17,30 @@
         <DataAnnotationsValidator />
 
         <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <FluentStack Gap="16" Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.Stretch">
-                <div style="width: 100%" >
-                    <FluentDatePicker Value="@Content.StartDate" ValueChanged="@((e) => {
-                        Content.StartDate = e ?? DateTime.UtcNow;
-                        StateHasChanged();
-                    })"
-                    Label="Data Início" AriaLabel="Start Date" Style="width: 100%" />
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <FluentDatePicker Value="@Content.StartDate" 
+                                    ValueChanged="@((e) => {
+                                        Content.StartDate = e ?? DateTime.UtcNow;
+                                        StateHasChanged();
+                                    })"
+                                    Label="Data Início" 
+                                    AriaLabel="Start Date" 
+                                    Style="width: 100%" />
                     <ValidationMessage For="@(() => Content.StartDate)" />
                 </div>
-                <div style="width: 100%" >
-                    <FluentDatePicker Value="@Content.EndDate" ValueChanged="@((e) => {
-                        Content.EndDate = e ?? DateTime.UtcNow;
-                        StateHasChanged();
-
-                    })" Label="Data Fim" AriaLabel="End Date" Style="width: 100%"/>
+                <div class="col-12 col-md-6">
+                    <FluentDatePicker Value="@Content.EndDate" 
+                                    ValueChanged="@((e) => {
+                                        Content.EndDate = e ?? DateTime.UtcNow;
+                                        StateHasChanged();
+                                    })" 
+                                    Label="Data Fim" 
+                                    AriaLabel="End Date" 
+                                    Style="width: 100%"/>
                     <ValidationMessage For="@(() => Content.EndDate)" />
                 </div>
-            </FluentStack>
+            </div>
             <div style="width: 100%;">
                 <FluentTextField  style="width: 100%;" @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
                 <ValidationMessage For="@(() => Content.Description)" />
@@ -52,7 +58,7 @@
         {
             <div style="color: var(--error); font-size: 0.875rem;">Todos os produtos devem ter preço maior que zero.</div>
         }
-        <div style="height: 200px; overflow:auto;" tabindex="-1">
+        <div style="overflow:auto;" tabindex="-1">
             <FluentDataGrid
                 Items="@Content.Items.AsQueryable()" 
                 TGridItem="EncarteItemDTO"
@@ -93,10 +99,10 @@
                     }
                 </TemplateColumn>
                 <TemplateColumn Title="Ações" Align="Align.End" Context="item">
-                    <FluentButton Style="border-radius: 100%;"
+                    <FluentButton 
                         IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
                         BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
-                        @onclick="() => RemoveProduct(item)" />
+                        @onclick="() => RemoveProduct(item)">Remover</FluentButton>
                 </TemplateColumn>
             </FluentDataGrid>
         </div>

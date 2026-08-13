@@ -4,7 +4,9 @@
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject IToastService ToastService
+@inject NavigationManager Navigation
 @inject IViewModel<SupplierDTO> ViewModel
+<FluentMenuProvider />
 
 <HeaderBar Title="Fornecedores">
     <Actions>
@@ -29,17 +31,8 @@
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
     <PropertyColumn Title="Optante de: " Property="@(c => c!.TaxType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="Transportadora" Property="@(c => c!.IsTransportCompany ? "Sim" : "Não")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Stretch">
-        <NavLink Href="@($"supplier/edit/{context.ShortId}")" class="text-decoration-none">
-            <FluentButton>
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-                Editar
-            </FluentButton>
-        </NavLink>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="SupplierDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
@@ -48,6 +41,10 @@
 @code {
     private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
     private FluentDataGrid<SupplierDTO> DataGrid { get; set; } = default!;
+    
+    private async void ActionEdit(SupplierDTO dto) {
+        Navigation.NavigateTo($"supplier/edit/{dto.ShortId}");
+    }
     private async Task ActionDelete(SupplierDTO dto)
     {
         DialogParameters parameters = new() {

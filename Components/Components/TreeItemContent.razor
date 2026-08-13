@@ -1,7 +1,15 @@
 @namespace OpenSale.Components
 @using Microsoft.FluentUI.AspNetCore.Components
 
-@context?.Text
+<p style="
+    width: 100%;
+    margin: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+">
+    @context?.Text
+</p>
 <div class="buttonHover" style="width: 100%; display: flex; justify-content: end;">
     <FluentStack Orientation="Orientation.Horizontal" Width="min-content" HorizontalGap="0">
         @if (ShowButtons == true) {

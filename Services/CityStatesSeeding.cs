@@ -276,7 +276,7 @@ public class Seed
         var user = new User
         {
             Email = "stubsuporte@suporte.com",
-            UserName = "stubsuporte@suporte.com",
+            UserName = "stubsuporte",
             EmailConfirmed = true,
             IsActive = true
         };

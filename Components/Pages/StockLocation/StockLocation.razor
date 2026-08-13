@@ -7,14 +7,7 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
-
-<style>
-    fluent-accordion-item::part(heading) {
-        background-color: var(--navbar-accent);
-        border-top-left-radius: 5px;
-        border-top-right-radius: 5px;
-    }
-</style>
+<FluentMenuProvider />
 
 <HeaderBar Title="Estoques">
     <Actions>
@@ -48,7 +41,6 @@
 
 <FluentDataGrid @ref="DataGrid"
                 Id="Entitygrid"
-                GridTemplateColumns="1fr 5fr auto auto"
                 RowSize="DataGridRowSize.Medium"
                 TGridItem="StockLocationDTO"
                 ItemsProvider="ViewModel.GetDataAsync"
@@ -60,27 +52,30 @@
                 ">
     <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Loja" Align="Align.Start">
-        <FluentLabel>
-            @context.Store?.Name
-        </FluentLabel>
-    </TemplateColumn>
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="@(async () => {
-            var dto = new StockLocationDTO() {
-                Id = context.Id,
-                Description = context.Description,
-                Store = context.Store
-            };
-            await DialogWithAction(Action.Edit, dto);
-        })">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="@(() => DialogWithAction(Action.Delete, context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => $"{c.Store!.Name}")" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <FluentMenuButton Text="Ações"
+                        ButtonAppearance="Appearance.Neutral"
+                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+            <FluentMenuItem  OnClick="@(async () => {
+                    var dto = new StockLocationDTO() {
+                        Id = context.Id,
+                        Description = context.Description,
+                        Store = context.Store
+                    };
+                    await DialogWithAction(Action.Edit, dto);
+                })">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                            Color="Color.Accent"
+                            Slot="start" />
+                    Editar
+            </FluentMenuItem>
+            <FluentDivider />
+            <FluentMenuItem OnClick="@(() => DialogWithAction(Action.Delete, context))">
+                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                Excluir
+            </FluentMenuItem>
+        </FluentMenuButton>
     </TemplateColumn>
 </FluentDataGrid>
 

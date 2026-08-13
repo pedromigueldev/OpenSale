@@ -3,20 +3,16 @@
 @inject IDialogService DialogService
 @inject IViewModel<BrandDTO> ViewModel
 @rendermode InteractiveServer
+<FluentMenuProvider />
 
 <HeaderBar Title="Marcas">
     <Actions>
-        <FluentSearch 
-            @bind-Value="ViewModel.SearchString"
-            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
+        <SearchDebounced 
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="ViewModel.SearchString" 
             AutoComplete="off" 
             Placeholder="Pesquisar marcas..."
         />
-        <FluentButton IconStart="@(new Icons.Regular.Size16.Search())"
-            Appearance="Appearance.Accent"
-            OnClick="(async () => await DataGrid.RefreshDataAsync())" >
-            Procurar
-        </FluentButton>
         <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova marca</FluentButton>
     </Actions>
     <BottomContent>
@@ -26,8 +22,7 @@
 
 <FluentDataGrid 
     style="height: min-content;" @ref="DataGrid" 
-    RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 4fr 1fr" 
+    RowSize="@DataGridRowSize.Medium"
     ItemsProvider="ViewModel.GetDataAsync" 
     TGridItem="BrandDTO"
     EmptyContent="EmptyLabel" 
@@ -35,15 +30,8 @@
 
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
-        <FluentButton OnClick="(() => ActionEdit(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-            Editar
-        </FluentButton>
-        <FluentButton OnClick="(() => ActionDelete(context))">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-            Excluir
-        </FluentButton>
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="BrandDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 

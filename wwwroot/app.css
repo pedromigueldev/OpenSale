@@ -1,15 +1,285 @@
 @import '_content/Microsoft.FluentUI.AspNetCore.Components/css/reboot.css';
 
 :root {
-  --navbar-accent: #9fcafb;
-    interpolate-size: allow-keywords;
+  /* -----------------------------------------------------------
+     COLOR — Brand (Teal-leaning blue, anchored in #0F4C5C)
+     These stay the same in both modes
+     ----------------------------------------------------------- */
+  --brand-50:  #F0F6F8;
+  --brand-100: #DBEAEF;
+  --brand-200: #B6D4DD;
+  --brand-300: #84B3C2;
+  --brand-400: #4F8B9F;
+  --brand-500: #0F4C5C;
+  --brand-600: #0C3F4D;
+  --brand-700: #093441;
+  --brand-800: #072833;
+  --brand-900: #051C24;
+
+  /* Accent colors stay the same */
+  --accent-50:  #EDF7FA;
+  --accent-100: #D2ECF3;
+  --accent-200: #A5D8E6;
+  --accent-300: #6FBED2;
+  --accent-400: #3AA0BB;
+  --accent-500: #1B7E9C;
+  --accent-600: #14647E;
+  --accent-700: #104F65;
+
+  /* -----------------------------------------------------------
+     LIGHT MODE (Default)
+     ----------------------------------------------------------- */
+  --neutral-0:   #FFFFFF;
+  --neutral-25:  #FAFBFC;
+  --neutral-50:  #F4F6F8;
+  --neutral-100: #E8ECEF;
+  --neutral-200: #D5DBDF;
+  --neutral-300: #B7BFC5;
+  --neutral-400: #8C969E;
+  --neutral-500: #6B757D;
+  --neutral-600: #4F585F;
+  --neutral-700: #3A4248;
+  --neutral-800: #252B30;
+  --neutral-900: #14181B;
+
+  /* Semantic colors stay the same */
+  --success-50:  #E8F5EE;
+  --success-200: #C7E2D6;
+  --success-500: #1F8A5B;
+  --success-600: #1A754D;
+  --success-700: #155F3F;
+
+  --warning-50:  #FDF4E3;
+  --warning-200: #F1E0C6;
+  --warning-500: #C9821A;
+  --warning-700: #8C5A0F;
+
+  --danger-50:   #FBEBEA;
+  --danger-200:  #F0CDCA;
+  --danger-500:  #C4362C;
+  --danger-600:  #A72E26;
+  --danger-700:  #8A2520;
+
+  --info-50:     #EAF2FB;
+  --info-200:    #CADBF6;
+  --info-500:    #2A6FDB;
+  --info-700:    #1E4F9C;
+
+  /* -----------------------------------------------------------
+     LIGHT MODE SEMANTIC TOKENS
+     ----------------------------------------------------------- */
+  --bg-canvas:      var(--neutral-25);
+  --bg-surface:     var(--neutral-0);
+  --bg-sunken:      var(--neutral-50);
+  --bg-raised:      var(--neutral-0);
+  --bg-overlay:     rgba(20, 24, 27, 0.55);
+
+  --fg-primary:     var(--neutral-900);
+  --fg-secondary:   var(--neutral-600);
+  --fg-tertiary:    var(--neutral-500);
+  --fg-disabled:    var(--neutral-400);
+  --fg-on-brand:    var(--neutral-0);
+  --fg-on-accent:   var(--neutral-0);
+  --fg-link:        var(--accent-600);
+  --fg-link-hover:  var(--accent-700);
+
+  --border-subtle:  var(--neutral-100);
+  --border-default: var(--neutral-200);
+  --border-strong:  var(--neutral-300);
+  --border-focus:   var(--accent-500);
+  --border-brand:   var(--brand-500);
+
+  --action-primary-bg:        var(--brand-500);
+  --action-primary-bg-hover:  var(--brand-600);
+  --action-primary-bg-press:  var(--brand-700);
+  --action-primary-fg:        var(--neutral-0);
+
+  --action-secondary-bg:        var(--neutral-0);
+  --action-secondary-bg-hover:  var(--neutral-50);
+  --action-secondary-bg-press:  var(--neutral-100);
+  --action-secondary-fg:        var(--neutral-800);
+  --action-secondary-border:    var(--neutral-200);
+
+  /* Type families and scale stay the same */
+  --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Public Sans', sans-serif;
+
+  --text-2xs:  10px;
+  --text-xs:   11px;
+  --text-sm:   12px;
+  --text-base: 14px;
+  --text-md:   16px;
+  --text-lg:   18px;
+  --text-xl:   22px;
+  --text-2xl:  28px;
+  --text-3xl:  34px;
+  --text-4xl:  44px;
+  --text-5xl:  56px;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --leading-tight:   1.15;
+  --leading-snug:    1.3;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-tight:  -0.015em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.04em;
+  --tracking-caps:   0.08em;
+
+  --space-0:  0;
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-none: 0;
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-xl:   12px;
+  --radius-pill: 999px;
+
+  --shadow-xs:  0 1px 2px rgba(7, 40, 51, 0.06);
+  --shadow-sm:  0 1px 3px rgba(7, 40, 51, 0.08), 0 1px 2px rgba(7, 40, 51, 0.04);
+  --shadow-md:  0 4px 8px rgba(7, 40, 51, 0.08), 0 2px 4px rgba(7, 40, 51, 0.04);
+  --shadow-lg:  0 12px 24px rgba(7, 40, 51, 0.10), 0 4px 8px rgba(7, 40, 51, 0.04);
+  --shadow-xl:  0 24px 48px rgba(7, 40, 51, 0.14), 0 8px 16px rgba(7, 40, 51, 0.06);
+
+  --ring-focus: 0 0 0 3px rgba(27, 126, 156, 0.28);
+
+  --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --ease-accel:    cubic-bezier(0.4, 0.0, 1.0, 1.0);
+  --ease-decel:    cubic-bezier(0.0, 0.0, 0.2, 1.0);
+
+  --duration-instant: 80ms;
+  --duration-fast:    140ms;
+  --duration-normal:  200ms;
+  --duration-slow:    320ms;
+
+  --layout-sidebar-w:    248px;
+  --layout-topbar-h:     56px;
+  --layout-row-h-dense:  32px;
+  --layout-row-h:        40px;
+  --layout-row-h-loose:  48px;
+
+  --navbar-accent: var(--brand-500);
+  interpolate-size: allow-keywords;
 }
+
+/* -----------------------------------------------------------
+   DARK MODE
+   Override only the variables that change
+   ----------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Dark mode neutral colors - reversed */
+    --neutral-0:   #14181B;    /* Was white, now darkest */
+    --neutral-25:  #1A1F23;    /* Was #FAFBFC */
+    --neutral-50:  #20262B;    /* Was #F4F6F8 */
+    --neutral-100: #2A3137;    /* Was #E8ECEF */
+    --neutral-200: #3A4248;    /* Was #D5DBDF */
+    --neutral-300: #4F585F;    /* Was #B7BFC5 */
+    --neutral-400: #6B757D;    /* Was #8C969E */
+    --neutral-500: #8C969E;    /* Was #6B757D */
+    --neutral-600: #B7BFC5;    /* Was #4F585F */
+    --neutral-700: #D5DBDF;    /* Was #3A4248 */
+    --neutral-800: #E8ECEF;    /* Was #252B30 */
+    --neutral-900: #F4F6F8;    /* Was #14181B */
+
+    /* Dark mode semantic tokens */
+    --bg-canvas:      var(--neutral-25);
+    --bg-surface:     var(--neutral-0);
+    --bg-sunken:      var(--neutral-50);
+    --bg-raised:      var(--neutral-25);
+    --bg-overlay:     rgba(0, 0, 0, 0.65);
+
+    --fg-primary:     var(--neutral-900);
+    --fg-secondary:   var(--neutral-600);
+    --fg-tertiary:    var(--neutral-500);
+    --fg-disabled:    var(--neutral-400);
+    --fg-on-brand:    var(--neutral-0);
+    --fg-on-accent:   var(--neutral-0);
+    --fg-link:        var(--accent-400);
+    --fg-link-hover:  var(--accent-300);
+
+    --border-subtle:  var(--neutral-100);
+    --border-default: var(--neutral-200);
+    --border-strong:  var(--neutral-300);
+    --border-focus:   var(--accent-400);
+    --border-brand:   var(--brand-400);
+
+    --action-secondary-bg:        var(--neutral-50);
+    --action-secondary-bg-hover:  var(--neutral-100);
+    --action-secondary-bg-press:  var(--neutral-200);
+    --action-secondary-fg:        var(--neutral-900);
+    --action-secondary-border:    var(--neutral-200);
+
+    /* Dark mode shadows - darker and more prominent */
+    --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-md:  0 4px 8px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+    --shadow-lg:  0 12px 24px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.2);
+    --shadow-xl:  0 24px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.3);
+
+    --ring-focus: 0 0 0 3px rgba(58, 160, 187, 0.35);
+  }
+}
+
+fluent-design-system-provider {
+  --accent-fill-rest: var(--brand-500);
+  --accent-fill-hover: var(--brand-600);
+  --accent-fill-active: var(--brand-700);
+  --accent-fill-focus: var(--brand-500);
+  
+  --neutral-fill-rest: var(--neutral-100);
+  --neutral-fill-hover: var(--neutral-200);
+  --neutral-fill-active: var(--neutral-300);
+  --neutral-fill-focus: var(--neutral-100);
+  
+  --neutral-foreground-rest: var(--fg-primary);
+  --neutral-foreground-hover: var(--fg-primary);
+  --neutral-foreground-active: var(--fg-secondary);
+  
+  --neutral-stroke-rest: var(--border-default);
+  --neutral-stroke-hover: var(--border-strong);
+  
+  --neutral-layer-1: var(--bg-canvas);
+  --neutral-layer-2: var(--bg-surface);
+  --neutral-layer-3: var(--bg-raised);
+  --neutral-layer-4: var(--bg-sunken);
+  
+  --card-fill-color: var(--bg-surface);
+  
+  --focus-stroke-outer: var(--border-focus);
+  --focus-stroke-inner: var(--neutral-0);
+  
+  --elevation-shadow-card-rest: var(--shadow-sm);
+  --elevation-shadow-card-hover: var(--shadow-md);
+  --elevation-shadow-tooltip: var(--shadow-lg);
+}
+
 body {
-    --body-font: "Cantarell", "Segoe UI", sans-serif;
-    font-family: var(--body-font);
-    font-size: var(--type-ramp-base-font-size);
-    line-height: var(--type-ramp-base-line-height);
-    margin: 0;
+  --body-font: "Cantarell", "Segoe UI", sans-serif;
+  font-family: var(--body-font);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  margin: 0;
+  color: var(--neutral-foreground-rest) !important;
+  background-color: var(--bg-surface) !important;
 }
 
 .navmenu-icon {
@@ -29,16 +299,10 @@ body {
 }
 
 .content {
-    padding: 1.5rem;
-    padding-bottom: 0;
+    padding-inline: 1.5rem;
     align-self: stretch !important;
     width: 100%;
-}
-
-@media (max-width: 600px) {
-    .content {
-        padding-top: 0;
-    }
+    overflow: auto;
 }
 
 .manage {
@@ -219,12 +483,241 @@ table {
     width: 100%;
     border-collapse: collapse;
     border-spacing: 0;
+    overflow: auto;
+    display: block;
 }
 
-    table td,
-    table th {
-        padding: var(--spacingVerticalS) var(--spacingHorizontalM);
-        text-align: left;
-        vertical-align: middle;
-        border-bottom: calc(var(--stroke-width) * 1px) solid var(--neutral-stroke-divider-rest);
+table td,
+table th {
+padding: var(--spacingVerticalS) var(--spacingHorizontalM);
+text-align: left;
+vertical-align: middle;
+border-bottom: calc(var(--stroke-width) * 1px) solid var(--neutral-stroke-divider-rest);
+}
+
+.buttonHover {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Show on hover */
+.buttonHover:hover {
+    opacity: 1;
+}
+
+/* Show on keyboard focus */
+.buttonHover:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--brand-300, #0078d4);
+    outline-offset: 2px;
+}
+
+/* Also show on focus (for older browsers that don't support :focus-visible) */
+.buttonHover:focus {
+    opacity: 1;
+}
+
+
+fluent-tree-item::part(positioning-region),
+fluent-tree-item::part(content-region) {
+    height: auto;
+}
+
+fluent-tree-item::part(content-region) {
+    padding-block: var(--space-1);
+}
+
+.login-background {
+    position: relative;
+    isolation: isolate;
+    width: 520px;
+    aspect-ratio: 1/1;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: filter var(--duration-normal) var(--ease-standard);
+}
+
+.login-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/login-hero.svg");
+    background-size: auto;
+    background-position: center;
+    background-blend-mode: exclusion;
+    filter: hue-rotate(270deg) saturate(1.8) brightness(1);
+    z-index: -1;
+}
+
+@media (prefers-color-scheme: dark) {
+    .login-background::after {
+        filter: invert(1) hue-rotate(120deg) saturate(1.8) brightness(1);
     }
+}
+
+/* Mobile styles for data grid */
+@media (max-width: 900px) {
+    table {
+        overflow: unset;
+    }
+    .buttonHover {
+        opacity: 1 !important;
+    }
+    
+    fluent-search, fluent-button, a, .header-actions, .fluent-autocomplete-multiselect {
+        width: 100%;
+    }
+
+    .fluent-data-grid {
+        display: block !important;
+        font-size: smaller;
+    }
+
+    .fluent-data-grid thead {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 100 !important;
+        display: block !important;
+    }
+
+    .fluent-data-grid tbody {
+        display: block;
+        width: 100%;
+    }
+    
+    .fluent-data-grid thead tr {
+        background: var(--fg-on-brand);
+    }
+
+    fluent-card .fluent-data-grid thead tr {
+        background-color: var(--fill-color);
+    }
+
+    .fluent-data-grid thead th > div { width: 100%; }
+    .fluent-data-grid thead th {
+        display: flex;
+        align-items: center;
+    }
+    
+    .fluent-data-grid .fluent-data-grid-row {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        flex-direction: column !important;
+        height: auto !important;
+        min-height: 60px !important;
+        margin-bottom: 20px !important;
+        overflow: auto;
+    }
+
+    .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) {
+        border: 3px dotted var(--accent-fill-rest);
+        border-bottom: none;
+        text-align: justify;
+        transition: all var(--duration-normal) var(--ease-standard);
+    }
+    
+    .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) td {
+        border-bottom: 3px dotted var(--brand-300);
+    }
+    
+    .fluent-data-grid .fluent-data-grid-row td {
+        word-break: break-word !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        max-width: 100% !important;
+        height: unset !important;
+    }    
+
+    .fluent-data-grid .fluent-data-grid-cell::before {
+        content: attr(data-label) !important;
+        font-weight: bold !important;
+        min-width: 120px !important;
+        color: #333 !important;
+    }
+
+    .paginator .pagination-text {
+        display: contents;
+    }
+    .paginator .paginator-nav {
+        margin-inline: 0 !important;
+    }
+    .paginator {
+        position: sticky;
+        bottom: 0;
+        padding-block: 15px !important;
+        background: var(--bg-surface);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    fluent-card .paginator {
+        background-color: var(--fill-color);
+    }
+
+    :root {
+        --dialog-height: 100dvh;
+    }
+
+    fluent-dialog > .positioning-region {
+        overflow: hidden !important;
+    }
+
+    fluent-dialog #dialog_close {
+        width: unset;
+    }
+
+    fluent-dialog form {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: auto;
+        overflow-x: hidden;
+    }
+
+    fluent-dialog .fluent-dialog-footer {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        right: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    /* All input elements */
+    fluent-input,
+    fluent-text-field,
+    fluent-number-field,
+    fluent-textarea,
+    fluent-search,
+    fluent-select,
+    fluent-combobox,
+    input,
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+
+    fluent-input::part(control),
+    fluent-text-field::part(control),
+    fluent-number-field::part(control),
+    fluent-textarea::part(control),
+    fluent-search::part(control),
+    fluent-select::part(control) {
+        font-size: 16px !important;
+    }
+
+    #GenSelector {
+        width: 100% !important;
+    }
+
+    #GenSelector-scroll {
+        width: 100%;
+    }
+
+    #GenSelector fluent-badge span {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+}

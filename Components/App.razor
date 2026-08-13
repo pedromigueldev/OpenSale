@@ -1,9 +1,9 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="pt-B">
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <base href="/" />
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["app.css"]" />
@@ -17,36 +17,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cantarell:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         rel="stylesheet">
-    <style>
-        h1 {
-            font-weight: 500;
-            font-style: normal;
-        }
-
-        p {
-            font-weight: 400;
-            font-style: normal;
-        }
-
-        .cantarell-bold {
-            font-weight: 700;
-            font-style: normal;
-        }
-
-        .cantarell-regular-italic {
-            font-weight: 400;
-            font-style: italic;
-        }
-
-        .cantarell-bold-italic {
-            font-family: "Cantarell", sans-serif;
-            font-weight: 700;
-            font-style: italic;
-        }
-    </style>
+    <script src="_content/Microsoft.FluentUI.AspNetCore.Components/js/loading-theme.js" type="text/javascript"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <loading-theme storage-name="theme"></loading-theme>
 </head>
 
 <body>
+    <FluentDesignTheme StorageName="theme" />
+    <fluent-design-theme primary-color="publisher" />
     <Routes />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
@@ -55,7 +33,13 @@
         crossorigin="anonymous"></script>
     <script src="https://unpkg.com/imask"></script>
     <script src=@Assets["js/inputMask.js"]></script>
+    <script src=@Assets["js/passkeys.js"]></script>
     <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/service-worker.js');
+        }
+    </script>
 </body>
 
 </html>
