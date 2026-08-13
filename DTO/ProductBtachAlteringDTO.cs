@@ -122,13 +122,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
         {
             field = value;
             if (value is not null)
-            {
                 TaxClassificationId = value.Id;
-                if (value.CST is not null)
-                {
-                    CST = value.CST;
-                }
-            }
         } 
     }
     

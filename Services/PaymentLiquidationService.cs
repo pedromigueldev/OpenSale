@@ -11,11 +11,11 @@ namespace OpenSale.Services;
 public class PaymentLiquidationService
 (IDbContextFactory<ApiContext> ContextFactory,
  ILogger<PaymentLiquidationService> Logger,
- UserManager<IdentityUser> userManager,
+ UserManager<User> userManager,
  IHttpContextAccessor httpContextAccessor) : IPaymentLiquidationService
 {
 
-    public async Task<IdentityUser?> GetCurrentUserAsync()
+    public async Task<User?> GetCurrentUserAsync()
     {
         var principal = httpContextAccessor.HttpContext?.User;
 

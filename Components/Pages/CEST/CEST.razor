@@ -34,7 +34,7 @@
     Pagination="@ViewModel.Pagination">
 
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="ID CEST" Property="@(c => c!.CestId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="COD. CEST" Property="@(c => c.CestIdCode)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Center">
         <FluentButton OnClick="(() => ActionEdit(context))">

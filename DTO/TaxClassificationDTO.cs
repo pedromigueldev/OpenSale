@@ -21,8 +21,11 @@ public enum EletronicFiscalDocument
 
 public class TaxClassificationDTO : BaseDTO, IValidatableObject
 {    
-    [Required(ErrorMessage = "O campo 'CST' é obrigatório.")]
-    public Guid CSTId { get; set; }
+    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela A é obrigatório.")]
+    public Guid TableAId { get; set; }
+    
+    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela B é obrigatório.")]
+    public Guid TableBId { get; set; }
 
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [MinLength(5, ErrorMessage = "A descrição deve ter no mínimo 5 caracteres.")]
@@ -40,15 +43,24 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
 
     [MinLength(1, ErrorMessage = "Selecione pelo menos um Documento Fiscal Eletrônico.")]
     public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
-    public CSTDTO? CST { get; set; } = new ();
+
+    public TableADTO TableADTO {
+        get; set {
+            field = value;
+            if (value.Id != Guid.Empty)
+                TableAId = value.Id;
+        }
+    } = new ();
+    public TableBDTO TableBDTO {
+        get; set {
+            field = value;
+            if (value.Id != Guid.Empty)
+                TableBId = value.Id;
+        }
+    } = new ();
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (CST is null || CSTId == Guid.Empty)
-        {
-            yield return new ValidationResult(
-                "Necessário ter CST selecionado.",
-                [nameof(CST)]
-            );
-        }
+        yield break;
     }
 }

@@ -75,7 +75,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         try
         { 
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = _context.TaxClassification.Include(e => e.CST).AsNoTracking().AsQueryable();
+            var entity = _context.TaxClassification.Include(e => e.TableA).Include(e => e.TableB).AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -83,7 +83,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
                     c.ShortId.ToString().Contains(filter.Search) ||
                     (c.Description != null && c.Description.Contains(filter.Search)) ||
                     EF.Functions.ILike(
-                        (c.CST.TableA!.Code ?? "") + (c.CST.TableB!.Code ?? ""),
+                        c.TableA!.Code + c.TableB!.Code,
                         $"{filter.Search}%"
                     )
                 );
@@ -133,10 +133,8 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         {
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.TaxClassification
-                .Include(e => e.CST)
-                    .ThenInclude(e => e.TableA)
-                .Include(e => e.CST)
-                    .ThenInclude(e => e.TableB)
+                .Include(e => e.TableA)
+                .Include(e => e.TableB)
                     .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -145,8 +143,8 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
                 query = query.Where(c =>
                                     c.ShortId.ToString().Contains(filter.Search) ||
                                     (c.Description != null && c.Description.Trim().ToLower().Contains(search.ToLower())) ||
-                                    (c.CST != null && c.CST.TableA != null && c.CST.TableB != null &&
-                                        EF.Functions.ILike( c.CST.TableA.Code + c.CST.TableB.Code, search + "%"))
+                                    (c.TableA != null && c.TableB != null &&
+                                        EF.Functions.ILike(c.TableA.Code + c.TableB.Code, search + "%"))
                                 );
             }
             return Left(query.Select(c => TaxClassification.ModelToDTO(c)));

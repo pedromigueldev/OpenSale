@@ -4,10 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using OpenSale.Model.SaleUpload;
 
 namespace OpenSale.Context;
 
-public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<IdentityUser>(options)
+public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<User>(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +30,16 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
             entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
             entity.UseTpcMappingStrategy();
         });
+
+        modelBuilder.Entity<SaleHeaderUpload>()
+        .HasIndex(x => new
+        {
+            x.StoreId,
+            x.PosNumber,
+            x.SaleDate,
+            x.SequentialNumber
+        })
+        .IsUnique();
 
         base.OnModelCreating(modelBuilder);
 
@@ -132,4 +143,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<CurrentAccountMovement> CurrentAccountMovements { get; set; }
     public DbSet<PaymentOptions> PaymentOptions { get; set; }
     public DbSet<PaymentType> PaymentType { get; set; }
+    public DbSet<SaleUpload> SaleUploads { get; set; }
+    public DbSet<Subsystem> Subsystems { get; set; }
 }

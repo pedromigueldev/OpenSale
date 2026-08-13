@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Services;
 using OpenSale.DTO;
 using OpenSale.ViewModel;
+using OpenSale.Model;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +15,6 @@ using OpenSale.Components.Account;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSale.Components.Pages.Encarte;
 using Coravel;
-using OpenSale.Model;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,14 +25,12 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opt =>
 {
     opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "MyAPI", Version = "v1" });
 });
-
-
-builder.Services.AddControllers();
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
@@ -76,7 +74,9 @@ builder.Services.AddScoped<IService<PaymentDTO>, PaymentService>();
 builder.Services.AddScoped<IDebtLiquidationService, DebtLiquidationService>();
 builder.Services.AddScoped<IPaymentLiquidationService, PaymentLiquidationService>();
 builder.Services.AddScoped<IService<PaymentOptionsDTO>, PaymentOptionsService>();
+builder.Services.AddScoped<IService<SubsystemDTO>, SubsystemService>();
 
+builder.Services.AddScoped<ISubsystemAuthService, SubsystemAuthService>();
 // identity services
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
@@ -115,6 +115,7 @@ builder.Services.AddScoped<IViewModel<DebtDTO>, DebtViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentDTO>, PaymentViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentOptionsDTO>, PaymentOptionsViewModel>();
 builder.Services.AddScoped<IViewModel<PaymentTypeDTO>, PaymentTypeViewModel>();
+builder.Services.AddScoped<IViewModel<SubsystemDTO>, SubsystemsViewModel>();
 
 // identity view models
 builder.Services.AddScoped<IUserViewModel, UserViewModel>();
@@ -136,7 +137,7 @@ builder.Services.AddAuthentication(options =>
     })
     .AddIdentityCookies();
 
-builder.Services.AddIdentityCore<IdentityUser>(options =>
+builder.Services.AddIdentityCore<User>(options =>
     {
         options.SignIn.RequireConfirmedAccount = true;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
@@ -147,16 +148,12 @@ builder.Services.AddIdentityCore<IdentityUser>(options =>
     .AddRoleManager<RoleManager<IdentityRole>>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddSingleton<IEmailSender<IdentityUser>, IdentityNoOpEmailSender>();
+builder.Services.AddSingleton<IEmailSender<User>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
 app.Services.UseScheduler(sch => sch.Schedule<EncarteInvocable>().DailyAtHour(0).RunOnceAtStart());
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 Console.WriteLine("Application is starting, beginning warm-up...");
 

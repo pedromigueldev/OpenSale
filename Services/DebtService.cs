@@ -3,18 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
-using OpenSale.ViewModel;
 
 namespace OpenSale.Services;
 
 public class DebtService (
     IDbContextFactory<ApiContext> ContextFactory,
      ILogger<DebtService> Logger,
-    UserManager<IdentityUser> userManager,
+    UserManager<User> userManager,
     IHttpContextAccessor httpContextAccessor
 ) : IService<DebtDTO>
 {
-    public async Task<IdentityUser?> GetCurrentUserAsync()
+    public async Task<User?> GetCurrentUserAsync()
     {
         var principal = httpContextAccessor.HttpContext?.User;
 

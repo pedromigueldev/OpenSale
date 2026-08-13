@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.DTO;
@@ -12,5 +13,8 @@ public class CESTDTO : BaseDTO
     [StringLength(500, ErrorMessage = "A descrição pode ter no máximo 500 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
+    [NonEmptyArray(ErrorMessage = "Necessário ao menos 1 NCM.")]    
     public List<NcmDTO> NCMs { get; set; } = [];
+
+    public string CestIdCode => CestId.ToString().PadLeft(7, '0');
 }

@@ -10,9 +10,16 @@
         padding: 8px;
         max-width: 800px;
     }
+
+    .multiline-label::part(label) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
 </style>
 
 <FluentAutocomplete 
+    Class="multiline-label"
     @ref="autocomplete"
     TOption="TOption"
     Label="@Label"

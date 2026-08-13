@@ -6,6 +6,7 @@
     @attributes="AdditionalAttributes"
     class="@CssClass"
     value="@CurrentValue"
+    TextFieldType="TextFieldType"
     @oninput="OnInput"
     @onkeyup="OnKeyUp"
     @onfocusout="HandleFocusOut"
@@ -21,6 +22,9 @@
     
     [Parameter] 
     public EventCallback OnBlur { get; set; }
+
+    [Parameter]
+    public TextFieldType TextFieldType { get; set; }
 
     protected override void OnInitialized()
     {

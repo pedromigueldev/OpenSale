@@ -9,13 +9,13 @@ public class PaymentDTO : BaseDTO, IValidatableObject
     [StringLength(200, ErrorMessage = "Descrição deve possuir no máximo 200 caracteres.")]
     public string Description { get; set; } = string.Empty;
 
-    [NotEmptyGuid(ErrorMessage = "Loja é obrigatória.")]
+    [Extensions.NotEmptyGuid(ErrorMessage = "Loja é obrigatória.")]
     public Guid StoreId { get; set; }
 
-    [NotEmptyGuid(ErrorMessage = "Plano de contas é obrigatório.")]
+    [Extensions.NotEmptyGuid(ErrorMessage = "Plano de contas é obrigatório.")]
     public Guid AccountChartRegisterId { get; set; }
 
-    [NotEmptyGuid(ErrorMessage = "Cliente é obrigatório.")]
+    [Extensions.NotEmptyGuid(ErrorMessage = "Cliente é obrigatório.")]
     public Guid ClientId { get; set; }
 
     [Required(ErrorMessage = "Data de emissão é obrigatória.")]

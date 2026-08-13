@@ -2,8 +2,9 @@
 
 @using Microsoft.AspNetCore.Identity
 @using OpenSale.Context
+@using OpenSale.Model
 
-@inject UserManager<IdentityUser> UserManager
+@inject UserManager<User> UserManager
 @inject IdentityRedirectManager RedirectManager
 @inject ILogger<GenerateRecoveryCodes> Logger
 
@@ -39,7 +40,7 @@ else
 
 @code {
     private string? message;
-    private IdentityUser? user;
+    private User? user;
     private IEnumerable<string>? recoveryCodes;
 
     [CascadingParameter]

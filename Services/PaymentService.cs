@@ -10,11 +10,11 @@ namespace OpenSale.Services;
 public class PaymentService (
     IDbContextFactory<ApiContext> ContextFactory,
     ILogger<PaymentService> Logger,
-    UserManager<IdentityUser> userManager,
+    UserManager<User> userManager,
     IHttpContextAccessor httpContextAccessor
 ) : IService<PaymentDTO>
 {
-    public async Task<IdentityUser?> GetCurrentUserAsync()
+    public async Task<User?> GetCurrentUserAsync()
     {
         var principal = httpContextAccessor.HttpContext?.User;
 

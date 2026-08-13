@@ -1,27 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.DTO;
-
-public sealed class NotEmptyGuidAttribute : ValidationAttribute
-{
-    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
-    {
-        if (value is Guid guid)
-        {
-            if (guid != Guid.Empty)
-            {
-                return ValidationResult.Success;
-            }
-            return new ValidationResult(
-                ErrorMessage ?? $"O campo '{validationContext.DisplayName}' é obrigatório.",
-                [validationContext.DisplayName]
-            );
-        }
-
-        throw new InvalidOperationException("Cannot use with non Guid fields");
-    }
-}
 
 public class ProductDTO : BaseDTO, IValidatableObject
 {
@@ -70,9 +51,9 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [Range(0, 100, ErrorMessage = "O desconto máximo deve estar entre 0 e 100.")]
     public decimal MaxDiscount { get; set; }
 
-    [Required]
-    [NotEmptyGuid(ErrorMessage = "O campo 'CST' é obrigatório.")]
-    public Guid CSTId { get; set; }
+    // [Required]
+    // [NotEmptyGuid(ErrorMessage = "O campo 'CST' é obrigatório.")]
+    // public Guid CSTId { get; set; }
     [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
@@ -164,33 +145,27 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public CSTDTO? CST
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                CSTId = value.Id;
-        }
-    }
+    // public CSTDTO? CST
+    // {
+    //     get => field;
+    //     set
+    //     {
+    //         field = value;
+    //         if (value is not null)
+    //             CSTId = value.Id;
+    //     }
+    // }
     
-    public TaxClassificationDTO? TaxClassification
+    public TaxClassificationDTO TaxClassification
     { 
         get => field;
         set
         {
             field = value;
             if (value is not null)
-            {
                 TaxClassificationId = value.Id;
-                if (value.CST is not null)
-                {
-                    CST = value.CST;
-                }
-            }
         } 
-    }
+    } = new ();
     
     public NcmDTO? NCM
     {
@@ -304,7 +279,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
         Section = dto.Section;
         Group = dto.Group;
         Subgroup = dto.Subgroup;
-        CST = dto.CST;
         TaxClassification = dto.TaxClassification;
         NCM = dto.NCM;
         CEST = dto.CEST;

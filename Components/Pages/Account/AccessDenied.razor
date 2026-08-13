@@ -1,0 +1,48 @@
+@page "/Account/AccessDenied"
+@attribute [AllowAnonymous]
+@layout OpenSale.Components.Layout.AuthLayout
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using OpenSale.Context
+@using OpenSale.Model
+
+@inject UserManager<User> UserManager
+@inject NavigationManager NavigationManager
+@inject ILogger<AccessDenied> Logger
+@rendermode InteractiveServer
+<PageTitle>Acesso Negado</PageTitle>
+
+<div class="p-4 card shadow">
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="20" HorizontalAlignment="HorizontalAlignment.Center" Style="text-align: center; padding: 2rem;">
+        <FluentIcon Icon="Icons.Regular.Size16.Prohibited" Style="font-size: 4rem; color: #a80000;" />
+
+        <FluentLabel Typo="Typography.H1" Weight="FontWeight.Bold">Acesso Negado</FluentLabel>
+
+        <FluentLabel Typo="Typography.H4">
+            Você não tem permissão para acessar esta página.
+        </FluentLabel>
+
+        <FluentLabel Typo="Typography.Body" Style="max-width: 500px; color: #605e5c;">
+            Se você acredita que deveria ter acesso a esta página, entre em contato com o administrador do sistema.
+        </FluentLabel>
+
+        <FluentDivider Style="width: 100%; margin: 1rem 0;" />
+
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalGap="12" Style="justify-content: center;">
+            <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => NavigationManager.NavigateTo("/"))">
+                Ir para a Página Inicial
+            </FluentButton>
+        </FluentStack>
+    </FluentStack>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Logger.LogWarning("Access denied attempt. ReturnUrl: {ReturnUrl}", ReturnUrl ?? "none");
+    }
+}

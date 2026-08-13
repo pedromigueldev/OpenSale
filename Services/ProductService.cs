@@ -197,6 +197,9 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.Cest)
                 .Include(p => p.CST)
                 .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableA)
+                .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableB)
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Similar)
@@ -230,7 +233,15 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         try
         {
             var _context = await ContextFactory.CreateDbContextAsync();
-            var query = _context.Product.Include(p => p.Prices).Include(p => p.Brand).AsNoTracking().AsQueryable();
+            var query = _context.Product
+                .Include(p => p.Prices)
+                .Include(p => p.Brand)
+                .Include(p => p.Cest)
+                .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableA)
+                .Include(p => p.TaxClassification)
+                    .ThenInclude(p => p.TableB)
+                .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {

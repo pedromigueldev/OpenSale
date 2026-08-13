@@ -10,6 +10,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
     public string Description { get; set; } = string.Empty;
     public List<NCM> NCMs { get; set; } = [];
 
+    public string CestIdCode => CestId.ToString().PadLeft(7, '0');
     public static CEST DTOToModel(CESTDTO dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
