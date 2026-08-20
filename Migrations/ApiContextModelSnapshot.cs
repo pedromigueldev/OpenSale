@@ -409,6 +409,35 @@ namespace OpenSale.Migrations
                     b.ToTable("CST");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Cfop", b =>
+                {
+                    b.Property<string>("Codigo")
+                        .HasColumnType("char(4)")
+                        .HasColumnName("codigo");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("varchar(300)")
+                        .HasColumnName("descricao");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Codigo")
+                        .HasName("pk_cfop");
+
+                    b.ToTable("cfop", (string)null);
+                });
+
             modelBuilder.Entity("OpenSale.Model.City", b =>
                 {
                     b.Property<Guid>("Id")

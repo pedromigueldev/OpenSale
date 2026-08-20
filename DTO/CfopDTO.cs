@@ -85,7 +85,7 @@ public static class CfopMapper
             return new CfopDTO
             {
                 Id = model.Id,
-                Codigo = model.Codigo,
+                Codigo = model.Id,
                 Descricao = model.Descricao,
                 CreatedAt = model.CreatedAt,
                 UpdatedAt = model.UpdatedAt,
@@ -105,7 +105,7 @@ public static class CfopMapper
         {
             return new Cfop
             {
-                Codigo = dto.Codigo,
+                Id = dto.Codigo,
                 Descricao = dto.Descricao,
                 CreatedAt = dto.CreatedAt,
                 UpdatedAt = dto.UpdatedAt,

@@ -66,7 +66,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
 
     private void ApplyRules()
     {
-        foreach (var entry in ChangeTracker.Entries<BaseModel>())
+        foreach (var entry in ChangeTracker.Entries<IEntity>())
         {
             if (entry.State == EntityState.Added)
             {
