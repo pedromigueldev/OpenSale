@@ -23,9 +23,9 @@
             <FluentButton Appearance="Appearance.Outline">Novo NCM</FluentButton>
         </NavLink> 
         <div style="position: relative;">
-            <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent" Disabled="!(file.RecordsProcessed <= 0 || file.RecordsProcessed >= 100)">Importar NCMs</FluentButton>
-            @if (file.RecordsProcessed > 0 && file.RecordsProcessed < 100) {
-                <FluentProgress Min="0" Max="100" @bind-Value="file.RecordsProcessed" style="position: absolute; bottom: -10px; left: 0; right: 0;" />
+            <FluentButton OnClick="ActionUploadFile" Appearance="Appearance.Accent" Disabled="!(ProcessingQueue.RecordsProcessed <= 0 || ProcessingQueue.RecordsProcessed >= 100)">Importar NCMs</FluentButton>
+            @if (ProcessingQueue.RecordsProcessed > 0 && ProcessingQueue.RecordsProcessed < 100) {
+                <FluentProgress Min="0" Max="100" @bind-Value="ProcessingQueue.RecordsProcessed" style="position: absolute; bottom: -10px; left: 0; right: 0;" />
             }
         </div>    
     </Actions>
@@ -53,47 +53,52 @@
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
     private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
     private FileProcessingRequest file = new ();
+
+    public void Dispose()
+    {
+        ProcessingQueue.PropertyChanged -= OnFilePropertyChanged;
+    }
     protected override void OnInitialized()
     {
-        file.PropertyChanged += OnFilePropertyChanged;
+        ProcessingQueue.PropertyChanged += OnFilePropertyChanged;
     }
     
    private async void OnFilePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         await InvokeAsync(async () =>
         {
-            if (e.PropertyName == nameof(FileProcessingRequest.RecordsProcessed))
+            if (e.PropertyName == nameof(ProcessingQueue.RecordsProcessed))
             {
-                if (file.RecordsProcessed % 10 == 0)
+                if (ProcessingQueue.RecordsProcessed % 10 == 0)
                 {
                     await DataGrid.RefreshDataAsync();
                 }
             }
 
-            if (e.PropertyName == nameof(FileProcessingRequest.ProcessFinished))
+            if (e.PropertyName == nameof(ProcessingQueue.ProcessFinished))
             {
-                if (file.ProcessFinished)
+                if (ProcessingQueue.ProcessFinished)
                 {
-                    file.ProcessFinished = false;
+                    ProcessingQueue.ProcessFinished = false;
 
                     ToastService.ShowToast(
                         ToastIntent.Success,
-                        $"Adicionados {file.AddedField}.",
+                        $"Adicionados {ProcessingQueue.AddedField}.",
                         5000);
 
-                    if (file.RemovedFields > 0)
+                    if (ProcessingQueue.RemovedFields > 0)
                     {
                         ToastService.ShowToast(
                             ToastIntent.Warning,
-                            $"Inativados {file.RemovedFields}.",
+                            $"Inativados {ProcessingQueue.RemovedFields}.",
                             5000);
                     }
 
-                    if (file.UpdatedFields > 0)
+                    if (ProcessingQueue.UpdatedFields > 0)
                     {
                         ToastService.ShowToast(
                             ToastIntent.Upload,
-                            $"Atualizados {file.UpdatedFields}.",
+                            $"Atualizados {ProcessingQueue.UpdatedFields}.",
                             5000);
                     }
 
@@ -101,14 +106,14 @@
                 }
             }
 
-            if (e.PropertyName == nameof(FileProcessingRequest.ProcessedFailed))
+            if (e.PropertyName == nameof(ProcessingQueue.ProcessedFailed))
             {
-                if (file.ProcessedFailed &&
-                    !string.IsNullOrWhiteSpace(file.ErrorMessage))
+                if (ProcessingQueue.ProcessedFailed &&
+                    !string.IsNullOrWhiteSpace(ProcessingQueue.ErrorMessage))
                 {
                     ToastService.ShowToast(
                         ToastIntent.Error,
-                        $"{file.ErrorMessage}.",
+                        $"{ProcessingQueue.ErrorMessage}.",
                         5000);
 
                     await DataGrid.RefreshDataAsync();
@@ -117,11 +122,6 @@
 
             StateHasChanged();
         });
-    }
-    
-    public void Dispose()
-    {
-        file.PropertyChanged -= OnFilePropertyChanged;
     }
 
     private async void ActionEdit (NcmDTO dto) {

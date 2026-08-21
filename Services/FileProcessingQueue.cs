@@ -4,26 +4,30 @@ using System.Runtime.CompilerServices;
 
 namespace OpenSale.Services;
 
-public class FileProcessingRequest : INotifyPropertyChanged
+public class FileProcessingRequest
 {   
-    public string FileName
+    public string FileName { get; set; } = string.Empty;
+    public string FileContent { get; set; } = string.Empty;
+}
+
+public class FileProcessingQueue : INotifyPropertyChanged
+{
+    private readonly ConcurrentQueue<FileProcessingRequest> _queue = new();
+    private readonly SemaphoreSlim _signal = new (0);
+    public void Enqueue(FileProcessingRequest request)
     {
-        get => field;
-        set {
-            field = value;
-            OnPropertyChanged(nameof(FileName));
-        }
-    } = string.Empty;
-    
-    public string FileContent
+        _queue.Enqueue(request);
+        _signal.Release();
+    }
+
+    public async Task<FileProcessingRequest?> DequeueAsync(CancellationToken cancellationToken)
     {
-        get => field;
-        set {
-            field = value;
-            OnPropertyChanged(nameof(FileContent));
-        }
-    } = string.Empty;
-    
+        await _signal.WaitAsync(cancellationToken);
+        _queue.TryDequeue(out var request);
+        return request;
+    }
+
+
     public int RecordsProcessed
     {
         get => field;
@@ -91,23 +95,5 @@ public class FileProcessingRequest : INotifyPropertyChanged
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-}
-
-public class FileProcessingQueue
-{
-    private readonly ConcurrentQueue<FileProcessingRequest> _queue = new();
-    private readonly SemaphoreSlim _signal = new (0);
-    public void Enqueue(FileProcessingRequest request)
-    {
-        _queue.Enqueue(request);
-        _signal.Release();
-    }
-
-    public async Task<FileProcessingRequest?> DequeueAsync(CancellationToken cancellationToken)
-    {
-        await _signal.WaitAsync(cancellationToken);
-        _queue.TryDequeue(out var request);
-        return request;
     }
 }

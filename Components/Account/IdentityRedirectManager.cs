@@ -27,7 +27,7 @@ internal sealed class IdentityRedirectManager(NavigationManager navigationManage
             uri = navigationManager.ToBaseRelativePath(uri);
         }
 
-        navigationManager.NavigateTo(uri);
+        try { navigationManager.NavigateTo(uri); } catch (Exception) {}
     }
 
     public void RedirectTo(string uri, Dictionary<string, object?> queryParameters)
