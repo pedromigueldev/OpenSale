@@ -288,7 +288,7 @@ public class SaleUploadDTO : IValidatableObject
 
             if (!string.IsNullOrWhiteSpace(item.Cest))
             {
-                if (product.Cest is not null && !string.Equals(product.Cest.CestIdCode, item.Cest, StringComparison.OrdinalIgnoreCase))
+                if (product.Cest is not null && !string.Equals(product.Cest.Codigo, item.Cest, StringComparison.OrdinalIgnoreCase))
                 {
                     yield return new ValidationResult(
                         $"O CEST '{item.Cest}' não corresponde ao CEST '{product.Cest.CestId}' do produto {product.ShortId}.",

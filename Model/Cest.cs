@@ -30,7 +30,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
     public static CESTDTO ModelToDTO(CEST model)
     {
         ArgumentNullException.ThrowIfNull(model);
-
+        
         return new CESTDTO
         {
             Id = model.Id,

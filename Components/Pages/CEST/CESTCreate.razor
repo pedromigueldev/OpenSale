@@ -47,9 +47,11 @@
 </EditForm>
 
 @code {
+    [Parameter]
+    public CESTDTO Content { get; set; } = default!;
     private string CestIdDisplay
     {
-        get => Content.CestId.ToString().PadLeft(7, '0');
+        get => Content.CestIdCode;
         set
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -72,9 +74,6 @@
         set => Content.NCMs = value.ToList();
     }
     private FluentAutocomplete<NcmDTO> NCMList = default!;
-
-    [Parameter]
-    public CESTDTO Content { get; set; } = default!;
 
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
