@@ -11,14 +11,14 @@
         <FluentTabs Size="TabSize.Small">
             <FluentTab Label="NCM" Id="tab-1-ncm">
                 <Content>
-                    <FluentCard style="margin-top: 10px">
+                    <div class="p-4">
                         <ProductNCMListing @bind-Value="Model.NCM" />
                         <ValidationMessage For="@(() => Model.NCM)" />
-                    </FluentCard>
+                    </div>
                 </Content>
             </FluentTab>
             <FluentTab Label="Class. tributária" Id="tab-1-ct">
-                <div class="card p-4 mt-1 shadow-sm border-none">
+                <div class="p-4">
                     <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
                     <ValidationMessage For="@(() => Model.TaxClassification)" /> 
                 </div>

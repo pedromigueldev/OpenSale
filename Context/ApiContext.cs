@@ -140,4 +140,5 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<PaymentType> PaymentType { get; set; }
     public DbSet<SaleUpload> SaleUploads { get; set; }
     public DbSet<Subsystem> Subsystems { get; set; }
+    public DbSet<Tributacao> Tributacao { get; set; }
 }

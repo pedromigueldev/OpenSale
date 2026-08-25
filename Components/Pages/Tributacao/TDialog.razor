@@ -1,0 +1,280 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.DTO
+@using OpenSale.Extensions
+@using OpenSale.Services
+@inject IService<TributacaoDTO> TributacaoService;
+@inject IToastService ToastService
+@implements IDialogContentComponent<TributacaoDTO>
+@rendermode InteractiveServer
+
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
+    @* Header *@
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.DocumentBulletList())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+
+    @* Body *@
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
+            
+            @* Description *@
+            <FluentTextField @bind-Value="@Content.Descricao" 
+                            Placeholder="Descrição do regime de tributação" 
+                            Required="true"
+                            Maxlength="200"
+                            Style="width: 100%">
+                Descrição:
+            </FluentTextField>
+            <ValidationMessage For="@(() => Content.Descricao)" />
+            
+            <FluentDivider />
+            
+            @* Table A - Saída e Entrada *@
+            <div>
+                <GenSelector Label="Tabela A - Saída:" OptionText="@(e => $"{e.Code.ToString()} - {StringMeth.GetFirstWord(e.Description)}" )" @bind-Value="@Content.TabelaASaida" />
+                <ValidationMessage For="@(() => Content.TabelaASaidaId)" />
+            </div>
+                
+            <div>
+                <GenSelector Label="Tabela A - Entrada:" OptionText="@(e => $"{e.Code.ToString()} - {StringMeth.GetFirstWord(e.Description)}" )" @bind-Value="@Content.TabelaAEntrada" />
+                <ValidationMessage For="@(() => Content.TabelaAEntradaId)" />
+            </div>
+            
+            @* Table B - Saída e Entrada *@
+            <div>
+                <GenSelector Label="Tabela A - Saida:" OptionText="@(e => $"{e.Code.ToString()} - {StringMeth.GetFirstWord(e.Description)}" )" @bind-Value="@Content.TabelaBSaida" />
+                <ValidationMessage For="@(() => Content.TabelaBSaidaId)" />
+            </div>
+            
+            <div>
+                <GenSelector Label="Tabela A - Entrada:" OptionText="@(e => $"{e.Code.ToString()} - {StringMeth.GetFirstWord(e.Description)}" )" @bind-Value="@Content.TabelaBEntrada" />
+                <ValidationMessage For="@(() => Content.TabelaBEntradaId)" />
+            </div>
+            
+            <FluentDivider />
+            
+            @* Alíquotas - Saída e Entrada *@
+            <FluentGrid Spacing="1">
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.AliquotaSaida"
+                                      Min="0"
+                                      Max="99"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%">
+                        Alíquota - Saída (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.AliquotaSaida)" />
+                </FluentGridItem>
+
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.AliquotaEntrada"
+                                      Min="0"
+                                      Max="99"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%">
+                        Alíquota - Entrada (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.AliquotaEntrada)" />
+                </FluentGridItem>
+            </FluentGrid>
+            
+            <FluentDivider />
+            
+            @* Reduções - Saída e Entrada *@
+            <FluentGrid Spacing="1">
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.AliquotaReducaoSaida"
+                                      Min="0"
+                                      Max="100"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%">
+                        Redução Base - Saída (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.AliquotaReducaoSaida)" />
+                </FluentGridItem>
+                
+                <FluentGridItem ColumnSpan="6">
+                    <FluentNumberField @bind-Value="@Content.AliquotaReducaoEntrada"
+                                      Min="0"
+                                      Max="100"
+                                      Step="0.01"
+                                      Format="P2"
+                                      Placeholder="0,00%"
+                                      Required="true"
+                                      Style="width: 100%">
+                        Redução Base - Entrada (%):
+                    </FluentNumberField>
+                    <ValidationMessage For="@(() => Content.AliquotaReducaoEntrada)" />
+                </FluentGridItem>
+            </FluentGrid>
+            
+            <FluentDivider />
+            
+            @* CFOP - Saída e Entrada *@
+            <FluentGrid Spacing="1">
+                <FluentGridItem ColumnSpan="6">
+                    <FluentTextField @bind-Value="@Content.CfopSaida"
+                                    Placeholder="5101"
+                                    Required="true"
+                                    Maxlength="4"
+                                    Style="width: 100%">
+                        CFOP - Saída:
+                    </FluentTextField>
+                    <ValidationMessage For="@(() => Content.CfopSaida)" />
+                    <FluentHighlighter Text="Ex: 5101 - Venda de produção do estabelecimento" />
+                </FluentGridItem>
+                
+                <FluentGridItem ColumnSpan="6">
+                    <FluentTextField @bind-Value="@Content.CfopEntrada"
+                                    Placeholder="1101"
+                                    Required="true"
+                                    Maxlength="4"
+                                    Style="width: 100%">
+                        CFOP - Entrada:
+                    </FluentTextField>
+                    <ValidationMessage For="@(() => Content.CfopEntrada)" />
+                    <FluentHighlighter Text="Ex: 1101 - Compra para industrialização" />
+                </FluentGridItem>
+            </FluentGrid>
+            
+            <FluentDivider />
+            
+            @* CSOSN/CST - Saída e Entrada *@
+            <FluentGrid Spacing="1">
+                <FluentGridItem ColumnSpan="6">
+                    <FluentTextField @bind-Value="@Content.CsosnSaida"
+                                    Placeholder="101"
+                                    Required="true"
+                                    Maxlength="4"
+                                    Style="width: 100%">
+                        CSOSN/CST - Saída:
+                    </FluentTextField>
+                    <ValidationMessage For="@(() => Content.CsosnSaida)" />
+                    <FluentHighlighter Text="Ex: 101 - Tributada com alíquota" />
+                </FluentGridItem>
+                
+                <FluentGridItem ColumnSpan="6">
+                    <FluentTextField @bind-Value="@Content.CsosnEntrada"
+                                    Placeholder="101"
+                                    Required="true"
+                                    Maxlength="4"
+                                    Style="width: 100%">
+                        CSOSN/CST - Entrada:
+                    </FluentTextField>
+                    <ValidationMessage For="@(() => Content.CsosnEntrada)" />
+                    <FluentHighlighter Text="Ex: 101 - Tributada com alíquota" />
+                </FluentGridItem>
+            </FluentGrid>
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+            <FluentButton Appearance="Appearance.Neutral" OnClick="async () => await Dialog.CancelAsync()">
+                Cancelar
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Accent" 
+                         Type="ButtonType.Submit">
+                Salvar
+            </FluentButton>
+        </FluentStack>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter]
+    public TributacaoDTO Content { get; set; } = default!;
+    
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    
+    private bool _initialized;
+    
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (_initialized) 
+            return;
+
+        // Initialize content if null
+        Content ??= new TributacaoDTO();
+        
+        await InvokeAsync(StateHasChanged);
+        _initialized = true;
+    }
+
+    private async Task Save()
+    {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (isValid && !customValidationResults.Any())
+        {
+            await Dialog.CloseAsync(Content);
+        }
+        else
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Invalid()
+    {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+        {
+            customValidationResults.ForEach(validation =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "Erro de validação",
+                    5000
+                );
+            });
+        }
+        else
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private enum TaxTemplate
+    {
+        SimplesNacional,
+        SubstituicaoTributaria,
+        MEICAEI,
+        Isencao
+    }
+}
