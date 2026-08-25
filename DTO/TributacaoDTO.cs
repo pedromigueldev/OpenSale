@@ -17,17 +17,15 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
     public TableADTO TabelaASaida {
         get; set {
             field = value;
-            TabelaASaidaId = value.Id;
+            TabelaASaidaId = int.Parse(value.Code);
         }
     } = new ();
     public TableADTO TabelaAEntrada {
         get; set {
             field = value;
-            TabelaAEntradaId = value.Id;
+            TabelaAEntradaId = int.Parse(value.Code);
         }
     } = new ();
-
-
     
     [Range(0, 99, ErrorMessage = "Tabela B deve estar entre 0 e 99")]
     public int? TabelaBSaidaId { get; set; } = 0;
@@ -37,13 +35,13 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
     public TableBDTO TabelaBSaida {
         get; set {
             field = value;
-            TabelaBSaidaId = value.Id;
+            TabelaBSaidaId = int.Parse(value.Code);
         }
     } = new ();
     public TableBDTO TabelaBEntrada {
         get; set {
             field = value;
-            TabelaBEntradaId = value.Id;
+            TabelaBEntradaId = int.Parse(value.Code);
         }
     } = new ();
 
