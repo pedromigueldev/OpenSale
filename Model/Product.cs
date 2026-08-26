@@ -114,10 +114,6 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
                 TributacaoId = value.Id;
         } 
     }
-
-    public string? NCMCodigo { get; set; }
-    public int? NCMExcecao { get; set; }
-    [ForeignKey(nameof(NCMCodigo) + "," + nameof(NCMExcecao))]
     public virtual NCM NCM
     {
         get => field;
