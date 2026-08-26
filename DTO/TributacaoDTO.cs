@@ -56,11 +56,24 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
 
     [Required(ErrorMessage = "CFOP de saída é obrigatório")]
     [RegularExpression(@"^\d{4}$", ErrorMessage = "CFOP deve ter exatamente 4 dígitos numéricos")]
-    public string CfopSaida { get; set; } = "";
+    public string? CfopSaidaId { get; set; } = "";
     
     [Required(ErrorMessage = "CFOP de entrada é obrigatório")]
     [RegularExpression(@"^\d{4}$", ErrorMessage = "CFOP deve ter exatamente 4 dígitos numéricos")]
-    public string CfopEntrada { get; set; } = "";
+    public string? CfopEntradaId { get; set; } = "";
+
+    public CfopDTO? CfopSaida {
+        get; set {
+            field = value;
+            CfopSaidaId = value?.Codigo;
+        }
+    }
+    public CfopDTO? CfopEntrada {
+        get; set {
+            field = value;
+            CfopEntradaId = value?.Codigo;
+        }
+    }
 
     [Required(ErrorMessage = "CSOSN/CST de saída é obrigatório")]
     [StringLength(4, MinimumLength = 2, ErrorMessage = "CSOSN/CST deve ter entre 2 e 4 caracteres")]
@@ -96,7 +109,7 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
         }
 
         // Validação de consistência entre saída e entrada
-        if (CfopSaida == CfopEntrada && !string.IsNullOrEmpty(CfopSaida))
+        if (CfopSaidaId == CfopEntradaId && !string.IsNullOrEmpty(CfopSaidaId))
         {
             yield return new ValidationResult(
                 "CFOP de saída e entrada não podem ser iguais", 
@@ -126,8 +139,8 @@ public static class TributacaoMapper
                 TabelaBEntradaId = int.Parse(model.TabelaBEntradaId),
                 AliquotaSaida = model.AliquotaSaida,
                 AliquotaEntrada = model.AliquotaEntrada,
-                CfopSaida = model.CfopSaida,
-                CfopEntrada = model.CfopEntrada,
+                CfopSaida = model.CfopSaida?.ModelToDTO(),
+                CfopEntrada = model.CfopEntrada?.ModelToDTO(),
                 CsosnSaida = model.CsosnSaida,
                 CsosnEntrada = model.CsosnEntrada,
                 AliquotaReducaoSaida = model.AliquotaReducaoSaida,
@@ -147,6 +160,9 @@ public static class TributacaoMapper
     {
         public Tributacao DTOToModel()
         {
+            ArgumentNullException.ThrowIfNull(dto.CfopSaidaId);
+            ArgumentNullException.ThrowIfNull(dto.CfopEntradaId);
+
             return new Tributacao
             {
                 Descricao = dto.Descricao,
@@ -156,8 +172,8 @@ public static class TributacaoMapper
                 TabelaBEntradaId = $"{dto.TabelaBEntradaId ?? 0}",
                 AliquotaSaida = dto.AliquotaSaida,
                 AliquotaEntrada = dto.AliquotaEntrada,
-                CfopSaida = dto.CfopSaida,
-                CfopEntrada = dto.CfopEntrada,
+                CfopSaidaId = dto.CfopSaidaId,
+                CfopEntradaId = dto.CfopEntradaId,
                 CsosnSaida = dto.CsosnSaida,
                 CsosnEntrada = dto.CsosnEntrada,
                 AliquotaReducaoSaida = dto.AliquotaReducaoSaida,
@@ -175,48 +191,11 @@ public static class TributacaoMapper
                 var firstError = validationResults.First();
                 return new ValidationResult(
                     firstError.MemberNames.FirstOrDefault() ?? "", 
-                    new[] { firstError.ErrorMessage ?? "" }
+                    [firstError.ErrorMessage ?? ""]
                 );
             }
 
             return dto.DTOToModel();
         }
-    }
-
-    // Métodos de fábrica para criação de configurações comuns
-    public static TributacaoDTO CreateSimplesNacional()
-    {
-        return new TributacaoDTO
-        {
-            Descricao = "Simples Nacional",
-            TabelaASaidaId = 1,
-            TabelaAEntradaId = 1,
-            AliquotaSaida = 4,
-            AliquotaEntrada = 4,
-            CfopSaida = "5101",
-            CfopEntrada = "1101",
-            CsosnSaida = "102",
-            CsosnEntrada = "102",
-            AliquotaReducaoSaida = 0,
-            AliquotaReducaoEntrada = 0
-        };
-    }
-
-    public static TributacaoDTO CreateSubstituicaoTributaria()
-    {
-        return new TributacaoDTO
-        {
-            Descricao = "Substituição Tributária",
-            TabelaASaidaId = 2,
-            TabelaAEntradaId = 2,
-            AliquotaSaida = 17,
-            AliquotaEntrada = 17,
-            CfopSaida = "5401",
-            CfopEntrada = "1401",
-            CsosnSaida = "300",
-            CsosnEntrada = "300",
-            AliquotaReducaoSaida = 0,
-            AliquotaReducaoEntrada = 0
-        };
     }
 }

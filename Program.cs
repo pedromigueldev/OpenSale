@@ -75,6 +75,7 @@ builder.Services.AddScoped<IDebtLiquidationService, DebtLiquidationService>();
 builder.Services.AddScoped<IPaymentLiquidationService, PaymentLiquidationService>();
 builder.Services.AddScoped<IService<PaymentOptionsDTO>, PaymentOptionsService>();
 builder.Services.AddScoped<IService<SubsystemDTO>, SubsystemService>();
+builder.Services.AddScoped<IService<CfopDTO>, CfopService>();
 builder.Services.AddScoped<IService<TributacaoDTO>, TributacaoService>();
 
 builder.Services.AddScoped<ISubsystemAuthService, SubsystemAuthService>();

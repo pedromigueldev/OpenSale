@@ -24,11 +24,10 @@ public class Tributacao : BaseModel
     [Column(TypeName = "numeric(7,4)")]
     public decimal AliquotaEntrada { get; set; } = 0;
     
-    [Column(TypeName = "char(4)")]
-    public string CfopSaida { get; set; } = "";
-    
-    [Column(TypeName = "char(4)")]
-    public string CfopEntrada { get; set; } = "";
+    [ForeignKey("cfop")] public string CfopSaidaId { get; set; } = "";
+    [ForeignKey("cfop")] public string CfopEntradaId { get; set; } = "";
+    public virtual Cfop? CfopSaida { get; set; }
+    public virtual Cfop? CfopEntrada { get; set; }
     
     [Column(TypeName = "varchar(4)")]
     public string CsosnSaida { get; set; } = "";
@@ -56,10 +55,14 @@ public class Tributacao : BaseModel
         if (dto.TabelaBEntradaId is not null && dto.TabelaBEntradaId != 0)
             TabelaBEntradaId = $"{dto.TabelaBEntradaId}";
 
+        if (!string.IsNullOrEmpty(CfopSaidaId))
+            CfopSaidaId = dto.CfopSaidaId!;
+
+        if (!string.IsNullOrEmpty(CfopEntradaId))
+            CfopEntradaId = dto.CfopEntradaId!;
+
         AliquotaSaida = dto.AliquotaSaida;
         AliquotaEntrada = dto.AliquotaEntrada;
-        CfopSaida = dto.CfopSaida;
-        CfopEntrada = dto.CfopEntrada;
         CsosnSaida = dto.CsosnSaida;
         CsosnEntrada = dto.CsosnEntrada;
         AliquotaReducaoSaida = dto.AliquotaReducaoSaida;
