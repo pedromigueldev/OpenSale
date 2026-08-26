@@ -55,10 +55,14 @@ public class Tributacao : BaseModel
         if (dto.TabelaBEntradaId is not null && dto.TabelaBEntradaId != 0)
             TabelaBEntradaId = $"{dto.TabelaBEntradaId}";
 
+        if (!string.IsNullOrEmpty(CfopSaidaId))
+            CfopSaidaId = dto.CfopSaidaId!;
+
+        if (!string.IsNullOrEmpty(CfopEntradaId))
+            CfopEntradaId = dto.CfopEntradaId!;
+
         AliquotaSaida = dto.AliquotaSaida;
         AliquotaEntrada = dto.AliquotaEntrada;
-        CfopSaida = dto.CfopSaida;
-        CfopEntrada = dto.CfopEntrada;
         CsosnSaida = dto.CsosnSaida;
         CsosnEntrada = dto.CsosnEntrada;
         AliquotaReducaoSaida = dto.AliquotaReducaoSaida;

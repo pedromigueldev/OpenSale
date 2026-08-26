@@ -29,9 +29,7 @@
     <FluentDialogBody>
         <DataAnnotationsValidator />
         
-        <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
-            
-            @* Description *@
+        <FluentStack Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
             <FluentTextField @bind-Value="@Content.Descricao" 
                             Placeholder="Descrição do regime de tributação" 
                             Required="true"
