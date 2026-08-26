@@ -120,6 +120,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(t => t.TableA)
                 .Include(p => p.TaxClassification)
                     .ThenInclude(t => t.TableB)
+                .Include(p => p.Tributacao)
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Similar)
@@ -203,6 +204,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.TableA)
                 .Include(p => p.TaxClassification)
                     .ThenInclude(p => p.TableB)
+                .Include(p => p.Tributacao)
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Similar)
@@ -244,6 +246,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.TableA)
                 .Include(p => p.TaxClassification)
                     .ThenInclude(p => p.TableB)
+                .Include(p => p.Tributacao)
                 .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -295,6 +298,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.Cest)
                 .Include(p => p.CST)
                 .Include(p => p.TaxClassification)
+                .Include(p => p.Tributacao)
                 .Include(p => p.NCM)
                 .Include(p => p.EANs)
                 .Include(p => p.Prices)
