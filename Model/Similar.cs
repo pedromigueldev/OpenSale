@@ -6,7 +6,7 @@ namespace OpenSale.Model;
 public class Similar : BaseModel, IBaseModel<SimilarDTO, Similar>
 {
     public string Description { get; set; } = string.Empty;
-    public List<Product> Products { get; set; } = [];
+    public virtual List<Product> Products { get; set; } = [];
 
     public static Similar DTOToModel(SimilarDTO dto)
     {

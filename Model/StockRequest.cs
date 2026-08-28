@@ -7,34 +7,13 @@ public class StockRequest : BaseModel, IBaseModel<StockRequestDTO, StockRequest>
 {
     public Status RequestStatus { get; set; } = Status.ACTIVE;
     public string UserId { get; set; } = string.Empty;
-    [ForeignKey("OriginStockLocation")]
-    public Guid? OriginStockLocationId { get; set; }
-
-    [ForeignKey("DestinationStockLocation")]
-    public Guid? DestinationStockLocationId { get; set; }
     public ICollection<StockRequestItem> Items { get; set; } = [];
-    public virtual StockLocation? OriginStockLocation
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value != null)
-                OriginStockLocationId = value.Id;
-        }
-    }
 
-    public virtual StockLocation? DestinationStockLocation
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value != null)
-                DestinationStockLocationId = value.Id;
-        }
-    }
-
+    public Guid? OriginStockLocationId { get; set; }
+    public Guid? DestinationStockLocationId { get; set; }
+    public virtual StockLocation? OriginStockLocation { get; set; }
+    public virtual StockLocation? DestinationStockLocation { get; set; }
+    
     public static StockRequest DTOToModel(StockRequestDTO dto)
     {
         return new StockRequest

@@ -30,7 +30,7 @@
     Pagination="@Pagination">
 
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Descricao)" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.Center">
+    <TemplateColumn Title="Ações" Align="Align.End">
        <ActionColumn TItem="TributacaoDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>

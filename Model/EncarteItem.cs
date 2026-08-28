@@ -5,7 +5,7 @@ namespace OpenSale.Model;
 
 public class EncarteItem : BaseModel, IBaseModel<EncarteItemDTO, EncarteItem>
 {
-    public required Product Product { get; set; }
+    public virtual required Product Product { get; set; }
     public decimal Price { get; set; }
 
     public static EncarteItem DTOToModel(EncarteItemDTO dto)

@@ -34,6 +34,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
     public Guid GroupId { get; set; }
     public Guid SubgroupId { get; set; }
     public Guid TributacaoId { get; set; }
+    public Guid ImpostoFederalId { get; set; }
     public DateTime? InactivationDate { get; set; }
     public List<ProductSupplierDTO>? Suppliers { get; set; }
     public ProductUnitDTO? SaleUnit 
@@ -135,6 +136,17 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
             field = value;
             if (value is not null)
                 TributacaoId = value.Id;
+        } 
+    }
+    
+    public ImpostoFederalDTO? ImpostoFederal
+    { 
+        get => field;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ImpostoFederalId = value.Id;
         } 
     }
     

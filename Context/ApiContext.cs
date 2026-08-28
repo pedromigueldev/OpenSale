@@ -142,4 +142,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<Subsystem> Subsystems { get; set; }
     public DbSet<Cfop> Cfop { get; set; }
     public DbSet<Tributacao> Tributacao { get; set; }
-}
+    public DbSet<ImpostoFederal> ImpostoFederal { get; set; }
+    public DbSet<TabelaBPisCofins> TabelaBPisCofins { get; set; }
+} 

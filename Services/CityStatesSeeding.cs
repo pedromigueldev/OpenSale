@@ -223,6 +223,53 @@ public class Seed
         Console.WriteLine("TableB seed completed.");
     }
 
+    private static async Task LoadTableBPisCofinsSeed (ApiContext db)
+    {
+        string path = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "",
+            @"Domain\TabelaBPisCofins.csv"
+        );
+
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"TabelaBPisCofins.csv file not found: {path}");
+
+        using var reader = new StreamReader(path);
+
+        var firstLine = await reader.ReadLineAsync() ?? "";
+        
+        reader.BaseStream.Position = 0;
+        reader.DiscardBufferedData();
+        var delimiter = firstLine.Contains(';') ? ";" : ",";
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            HasHeaderRecord = true,
+            Delimiter = delimiter,
+        };
+
+        using var csv = new CsvReader(reader, config);
+
+        var records = csv.GetRecords<Model.CSV.PisCofinsTable>()
+            .Select(row => new Model.TabelaBPisCofins
+            {
+                Codigo = row.CST,
+                Descricao = row.Descricao,
+                Tipo = row.Tipo switch
+                {
+                    "Saída" => TabelaBPisCofinsTipo.Saida,
+                    "Entrada" => TabelaBPisCofinsTipo.Entrada,
+                    _ => throw new InvalidCastException("Value not possible")
+                }
+            })
+            .ToList();
+
+        Console.WriteLine($"Inserting {records.Count} records...");
+
+        await db.TabelaBPisCofins.AddRangeAsync(records);
+        await db.SaveChangesAsync();
+
+        Console.WriteLine("TableB seed completed.");
+    }
+
     internal static async Task InitializeTablesFromCsvAsync(ApiContext db)
     {
         if (await db.TableA.AnyAsync())
@@ -234,6 +281,11 @@ public class Seed
             Console.WriteLine("TableB already populated. Skipping seed.");
         else
             await LoadTableBSeed(db);
+
+        if (await db.TabelaBPisCofins.AnyAsync())
+            Console.WriteLine("TabelaBPisCofins already populated. Skipping seed.");
+        else
+            await LoadTableBPisCofinsSeed(db);
     }
 
     public static async Task InitializeDefaultUserAsync(IServiceProvider serviceProvider)

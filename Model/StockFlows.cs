@@ -9,7 +9,7 @@ public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
     public Guid? StockProductId { get; set; }
     public Guid? StockLocationId { get; set; }
     [ForeignKey(nameof(StockProductId) + "," + nameof(StockLocationId))]
-    public Stock? Stock { get; set; }
+    public virtual Stock? Stock { get; set; }
     public DateTime FlowDate { get; set; }
     [Column(TypeName = "decimal(18,4)")]
     public decimal Quantity { get; set; }

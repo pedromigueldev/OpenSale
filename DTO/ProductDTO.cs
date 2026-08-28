@@ -56,6 +56,8 @@ public class ProductDTO : BaseDTO, IValidatableObject
     // public Guid CSTId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
+    [NotEmptyGuid(ErrorMessage = "O campo 'ImpostoFederalId' é obrigatório.")]
+    public Guid ImpostoFederalId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'NCM' é obrigatório.")]
     public Guid NCMId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'CEST' é obrigatório.")]
@@ -170,6 +172,17 @@ public class ProductDTO : BaseDTO, IValidatableObject
             field = value;
             if (value is not null)
                 TributacaoId = value.Id;
+        } 
+    }
+
+    public ImpostoFederalDTO? ImpostoFederal
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ImpostoFederalId = value.Id;
         } 
     }
     
@@ -293,5 +306,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
         Suppliers = dto.Suppliers;
         Similar = dto.Similar;
         Tributacao = dto.Tributacao;
+        ImpostoFederal = dto.ImpostoFederal;
     }
 }

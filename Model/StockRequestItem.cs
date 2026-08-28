@@ -8,16 +8,7 @@ public class StockRequestItem : BaseModel
     // [ForeignKey("StockRequest")]
     // public required Guid StockRequestId { get; set; }
     public Guid ProductId { get; set; }
-    public Product? Product
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value != null)
-                ProductId = value.Id;
-        }
-    }
+    public virtual Product? Product { get; set; }
     public decimal Quantity { get; set; }
     public static StockRequestItem DTOToModel(StockRequestItemDTO dto)
     {

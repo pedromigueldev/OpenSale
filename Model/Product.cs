@@ -22,142 +22,38 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public decimal NetWeight { get; set; }
     public decimal GrossWeight { get; set; }
     public byte[] Image { get; set; } = [];
-    [ForeignKey("Brand")] public Guid? BrandId { get; set; }
-    [ForeignKey("Section")] public Guid? SectionId { get; set; }
-    [ForeignKey("Group")] public Guid? GroupId { get; set; }
-    [ForeignKey("Subgroup")] public Guid? SubgroupId { get; set; }
-    [ForeignKey("CST")] public Guid? CSTId { get; set; }
-    [ForeignKey("TaxClassification")] public Guid? TaxClassificationId { get; set; }
-    [ForeignKey("NCM")] public Guid? NCMId { get; set; }
-    [ForeignKey("Cest")] public Guid? CestId { get; set; }
-    [ForeignKey("SaleUnit")] public Guid? SaleUnitId { get; set; }
-    [ForeignKey("PurchaseUnit")] public Guid? PurchaseUnitId { get; set; }
-    [ForeignKey("Tributacao")] public Guid? TributacaoId { get; set; }
+
+    public Guid? BrandId { get; set; }
+    public Guid? SectionId { get; set; }
+    public Guid? GroupId { get; set; }
+    public Guid? SubgroupId { get; set; }
+    public Guid? CSTId { get; set; }
+    public Guid? TaxClassificationId { get; set; }
+    public Guid? ImpostoFederalId { get; set; }
+    public Guid? NCMId { get; set; }
+    public Guid? CestId { get; set; }
+    public Guid? SaleUnitId { get; set; }
+    public Guid? PurchaseUnitId { get; set; }
+    public Guid? TributacaoId { get; set; }
+    public Guid? SimilarId { get; set; }
+
     public virtual List<EAN> EANs { get; set; } = [];
-    public List<ProductPrice> Prices { get; set; } = [];
-    public List<ProductSupplier> Suppliers { get; set; } = [];
+    public virtual List<ProductPrice> Prices { get; set; } = [];
+    public virtual List<ProductSupplier> Suppliers { get; set; } = [];
     public virtual Similar? Similar { get; set; }
-    [ForeignKey("Similar")] public Guid? SimilarId { get; set; }
-    public virtual Brand Brand
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                BrandId = value.Id;
-        }
-    } = null!;
 
-    public virtual Section Section
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                SectionId = value.Id;
-        }
-    } = null!;
-
-    public virtual Group Group
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                GroupId = value.Id;
-        }
-    } = null!;
-
-    public virtual Subgroup Subgroup
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                SubgroupId = value.Id;
-        }
-    } = null!;
-
-    public virtual CST CST
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                CSTId = value.Id;
-        }
-    } = null!;
-
-    public virtual TaxClassification TaxClassification
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                TaxClassificationId = value.Id;
-        }
-    } = null!;
-
-    public Tributacao? Tributacao
-    {
-        get;
-        set
-        {
-            field = value;
-            if (value is not null)
-                TributacaoId = value.Id;
-        } 
-    }
-    public virtual NCM NCM
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                NCMId = value.Id;
-        }
-    } = null!;
-
-    public virtual CEST Cest
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                CestId = value.Id;
-        }
-    } = null!;
-
-    public ProductUnit SaleUnit
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                SaleUnitId = value.Id;
-        }
-    } = null!;
-
-    public ProductUnit PurchaseUnit
-    {
-        get => field;
-        set
-        {
-            field = value;
-            if (value is not null)
-                PurchaseUnitId = value.Id;
-        }
-    } = null!;
-
+    public virtual Brand? Brand { get; set; }
+    public virtual Section? Section { get; set; }
+    public virtual Group? Group { get; set; }
+    public virtual Subgroup? Subgroup { get; set; }
+    public virtual CST? CST { get; set; }
+    public virtual TaxClassification? TaxClassification { get; set; }
+    public virtual Tributacao? Tributacao { get; set; }
+    public virtual ImpostoFederal? ImpostoFederal { get; set; }
+    public virtual NCM? NCM { get; set; }
+    public virtual CEST? Cest { get; set; }
+    public virtual ProductUnit? SaleUnit { get; set; }
+    public virtual ProductUnit? PurchaseUnit { get; set; }
     public void SetFromEditDto(ProductBatchAlteringDTO dto)
     {
         if (dto.EANFactor > 0)
@@ -278,6 +174,9 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         if (dto.Tributacao != null)
             TributacaoId = dto.Tributacao.Id;
 
+        if (dto.ImpostoFederal != null)
+            ImpostoFederalId = dto.ImpostoFederal.Id;
+
         if (dto.NCM != null)
             NCMId = dto.NCM.Id;
 
@@ -325,6 +224,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             TributacaoId = dto.Tributacao?.Id,
             NCMId = dto.NCM?.Id,
             CestId = dto.CEST?.Id,
+            ImpostoFederalId = dto.ImpostoFederal?.Id,
             SaleUnitId = dto.SaleUnit?.Id,
             PurchaseUnitId = dto.PurchaseUnit?.Id,
             SimilarId = dto.SimilarId
@@ -364,8 +264,9 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             Group = model.Group is not null ? Group.ModelToDTO(model.Group) : null,
             Subgroup = model.Subgroup is not null ? Subgroup.ModelToDTO(model.Subgroup) : null,
             // CST = model.CST is not null ? CST.ModelToDTO(model.CST) : null,
-            TaxClassification = TaxClassification.ModelToDTO(model.TaxClassification),
+            TaxClassification = model.TaxClassification is not null ? TaxClassification.ModelToDTO(model.TaxClassification) : null,
             Tributacao = model.Tributacao?.ModelToDTO(),
+            ImpostoFederal = model.ImpostoFederal?.ModelToDTO(),
             NCM = model.NCM is not null ? NCM.ModelToDTO(model.NCM) : null,
             CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
@@ -413,6 +314,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             // CSTId = model.CST?.Id ?? new(),
             TaxClassificationId = model.TaxClassification?.Id ?? new(),
             TributacaoId = model.Tributacao?.Id ?? new(),
+            ImpostoFederalId = model.ImpostoFederal?.Id ?? new(),
             NCMId = model.NCM?.Id ?? new(),
             CestId = model.Cest?.Id ?? new(),
             SaleUnitId = model.SaleUnit?.Id ?? new(),
@@ -502,6 +404,9 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
         
         if (dto.Tributacao != null && dto.Tributacao.Id != Guid.Empty)
             TributacaoId = dto.Tributacao.Id;
+
+        if (dto.ImpostoFederal != null && dto.ImpostoFederal.Id != Guid.Empty)
+            ImpostoFederalId = dto.ImpostoFederal.Id;
 
         if (dto.NCM != null && dto.NCM.Id != Guid.Empty)
             NCMId = dto.NCM.Id;

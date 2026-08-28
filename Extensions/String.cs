@@ -14,6 +14,17 @@ public static class StringExt
 
             return value.Substring(0, maxLength - 3) + "...";
         }
+
+        public string FirstCharToUpper()
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty; // Handles null or empty strings safely
+            }
+            
+            // Uppercase first char + append the rest of the string untouched
+            return char.ToUpper(value[0]) + value.Substring(1); 
+        }
     }
 }
 

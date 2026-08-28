@@ -19,7 +19,7 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
     [Range(0, 100)]
     public decimal TaxRateReduction { get; set; }
     public TaxIndicator TaxIndicator { get; set; }
-    public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
+    public virtual List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
     public static TaxClassification DTOToModel(TaxClassificationDTO dto)
     {
         return new TaxClassification

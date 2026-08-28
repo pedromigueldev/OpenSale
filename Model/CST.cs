@@ -11,10 +11,10 @@ public class CST : BaseModel, IBaseModel<CSTDTO, CST>
     [StringLength(200)]
     public string Description { get; set; } = string.Empty;
 
-    [ForeignKey("TableA")] public Guid? TableAId;
-    [ForeignKey("TableB")] public Guid? TableBId;
-    public TableA? TableA { get; set; } = null!;
-    public TableB? TableB { get; set; } = null!;
+    public Guid TableAId;
+    public Guid TableBId;
+    public virtual TableA? TableA { get; set; }
+    public virtual TableB? TableB { get; set; }
     
     [NotMapped] public string CodeA => $"{TableA?.Code}";
     [NotMapped] public string CodeB => $"{TableB?.Code}";
@@ -23,8 +23,8 @@ public class CST : BaseModel, IBaseModel<CSTDTO, CST>
 
     public static CST DTOToModel(CSTDTO dto)
     {
-        var ta = dto.TableA is not null ? TableA.DTOToModel(dto.TableA) : null;
-        var tb = dto.TableB is not null ? TableB.DTOToModel(dto.TableB) : null;
+        var ta = dto.TableA is not null ? TableA.DTOToModel(dto.TableA) : throw new InvalidCastException("Tables A and B cannot be empty...");
+        var tb = dto.TableB is not null ? TableB.DTOToModel(dto.TableB) : throw new InvalidCastException("Tables A and B cannot be empty...");
 
         return new CST
         {
@@ -33,8 +33,8 @@ public class CST : BaseModel, IBaseModel<CSTDTO, CST>
             UpdatedAt = dto.UpdatedAt,
             CSTCode = dto.CSTCode,
             Description = dto.Description,
-            TableAId = ta?.Id,
-            TableBId = tb?.Id
+            TableAId = ta.Id,
+            TableBId = tb.Id
         };
     }
 
