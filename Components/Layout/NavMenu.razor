@@ -6,9 +6,6 @@
 @rendermode InteractiveServer
 
 <AuthorizeView>
-    <NotAuthorized>
-        <RedirectToLogin />
-    </NotAuthorized>
     <Authorized>
         <!-- Mobile Overlay -->
         @if (IsMobile && IsMenuOpen)
