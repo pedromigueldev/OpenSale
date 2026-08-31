@@ -1,0 +1,18 @@
+@inherits LayoutComponentBase
+@layout MainLayout
+
+<FluentLayout>
+    <FluentBodyContent>
+        <FluentStack Style="height: 100%" VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center">
+            @Body
+        </FluentStack>
+    </FluentBodyContent>
+</FluentLayout>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+<FluentToastProvider @rendermode="RenderMode.InteractiveServer" RemoveToastsOnNavigation="false"/>
+<FluentDialogProvider @rendermode="RenderMode.InteractiveServer"/>
