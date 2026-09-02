@@ -7,12 +7,13 @@ using OpenSale.Interfaces;
 
 namespace OpenSale.Model;
 
+[Index(nameof(ShortId), IsUnique = true)]
 [Index(nameof(Status), nameof(CreatedAt))]
 public abstract class BaseModel : IEntity
 {
     [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public Guid Id { get; set; }
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int ShortId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
@@ -23,8 +24,8 @@ public abstract class BaseModel : IEntity
 public abstract record BaseRecordModel : IEntity
 {
     [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public Guid Id { get; set; }
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int ShortId { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
