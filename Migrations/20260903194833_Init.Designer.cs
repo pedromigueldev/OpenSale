@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20260903132656_ImpostoFederal")]
-    partial class ImpostoFederal
+    [Migration("20260903194833_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -389,11 +389,11 @@ namespace OpenSale.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<Guid?>("TableAId1")
-                        .HasColumnType("uuid");
+                    b.Property<string>("TableAId")
+                        .HasColumnType("varchar(1)");
 
-                    b.Property<Guid?>("TableBId1")
-                        .HasColumnType("uuid");
+                    b.Property<string>("TableBId")
+                        .HasColumnType("varchar(2)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -403,9 +403,9 @@ namespace OpenSale.Migrations
                     b.HasIndex("ShortId")
                         .IsUnique();
 
-                    b.HasIndex("TableAId1");
+                    b.HasIndex("TableAId");
 
-                    b.HasIndex("TableBId1");
+                    b.HasIndex("TableBId");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -2722,13 +2722,9 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("OpenSale.Model.TableA", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("varchar(1)");
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(1)")
+                        .HasColumnName("Code");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -2762,12 +2758,7 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("OpenSale.Model.TableB", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
+                    b.Property<string>("Id")
                         .HasColumnType("varchar(2)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2826,11 +2817,11 @@ namespace OpenSale.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("TableAId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("TableAId")
+                        .HasColumnType("varchar(1)");
 
-                    b.Property<Guid>("TableBId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("TableBId")
+                        .HasColumnType("varchar(2)");
 
                     b.Property<decimal>("TaxBaseReduction")
                         .HasColumnType("numeric");
@@ -2907,32 +2898,16 @@ namespace OpenSale.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("TabelaAEntradaId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("TabelaAEntradaId1")
-                        .HasColumnType("uuid");
+                        .HasColumnType("varchar(1)");
 
                     b.Property<string>("TabelaASaidaId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("TabelaASaidaId1")
-                        .HasColumnType("uuid");
+                        .HasColumnType("varchar(1)");
 
                     b.Property<string>("TabelaBEntradaId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("TabelaBEntradaId1")
-                        .HasColumnType("uuid");
+                        .HasColumnType("varchar(2)");
 
                     b.Property<string>("TabelaBSaidaId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("TabelaBSaidaId1")
-                        .HasColumnType("uuid");
+                        .HasColumnType("varchar(2)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -2946,13 +2921,13 @@ namespace OpenSale.Migrations
                     b.HasIndex("ShortId")
                         .IsUnique();
 
-                    b.HasIndex("TabelaAEntradaId1");
+                    b.HasIndex("TabelaAEntradaId");
 
-                    b.HasIndex("TabelaASaidaId1");
+                    b.HasIndex("TabelaASaidaId");
 
-                    b.HasIndex("TabelaBEntradaId1");
+                    b.HasIndex("TabelaBEntradaId");
 
-                    b.HasIndex("TabelaBSaidaId1");
+                    b.HasIndex("TabelaBSaidaId");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -3214,11 +3189,11 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
                         .WithMany()
-                        .HasForeignKey("TableAId1");
+                        .HasForeignKey("TableAId");
 
                     b.HasOne("OpenSale.Model.TableB", "TableB")
                         .WithMany()
-                        .HasForeignKey("TableBId1");
+                        .HasForeignKey("TableBId");
 
                     b.Navigation("TableA");
 
@@ -3653,15 +3628,11 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
                         .WithMany()
-                        .HasForeignKey("TableAId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TableAId");
 
                     b.HasOne("OpenSale.Model.TableB", "TableB")
                         .WithMany()
-                        .HasForeignKey("TableBId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TableBId");
 
                     b.Navigation("TableA");
 
@@ -3680,19 +3651,19 @@ namespace OpenSale.Migrations
 
                     b.HasOne("OpenSale.Model.TableA", "TabelaAEntrada")
                         .WithMany()
-                        .HasForeignKey("TabelaAEntradaId1");
+                        .HasForeignKey("TabelaAEntradaId");
 
                     b.HasOne("OpenSale.Model.TableA", "TabelaASaida")
                         .WithMany()
-                        .HasForeignKey("TabelaASaidaId1");
+                        .HasForeignKey("TabelaASaidaId");
 
                     b.HasOne("OpenSale.Model.TableB", "TabelaBEntrada")
                         .WithMany()
-                        .HasForeignKey("TabelaBEntradaId1");
+                        .HasForeignKey("TabelaBEntradaId");
 
                     b.HasOne("OpenSale.Model.TableB", "TabelaBSaida")
                         .WithMany()
-                        .HasForeignKey("TabelaBSaidaId1");
+                        .HasForeignKey("TabelaBSaidaId");
 
                     b.Navigation("CfopEntrada");
 

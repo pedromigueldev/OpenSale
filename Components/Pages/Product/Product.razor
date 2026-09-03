@@ -29,7 +29,7 @@
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome reduz." Property="@(c => c!.DescriptionReduced)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="CST" Property="@(c => c.TaxClassification != null ? $"{c.TaxClassification.TableADTO.Code ?? ""}{c.TaxClassification.TableBDTO.Code ?? ""}" : "")"  Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="CST" Property="@(c => c.TaxClassification != null ? $"{(c.TaxClassification.TableADTO ?? new ()).Code}{(c.TaxClassification.TableBDTO ?? new ()).Code}" : "")"  Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="CEST" Property="@(c => (c.CEST != null ? c.CEST.CestIdCode : ""))" Align="Align.Start" />
 
     <TemplateColumn Title="Ações" Align="Align.End">

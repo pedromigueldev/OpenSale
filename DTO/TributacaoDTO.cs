@@ -14,16 +14,16 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
     
     [Range(0, 9, ErrorMessage = "Tabela A deve estar entre 0 e 9")]
     public int? TabelaAEntradaId { get; set; } = 0;
-    public TableADTO TabelaASaida {
+    public TableADTO? TabelaASaida {
         get; set {
             field = value;
-            TabelaASaidaId = int.Parse(value.Code);
+            TabelaASaidaId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
-    public TableADTO TabelaAEntrada {
+    public TableADTO? TabelaAEntrada {
         get; set {
             field = value;
-            TabelaAEntradaId = int.Parse(value.Code);
+            TabelaAEntradaId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
     
@@ -32,16 +32,16 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
     
     [Range(0, 99, ErrorMessage = "Tabela B deve estar entre 0 e 99")]
     public int? TabelaBEntradaId { get; set; } = 0;
-    public TableBDTO TabelaBSaida {
+    public TableBDTO? TabelaBSaida {
         get; set {
             field = value;
-            TabelaBSaidaId = int.Parse(value.Code);
+            TabelaBSaidaId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
-    public TableBDTO TabelaBEntrada {
+    public TableBDTO? TabelaBEntrada {
         get; set {
             field = value;
-            TabelaBEntradaId = int.Parse(value.Code);
+            TabelaBEntradaId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
 
@@ -128,17 +128,20 @@ public static class TributacaoMapper
 
             return new TributacaoDTO
             {
+                TabelaAEntrada = new () { Code = model.TabelaAEntradaId },
+                TabelaASaida = new () { Code = model.TabelaASaidaId },
+
+                TabelaBEntrada = new () { Code = model.TabelaBEntradaId },
+                TabelaBSaida = new () { Code = model.TabelaBSaidaId },
+
+                CfopEntrada = new () { Id = model.CfopEntradaId },
+                CfopSaida = new () { Id = model.CfopEntradaId },
+
                 Id = model.Id,
                 ShortId = model.ShortId,
                 Descricao = model.Descricao,
-                TabelaASaidaId = int.Parse(model.TabelaASaidaId),
-                TabelaAEntradaId = int.Parse(model.TabelaAEntradaId),
-                TabelaBSaidaId = int.Parse(model.TabelaBSaidaId),
-                TabelaBEntradaId = int.Parse(model.TabelaBEntradaId),
                 AliquotaSaida = model.AliquotaSaida,
                 AliquotaEntrada = model.AliquotaEntrada,
-                CfopSaida = model.CfopSaida?.ModelToDTO(),
-                CfopEntrada = model.CfopEntrada?.ModelToDTO(),
                 CsosnSaida = model.CsosnSaida,
                 CsosnEntrada = model.CsosnEntrada,
                 AliquotaReducaoSaida = model.AliquotaReducaoSaida,

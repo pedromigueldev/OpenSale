@@ -10,7 +10,7 @@ public class CfopDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "Código CFOP é obrigatório.")]
     [StringLength(4, MinimumLength = 4, ErrorMessage = "Código deve ter exatamente 4 dígitos.")]
     [RegularExpression(@"^\d{4}$", ErrorMessage = "Código deve conter apenas 4 dígitos numéricos.")]
-    public new string Id { get; set; } = "";
+    public new string? Id { get; set; } = "";
 
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(300, ErrorMessage = "Descrição deve ter no máximo 300 caracteres.")]
@@ -102,6 +102,7 @@ public static class CfopMapper
     {
         public Cfop DTOToModel()
         {
+            if (dto.Id is null) throw new InvalidCastException("Id of Cfop cannot be null");
             return new Cfop
             {
                 Id = dto.Id,

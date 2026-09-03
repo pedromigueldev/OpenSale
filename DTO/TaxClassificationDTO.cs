@@ -21,11 +21,13 @@ public enum EletronicFiscalDocument
 
 public class TaxClassificationDTO : BaseDTO, IValidatableObject
 {    
-    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela A é obrigatório.")]
-    public Guid TableAId { get; set; }
+    [Required(ErrorMessage = "O campo de tabela A é obrigatório.")]
+    [Range(0, 99, ErrorMessage = "Tabela A deve estar entre 0 e 99")]
+    public int? TableAId { get; set; }
     
-    [Extensions.NotEmptyGuid(ErrorMessage = "O campo de tabela B é obrigatório.")]
-    public Guid TableBId { get; set; }
+    [Required(ErrorMessage = "O campo de tabela B é obrigatório.")]
+    [Range(0, 99, ErrorMessage = "Tabela B deve estar entre 0 e 99")]
+    public int? TableBId { get; set; }
 
     [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [MinLength(5, ErrorMessage = "A descrição deve ter no mínimo 5 caracteres.")]
@@ -44,18 +46,16 @@ public class TaxClassificationDTO : BaseDTO, IValidatableObject
     [MinLength(1, ErrorMessage = "Selecione pelo menos um Documento Fiscal Eletrônico.")]
     public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
 
-    public TableADTO TableADTO {
+    public TableADTO? TableADTO {
         get; set {
             field = value;
-            if (value.Id != Guid.Empty)
-                TableAId = value.Id;
+            TableAId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
-    public TableBDTO TableBDTO {
+    public TableBDTO? TableBDTO {
         get; set {
             field = value;
-            if (value.Id != Guid.Empty)
-                TableBId = value.Id;
+            TableBId = int.Parse($"{value?.Code ?? "0"}");
         }
     } = new ();
 

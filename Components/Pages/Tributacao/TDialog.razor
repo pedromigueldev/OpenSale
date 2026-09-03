@@ -44,11 +44,11 @@
                     <FluentStack Width="100%" VerticalGap="12" Orientation="Orientation.Vertical">
                         <FluentStack>
                             <FluentStack>
-                                <GenSelector Label="Tabela A:" OptionText="@(e => $"{e.Code}" )" @bind-Value="@Content.TabelaAEntrada" />
+                                <GenSelector Label="Tabela A:" OptionText="@(e => $"{e!.Code}" )" @bind-Value="@Content.TabelaAEntrada" />
                                 <ValidationMessage For="@(() => Content.TabelaAEntradaId)" />
                             </FluentStack>
                             <FluentStack>
-                                <GenSelector Label="Tabela B:" OptionText="@(e => $"{e.Code}" )" @bind-Value="@Content.TabelaBEntrada" />
+                                <GenSelector Label="Tabela B:" OptionText="@(e => $"{e!.Code}" )" @bind-Value="@Content.TabelaBEntrada" />
                                 <ValidationMessage For="@(() => Content.TabelaBEntradaId)" />
                             </FluentStack>
                         </FluentStack>
@@ -102,11 +102,11 @@
                     <FluentStack Width="100%" VerticalGap="12" Orientation="Orientation.Vertical">
                         <FluentStack>
                             <FluentStack>
-                                <GenSelector Label="Tabela A:" OptionText="@(e => $"{e.Code}" )" @bind-Value="@Content.TabelaASaida" />
+                                <GenSelector Label="Tabela A:" OptionText="@(e => $"{e!.Code}" )" @bind-Value="@Content.TabelaASaida" />
                                 <ValidationMessage For="@(() => Content.TabelaASaidaId)" />
                             </FluentStack>
                             <FluentStack>
-                                <GenSelector Label="Tabela B:" OptionText="@(e => $"{e.Code}" )" @bind-Value="@Content.TabelaBSaida" />
+                                <GenSelector Label="Tabela B:" OptionText="@(e => $"{e!.Code}" )" @bind-Value="@Content.TabelaBSaida" />
                                 <ValidationMessage For="@(() => Content.TabelaBSaidaId)" />
                             </FluentStack>
                         </FluentStack>

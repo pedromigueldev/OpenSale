@@ -8,10 +8,11 @@ public class Tributacao : BaseModel
 {
     [Column(TypeName = "text")]
     public string Descricao { get; set; } = "";
-    [ForeignKey("tabela_a")] public string TabelaASaidaId { get; set; } = "0";
-    [ForeignKey("tabela_a")] public string TabelaAEntradaId { get; set; } = "0";
-    [ForeignKey("tabela_b")] public string TabelaBSaidaId { get; set; } = "0";
-    [ForeignKey("tabela_b")] public string TabelaBEntradaId { get; set; } = "0";
+
+    public string? TabelaASaidaId { get; set; }
+    public string? TabelaAEntradaId { get; set; }
+    public string? TabelaBSaidaId { get; set; }
+    public string? TabelaBEntradaId { get; set; }
 
     public virtual TableA? TabelaASaida { get; set; }
     public virtual TableA? TabelaAEntrada { get; set; }

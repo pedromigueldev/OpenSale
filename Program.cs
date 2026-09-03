@@ -126,7 +126,13 @@ builder.Services.AddScoped<IUserViewModel, UserViewModel>();
 builder.Services.AddScoped<IRoleViewModel, RoleViewModel>();
 
 
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString, o => o.SetPostgresVersion(18, 0)));
+builder.Services.AddDbContextFactory<ApiContext>(options => {
+        options.UseNpgsql(connectionString, o => o.SetPostgresVersion(18, 0));    
+        #if DEBUG
+        options.EnableSensitiveDataLogging();
+        #endif
+    }
+);
 
 builder.Services.AddCascadingAuthenticationState();
 
@@ -177,6 +183,7 @@ using (var scope = app.Services.CreateScope())
         await Seed.InitializeTablesFromCsvAsync(dbContext);
         await Seed.InitializeBanksFromCsv(dbContext);
         await Seed.InitializePaymentMethods(dbContext);
+        await Seed.InitializeCFOP(dbContext);
         await Seed.InitializeDefaultUserAsync(services);
 
         timer.Stop();

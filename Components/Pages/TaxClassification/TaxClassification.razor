@@ -32,7 +32,7 @@
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
 
-    <TemplateColumn Title="Ações" Align="Align.Center">
+    <TemplateColumn Title="Ações" Align="Align.End">
        <ActionColumn TItem="TaxClassificationDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>

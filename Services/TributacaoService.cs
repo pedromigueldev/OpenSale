@@ -66,10 +66,6 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         { 
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = _context.Tributacao
-                .Include(e => e.TabelaAEntrada)
-                .Include(e => e.TabelaASaida)
-                .Include(e => e.TabelaBEntrada)
-                .Include(e => e.TabelaBSaida)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -124,10 +120,6 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         {
             var _context = await ContextFactory.CreateDbContextAsync();
             var query = _context.Tributacao
-                .Include(e => e.TabelaAEntrada)
-                .Include(e => e.TabelaASaida)
-                .Include(e => e.TabelaBEntrada)
-                .Include(e => e.TabelaBSaida)
                     .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -160,10 +152,6 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Tributacao
-                .Include(e => e.TabelaAEntrada)
-                .Include(e => e.TabelaASaida)
-                .Include(e => e.TabelaBEntrada)
-                .Include(e => e.TabelaBSaida)
                 .Where( e => e.Id == dto.Id).FirstAsync();
 
             if (entity == null)

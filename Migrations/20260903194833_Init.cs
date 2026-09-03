@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     /// <inheritdoc />
-    public partial class CfopTable : Migration
+    public partial class Init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -505,10 +505,22 @@ namespace OpenSale.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TabelaBPisCofins",
+                columns: table => new
+                {
+                    Codigo = table.Column<string>(type: "varchar(2)", nullable: false),
+                    Descricao = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Tipo = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TabelaBPisCofins", x => x.Codigo);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "TableA",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Code = table.Column<string>(type: "varchar(1)", nullable: false),
                     Description = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     ShortId = table.Column<int>(type: "integer", nullable: false)
@@ -519,15 +531,14 @@ namespace OpenSale.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TableA", x => x.Id);
+                    table.PrimaryKey("PK_TableA", x => x.Code);
                 });
 
             migrationBuilder.CreateTable(
                 name: "TableB",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Code = table.Column<string>(type: "varchar(2)", nullable: false),
+                    Id = table.Column<string>(type: "varchar(2)", nullable: false),
                     Description = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     ShortId = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
@@ -981,14 +992,63 @@ namespace OpenSale.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ImpostoFederal",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Descricao = table.Column<string>(type: "text", nullable: false),
+                    CstPisSaidaId = table.Column<string>(type: "varchar(2)", nullable: false),
+                    CstPisEntradaId = table.Column<string>(type: "varchar(2)", nullable: false),
+                    AliqPisSaida = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
+                    AliqPisEntrada = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
+                    CstCofinsSaidaId = table.Column<string>(type: "varchar(2)", nullable: false),
+                    CstCofinsEntradaId = table.Column<string>(type: "varchar(2)", nullable: false),
+                    AliqCofinsSaida = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
+                    AliqCofinsEntrada = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
+                    ShortId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ImpostoFederal", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ImpostoFederal_TabelaBPisCofins_CstCofinsEntradaId",
+                        column: x => x.CstCofinsEntradaId,
+                        principalTable: "TabelaBPisCofins",
+                        principalColumn: "Codigo",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ImpostoFederal_TabelaBPisCofins_CstCofinsSaidaId",
+                        column: x => x.CstCofinsSaidaId,
+                        principalTable: "TabelaBPisCofins",
+                        principalColumn: "Codigo",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ImpostoFederal_TabelaBPisCofins_CstPisEntradaId",
+                        column: x => x.CstPisEntradaId,
+                        principalTable: "TabelaBPisCofins",
+                        principalColumn: "Codigo",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ImpostoFederal_TabelaBPisCofins_CstPisSaidaId",
+                        column: x => x.CstPisSaidaId,
+                        principalTable: "TabelaBPisCofins",
+                        principalColumn: "Codigo",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CST",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     CSTCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
                     Description = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    TableAId = table.Column<Guid>(type: "uuid", nullable: true),
-                    TableBId = table.Column<Guid>(type: "uuid", nullable: true),
+                    TableAId = table.Column<string>(type: "varchar(1)", nullable: true),
+                    TableBId = table.Column<string>(type: "varchar(2)", nullable: true),
                     ShortId = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -1002,7 +1062,7 @@ namespace OpenSale.Migrations
                         name: "FK_CST_TableA_TableAId",
                         column: x => x.TableAId,
                         principalTable: "TableA",
-                        principalColumn: "Id");
+                        principalColumn: "Code");
                     table.ForeignKey(
                         name: "FK_CST_TableB_TableBId",
                         column: x => x.TableBId,
@@ -1015,8 +1075,8 @@ namespace OpenSale.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    TableAId = table.Column<Guid>(type: "uuid", nullable: false),
-                    TableBId = table.Column<Guid>(type: "uuid", nullable: false),
+                    TableAId = table.Column<string>(type: "varchar(1)", nullable: true),
+                    TableBId = table.Column<string>(type: "varchar(2)", nullable: true),
                     Description = table.Column<string>(type: "text", nullable: false),
                     TaxBaseReduction = table.Column<decimal>(type: "numeric", nullable: false),
                     TaxRateReduction = table.Column<decimal>(type: "numeric", nullable: false),
@@ -1035,14 +1095,12 @@ namespace OpenSale.Migrations
                         name: "FK_TaxClassification_TableA_TableAId",
                         column: x => x.TableAId,
                         principalTable: "TableA",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Code");
                     table.ForeignKey(
                         name: "FK_TaxClassification_TableB_TableBId",
                         column: x => x.TableBId,
                         principalTable: "TableB",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -1051,14 +1109,10 @@ namespace OpenSale.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Descricao = table.Column<string>(type: "text", nullable: false),
-                    TabelaASaidaId = table.Column<string>(type: "text", nullable: false),
-                    TabelaAEntradaId = table.Column<string>(type: "text", nullable: false),
-                    TabelaBSaidaId = table.Column<string>(type: "text", nullable: false),
-                    TabelaBEntradaId = table.Column<string>(type: "text", nullable: false),
-                    TabelaASaidaId1 = table.Column<Guid>(type: "uuid", nullable: true),
-                    TabelaAEntradaId1 = table.Column<Guid>(type: "uuid", nullable: true),
-                    TabelaBSaidaId1 = table.Column<Guid>(type: "uuid", nullable: true),
-                    TabelaBEntradaId1 = table.Column<Guid>(type: "uuid", nullable: true),
+                    TabelaASaidaId = table.Column<string>(type: "varchar(1)", nullable: true),
+                    TabelaAEntradaId = table.Column<string>(type: "varchar(1)", nullable: true),
+                    TabelaBSaidaId = table.Column<string>(type: "varchar(2)", nullable: true),
+                    TabelaBEntradaId = table.Column<string>(type: "varchar(2)", nullable: true),
                     AliquotaSaida = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
                     AliquotaEntrada = table.Column<decimal>(type: "numeric(7,4)", nullable: false),
                     CfopSaidaId = table.Column<string>(type: "char(4)", nullable: true),
@@ -1087,23 +1141,23 @@ namespace OpenSale.Migrations
                         principalTable: "Cfop",
                         principalColumn: "Codigo");
                     table.ForeignKey(
-                        name: "FK_Tributacao_TableA_TabelaAEntradaId1",
-                        column: x => x.TabelaAEntradaId1,
+                        name: "FK_Tributacao_TableA_TabelaAEntradaId",
+                        column: x => x.TabelaAEntradaId,
                         principalTable: "TableA",
-                        principalColumn: "Id");
+                        principalColumn: "Code");
                     table.ForeignKey(
-                        name: "FK_Tributacao_TableA_TabelaASaidaId1",
-                        column: x => x.TabelaASaidaId1,
+                        name: "FK_Tributacao_TableA_TabelaASaidaId",
+                        column: x => x.TabelaASaidaId,
                         principalTable: "TableA",
-                        principalColumn: "Id");
+                        principalColumn: "Code");
                     table.ForeignKey(
-                        name: "FK_Tributacao_TableB_TabelaBEntradaId1",
-                        column: x => x.TabelaBEntradaId1,
+                        name: "FK_Tributacao_TableB_TabelaBEntradaId",
+                        column: x => x.TabelaBEntradaId,
                         principalTable: "TableB",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Tributacao_TableB_TabelaBSaidaId1",
-                        column: x => x.TabelaBSaidaId1,
+                        name: "FK_Tributacao_TableB_TabelaBSaidaId",
+                        column: x => x.TabelaBSaidaId,
                         principalTable: "TableB",
                         principalColumn: "Id");
                 });
@@ -1300,6 +1354,7 @@ namespace OpenSale.Migrations
                     SubgroupId = table.Column<Guid>(type: "uuid", nullable: true),
                     CSTId = table.Column<Guid>(type: "uuid", nullable: true),
                     TaxClassificationId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ImpostoFederalId = table.Column<Guid>(type: "uuid", nullable: true),
                     NCMId = table.Column<Guid>(type: "uuid", nullable: true),
                     CestId = table.Column<Guid>(type: "uuid", nullable: true),
                     SaleUnitId = table.Column<Guid>(type: "uuid", nullable: true),
@@ -1334,6 +1389,11 @@ namespace OpenSale.Migrations
                         name: "FK_Product_Group_GroupId",
                         column: x => x.GroupId,
                         principalTable: "Group",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Product_ImpostoFederal_ImpostoFederalId",
+                        column: x => x.ImpostoFederalId,
+                        principalTable: "ImpostoFederal",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Product_NCM_NCMId",
@@ -1919,6 +1979,37 @@ namespace OpenSale.Migrations
                 columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_CstCofinsEntradaId",
+                table: "ImpostoFederal",
+                column: "CstCofinsEntradaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_CstCofinsSaidaId",
+                table: "ImpostoFederal",
+                column: "CstCofinsSaidaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_CstPisEntradaId",
+                table: "ImpostoFederal",
+                column: "CstPisEntradaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_CstPisSaidaId",
+                table: "ImpostoFederal",
+                column: "CstPisSaidaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_ShortId",
+                table: "ImpostoFederal",
+                column: "ShortId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ImpostoFederal_Status_CreatedAt",
+                table: "ImpostoFederal",
+                columns: new[] { "Status", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_NCM_ShortId",
                 table: "NCM",
                 column: "ShortId",
@@ -1996,6 +2087,11 @@ namespace OpenSale.Migrations
                 name: "IX_Product_GroupId",
                 table: "Product",
                 column: "GroupId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Product_ImpostoFederalId",
+                table: "Product",
+                column: "ImpostoFederalId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Product_NCMId",
@@ -2428,24 +2524,24 @@ namespace OpenSale.Migrations
                 columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tributacao_TabelaAEntradaId1",
+                name: "IX_Tributacao_TabelaAEntradaId",
                 table: "Tributacao",
-                column: "TabelaAEntradaId1");
+                column: "TabelaAEntradaId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tributacao_TabelaASaidaId1",
+                name: "IX_Tributacao_TabelaASaidaId",
                 table: "Tributacao",
-                column: "TabelaASaidaId1");
+                column: "TabelaASaidaId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tributacao_TabelaBEntradaId1",
+                name: "IX_Tributacao_TabelaBEntradaId",
                 table: "Tributacao",
-                column: "TabelaBEntradaId1");
+                column: "TabelaBEntradaId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Tributacao_TabelaBSaidaId1",
+                name: "IX_Tributacao_TabelaBSaidaId",
                 table: "Tributacao",
-                column: "TabelaBSaidaId1");
+                column: "TabelaBSaidaId");
         }
 
         /// <inheritdoc />
@@ -2581,6 +2677,9 @@ namespace OpenSale.Migrations
                 name: "CST");
 
             migrationBuilder.DropTable(
+                name: "ImpostoFederal");
+
+            migrationBuilder.DropTable(
                 name: "NCM");
 
             migrationBuilder.DropTable(
@@ -2600,6 +2699,9 @@ namespace OpenSale.Migrations
 
             migrationBuilder.DropTable(
                 name: "Store");
+
+            migrationBuilder.DropTable(
+                name: "TabelaBPisCofins");
 
             migrationBuilder.DropTable(
                 name: "Group");

@@ -83,7 +83,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
                     c.ShortId.ToString().Contains(filter.Search) ||
                     (c.Description != null && c.Description.Contains(filter.Search)) ||
                     EF.Functions.ILike(
-                        c.TableA!.Code + c.TableB!.Code,
+                        c.TableA!.Id + c.TableB!.Id,
                         $"{filter.Search}%"
                     )
                 );
@@ -144,7 +144,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
                                     c.ShortId.ToString().Contains(filter.Search) ||
                                     (c.Description != null && c.Description.Trim().ToLower().Contains(search.ToLower())) ||
                                     (c.TableA != null && c.TableB != null &&
-                                        EF.Functions.ILike(c.TableA.Code + c.TableB.Code, search + "%"))
+                                        EF.Functions.ILike(c.TableA.Id + c.TableB.Id, search + "%"))
                                 );
             }
             return Left(query.Select(c => TaxClassification.ModelToDTO(c)));

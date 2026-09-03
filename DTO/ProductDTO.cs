@@ -56,7 +56,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     // public Guid CSTId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
-    [NotEmptyGuid(ErrorMessage = "O campo 'ImpostoFederalId' é obrigatório.")]
+    //TODO: [NotEmptyGuid(ErrorMessage = "O campo 'Imposto Federal' é obrigatório.")]
     public Guid ImpostoFederalId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'NCM' é obrigatório.")]
     public Guid NCMId { get; set; }

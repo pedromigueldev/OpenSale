@@ -40,8 +40,6 @@ public class Cfop : BaseModel
 
     public void SetFromDTO(CfopDTO dto)
     {
-        Id = dto.Id;
         Descricao = dto.Descricao;
-        UpdatedAt = DateTime.UtcNow;
     }
 }

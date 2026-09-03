@@ -11,15 +11,15 @@ public class CST : BaseModel, IBaseModel<CSTDTO, CST>
     [StringLength(200)]
     public string Description { get; set; } = string.Empty;
 
-    public Guid TableAId;
-    public Guid TableBId;
+    public string? TableAId { get; set; }
+    public string? TableBId { get; set; }
     public virtual TableA? TableA { get; set; }
     public virtual TableB? TableB { get; set; }
     
-    [NotMapped] public string CodeA => $"{TableA?.Code}";
-    [NotMapped] public string CodeB => $"{TableB?.Code}";
+    [NotMapped] public string CodeA => $"{TableA?.Id}";
+    [NotMapped] public string CodeB => $"{TableB?.Id}";
     [NotMapped] public string Code =>
-        $"{TableA?.Code}{TableB?.Code}";
+        $"{TableA?.Id}{TableB?.Id}";
 
     public static CST DTOToModel(CSTDTO dto)
     {
