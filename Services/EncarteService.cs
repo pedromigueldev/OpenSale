@@ -111,11 +111,11 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                         .ThenInclude(i => i.TaxClassification)
-                            .ThenInclude( t => t.TableA)
+                            .ThenInclude( t => t!.TableA)
                 .Include(e => e.Items)
                     .ThenInclude(i => i.Product)
                         .ThenInclude(i => i.TaxClassification)
-                            .ThenInclude( t => t.TableB)
+                            .ThenInclude( t => t!.TableB)
                 .AsNoTracking()
                 .AsQueryable();
 

@@ -141,9 +141,9 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
                 .Include(p => p.Prices)
                 .Include(p => p.Brand)
                 .Include(p => p.TaxClassification)
-                    .ThenInclude(p => p.TableA)
+                    .ThenInclude(p => p!.TableA)
                 .Include(p => p.TaxClassification)
-                    .ThenInclude(p => p.TableB)
+                    .ThenInclude(p => p!.TableB)
                 .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))

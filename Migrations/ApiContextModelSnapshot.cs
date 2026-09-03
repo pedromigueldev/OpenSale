@@ -386,10 +386,10 @@ namespace OpenSale.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<Guid?>("TableAId")
+                    b.Property<Guid?>("TableAId1")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("TableBId")
+                    b.Property<Guid?>("TableBId1")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -400,9 +400,9 @@ namespace OpenSale.Migrations
                     b.HasIndex("ShortId")
                         .IsUnique();
 
-                    b.HasIndex("TableAId");
+                    b.HasIndex("TableAId1");
 
-                    b.HasIndex("TableBId");
+                    b.HasIndex("TableBId1");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -1003,6 +1003,77 @@ namespace OpenSale.Migrations
                     b.ToTable("Group");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AliqCofinsEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqCofinsSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqPisEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqPisSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CstCofinsEntradaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstCofinsSaidaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstPisEntradaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstPisSaidaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CstCofinsEntradaId");
+
+                    b.HasIndex("CstCofinsSaidaId");
+
+                    b.HasIndex("CstPisEntradaId");
+
+                    b.HasIndex("CstPisSaidaId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ImpostoFederal");
+                });
+
             modelBuilder.Entity("OpenSale.Model.NCM", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1236,6 +1307,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
+                    b.Property<Guid?>("ImpostoFederalId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("InactivationDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -1305,6 +1379,8 @@ namespace OpenSale.Migrations
                     b.HasIndex("CestId");
 
                     b.HasIndex("GroupId");
+
+                    b.HasIndex("ImpostoFederalId");
 
                     b.HasIndex("NCMId");
 
@@ -2623,6 +2699,24 @@ namespace OpenSale.Migrations
                     b.ToTable("Supplier");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.TabelaBPisCofins", b =>
+                {
+                    b.Property<string>("Codigo")
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Codigo");
+
+                    b.ToTable("TabelaBPisCofins");
+                });
+
             modelBuilder.Entity("OpenSale.Model.TableA", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3117,11 +3211,11 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
                         .WithMany()
-                        .HasForeignKey("TableAId");
+                        .HasForeignKey("TableAId1");
 
                     b.HasOne("OpenSale.Model.TableB", "TableB")
                         .WithMany()
-                        .HasForeignKey("TableBId");
+                        .HasForeignKey("TableBId1");
 
                     b.Navigation("TableA");
 
@@ -3242,6 +3336,41 @@ namespace OpenSale.Migrations
                     b.Navigation("Section");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstCofinsEntrada")
+                        .WithMany()
+                        .HasForeignKey("CstCofinsEntradaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstCofinsSaida")
+                        .WithMany()
+                        .HasForeignKey("CstCofinsSaidaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstPisEntrada")
+                        .WithMany()
+                        .HasForeignKey("CstPisEntradaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstPisSaida")
+                        .WithMany()
+                        .HasForeignKey("CstPisSaidaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CstCofinsEntrada");
+
+                    b.Navigation("CstCofinsSaida");
+
+                    b.Navigation("CstPisEntrada");
+
+                    b.Navigation("CstPisSaida");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Payment", b =>
                 {
                     b.HasOne("OpenSale.Model.AccountChartRegister", "AccountChartRegister")
@@ -3285,6 +3414,10 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("GroupId");
 
+                    b.HasOne("OpenSale.Model.ImpostoFederal", "ImpostoFederal")
+                        .WithMany("Products")
+                        .HasForeignKey("ImpostoFederalId");
+
                     b.HasOne("OpenSale.Model.NCM", "NCM")
                         .WithMany()
                         .HasForeignKey("NCMId");
@@ -3324,6 +3457,8 @@ namespace OpenSale.Migrations
                     b.Navigation("Cest");
 
                     b.Navigation("Group");
+
+                    b.Navigation("ImpostoFederal");
 
                     b.Navigation("NCM");
 
@@ -3589,6 +3724,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>

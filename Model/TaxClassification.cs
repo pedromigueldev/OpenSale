@@ -6,9 +6,7 @@ namespace OpenSale.Model;
 
 public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, TaxClassification>
 {
-    [ForeignKey(nameof(TableA))]
     public Guid TableAId { get; set; }
-    [ForeignKey(nameof(TableB))]
     public Guid TableBId { get; set; }
     public virtual TableA? TableA { get; set; }
     public virtual TableB? TableB { get; set; }
