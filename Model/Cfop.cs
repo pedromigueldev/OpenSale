@@ -25,22 +25,22 @@ public class Cfop : BaseModel
     public string Descricao { get; set; } = "";
     public CfopType Tipo => (string.IsNullOrEmpty(Id) || Id.Length < 1) switch
     {
-        true => CfopType.Desconhecido,
-        _ => Id[0].ToString() switch
+        true => CfopType.Desconhecido, 
+        _ => Id[0] switch
         {
-            "1" => CfopType.Entrada,
-            "2" => CfopType.Entrada,
-            "3" => CfopType.Entrada,
-            "5" => CfopType.Saida,
-            "6" => CfopType.Saida,
-            "7" => CfopType.Saida,
+            '1' => CfopType.Entrada,
+            '2' => CfopType.Entrada,
+            '3' => CfopType.Entrada,
+            '5' => CfopType.Saida,
+            '6' => CfopType.Saida,
+            '7' => CfopType.Saida,
             _ => CfopType.Desconhecido
         }
     };
-    
+
     public void SetFromDTO(CfopDTO dto)
     {
-        Id = dto.Codigo;
+        Id = dto.Id;
         Descricao = dto.Descricao;
         UpdatedAt = DateTime.UtcNow;
     }

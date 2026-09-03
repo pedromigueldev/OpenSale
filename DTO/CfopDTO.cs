@@ -6,19 +6,20 @@ namespace OpenSale.DTO;
 
 public class CfopDTO : BaseDTO, IValidatableObject
 {
+
     [Required(ErrorMessage = "Código CFOP é obrigatório.")]
     [StringLength(4, MinimumLength = 4, ErrorMessage = "Código deve ter exatamente 4 dígitos.")]
     [RegularExpression(@"^\d{4}$", ErrorMessage = "Código deve conter apenas 4 dígitos numéricos.")]
-    public string Codigo { get; set; } = "";
+    public new string Id { get; set; } = "";
 
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(300, ErrorMessage = "Descrição deve ter no máximo 300 caracteres.")]
     public string Descricao { get; set; } = "";
 
-    public string TipoDescricao => ((string.IsNullOrEmpty(Codigo) || Codigo.Length < 1) switch
+    public string TipoDescricao => ((string.IsNullOrEmpty(Id) || Id.Length < 1) switch
     {
         true => CfopType.Desconhecido,
-        _ => Codigo[0].ToString() switch
+        _ => Id[0].ToString() switch
         {
             "1" => CfopType.Entrada,
             "2" => CfopType.Entrada,
@@ -32,20 +33,20 @@ public class CfopDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (string.IsNullOrWhiteSpace(Codigo))
+        if (string.IsNullOrWhiteSpace(Id))
         {
-            yield return new ValidationResult("Código CFOP é obrigatório.", [nameof(Codigo)]);
+            yield return new ValidationResult("Código CFOP é obrigatório.", [nameof(Id)]);
             yield break;
         }
 
-        if (Codigo.Length >= 1)
+        if (Id.Length >= 1)
         {
-            var firstDigit = Codigo[0];
+            var firstDigit = Id[0];
             if (!char.IsDigit(firstDigit))
             {
                 yield return new ValidationResult(
                     "Primeiro dígito deve ser numérico.", 
-                    [nameof(Codigo)]);
+                    [nameof(Id)]);
             }
             else
             {
@@ -54,19 +55,19 @@ public class CfopDTO : BaseDTO, IValidatableObject
                 {
                     yield return new ValidationResult(
                         "Primeiro dígito deve ser 1, 2, 3 (entrada) ou 5, 6, 7 (saída).", 
-                        [nameof(Codigo)]);
+                        [nameof(Id)]);
                 }
             }
         }
 
-        if (Codigo.Length >= 2)
+        if (Id.Length >= 2)
         {
-            var secondDigit = Codigo[1];
+            var secondDigit = Id[1];
             if (!char.IsDigit(secondDigit))
             {
                 yield return new ValidationResult(
                     "Segundo dígito deve ser numérico.",
-                    [nameof(Codigo)]);
+                    [nameof(Id)]);
             }
         }
     }
@@ -85,11 +86,9 @@ public static class CfopMapper
             return new CfopDTO
             {
                 Id = model.Id,
-                Codigo = model.Id,
                 Descricao = model.Descricao,
                 CreatedAt = model.CreatedAt,
                 UpdatedAt = model.UpdatedAt,
-                Status = model.Status
             };
         }
 
@@ -105,11 +104,10 @@ public static class CfopMapper
         {
             return new Cfop
             {
-                Id = dto.Codigo,
+                Id = dto.Id,
                 Descricao = dto.Descricao,
                 CreatedAt = dto.CreatedAt,
                 UpdatedAt = dto.UpdatedAt,
-                Status = dto.Status
             };
         }
 
@@ -140,7 +138,7 @@ public static class CfopMapper
     {
         return new CfopDTO
         {
-            Codigo = codigo,
+            Id = codigo,
             Descricao = descricao
         };
     }
@@ -149,7 +147,7 @@ public static class CfopMapper
     {
         return new CfopDTO
         {
-            Codigo = codigo,
+            Id = codigo,
             Descricao = descricao
         };
     }

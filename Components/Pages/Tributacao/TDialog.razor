@@ -82,7 +82,7 @@
                         </FluentStack>
                         
                         <FluentStack>
-                            <GenSelector Label="CFOP:" OptionText="@(e => $"{e?.Codigo} - {e?.Descricao}" )" @bind-Value="@Content.CfopEntrada" />
+                            <GenSelector Label="CFOP:" OptionText="@(e => $"{e?.Id} - {e?.Descricao}" )" @bind-Value="@Content.CfopEntrada" />
                             <ValidationMessage For="@(() => Content.CfopSaidaId)" />
                         </FluentStack>
                         
@@ -140,7 +140,7 @@
                         </FluentStack>
                         
                         <FluentStack>
-                            <GenSelector Label="CFOP:" OptionText="@(e => $"{e?.Codigo} - {e?.Descricao}" )" @bind-Value="@Content.CfopSaida" />
+                            <GenSelector Label="CFOP:" OptionText="@(e => $"{e?.Id} - {e?.Descricao}" )" @bind-Value="@Content.CfopSaida" />
                             <ValidationMessage For="@(() => Content.CfopSaidaId)" />
                         </FluentStack>
                         

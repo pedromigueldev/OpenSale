@@ -63,13 +63,13 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
     public CfopDTO? CfopSaida {
         get; set {
             field = value;
-            CfopSaidaId = value?.Codigo;
+            CfopSaidaId = value?.Id;
         }
     }
     public CfopDTO? CfopEntrada {
         get; set {
             field = value;
-            CfopEntradaId = value?.Codigo;
+            CfopEntradaId = value?.Id;
         }
     }
 

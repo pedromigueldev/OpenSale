@@ -24,8 +24,8 @@ public class Tributacao : BaseModel
     [Column(TypeName = "numeric(7,4)")]
     public decimal AliquotaEntrada { get; set; } = 0;
     
-    public Guid CfopSaidaId { get; set; }
-    public Guid CfopEntradaId { get; set; }
+    public string? CfopSaidaId { get; set; }
+    public string? CfopEntradaId { get; set; }
     public virtual Cfop? CfopSaida { get; set; }
     public virtual Cfop? CfopEntrada { get; set; }
     

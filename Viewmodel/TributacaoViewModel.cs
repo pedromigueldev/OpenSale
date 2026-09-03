@@ -7,7 +7,7 @@ using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
 
-public interface IDataTableGetDataAsync<T> where T : class, IEntity
+public interface IDataTableGetDataAsync<T> where T : BaseDTO
 {
     public IService<T> Service { get; set; }
     public string SearchString { get; set; }

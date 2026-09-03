@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20260902171738_BaseModelAlterations")]
-    partial class BaseModelAlterations
+    [Migration("20260902181903_CfopTable")]
+    partial class CfopTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -410,6 +410,41 @@ namespace OpenSale.Migrations
                     b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("CST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Cfop", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("char(4)")
+                        .HasColumnName("Codigo");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Cfop");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
@@ -1258,6 +1293,9 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("TaxClassificationId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("TributacaoId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1287,6 +1325,8 @@ namespace OpenSale.Migrations
                     b.HasIndex("SubgroupId");
 
                     b.HasIndex("TaxClassificationId");
+
+                    b.HasIndex("TributacaoId");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -2724,6 +2764,107 @@ namespace OpenSale.Migrations
                     b.ToTable("TaxClassification");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AliquotaEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaReducaoEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaReducaoSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<string>("CfopEntradaId")
+                        .HasColumnType("char(4)");
+
+                    b.Property<string>("CfopSaidaId")
+                        .HasColumnType("char(4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CsosnEntrada")
+                        .IsRequired()
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("CsosnSaida")
+                        .IsRequired()
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TabelaAEntradaId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("TabelaAEntradaId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TabelaASaidaId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("TabelaASaidaId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TabelaBEntradaId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("TabelaBEntradaId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TabelaBSaidaId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("TabelaBSaidaId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CfopEntradaId");
+
+                    b.HasIndex("CfopSaidaId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("TabelaAEntradaId1");
+
+                    b.HasIndex("TabelaASaidaId1");
+
+                    b.HasIndex("TabelaBEntradaId1");
+
+                    b.HasIndex("TabelaBSaidaId1");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Tributacao");
+                });
+
             modelBuilder.Entity("OpenSale.Model.User", b =>
                 {
                     b.Property<string>("Id")
@@ -3175,6 +3316,10 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("TaxClassificationId");
 
+                    b.HasOne("OpenSale.Model.Tributacao", "Tributacao")
+                        .WithMany("Products")
+                        .HasForeignKey("TributacaoId");
+
                     b.Navigation("Brand");
 
                     b.Navigation("CST");
@@ -3196,6 +3341,8 @@ namespace OpenSale.Migrations
                     b.Navigation("Subgroup");
 
                     b.Navigation("TaxClassification");
+
+                    b.Navigation("Tributacao");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
@@ -3386,6 +3533,45 @@ namespace OpenSale.Migrations
                     b.Navigation("TableB");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.HasOne("OpenSale.Model.Cfop", "CfopEntrada")
+                        .WithMany()
+                        .HasForeignKey("CfopEntradaId");
+
+                    b.HasOne("OpenSale.Model.Cfop", "CfopSaida")
+                        .WithMany()
+                        .HasForeignKey("CfopSaidaId");
+
+                    b.HasOne("OpenSale.Model.TableA", "TabelaAEntrada")
+                        .WithMany()
+                        .HasForeignKey("TabelaAEntradaId1");
+
+                    b.HasOne("OpenSale.Model.TableA", "TabelaASaida")
+                        .WithMany()
+                        .HasForeignKey("TabelaASaidaId1");
+
+                    b.HasOne("OpenSale.Model.TableB", "TabelaBEntrada")
+                        .WithMany()
+                        .HasForeignKey("TabelaBEntradaId1");
+
+                    b.HasOne("OpenSale.Model.TableB", "TabelaBSaida")
+                        .WithMany()
+                        .HasForeignKey("TabelaBSaidaId1");
+
+                    b.Navigation("CfopEntrada");
+
+                    b.Navigation("CfopSaida");
+
+                    b.Navigation("TabelaAEntrada");
+
+                    b.Navigation("TabelaASaida");
+
+                    b.Navigation("TabelaBEntrada");
+
+                    b.Navigation("TabelaBSaida");
+                });
+
             modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
                 {
                     b.Navigation("AccountChartRegisters");
@@ -3440,6 +3626,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }
