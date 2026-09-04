@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
+using OpenSale.DTO;
 using OpenSale.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Components.Pages.Supplier.Data;
 
 public class SupplierDTO : PersonBaseModelDTO
 {

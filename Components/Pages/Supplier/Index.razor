@@ -1,16 +1,18 @@
 @page "/supplier"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.ComponentModel
+@using OpenSale.Components.Pages.Supplier.Data
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject NavigationManager Navigation
-@inject IViewModel<SupplierDTO> ViewModel
+@implements IDataTableGetDataAsync<SupplierDTO>
+
 <FluentMenuProvider />
 
 <HeaderBar Title="Fornecedores">
     <Actions>
-        <SearchDebounced OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" @bind-Value="ViewModel.SearchString" AutoComplete="off"
+        <SearchDebounced OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" @bind-Value="SearchString" AutoComplete="off"
             Placeholder="Pesquisar fornecedores..." />
         <NavLink Href="supplier/create">
             <FluentButton Appearance="Appearance.Accent">Novo Fornecedor</FluentButton>
@@ -22,8 +24,10 @@
 </HeaderBar>
 
 <FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" Id="Entitygrid"
-    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr 1fr" ItemsProvider="ViewModel.GetDataAsync" TGridItem="SupplierDTO"
-    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+    GridTemplateColumns="1fr 2fr 1fr 1fr 1fr 1fr" 
+    ItemsProvider="@(((IDataTableGetDataAsync<SupplierDTO>)this).GetDataAsync)"
+    TGridItem="SupplierDTO"
+    EmptyContent="EmptyLabel" Pagination="@Pagination">
 
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
@@ -36,9 +40,14 @@
     </TemplateColumn>
 </FluentDataGrid>
 
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
+    [Inject]
+    public required IService<SupplierDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    
     private RenderFragment EmptyLabel => @<h5>Não há Fornecedores cadastrados...</h5>;
     private FluentDataGrid<SupplierDTO> DataGrid { get; set; } = default!;
     
@@ -62,7 +71,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 async res => {

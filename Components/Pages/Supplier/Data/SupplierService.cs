@@ -3,18 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
+using OpenSale.Services;
 
-namespace OpenSale.Services;
-
-public static class SupplierError
-{
-    public static readonly ErrorDomain DocumentExists = new ErrorDomain(
-        "SupplierError.SameEntity", "Documento já cadastrado.");
-    
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "SupplierError.NotFound", "Fornecedor inexistente");
-}
-
+namespace OpenSale.Components.Pages.Supplier.Data;
 public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SupplierService> Logger) : IService<SupplierDTO>
 {
     public async Task<Either<IEnumerable<SupplierDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
@@ -124,7 +115,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             var entity = await _context.Supplier.Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (entity is null)
-                return SupplierError.NotFound;
+                return ErrorDomain.NotFound;
 
             return Supplier.ModelToDTO(entity);
         }
@@ -146,7 +137,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Supplier.AnyAsync(e => e.Document == dto.Document))
-                return SupplierError.DocumentExists;
+                return ErrorDomain.Exists;
 
             var entity = Supplier.DTOToModel(dto);
 
@@ -173,7 +164,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Supplier.FindAsync(dto.Id);
             if (entity == null)
-                return SupplierError.NotFound;
+                return ErrorDomain.NotFound;
 
             entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();
@@ -198,7 +189,7 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Supplier.FindAsync(dto.Id);
             if (entity == null)
-                return SupplierError.NotFound;
+                return ErrorDomain.NotFound;
 
             _context.Supplier.Remove(entity);
             await _context.SaveChangesAsync();

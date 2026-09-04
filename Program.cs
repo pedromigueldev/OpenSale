@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenSale.Components.Pages.Encarte;
 using Coravel;
 using OpenSale.Components.Pages.Client.Data;
+using OpenSale.Components.Pages.Supplier.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -93,7 +94,6 @@ builder.Services.AddScoped<ProductViewModel, ProductViewModel>();
 builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
 builder.Services.AddScoped<IProductBatchAlteringViewModel, ProductBatchAlteringViewModel>();
-builder.Services.AddScoped<IViewModel<SupplierDTO>, SupplierViewModel>();
 builder.Services.AddScoped<IViewModel<StoreDTO>, StoreViewModel>();
 builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
 builder.Services.AddScoped<IViewModel<NcmDTO>, NCMViewModel>();

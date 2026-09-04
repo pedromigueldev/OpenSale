@@ -6,12 +6,13 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.Reflection.Metadata
 @using System.ComponentModel
+@using OpenSale.Components.Pages.Supplier.Data
 @using OpenSale.Model
 @using OpenSale.Services
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
-@inject IViewModel<SupplierDTO> ViewModel
+@inject IService<SupplierDTO> Service
 @rendermode InteractiveServer
 
 <PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
@@ -60,7 +61,7 @@
     };
     protected override async Task OnInitializedAsync()
     {
-        var res = await ViewModel.LoadAsync(SupplierId);
+        var res = await Service.GetByIdAsync(SupplierId);
         res.Match(
             supplier => {
                 NewEntity.SetFromDTO(supplier);
@@ -72,7 +73,7 @@
 
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.EditAsync(this.NewEntity);
+        var res = await Service.UpdateAsync(this.NewEntity);
         res.Match(
             success => {
                 ToastService.ShowToast(ToastIntent.Success, "Fornecedor editado com sucesso!", 5000);
