@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class NCMError
 {
-    public static readonly Error NCMExists = new Error(
+    public static readonly ErrorDomain NCMExists = new ErrorDomain(
         "NCMError.SameEntity", "NCM já cadastrado.");
     
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "NCMError.NotFound", "Entidade inexistente");
 }
 
 public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<NCMService> Logger) : IService<NcmDTO>
 {
-    public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, ErrorDomain>> CreateAsync(NcmDTO dto)
     {
         try
         {
@@ -47,16 +47,16 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating NCM: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating NCM: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(NcmDTO dto)
     {
         try
         {
@@ -72,16 +72,16 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting ncm {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting ncm {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<NcmDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<NcmDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -121,16 +121,16 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing NCM.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all NCM");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<NcmDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<NcmDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -145,16 +145,16 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving ncm {}.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving ncm {}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<NcmDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<NcmDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -176,21 +176,21 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable NCMs.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all NCMs");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<NcmDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<NcmDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<NcmDTO, Error>> UpdateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, ErrorDomain>> UpdateAsync(NcmDTO dto)
     {
         try
         {
@@ -228,12 +228,12 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating NCM {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating NCM {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

@@ -7,14 +7,14 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<CfopService> Logger) : IService<CfopDTO>
 {
-    public async Task<Either<CfopDTO, Error>> CreateAsync(CfopDTO dto)
+    public async Task<Either<CfopDTO, ErrorDomain>> CreateAsync(CfopDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Cfop.AnyAsync(e => e.Id == dto.Id))
-                return new Error("CfopService.CreateAsync", "Essa tributação já existe");
+                return new ErrorDomain("CfopService.CreateAsync", "Essa tributação já existe");
             
             var entity = dto.DTOToModel();
 
@@ -26,23 +26,23 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating Cfop: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating Cfop: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(CfopDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(CfopDTO dto)
     {
         try
         {
             using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Cfop.FindAsync(dto.Id);
             if (entity == null)
-                return new Error("CfopService.DeleteAsync", "Essa tributação já não existe");
+                return new ErrorDomain("CfopService.DeleteAsync", "Essa tributação já não existe");
 
             _context.Cfop.Remove(entity);
             await _context.SaveChangesAsync();
@@ -51,16 +51,16 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Cfop {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Cfop {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<CfopDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CfopDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -100,21 +100,21 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing Cfop.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Cfop");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<CfopDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<CfopDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<CfopDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<CfopDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -132,21 +132,21 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Cfops.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Cfops");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<CfopDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<CfopDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<CfopDTO, Error>> UpdateAsync(CfopDTO dto)
+    public async Task<Either<CfopDTO, ErrorDomain>> UpdateAsync(CfopDTO dto)
     {
         try
         {
@@ -156,7 +156,7 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 .FirstOrDefaultAsync();
 
             if (entity == null)
-                return new Error("CfopService.UpdateAsync", "Essa tributação já existe");
+                return new ErrorDomain("CfopService.UpdateAsync", "Essa tributação já existe");
 
             entity.SetFromDTO(dto);
 
@@ -167,12 +167,12 @@ public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Cfop {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Cfop {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

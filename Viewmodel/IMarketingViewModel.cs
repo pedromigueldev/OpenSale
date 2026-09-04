@@ -7,10 +7,10 @@ namespace OpenSale.ViewModel;
 
 public interface IMarketingViewModel
 {
-    Task<Either<IEnumerable<SectionDTO>, Error>> GetDataAsync();
-    Task<Either<IEnumerable<GroupDTO>, Error>> GetGroupsAsync();
-    Task<Either<IEnumerable<SubgroupDTO>, Error>> GetSubgroupsAsync();
-    Task<Either<MarketingDTO, Error>> CreateAsync(MarketingDTO dto);
-    Task<Either<MarketingDTO, Error>> UpdateAsync(MarketingDTO dto);
-    Task<Either<bool, Error>> DeleteAsync(MarketingDTO dto);
+    Task<Either<IEnumerable<SectionDTO>, ErrorDomain>> GetDataAsync();
+    Task<Either<IEnumerable<GroupDTO>, ErrorDomain>> GetGroupsAsync();
+    Task<Either<IEnumerable<SubgroupDTO>, ErrorDomain>> GetSubgroupsAsync();
+    Task<Either<MarketingDTO, ErrorDomain>> CreateAsync(MarketingDTO dto);
+    Task<Either<MarketingDTO, ErrorDomain>> UpdateAsync(MarketingDTO dto);
+    Task<Either<bool, ErrorDomain>> DeleteAsync(MarketingDTO dto);
 }

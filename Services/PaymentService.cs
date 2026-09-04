@@ -24,7 +24,7 @@ public class PaymentService (
         return await userManager.GetUserAsync(principal);
     }
 
-    public async Task<Either<PaymentDTO, Error>> CreateAsync(PaymentDTO dto)
+    public async Task<Either<PaymentDTO, ErrorDomain>> CreateAsync(PaymentDTO dto)
     {
         try
         {
@@ -40,7 +40,7 @@ public class PaymentService (
 
             if (exists)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Create",
                     "Já existe uma conta a receber para este cliente com este número de documento.");
             }
@@ -62,16 +62,16 @@ public class PaymentService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating payment");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating payment: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(PaymentDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(PaymentDTO dto)
     {
         try
         {
@@ -80,17 +80,17 @@ public class PaymentService (
                 .FirstOrDefaultAsync(p => p.Id == dto.Id);
 
             if (payment == null)
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Cancel",
                     "Conta a receber não encontrada.");
 
             if (payment.Situation == DebtSituation.LIQUIDADO)
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Cancel",
                     "Contas liquidadas não podem ser canceladas.");
 
             if (payment.Situation == DebtSituation.CANCELADO)
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Cancel",
                     "Esta conta já está cancelada.");
 
@@ -101,26 +101,26 @@ public class PaymentService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error cancelling payment");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error cancelling payment: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IEnumerable<PaymentDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<PaymentDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<PaymentDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<PaymentDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<PaymentDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<PaymentDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -157,21 +157,21 @@ public class PaymentService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable payment.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all payment");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<PaymentDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<PaymentDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<PaymentDTO, Error>> UpdateAsync(PaymentDTO dto)
+    public async Task<Either<PaymentDTO, ErrorDomain>> UpdateAsync(PaymentDTO dto)
     {
         try
         {
@@ -181,13 +181,13 @@ public class PaymentService (
                 .FirstOrDefaultAsync(p => p.Id == dto.Id);
 
             if (payment == null)
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Update",
                     "Conta a receber não encontrada.");
 
             if (payment.Situation == DebtSituation.CANCELADO)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Update",
                     "Contas canceladas não podem ser alteradas.");
             }
@@ -201,7 +201,7 @@ public class PaymentService (
                     p.DocumentNumber == dto.Document);
 
             if (duplicatedDocument)
-                return new Error(
+                return new ErrorDomain(
                     "PaymentService.Update",
                     "Já existe uma conta a receber para este cliente com este número de documento.");
 
@@ -224,12 +224,12 @@ public class PaymentService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating payment");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating payment: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

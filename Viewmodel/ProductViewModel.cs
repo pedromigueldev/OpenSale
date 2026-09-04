@@ -13,17 +13,17 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
 
-    public async Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, ErrorDomain>> CreateAsync(ProductDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(ProductDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    private async Task<Either<ProductDTO, Error>> UpdateSimilarRoutine(ProductDTO dto, ProductDTO loadedProduct)
+    private async Task<Either<ProductDTO, ErrorDomain>> UpdateSimilarRoutine(ProductDTO dto, ProductDTO loadedProduct)
     {
         var pricesAlteredTest = 
             from price in dto.Prices
@@ -44,11 +44,11 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
 
         var similarSearch = await SearchAsync(new() { HasFK = new Filter<SimilarDTO>(dto.SimilarId!.Value) });
 
-        return await similarSearch.Match<Task<Either<ProductDTO, Error>>>(
+        return await similarSearch.Match<Task<Either<ProductDTO, ErrorDomain>>>(
             async similars =>
             {
                 var similarDialogResult = await ShowSimilarProductsDialogAsync([.. similars]);
-                if (!similarDialogResult.ApplyToSimilarProducts.HasValue) return new Error("Resultado inválido", "Operação cancelada.");
+                if (!similarDialogResult.ApplyToSimilarProducts.HasValue) return new ErrorDomain("Resultado inválido", "Operação cancelada.");
                 if (similarDialogResult.ApplyToSimilarProducts.Value)
                 {
                     var batchResult = await BatchAlteringViewModel.ProductBatchEdit(similars, new()
@@ -56,25 +56,25 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
                         Prices = [.. pricesAlteredTest]
                     });
 
-                    return await batchResult.Match<Task<Either<ProductDTO, Error>>>(
+                    return await batchResult.Match<Task<Either<ProductDTO, ErrorDomain>>>(
                         async _ => await service.UpdateAsync(dto),
-                        async error => new Error("Erro ao alterar produtos similares.", error.Description)
+                        async error => new ErrorDomain("Erro ao alterar produtos similares.", error.Description)
                     );
                 }
                 else return await service.UpdateAsync(dto);
             },
-            async error => new Error("Erro ao buscar produtos similares.", error.Description)
+            async error => new ErrorDomain("Erro ao buscar produtos similares.", error.Description)
         );
     }
 
-    public async Task<Either<ProductDTO, Error>> EditAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, ErrorDomain>> EditAsync(ProductDTO dto)
     {
         var loadResult = await LoadAsync(dto.ShortId);
-        return await loadResult.Match<Task<Either<ProductDTO, Error>>>(
+        return await loadResult.Match<Task<Either<ProductDTO, ErrorDomain>>>(
             async loadedProduct => !dto.SimilarId.HasValue || dto.SimilarId.Value == Guid.Empty
                 ? await service.UpdateAsync(dto)
                 : await UpdateSimilarRoutine(dto, loadedProduct),
-            async error => new Error("Erro ao carregar produto para verificação de similares.", error.Description)
+            async error => new ErrorDomain("Erro ao carregar produto para verificação de similares.", error.Description)
         );
     }
 
@@ -100,9 +100,9 @@ public class ProductViewModel(IService<ProductDTO> service, IDialogService Dialo
         );
     }
 
-    public async Task<Either<ProductDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
+    public async Task<Either<ProductDTO, ErrorDomain>> LoadAsync(int id) => await service.GetByIdAsync(id);
 
-    public async Task<Either<IEnumerable<ProductDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

@@ -38,24 +38,24 @@ public class StoreViewModel(IService<StoreDTO> service) : IViewModel<StoreDTO>
             )
         );
     }
-    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto) => await service.DeleteAsync(dto);
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StoreDTO dto) => await service.DeleteAsync(dto);
 
-    public async Task<Either<StoreDTO, Error>> CreateAsync(StoreDTO dto)
+    public async Task<Either<StoreDTO, ErrorDomain>> CreateAsync(StoreDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<StoreDTO, Error>> EditAsync(StoreDTO dto)
+    public async Task<Either<StoreDTO, ErrorDomain>> EditAsync(StoreDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
 
-    public async Task<Either<IEnumerable<StoreDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StoreDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }
 
-    public async Task<Either<StoreDTO, Error>> LoadAsync(int id)
+    public async Task<Either<StoreDTO, ErrorDomain>> LoadAsync(int id)
     {
         return await service.GetByIdAsync(id);
     }

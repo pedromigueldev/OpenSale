@@ -11,17 +11,17 @@ public class SimilarViewModel(IService<SimilarDTO> service) : IViewModel<Similar
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
 
-    public async Task<Either<SimilarDTO, Error>> CreateAsync(SimilarDTO dto)
+    public async Task<Either<SimilarDTO, ErrorDomain>> CreateAsync(SimilarDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SimilarDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SimilarDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<SimilarDTO, Error>> EditAsync(SimilarDTO dto)
+    public async Task<Either<SimilarDTO, ErrorDomain>> EditAsync(SimilarDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -50,12 +50,12 @@ public class SimilarViewModel(IService<SimilarDTO> service) : IViewModel<Similar
         );
     }
 
-    public Task<Either<SimilarDTO, Error>> LoadAsync(int id)
+    public Task<Either<SimilarDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<SimilarDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<SimilarDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

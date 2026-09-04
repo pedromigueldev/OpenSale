@@ -10,7 +10,7 @@ namespace OpenSale.Services;
 /// </summary>
 public static class StockFlowsError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "StockFlowsError.NotFound", "Entidade inexistente");
 }
 
@@ -19,17 +19,17 @@ public static class StockFlowsError
 /// </summary>
 public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockFlowsService> Logger) : IService<StockFlowsDTO>
 {
-    public async Task<Either<StockFlowsDTO, Error>> CreateAsync(StockFlowsDTO dto)
+    public async Task<Either<StockFlowsDTO, ErrorDomain>> CreateAsync(StockFlowsDTO dto)
     {
         var res = await CreateManyAsync([dto]);
 
-        return res.Match<Either<StockFlowsDTO, Error>>(
+        return res.Match<Either<StockFlowsDTO, ErrorDomain>>(
             s => s.FirstOrDefault()!,
             e => e
         );
     }
 
-    public async Task<Either<IEnumerable<StockFlowsDTO>, Error>> CreateManyAsync(IEnumerable<StockFlowsDTO> dtos)
+    public async Task<Either<IEnumerable<StockFlowsDTO>, ErrorDomain>> CreateManyAsync(IEnumerable<StockFlowsDTO> dtos)
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
         await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -96,23 +96,23 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         {
             await transaction.RollbackAsync();
             Logger.LogError(ex, "Database error creating stock flows");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
             Logger.LogError(ex, "Error creating stock flows");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel deletar movimentações de estoque...");
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel deletar movimentações de estoque...");
 
-    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> GetAllAsync(QueryFilter filter) => throw new NotImplementedException();
+    public Task<Either<IEnumerable<StockFlowsDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter) => throw new NotImplementedException();
 
-    public Task<Either<StockFlowsDTO, Error>> GetByIdAsync(int id) => throw new NotImplementedException();
+    public Task<Either<StockFlowsDTO, ErrorDomain>> GetByIdAsync(int id) => throw new NotImplementedException();
 
-    public async Task<Either<IQueryable<StockFlowsDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StockFlowsDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -135,19 +135,19 @@ public class StockFlowsService(IDbContextFactory<ApiContext> ContextFactory, ILo
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable stock flows.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all stock flows");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<StockFlowsDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<StockFlowsDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<StockFlowsDTO, Error>> UpdateAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel alterar movimentações de estoque...");
+    public async Task<Either<StockFlowsDTO, ErrorDomain>> UpdateAsync(StockFlowsDTO dto) => throw new InvalidOperationException("Não é possivel alterar movimentações de estoque...");
 }

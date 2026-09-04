@@ -5,6 +5,7 @@ using OpenSale.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using OpenSale.Model.SaleUpload;
+using OpenSale.Components.Pages.Client.Data;
 
 namespace OpenSale.Context;
 

@@ -22,7 +22,7 @@ public class DebtService (
 
         return await userManager.GetUserAsync(principal);
     }
-    public async Task<Either<DebtDTO, Error>> CreateAsync(DebtDTO dto)
+    public async Task<Either<DebtDTO, ErrorDomain>> CreateAsync(DebtDTO dto)
     {
         try
         {
@@ -37,7 +37,7 @@ public class DebtService (
 
             if (exists)
             {
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Create",
                     "Já existe uma conta a pagar para este fornecedor com este número de documento.");
             }
@@ -59,16 +59,16 @@ public class DebtService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating debt");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating debt: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(DebtDTO dto)
     {
         try
         {
@@ -77,17 +77,17 @@ public class DebtService (
                 .FirstOrDefaultAsync(d => d.Id == dto.Id);
 
             if (debt == null)
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Cancel",
                     "Conta a pagar não encontrada.");
 
             if (debt.Situation == DebtSituation.LIQUIDADO)
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Cancel",
                     "Contas liquidadas não podem ser canceladas.");
 
             if (debt.Situation == DebtSituation.CANCELADO)
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Cancel",
                     "Esta conta já está cancelada.");
 
@@ -98,26 +98,26 @@ public class DebtService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error cancelling debt");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error cancelling debt: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IEnumerable<DebtDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<DebtDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<DebtDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<DebtDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<DebtDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<DebtDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -148,21 +148,21 @@ public class DebtService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable current account.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all current account");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<DebtDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<DebtDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<DebtDTO, Error>> UpdateAsync(DebtDTO dto)
+    public async Task<Either<DebtDTO, ErrorDomain>> UpdateAsync(DebtDTO dto)
     {
         try
         {
@@ -172,13 +172,13 @@ public class DebtService (
                 .FirstOrDefaultAsync(d => d.Id == dto.Id);
 
             if (debt == null)
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Update",
                     "Conta a pagar não encontrada.");
 
             if (debt.Situation == DebtSituation.CANCELADO)
             {
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Update",
                     "Contas canceladas não podem ser alteradas.");
             }
@@ -191,7 +191,7 @@ public class DebtService (
                     d.DocumentNumber == dto.Document);
 
             if (duplicatedDocument)
-                return new Error(
+                return new ErrorDomain(
                     "DebtService.Update",
                     "Já existe uma conta a pagar para este fornecedor com este número de documento.");
 
@@ -215,12 +215,12 @@ public class DebtService (
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating debt");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating debt: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

@@ -8,22 +8,22 @@ namespace OpenSale.Services;
 
 public static class AccountChartRegisterError
 {
-    public static readonly Error DuplicateCode = new Error(
+    public static readonly ErrorDomain DuplicateCode = new ErrorDomain(
         "AccountChartRegisterError.DuplicateCode", "Já existe um registro com este código.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "AccountChartRegisterError.NotFound", "Registro do plano de contas inexistente.");
     
-    public static readonly Error InvalidParent = new Error(
+    public static readonly ErrorDomain InvalidParent = new ErrorDomain(
         "AccountChartRegisterError.InvalidParent", "Registro pai inválido ou inexistente.");
     
-    public static readonly Error HasChildren = new Error(
+    public static readonly ErrorDomain HasChildren = new ErrorDomain(
         "AccountChartRegisterError.HasChildren", "Não é possível excluir um registro que possui filhos.");
 }
 
 public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFactory, ILogger<AccountChartRegisterService> Logger) : IService<AccountChartRegisterDTO>
 {
-    public async Task<Either<IEnumerable<AccountChartRegisterDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<AccountChartRegisterDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -78,16 +78,16 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing account chart registers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all account chart registers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<AccountChartRegisterDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<AccountChartRegisterDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -103,16 +103,16 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable account chart registers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all account chart registers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<AccountChartRegisterDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<AccountChartRegisterDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -136,16 +136,16 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable account chart registers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all account chart registers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<AccountChartRegisterDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<AccountChartRegisterDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -164,37 +164,37 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving account chart register of id {id} due to DB.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving account chart register of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<AccountChartRegisterDTO, Error>> CreateAsync(AccountChartRegisterDTO dto)
+    public async Task<Either<AccountChartRegisterDTO, ErrorDomain>> CreateAsync(AccountChartRegisterDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             if (string.IsNullOrWhiteSpace(dto.Description))
-                return new Error("ValidationError", "Descrição é obrigatória");
+                return new ErrorDomain("ValidationError", "Descrição é obrigatória");
 
             if (!string.IsNullOrWhiteSpace(dto.Code) && await _context.AccountChartRegister.AnyAsync(a => a.Code == dto.Code))
                 return AccountChartRegisterError.DuplicateCode;
 
             if (dto.AccountChartRegisters.Count > 0 && dto.AcceptDirectLaunch)
-                return new Error("AccountChartRegisterError.InvalidProperty", "Não é possível habilitar `AceitaLancamento` em um registro que já possua filhos ativos.");
+                return new ErrorDomain("AccountChartRegisterError.InvalidProperty", "Não é possível habilitar `AceitaLancamento` em um registro que já possua filhos ativos.");
             
             if (dto.Level != AccountChartRegisterLevel.Group && (!dto.ParentId.HasValue || dto.ParentId == Guid.Empty))
-                return new Error("AccountChartRegisterError.ValidationError", "Parent é obrigatório para este nível");
+                return new ErrorDomain("AccountChartRegisterError.ValidationError", "Parent é obrigatório para este nível");
 
             if (dto.Level == AccountChartRegisterLevel.Group && dto.ParentId.HasValue && dto.ParentId != Guid.Empty)
-                return new Error("AccountChartRegisterError.ValidationError", "Grupo não pode ter parente");
+                return new ErrorDomain("AccountChartRegisterError.ValidationError", "Grupo não pode ter parente");
 
             if ((dto.AcceptDirectLaunch || dto.Level == AccountChartRegisterLevel.Account) && dto.Nature == null)
-                return new Error("AccountChartRegisterError.ValidationError", "Natureza é obrigatória quando Aceita Lançamento está habilitado");
+                return new ErrorDomain("AccountChartRegisterError.ValidationError", "Natureza é obrigatória quando Aceita Lançamento está habilitado");
 
             if (dto.ParentId is not null && dto.ParentId != Guid.Empty)
             {
@@ -216,16 +216,16 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating account chart register");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating account chart register: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<AccountChartRegisterDTO, Error>> UpdateAsync(AccountChartRegisterDTO dto)
+    public async Task<Either<AccountChartRegisterDTO, ErrorDomain>> UpdateAsync(AccountChartRegisterDTO dto)
     {
         try
         {
@@ -281,16 +281,16 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating account chart register {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating account chart register {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(AccountChartRegisterDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(AccountChartRegisterDTO dto)
     {
         try
         {
@@ -315,12 +315,12 @@ public class AccountChartRegisterService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting account chart register {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting account chart register {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 

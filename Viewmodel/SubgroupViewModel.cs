@@ -10,17 +10,17 @@ public class SubgroupViewModel(IService<SubgroupDTO> service) : IViewModel<Subgr
     public string SearchString { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public PaginationState Pagination { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
-    public Task<Either<SubgroupDTO, Error>> CreateAsync(SubgroupDTO dto)
+    public Task<Either<SubgroupDTO, ErrorDomain>> CreateAsync(SubgroupDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(SubgroupDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(SubgroupDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<SubgroupDTO, Error>> EditAsync(SubgroupDTO dto)
+    public Task<Either<SubgroupDTO, ErrorDomain>> EditAsync(SubgroupDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -30,12 +30,12 @@ public class SubgroupViewModel(IService<SubgroupDTO> service) : IViewModel<Subgr
         throw new NotImplementedException();
     }
 
-    public Task<Either<SubgroupDTO, Error>> LoadAsync(int id)
+    public Task<Either<SubgroupDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<SubgroupDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SubgroupDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

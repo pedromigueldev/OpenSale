@@ -5,26 +5,27 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public sealed record Error(string Code, string Description){
-    public static readonly Error None = new(string.Empty, string.Empty);
+public sealed record ErrorDomain(string Code, string Description){
+    public static readonly ErrorDomain None = new(string.Empty, string.Empty);
 
-    public static readonly Error NotFound = new(
+    public static readonly ErrorDomain NotFound = new(
         "Error.NotFoun", "Recurso indisponível");
-    public static readonly Error DataBaseError = new(
+    public static readonly ErrorDomain DataBaseError = new(
         "Error.Service", "Serviço temporariamente indisponível");
-
-    public static readonly Error UnknownError = new(
+    public static readonly ErrorDomain UnknownError = new(
         "Error.Some", "Erro desconhecido");
+    public static readonly ErrorDomain Exists = new(
+        "Error.Exists", "Recurso já existe");
 }
 
 public interface IService<T> where T : BaseDTO 
 {
-    Task<Either<IEnumerable<T>, Error>> GetAllAsync(QueryFilter filter);
-    Task<Either<IQueryable<T>, Error>> GetQueryableAsync();
-    Task<Either<IQueryable<T>, Error>> GetFilteredQueryableAsync(QueryFilter filter);
-    Task<Either<T, Error>> GetByIdAsync(int id);
-    Task<Either<T, Error>> CreateAsync(T dto);
-    Task<Either<T, Error>> UpdateAsync(T dto);
-    Task<Either<bool, Error>> DeleteAsync(T dto);
+    Task<Either<IEnumerable<T>, ErrorDomain>> GetAllAsync(QueryFilter filter);
+    Task<Either<IQueryable<T>, ErrorDomain>> GetQueryableAsync();
+    Task<Either<IQueryable<T>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter);
+    Task<Either<T, ErrorDomain>> GetByIdAsync(int id);
+    Task<Either<T, ErrorDomain>> CreateAsync(T dto);
+    Task<Either<T, ErrorDomain>> UpdateAsync(T dto);
+    Task<Either<bool, ErrorDomain>> DeleteAsync(T dto);
 }   
 

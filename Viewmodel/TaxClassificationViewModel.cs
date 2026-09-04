@@ -11,17 +11,17 @@ public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) 
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState { ItemsPerPage = 15 };
 
-    public async Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> CreateAsync(TaxClassificationDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(TaxClassificationDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<TaxClassificationDTO, Error>> EditAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> EditAsync(TaxClassificationDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -50,12 +50,12 @@ public class TaxClassificationViewModel(IService<TaxClassificationDTO> service) 
         );
     }
 
-    public Task<Either<TaxClassificationDTO, Error>> LoadAsync(int id)
+    public Task<Either<TaxClassificationDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<TaxClassificationDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TaxClassificationDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

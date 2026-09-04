@@ -25,7 +25,7 @@ public class DebtLiquidationService
         return await userManager.GetUserAsync(principal);
     }
 
-    public async Task<Either<List<DebtDTO>, Error>> LiquidateAllAsync(
+    public async Task<Either<List<DebtDTO>, ErrorDomain>> LiquidateAllAsync(
         DebtFilter filter,
         DebtLiquidationDTO liquidationDTO)
     {
@@ -33,7 +33,7 @@ public class DebtLiquidationService
         {
             var queryableResult = await GetFilteredQueryableAsync(new QueryFilter());
 
-            return await queryableResult.Match<Task<Either<List<DebtDTO>, Error>>>(
+            return await queryableResult.Match<Task<Either<List<DebtDTO>, ErrorDomain>>>(
                 async iQueryable =>
                 {
                     if (filter.Supplier?.Id is Guid supplierId && supplierId != Guid.Empty)
@@ -47,7 +47,7 @@ public class DebtLiquidationService
                     var filteredIds = await iQueryable.Select(d => d.Id).ToListAsync();
 
                     if (!filteredIds.Any())
-                        return new Error("DebtLiquidationService.LiquidateAll",
+                        return new ErrorDomain("DebtLiquidationService.LiquidateAll",
                             "Nenhuma conta a pagar encontrada com os filtros especificados.");
 
                     var _context = await ContextFactory.CreateDbContextAsync();
@@ -56,7 +56,7 @@ public class DebtLiquidationService
                         .FirstOrDefaultAsync(ca => ca.Id == liquidationDTO.CurrentAccountId && ca.IsActive);
 
                     if (account == null)
-                        return new Error("DebtLiquidationService.LiquidateAll",
+                        return new ErrorDomain("DebtLiquidationService.LiquidateAll",
                             "Conta corrente não encontrada ou inativa.");
 
                     var debts = await _context.Debt
@@ -117,23 +117,23 @@ public class DebtLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error during bulk liquidation of all filtered debts.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error during bulk liquidation of all filtered debts.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<List<DebtDTO>, Error>> LiquidateSelectedAsync(DebtLiquidationDTO liquidationDTO)
+    public async Task<Either<List<DebtDTO>, ErrorDomain>> LiquidateSelectedAsync(DebtLiquidationDTO liquidationDTO)
     {
         try
         {
             var selectedIds = liquidationDTO.DebtIds;
 
             if (!selectedIds.Any())
-                return new Error("DebtLiquidationService.LiquidateSelected",
+                return new ErrorDomain("DebtLiquidationService.LiquidateSelected",
                     "Nenhuma conta selecionada para liquidação.");
 
             var _context = await ContextFactory.CreateDbContextAsync();
@@ -142,7 +142,7 @@ public class DebtLiquidationService
                 .FirstOrDefaultAsync(ca => ca.Id == liquidationDTO.CurrentAccountId && ca.IsActive);
 
             if (account == null)
-                return new Error("DebtLiquidationService.LiquidateSelected",
+                return new ErrorDomain("DebtLiquidationService.LiquidateSelected",
                     "Conta corrente não encontrada ou inativa.");
 
             var debts = await _context.Debt
@@ -161,7 +161,7 @@ public class DebtLiquidationService
                 d.Situation == DebtSituation.LIQUIDADO).ToList();
 
             if (invalidDebts.Count != 0)
-                return new Error("DebtLiquidationService.LiquidateSelected",
+                return new ErrorDomain("DebtLiquidationService.LiquidateSelected",
                     $"Contas inválidas: {string.Join(", ", invalidDebts.Select(d => d.DocumentNumber))}");
 
             var remainingAmount = liquidationDTO.AmountToPay;
@@ -212,16 +212,16 @@ public class DebtLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error during selected debts liquidation.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error during selected debts liquidation.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<Debt>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<Debt>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -257,12 +257,12 @@ public class DebtLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Debt.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Debt");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

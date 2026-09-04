@@ -6,8 +6,8 @@ namespace OpenSale.Services;
 
 public interface ISubsystemAuthService
 {
-    Task<Either<Subsystem, Error>> AuthenticateAsync(string storeId, string machineName, Guid apiKey);
-    Task<Either<Subsystem, Error>> AuthenticateFromHeadersAsync(HttpRequest request);
+    Task<Either<Subsystem, ErrorDomain>> AuthenticateAsync(string storeId, string machineName, Guid apiKey);
+    Task<Either<Subsystem, ErrorDomain>> AuthenticateFromHeadersAsync(HttpRequest request);
     Task<bool> IsAuthorizedAsync(string storeId, string machineName, Guid apiKey);
 }
 
@@ -17,24 +17,24 @@ public class SubsystemAuthService(
 {
     public static class AuthError
     {
-        public static readonly Error InvalidCredentials = new Error(
+        public static readonly ErrorDomain InvalidCredentials = new ErrorDomain(
             "AuthError.InvalidCredentials", 
             "Invalid store, machine name, or API key.");
         
-        public static readonly Error SubsystemInactive = new Error(
+        public static readonly ErrorDomain SubsystemInactive = new ErrorDomain(
             "AuthError.SubsystemInactive", 
             "Subsystem is inactive. Please contact administrator.");
         
-        public static readonly Error StoreNotFound = new Error(
+        public static readonly ErrorDomain StoreNotFound = new ErrorDomain(
             "AuthError.StoreNotFound", 
             "Store not found.");
         
-        public static readonly Error MissingHeaders = new Error(
+        public static readonly ErrorDomain MissingHeaders = new ErrorDomain(
             "AuthError.MissingHeaders", 
             "Required headers: X-Store-Id, X-Machine-Name, X-API-Key.");
     }
 
-    public async Task<Either<Subsystem, Error>> AuthenticateAsync(
+    public async Task<Either<Subsystem, ErrorDomain>> AuthenticateAsync(
         string storeId, 
         string machineName, 
         Guid apiKey)
@@ -75,17 +75,17 @@ public class SubsystemAuthService(
         {
             Logger.LogError(ex, "Database error during authentication for store: {StoreId}, machine: {MachineName}", 
                 storeId, machineName);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error during authentication for store: {StoreId}, machine: {MachineName}", 
                 storeId, machineName);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<Subsystem, Error>> AuthenticateFromHeadersAsync(HttpRequest request)
+    public async Task<Either<Subsystem, ErrorDomain>> AuthenticateFromHeadersAsync(HttpRequest request)
     {
         // Extract headers
         if (!request.Headers.TryGetValue("X-Store-Id", out var storeIdHeader) ||

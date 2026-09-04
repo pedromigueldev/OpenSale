@@ -12,21 +12,21 @@ public class NCMViewModel(IService<NcmDTO> service) : IViewModel<NcmDTO>
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public async Task<Either<NcmDTO, Error>> CreateAsync(NcmDTO dto)
+    public async Task<Either<NcmDTO, ErrorDomain>> CreateAsync(NcmDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(NcmDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(NcmDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public Task<Either<NcmDTO, Error>> EditAsync(NcmDTO dto)
+    public Task<Either<NcmDTO, ErrorDomain>> EditAsync(NcmDTO dto)
     {
         return service.UpdateAsync(dto);
     }
-    public async Task<Either<NcmDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
+    public async Task<Either<NcmDTO, ErrorDomain>> LoadAsync(int id) => await service.GetByIdAsync(id);
     public async ValueTask<GridItemsProviderResult<NcmDTO>> GetDataAsync(GridItemsProviderRequest<NcmDTO> request)
     {
         var baseQuery = await service.GetFilteredQueryableAsync(
@@ -51,7 +51,7 @@ public class NCMViewModel(IService<NcmDTO> service) : IViewModel<NcmDTO>
         );
     }
 
-    public async Task<Either<IEnumerable<NcmDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<NcmDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

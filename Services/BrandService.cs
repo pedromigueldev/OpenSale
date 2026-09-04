@@ -9,15 +9,15 @@ namespace OpenSale.Services;
 
 public static class BrandError
 {
-    public static readonly Error BrandExists = new Error(
+    public static readonly ErrorDomain BrandExists = new ErrorDomain(
         "BrandError.SameEntity", "Marca já cadastrada.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "BrandError.NotFound", "Entidade inexistente");
 }
 public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<BrandDTO>
 {
-    public async Task<Either<BrandDTO, Error>> CreateAsync(BrandDTO dto)
+    public async Task<Either<BrandDTO, ErrorDomain>> CreateAsync(BrandDTO dto)
     {
         try
         {
@@ -36,16 +36,16 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating supplier: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating supplier: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(BrandDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(BrandDTO dto)
     {
         try
         {
@@ -61,16 +61,16 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Brand {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Brand {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<BrandDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<BrandDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -114,21 +114,21 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing brands.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all brands.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<BrandDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<BrandDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<BrandDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<BrandDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -147,22 +147,22 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable brands.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all brands");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
 
-    public Task<Either<IQueryable<BrandDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<BrandDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<BrandDTO, Error>> UpdateAsync(BrandDTO dto)
+    public async Task<Either<BrandDTO, ErrorDomain>> UpdateAsync(BrandDTO dto)
     {
         try
         {
@@ -178,12 +178,12 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Brand {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Brand {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

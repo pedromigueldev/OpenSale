@@ -12,12 +12,12 @@ public class StockRequestViewModel(IService<StockRequestDTO> service) : IViewMod
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public Task<Either<StockRequestDTO, Error>> CreateAsync(StockRequestDTO dto) => service.CreateAsync(dto);
-    public Task<Either<bool, Error>> DeleteAsync(StockRequestDTO dto) => service.DeleteAsync(dto);
-    public Task<Either<StockRequestDTO, Error>> EditAsync(StockRequestDTO dto) => service.UpdateAsync(dto);
-    public Task<Either<StockRequestDTO, Error>> LoadAsync(int id) => service.GetByIdAsync(id);
-    public Task<Either<IEnumerable<StockRequestDTO>, Error>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
-    public Task<Either<bool, Error>> RefoudAsync (StockRequestDTO dto) => 
+    public Task<Either<StockRequestDTO, ErrorDomain>> CreateAsync(StockRequestDTO dto) => service.CreateAsync(dto);
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(StockRequestDTO dto) => service.DeleteAsync(dto);
+    public Task<Either<StockRequestDTO, ErrorDomain>> EditAsync(StockRequestDTO dto) => service.UpdateAsync(dto);
+    public Task<Either<StockRequestDTO, ErrorDomain>> LoadAsync(int id) => service.GetByIdAsync(id);
+    public Task<Either<IEnumerable<StockRequestDTO>, ErrorDomain>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
+    public Task<Either<bool, ErrorDomain>> RefoudAsync (StockRequestDTO dto) => 
         service is StockRequestService stockRequisitionService 
             ? stockRequisitionService.RefoudAsync(dto)
             : throw new InvalidCastException("Could not access RefoudAsync");

@@ -14,12 +14,12 @@ public class StockFlowsViewModel(IService<StockFlowsDTO> service) : IViewModel<S
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public async Task<Either<StockFlowsDTO, Error>> CreateAsync(StockFlowsDTO dto)
+    public async Task<Either<StockFlowsDTO, ErrorDomain>> CreateAsync(StockFlowsDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> CreateManyAsync(IEnumerable<StockFlowsDTO> dto)
+    public Task<Either<IEnumerable<StockFlowsDTO>, ErrorDomain>> CreateManyAsync(IEnumerable<StockFlowsDTO> dto)
     {
         if (service is StockFlowsService stockFlowsService)
             return stockFlowsService.CreateManyAsync(dto);
@@ -27,12 +27,12 @@ public class StockFlowsViewModel(IService<StockFlowsDTO> service) : IViewModel<S
         throw new InvalidCastException("Could not access CreateManyAsync");
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockFlowsDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StockFlowsDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<StockFlowsDTO, Error>> EditAsync(StockFlowsDTO dto)
+    public async Task<Either<StockFlowsDTO, ErrorDomain>> EditAsync(StockFlowsDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -61,12 +61,12 @@ public class StockFlowsViewModel(IService<StockFlowsDTO> service) : IViewModel<S
         );
     }
 
-    public Task<Either<StockFlowsDTO, Error>> LoadAsync(int id)
+    public Task<Either<StockFlowsDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<StockFlowsDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<StockFlowsDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

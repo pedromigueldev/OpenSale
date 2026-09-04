@@ -12,17 +12,17 @@ public class PaymentViewModel (IService<PaymentDTO> service, IPaymentLiquidation
     public string SearchString { get; set; } = "";
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<PaymentDTO, Error>> CreateAsync(PaymentDTO dto)
+    public Task<Either<PaymentDTO, ErrorDomain>> CreateAsync(PaymentDTO dto)
     {
         return service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(PaymentDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(PaymentDTO dto)
     {
         return service.DeleteAsync(dto);
     }
 
-    public Task<Either<PaymentDTO, Error>> EditAsync(PaymentDTO dto)
+    public Task<Either<PaymentDTO, ErrorDomain>> EditAsync(PaymentDTO dto)
     {
         return service.UpdateAsync(dto);
     }
@@ -51,12 +51,12 @@ public class PaymentViewModel (IService<PaymentDTO> service, IPaymentLiquidation
         );
     }
 
-    public Task<Either<PaymentDTO, Error>> LoadAsync(int id)
+    public Task<Either<PaymentDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<PaymentDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<PaymentDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
@@ -95,17 +95,17 @@ public class PaymentViewModel (IService<PaymentDTO> service, IPaymentLiquidation
         );
     }
 
-    public async Task<Either<bool, Error>> LiquidateAsync(PaymentLiquidationDTO request)
+    public async Task<Either<bool, ErrorDomain>> LiquidateAsync(PaymentLiquidationDTO request)
     {
         var totalSelected = request.TotalSelectedForValidation;
         if (request.AmountToReceive > totalSelected)
-            return new Error("DebtViewModel.Liquidate",
+            return new ErrorDomain("DebtViewModel.Liquidate",
                 $"Valor a pagar ({request.AmountToReceive:C}) excede o total selecionado ({totalSelected:C}).");
 
         var result = await DebtLiquidationService.LiquidateSelectedAsync(request);
 
         return result.Match(
-            debts => (Either<bool, Error>)true,
+            debts => (Either<bool, ErrorDomain>)true,
             error => error
         );
     }

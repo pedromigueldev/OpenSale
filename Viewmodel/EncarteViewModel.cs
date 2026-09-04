@@ -12,17 +12,17 @@ public class EncarteViewModel(IService<EncarteDTO> service) : IViewModel<Encarte
     public string SearchString { get; set; } = "";
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public async Task<Either<EncarteDTO, Error>> CreateAsync(EncarteDTO dto)
+    public async Task<Either<EncarteDTO, ErrorDomain>> CreateAsync(EncarteDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(EncarteDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(EncarteDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<EncarteDTO, Error>> EditAsync(EncarteDTO dto)
+    public async Task<Either<EncarteDTO, ErrorDomain>> EditAsync(EncarteDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -51,12 +51,12 @@ public class EncarteViewModel(IService<EncarteDTO> service) : IViewModel<Encarte
         );
     }
 
-    public async Task<Either<EncarteDTO, Error>> LoadAsync(int id)
+    public async Task<Either<EncarteDTO, ErrorDomain>> LoadAsync(int id)
     {
         return await service.GetByIdAsync(id);
     }
 
-    public async Task<Either<IEnumerable<EncarteDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<EncarteDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

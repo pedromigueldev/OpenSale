@@ -95,7 +95,7 @@
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        Either<IEnumerable<AccountChartRegisterDTO>, Services.Error>? result = await ViewModel.SearchAsync(new QueryFilter());
+        Either<IEnumerable<AccountChartRegisterDTO>, Services.ErrorDomain>? result = await ViewModel.SearchAsync(new QueryFilter());
         return result.Match(data => BuildTree(FilterData(data)), error => Enumerable.Empty<ITreeViewItem>());
     }
 

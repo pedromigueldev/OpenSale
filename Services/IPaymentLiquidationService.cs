@@ -6,11 +6,11 @@ namespace OpenSale.Services;
 
 public interface IPaymentLiquidationService
 {
-    Task<Either<List<PaymentDTO>, Error>> LiquidateAllAsync(
+    Task<Either<List<PaymentDTO>, ErrorDomain>> LiquidateAllAsync(
         PaymentFilter filter,
         PaymentLiquidationDTO liquidationDTO);
     
-    Task<Either<List<PaymentDTO>, Error>> LiquidateSelectedAsync(PaymentLiquidationDTO liquidationDTO);
+    Task<Either<List<PaymentDTO>, ErrorDomain>> LiquidateSelectedAsync(PaymentLiquidationDTO liquidationDTO);
     
-    Task<Either<IQueryable<Payment>, Error>> GetFilteredQueryableAsync(QueryFilter filter);
+    Task<Either<IQueryable<Payment>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter);
 }

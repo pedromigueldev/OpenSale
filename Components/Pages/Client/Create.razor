@@ -1,5 +1,6 @@
 @page "/client/create"
 
+@using OpenSale.Components.Pages.Client.Data
 @using LanguageExt
 @using LanguageExt.Traits
 @using Microsoft.EntityFrameworkCore
@@ -11,6 +12,7 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
+@inject IService<ClientDTO> Service
 @rendermode InteractiveServer
 
 <PersonForm Model="Entity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
@@ -47,12 +49,10 @@
 <FluentToastProvider />
 
 @code {
-    [Inject]
-    public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
     public ClientDTO Entity { get; set; } = new ();
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.CreateAsync(Entity);
+        var res = await Service.CreateAsync(Entity);
 
         res.Match(
         _ =>
@@ -62,7 +62,7 @@
         },
         async error =>
         {
-            if (error == ClientError.DocumentExists)
+            if (error == ErrorDomain.Exists)
             {
                 DialogParameters parameters = new()
                 {

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.DTO;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Components.Pages.Client.Data;
 
 public class ClientDTO : PersonBaseModelDTO
 {

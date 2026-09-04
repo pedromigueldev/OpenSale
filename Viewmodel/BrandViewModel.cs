@@ -12,17 +12,17 @@ public class BrandViewModel(IService<BrandDTO> service) : IViewModel<BrandDTO>
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
 
-    public async Task<Either<BrandDTO, Error>> CreateAsync(BrandDTO dto)
+    public async Task<Either<BrandDTO, ErrorDomain>> CreateAsync(BrandDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(BrandDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(BrandDTO dto)
     {
         return await service.DeleteAsync(dto); 
     }
 
-    public async Task<Either<BrandDTO, Error>> EditAsync(BrandDTO dto)
+    public async Task<Either<BrandDTO, ErrorDomain>> EditAsync(BrandDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -51,12 +51,12 @@ public class BrandViewModel(IService<BrandDTO> service) : IViewModel<BrandDTO>
         );
     }
 
-    public Task<Either<BrandDTO, Error>> LoadAsync(int id)
+    public Task<Either<BrandDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<BrandDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<BrandDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return service.GetAllAsync(filter);
     }

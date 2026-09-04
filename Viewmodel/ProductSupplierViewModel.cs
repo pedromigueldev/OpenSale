@@ -11,17 +11,17 @@ public class ProductSupplierViewModel (IService<ProductSupplierDTO> service) : I
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<ProductSupplierDTO, Error>> CreateAsync(ProductSupplierDTO dto)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> CreateAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductSupplierDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductSupplierDTO, Error>> EditAsync(ProductSupplierDTO dto)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> EditAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -48,12 +48,12 @@ public class ProductSupplierViewModel (IService<ProductSupplierDTO> service) : I
         );
     }
 
-    public Task<Either<ProductSupplierDTO, Error>> LoadAsync(int id)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<ProductSupplierDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<ProductSupplierDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

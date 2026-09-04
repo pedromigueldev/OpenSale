@@ -14,17 +14,17 @@ public class StockViewModel(IService<StockLocationDTO> service) : IViewModel<Sto
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 15 };
 
-    public async Task<Either<StockLocationDTO, Error>> CreateAsync(StockLocationDTO dto)
+    public async Task<Either<StockLocationDTO, ErrorDomain>> CreateAsync(StockLocationDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockLocationDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StockLocationDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<StockLocationDTO, Error>> EditAsync(StockLocationDTO dto)
+    public async Task<Either<StockLocationDTO, ErrorDomain>> EditAsync(StockLocationDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -53,9 +53,9 @@ public class StockViewModel(IService<StockLocationDTO> service) : IViewModel<Sto
         );
     }
 
-    public async Task<Either<StockLocationDTO, Error>> LoadAsync(int id) => await service.GetByIdAsync(id);
+    public async Task<Either<StockLocationDTO, ErrorDomain>> LoadAsync(int id) => await service.GetByIdAsync(id);
 
-    public async Task<Either<IEnumerable<StockLocationDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockLocationDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

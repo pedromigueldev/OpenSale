@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class StoreError
 {
-    public static readonly Error StoreExists = new Error(
+    public static readonly ErrorDomain StoreExists = new ErrorDomain(
         "StoreError.SameEntity", "Loja já cadastrada.");
     
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "StoreError.NotFound", "Loja inexistente");
 }
 
 public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StoreService> Logger) : IService<StoreDTO>
 {
-    public async Task<Either<IEnumerable<StoreDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StoreDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -58,15 +58,15 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing stores.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all stores");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<StoreDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<StoreDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -77,16 +77,16 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable stores.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all stores");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<StoreDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StoreDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -107,16 +107,16 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable stores.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all stores");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<StoreDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<StoreDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -131,15 +131,15 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving store of id {id} due to DB.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving store of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<StoreDTO, Error>> CreateAsync(StoreDTO dto)
+    public async Task<Either<StoreDTO, ErrorDomain>> CreateAsync(StoreDTO dto)
     {
         try
         {
@@ -158,15 +158,15 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating store: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating store: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<StoreDTO, Error>> UpdateAsync(StoreDTO dto)
+    public async Task<Either<StoreDTO, ErrorDomain>> UpdateAsync(StoreDTO dto)
     {
         try
         {
@@ -182,16 +182,16 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating store {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating store {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StoreDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StoreDTO dto)
     {
         try
         {
@@ -207,12 +207,12 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting store {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting store {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }   

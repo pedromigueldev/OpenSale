@@ -9,16 +9,16 @@ namespace OpenSale.Services;
 
 public static class CESTError
 {
-    public static readonly Error CESTExists = new Error(
+    public static readonly ErrorDomain CESTExists = new ErrorDomain(
         "CESTError.SameEntity", "CEST já cadastrada.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "CESTError.NotFound", "Entidade inexistente");
 }
 
 public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<CESTDTO>
 {
-    public async Task<Either<CESTDTO, Error>> CreateAsync(CESTDTO dto)
+    public async Task<Either<CESTDTO, ErrorDomain>> CreateAsync(CESTDTO dto)
     {
         try
         {
@@ -47,16 +47,16 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating CEST: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating CEST: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(CESTDTO dto)
     {
         try
         {
@@ -72,16 +72,16 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting CEST {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting CEST {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<CESTDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CESTDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -121,21 +121,21 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing CEST.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all CEST");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<CESTDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<CESTDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<CESTDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<CESTDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -154,21 +154,21 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable CESTs.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all CESTs");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<CESTDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<CESTDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<CESTDTO, Error>> UpdateAsync(CESTDTO dto)
+    public async Task<Either<CESTDTO, ErrorDomain>> UpdateAsync(CESTDTO dto)
     {
         try
         {
@@ -205,12 +205,12 @@ public class CESTService(IDbContextFactory<ApiContext> ContextFactory, ILogger<B
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating CEST {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating CEST {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

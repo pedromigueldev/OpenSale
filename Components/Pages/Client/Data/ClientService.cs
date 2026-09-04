@@ -1,23 +1,12 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
-using OpenSale.DTO;
 using OpenSale.Model;
-
-namespace OpenSale.Services;
-
-public static class ClientError
-{
-    public static readonly Error DocumentExists = new Error(
-        "ClientError.SameEntity", "Documento já cadastrado.");
-    
-    public static readonly Error NotFound = new Error(
-        "ClientError.NotFound", "Cliente inexistente");
-}
-
+using OpenSale.Services;
+namespace OpenSale.Components.Pages.Client.Data;
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
 {
-    public async Task<Either<IEnumerable<ClientDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ClientDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -58,15 +47,15 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing clients.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all clients");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<ClientDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<ClientDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -77,16 +66,16 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable clients.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all clients");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<ClientDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<ClientDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -107,16 +96,16 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable clients.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all clients");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<ClientDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<ClientDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -124,31 +113,29 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
             var client = await _context.Client.Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (client is null)
-                return ClientError.NotFound;
+                return ErrorDomain.NotFound;
 
             return Client.ToDTO(client);
         }
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving client of id {id} due to DB.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving client of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<ClientDTO, Error>> CreateAsync(ClientDTO dto)
+    public async Task<Either<ClientDTO, ErrorDomain>> CreateAsync(ClientDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Client.AnyAsync(e => e.Document == dto.Document))
-            {
-                return ClientError.DocumentExists;
-            }
+                return ErrorDomain.Exists;
 
             var client = Client.ToModel(dto);
 
@@ -160,22 +147,22 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating client");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating client: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<ClientDTO, Error>> UpdateAsync(ClientDTO dto)
+    public async Task<Either<ClientDTO, ErrorDomain>> UpdateAsync(ClientDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var client = await _context.Client.FindAsync(dto.Id);
             if (client == null)
-                return ClientError.NotFound;
+                return ErrorDomain.NotFound;
 
             client.FromDTO(dto);
             await _context.SaveChangesAsync();
@@ -184,23 +171,23 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating client {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating client {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(ClientDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(ClientDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var client = await _context.Client.FindAsync(dto.Id);
             if (client == null)
-                return ClientError.NotFound;
+                return ErrorDomain.NotFound;
 
             _context.Client.Remove(client);
             await _context.SaveChangesAsync();
@@ -209,12 +196,12 @@ public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting client {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting client {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }   

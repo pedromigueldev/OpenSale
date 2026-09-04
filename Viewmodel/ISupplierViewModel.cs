@@ -12,5 +12,5 @@ public interface ISupplierViewModel : INotifyPropertyChanged
     PaginationState Pagination { get; set; }
     IQueryable<SupplierDTO>? Entities { get; set; }
     ValueTask<GridItemsProviderResult<SupplierDTO>> GetDataAsync(GridItemsProviderRequest<SupplierDTO> request);
-    Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto);
+    Task<Either<bool, ErrorDomain>> DeleteAsync(SupplierDTO dto);
 }

@@ -9,15 +9,15 @@ namespace OpenSale.Services;
 
 public static class ProductError
 {
-    public static readonly Error SameEntity = new Error(
+    public static readonly ErrorDomain SameEntity = new ErrorDomain(
         "ProductError.SameEntity", "Produto já cadastrado.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "ProductError.NotFound", "Entidade inexistente");
 }
 public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductService> Logger) : IService<ProductDTO>
 {
-    public async Task<Either<ProductDTO, Error>> CreateAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, ErrorDomain>> CreateAsync(ProductDTO dto)
     {
         try
         {
@@ -54,7 +54,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                             $"EAN {c.EANString} → Produto {c.ProductCode}")
                     );
 
-                    return new Error(
+                    return new ErrorDomain(
                         "ProductError.EANExists",
                         $"EAN já cadastrado em outro produto: \n{message}"
                     );
@@ -68,16 +68,16 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating Product: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating Product: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(ProductDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(ProductDTO dto)
     {
         try
         {
@@ -93,16 +93,16 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Product {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Product {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<ProductDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -177,16 +177,16 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing PRODUCT.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all PRODUCT");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<ProductDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<ProductDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -224,16 +224,16 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning Product of id {id}", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving Product of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<ProductDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<ProductDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -269,21 +269,21 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Product.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Product");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<ProductDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<ProductDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<ProductDTO, Error>> UpdateAsync(ProductDTO dto)
+    public async Task<Either<ProductDTO, ErrorDomain>> UpdateAsync(ProductDTO dto)
     {
         try
         {
@@ -337,7 +337,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                             $"EAN {c.EANString} → Produto {c.ProductCode}")
                     );
 
-                    return new Error(
+                    return new ErrorDomain(
                         "ProductError.EANExists",
                         $"EAN já cadastrado em outro produto: {message}"
                     );
@@ -351,12 +351,12 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Product {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Product {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

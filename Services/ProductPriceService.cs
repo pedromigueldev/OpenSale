@@ -7,15 +7,15 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public static class ProductPriceError
 {
-    public static readonly Error ProductPriceExists = new Error(
+    public static readonly ErrorDomain ProductPriceExists = new ErrorDomain(
         "ProductPriceError.SameEntity", "Preco já cadastrado.");
     
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "ProductPriceError.NotFound", "Preco inexistente");
 }
 public class ProductPriceService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductPriceService> Logger) : IService<ProductPriceDTO>
 {
-    public async Task<Either<ProductPriceDTO, Error>> CreateAsync(ProductPriceDTO dto)
+    public async Task<Either<ProductPriceDTO, ErrorDomain>> CreateAsync(ProductPriceDTO dto)
     {
         try
         {
@@ -34,21 +34,21 @@ public class ProductPriceService(IDbContextFactory<ApiContext> ContextFactory, I
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating PRICES: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating PRICES: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductPriceDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(ProductPriceDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<ProductPriceDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductPriceDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -98,31 +98,31 @@ public class ProductPriceService(IDbContextFactory<ApiContext> ContextFactory, I
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing PRICES.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all PRICES");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<ProductPriceDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<ProductPriceDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<ProductPriceDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<ProductPriceDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<ProductPriceDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<ProductPriceDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductPriceDTO, Error>> UpdateAsync(ProductPriceDTO dto)
+    public Task<Either<ProductPriceDTO, ErrorDomain>> UpdateAsync(ProductPriceDTO dto)
     {
         throw new NotImplementedException();
     }

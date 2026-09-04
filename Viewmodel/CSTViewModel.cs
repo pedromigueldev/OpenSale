@@ -11,17 +11,17 @@ public class CSTViewModel (IService<CSTDTO> service) : ICSTViewModel
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<CSTDTO, Error>> CreateAsync(CSTDTO dto)
+    public Task<Either<CSTDTO, ErrorDomain>> CreateAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CSTDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<CSTDTO, Error>> EditAsync(CSTDTO dto)
+    public Task<Either<CSTDTO, ErrorDomain>> EditAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -31,7 +31,7 @@ public class CSTViewModel (IService<CSTDTO> service) : ICSTViewModel
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<CSTDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CSTDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

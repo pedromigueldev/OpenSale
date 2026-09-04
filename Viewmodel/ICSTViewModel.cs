@@ -9,9 +9,9 @@ public interface ICSTViewModel
 {
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
-    Task<Either<CSTDTO, Error>> CreateAsync(CSTDTO dto);
-    Task<Either<CSTDTO, Error>> EditAsync(CSTDTO dto);
-    Task<Either<bool, Error>> DeleteAsync(CSTDTO dto);
-    Task<Either<IEnumerable<CSTDTO>, Error>> SearchAsync(QueryFilter filter);
+    Task<Either<CSTDTO, ErrorDomain>> CreateAsync(CSTDTO dto);
+    Task<Either<CSTDTO, ErrorDomain>> EditAsync(CSTDTO dto);
+    Task<Either<bool, ErrorDomain>> DeleteAsync(CSTDTO dto);
+    Task<Either<IEnumerable<CSTDTO>, ErrorDomain>> SearchAsync(QueryFilter filter);
     ValueTask<GridItemsProviderResult<CSTDTO>> GetDataAsync(GridItemsProviderRequest<CSTDTO> request);
 }

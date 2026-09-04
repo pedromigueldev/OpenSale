@@ -6,7 +6,7 @@ namespace OpenSale.Services;
 
 public interface IProductBatchAlteringService
 {
-    Task<Either<IQueryable<Product>, Error>> GetFilteredQueryableAsync(QueryFilter filter);
-    ValueTask<Either<List<ProductDTO>, Error>> EditProduct(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO, bool SelectAll);
-    ValueTask<Either<List<ProductDTO>, Error>> EditAllProductsAsync(ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO);
+    Task<Either<IQueryable<Product>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter);
+    ValueTask<Either<List<ProductDTO>, ErrorDomain>> EditProduct(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO, bool SelectAll);
+    ValueTask<Either<List<ProductDTO>, ErrorDomain>> EditAllProductsAsync(ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO);
 }

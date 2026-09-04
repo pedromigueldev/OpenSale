@@ -92,7 +92,7 @@
     {
         IsSearching = true;
 
-        Either<IEnumerable<NcmDTO>, Services.Error>? res = await ViewModel.SearchAsync(new() {Search = element.Text});
+        Either<IEnumerable<NcmDTO>, Services.ErrorDomain>? res = await ViewModel.SearchAsync(new() {Search = element.Text});
 
         res.Match (
             ncms => element.Items = ncms,

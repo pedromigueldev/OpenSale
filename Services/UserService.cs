@@ -9,19 +9,19 @@ namespace OpenSale.Services;
 
 public static class UserError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "UserError.NotFound", "User not found");
 
-    public static readonly Error UserExists = new Error(
+    public static readonly ErrorDomain UserExists = new ErrorDomain(
         "UserError.Exists", "User already exists");
 
-    public static readonly Error PasswordMismatch = new Error(
+    public static readonly ErrorDomain PasswordMismatch = new ErrorDomain(
         "UserError.PasswordMismatch", "Incorrect password");
 
-    public static readonly Error InvalidToken = new Error(
+    public static readonly ErrorDomain InvalidToken = new ErrorDomain(
         "UserError.InvalidToken", "Invalid token");
 
-    public static readonly Error RoleNotFound = new Error(
+    public static readonly ErrorDomain RoleNotFound = new ErrorDomain(
         "UserError.RoleNotFound", "Role not found");
 }
 
@@ -31,7 +31,7 @@ public class UserService(
     SignInManager<User> signInManager,
     ILogger<UserService> logger) : IUserService
 {
-    public async Task<Either<IQueryable<UserDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<UserDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -60,16 +60,16 @@ public class UserService(
         catch (DbUpdateException ex)
         {
             logger.LogError(ex, "Database error returning queryable Product.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving all Product");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<UserDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<UserDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -112,11 +112,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving all users");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<int, Error>> GetTotalCountAsync(string? search = null)
+    public async Task<Either<int, ErrorDomain>> GetTotalCountAsync(string? search = null)
     {
         try
         {
@@ -135,11 +135,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving user count");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<UserDTO, Error>> GetByIdAsync(string id)
+    public async Task<Either<UserDTO, ErrorDomain>> GetByIdAsync(string id)
     {
         try
         {
@@ -153,11 +153,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving user {UserId}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<UserDTO, Error>> GetByEmailAsync(string email)
+    public async Task<Either<UserDTO, ErrorDomain>> GetByEmailAsync(string email)
     {
         try
         {
@@ -171,11 +171,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving user by email {Email}", email);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<UserDTO, Error>> GetByUserNameAsync(string userName)
+    public async Task<Either<UserDTO, ErrorDomain>> GetByUserNameAsync(string userName)
     {
         try
         {
@@ -189,11 +189,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving user by username {UserName}", userName);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<UserDTO, Error>> CreateAsync(UserDTO dto, string password)
+    public async Task<Either<UserDTO, ErrorDomain>> CreateAsync(UserDTO dto, string password)
     {
         try
         {
@@ -220,7 +220,7 @@ public class UserService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error creating user: {Errors}", errors);
-                return new Error("UserError.CreateFailed", errors);
+                return new ErrorDomain("UserError.CreateFailed", errors);
             }
 
             // Add roles if specified
@@ -241,11 +241,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error creating user {UserName}", dto.UserName);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<UserDTO, Error>> UpdateAsync(UserDTO dto)
+    public async Task<Either<UserDTO, ErrorDomain>> UpdateAsync(UserDTO dto)
     {
         try
         {
@@ -274,7 +274,7 @@ public class UserService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error updating user: {Errors}", errors);
-                return new Error("UserError.UpdateFailed", errors);
+                return new ErrorDomain("UserError.UpdateFailed", errors);
             }
 
             // Update roles if specified
@@ -304,11 +304,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error updating user {UserId}", dto.Id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(string id)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(string id)
     {
         try
         {
@@ -321,7 +321,7 @@ public class UserService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error deleting user: {Errors}", errors);
-                return new Error("UserError.DeleteFailed", errors);
+                return new ErrorDomain("UserError.DeleteFailed", errors);
             }
 
             return true;
@@ -329,11 +329,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error deleting user {UserId}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
+    public async Task<Either<bool, ErrorDomain>> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
     {
         try
         {
@@ -350,11 +350,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error changing password for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> ResetPasswordAsync(string userId, string token, string newPassword)
+    public async Task<Either<bool, ErrorDomain>> ResetPasswordAsync(string userId, string token, string newPassword)
     {
         try
         {
@@ -371,11 +371,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error resetting password for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> AddToRoleAsync(string userId, string role)
+    public async Task<Either<bool, ErrorDomain>> AddToRoleAsync(string userId, string role)
     {
         try
         {
@@ -390,7 +390,7 @@ public class UserService(
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                return new Error("UserError.AddToRoleFailed", errors);
+                return new ErrorDomain("UserError.AddToRoleFailed", errors);
             }
 
             return true;
@@ -398,11 +398,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error adding user {UserId} to role {Role}", userId, role);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> RemoveFromRoleAsync(string userId, string role)
+    public async Task<Either<bool, ErrorDomain>> RemoveFromRoleAsync(string userId, string role)
     {
         try
         {
@@ -414,7 +414,7 @@ public class UserService(
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                return new Error("UserError.RemoveFromRoleFailed", errors);
+                return new ErrorDomain("UserError.RemoveFromRoleFailed", errors);
             }
 
             return true;
@@ -422,11 +422,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error removing user {UserId} from role {Role}", userId, role);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<string>, Error>> GetRolesAsync(string userId)
+    public async Task<Either<IEnumerable<string>, ErrorDomain>> GetRolesAsync(string userId)
     {
         try
         {
@@ -440,11 +440,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error getting roles for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> ConfirmEmailAsync(string userId, string token)
+    public async Task<Either<bool, ErrorDomain>> ConfirmEmailAsync(string userId, string token)
     {
         try
         {
@@ -461,11 +461,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error confirming email for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<string, Error>> GenerateEmailConfirmationTokenAsync(string userId)
+    public async Task<Either<string, ErrorDomain>> GenerateEmailConfirmationTokenAsync(string userId)
     {
         try
         {
@@ -479,11 +479,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error generating email confirmation token for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<string, Error>> GeneratePasswordResetTokenAsync(string userId)
+    public async Task<Either<string, ErrorDomain>> GeneratePasswordResetTokenAsync(string userId)
     {
         try
         {
@@ -497,7 +497,7 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error generating password reset token for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
@@ -522,7 +522,7 @@ public class UserService(
         };
     }
 
-    public async Task<Either<IEnumerable<PasskeyDTO>, Error>> GetPasskeysAsync(string userId)
+    public async Task<Either<IEnumerable<PasskeyDTO>, ErrorDomain>> GetPasskeysAsync(string userId)
     {
         try
         {
@@ -541,11 +541,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving passkeys for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<PasskeyDTO, Error>> AddPasskeyAsync(string userId, string credentialJson)
+    public async Task<Either<PasskeyDTO, ErrorDomain>> AddPasskeyAsync(string userId, string credentialJson)
     {
         try
         {
@@ -556,14 +556,14 @@ public class UserService(
             var attestationResult = await signInManager.PerformPasskeyAttestationAsync(credentialJson);
             if (!attestationResult.Succeeded)
             {
-                return new Error("PasskeyError.AttestationFailed", attestationResult.Failure?.Message ?? "Attestation failed");
+                return new ErrorDomain("PasskeyError.AttestationFailed", attestationResult.Failure?.Message ?? "Attestation failed");
             }
 
             var addPasskeyResult = await userManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
             if (!addPasskeyResult.Succeeded)
             {
                 var errors = string.Join(", ", addPasskeyResult.Errors.Select(e => e.Description));
-                return new Error("PasskeyError.AddFailed", errors);
+                return new ErrorDomain("PasskeyError.AddFailed", errors);
             }
 
             return new PasskeyDTO
@@ -576,11 +576,11 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error adding passkey for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> RemovePasskeyAsync(string userId, byte[] credentialId)
+    public async Task<Either<bool, ErrorDomain>> RemovePasskeyAsync(string userId, byte[] credentialId)
     {
         try
         {
@@ -592,7 +592,7 @@ public class UserService(
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                return new Error("PasskeyError.RemoveFailed", errors);
+                return new ErrorDomain("PasskeyError.RemoveFailed", errors);
             }
 
             return true;
@@ -600,7 +600,7 @@ public class UserService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error removing passkey for user {UserId}", userId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

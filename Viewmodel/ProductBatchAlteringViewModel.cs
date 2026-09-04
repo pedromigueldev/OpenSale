@@ -57,12 +57,12 @@ public class ProductBatchAlteringViewModel(IProductBatchAlteringService service)
         );
     }
 
-    public async ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEdit(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO)
+    public async ValueTask<Either<List<ProductDTO>, ErrorDomain>> ProductBatchEdit(IEnumerable<ProductDTO> selectedProducts, ProductBatchAlteringDTO productBatchAlteringDTO)
     {
         return await service.EditProduct(selectedProducts, productBatchAlteringDTO, false);
     }
 
-    public async ValueTask<Either<List<ProductDTO>, Error>> ProductBatchEditAllAsync(ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO)
+    public async ValueTask<Either<List<ProductDTO>, ErrorDomain>> ProductBatchEditAllAsync(ProductBatchFilter filter, ProductBatchAlteringDTO productBatchAlteringDTO)
     {
         return await service.EditAllProductsAsync(filter, productBatchAlteringDTO);
     }

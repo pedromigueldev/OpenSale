@@ -11,17 +11,17 @@ public class DebtViewModel (IService<DebtDTO> service, IDebtLiquidationService D
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<DebtDTO, Error>> CreateAsync(DebtDTO dto)
+    public Task<Either<DebtDTO, ErrorDomain>> CreateAsync(DebtDTO dto)
     {
         return service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(DebtDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(DebtDTO dto)
     {
         return service.DeleteAsync(dto);
     }
 
-    public Task<Either<DebtDTO, Error>> EditAsync(DebtDTO dto)
+    public Task<Either<DebtDTO, ErrorDomain>> EditAsync(DebtDTO dto)
     {
         return service.UpdateAsync(dto);
     }
@@ -50,12 +50,12 @@ public class DebtViewModel (IService<DebtDTO> service, IDebtLiquidationService D
         );
     }
 
-    public Task<Either<DebtDTO, Error>> LoadAsync(int id)
+    public Task<Either<DebtDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<DebtDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<DebtDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
@@ -106,17 +106,17 @@ public class DebtViewModel (IService<DebtDTO> service, IDebtLiquidationService D
         );
     }
 
-    public async Task<Either<bool, Error>> LiquidateAsync(DebtLiquidationDTO request)
+    public async Task<Either<bool, ErrorDomain>> LiquidateAsync(DebtLiquidationDTO request)
     {
         var totalSelected = request.TotalSelectedForValidation;
         if (request.AmountToPay > totalSelected)
-            return new Error("DebtViewModel.Liquidate",
+            return new ErrorDomain("DebtViewModel.Liquidate",
                 $"Valor a pagar ({request.AmountToPay:C}) excede o total selecionado ({totalSelected:C}).");
 
         var result = await DebtLiquidationService.LiquidateSelectedAsync(request);
 
         return result.Match(
-            debts => (Either<bool, Error>)true,
+            debts => (Either<bool, ErrorDomain>)true,
             error => error
         );
     }

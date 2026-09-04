@@ -11,11 +11,11 @@ public class CurrentAccountViewModel(IService<CurrentAccountDTO> service) : IVie
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; }  = new () { ItemsPerPage  = 10 };
 
-    public Task<Either<CurrentAccountDTO, Error>> CreateAsync(CurrentAccountDTO dto) => service.CreateAsync(dto);
+    public Task<Either<CurrentAccountDTO, ErrorDomain>> CreateAsync(CurrentAccountDTO dto) => service.CreateAsync(dto);
 
-    public Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto) => service.DeleteAsync(dto);
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(CurrentAccountDTO dto) => service.DeleteAsync(dto);
 
-    public Task<Either<CurrentAccountDTO, Error>> EditAsync(CurrentAccountDTO dto) => service.UpdateAsync(dto);
+    public Task<Either<CurrentAccountDTO, ErrorDomain>> EditAsync(CurrentAccountDTO dto) => service.UpdateAsync(dto);
 
     public async ValueTask<GridItemsProviderResult<CurrentAccountDTO>> GetDataAsync(GridItemsProviderRequest<CurrentAccountDTO> request)
     {
@@ -41,10 +41,10 @@ public class CurrentAccountViewModel(IService<CurrentAccountDTO> service) : IVie
         );
     }
 
-    public Task<Either<CurrentAccountDTO, Error>> LoadAsync(int id)
+    public Task<Either<CurrentAccountDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<CurrentAccountDTO>, Error>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
+    public Task<Either<IEnumerable<CurrentAccountDTO>, ErrorDomain>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
 }

@@ -44,7 +44,7 @@
         var user = authState.User;
         currentEmail = user.Identity?.Name;
 
-        Either<UserDTO, Services.Error>? userResult = await UserViewModel.GetByUserNameAsync(currentEmail ?? string.Empty);
+        Either<UserDTO, Services.ErrorDomain>? userResult = await UserViewModel.GetByUserNameAsync(currentEmail ?? string.Empty);
         userResult.Match(
             userDto => currentEmail = userDto.Email,
             error => ToastService.ShowToast(ToastIntent.Error, error.Description)

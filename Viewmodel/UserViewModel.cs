@@ -11,7 +11,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new() { ItemsPerPage = 10 };
 
-    public async Task<Either<UserDTO, Error>> CreateAsync(UserDTO dto, string password)
+    public async Task<Either<UserDTO, ErrorDomain>> CreateAsync(UserDTO dto, string password)
     {
         await _semaphore.WaitAsync();
         try
@@ -24,7 +24,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<UserDTO, Error>> EditAsync(UserDTO dto)
+    public async Task<Either<UserDTO, ErrorDomain>> EditAsync(UserDTO dto)
     {
         await _semaphore.WaitAsync();
         try
@@ -37,7 +37,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<IEnumerable<UserDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<UserDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         await _semaphore.WaitAsync();
         try
@@ -78,7 +78,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(string id)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(string id)
     {
         await _semaphore.WaitAsync();
         try
@@ -91,7 +91,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<UserDTO, Error>> LoadAsync(string id)
+    public async Task<Either<UserDTO, ErrorDomain>> LoadAsync(string id)
     {
         await _semaphore.WaitAsync();
         try
@@ -104,7 +104,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<UserDTO, Error>> GetByEmailAsync(string email)
+    public async Task<Either<UserDTO, ErrorDomain>> GetByEmailAsync(string email)
     {
         await _semaphore.WaitAsync();
         try
@@ -117,7 +117,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<UserDTO, Error>> GetByUserNameAsync(string userName)
+    public async Task<Either<UserDTO, ErrorDomain>> GetByUserNameAsync(string userName)
     {
         await _semaphore.WaitAsync();
         try
@@ -130,7 +130,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
+    public async Task<Either<bool, ErrorDomain>> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
     {
         await _semaphore.WaitAsync();
         try
@@ -143,7 +143,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> ResetPasswordAsync(string userId, string token, string newPassword)
+    public async Task<Either<bool, ErrorDomain>> ResetPasswordAsync(string userId, string token, string newPassword)
     {
         await _semaphore.WaitAsync();
         try
@@ -156,7 +156,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> AddToRoleAsync(string userId, string role)
+    public async Task<Either<bool, ErrorDomain>> AddToRoleAsync(string userId, string role)
     {
         await _semaphore.WaitAsync();
         try
@@ -169,7 +169,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> RemoveFromRoleAsync(string userId, string role)
+    public async Task<Either<bool, ErrorDomain>> RemoveFromRoleAsync(string userId, string role)
     {
         await _semaphore.WaitAsync();
         try
@@ -182,7 +182,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<IEnumerable<string>, Error>> GetRolesAsync(string userId)
+    public async Task<Either<IEnumerable<string>, ErrorDomain>> GetRolesAsync(string userId)
     {
         await _semaphore.WaitAsync();
         try
@@ -195,7 +195,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<bool, Error>> ConfirmEmailAsync(string userId, string token)
+    public async Task<Either<bool, ErrorDomain>> ConfirmEmailAsync(string userId, string token)
     {
         await _semaphore.WaitAsync();
         try
@@ -208,7 +208,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<string, Error>> GenerateEmailConfirmationTokenAsync(string userId)
+    public async Task<Either<string, ErrorDomain>> GenerateEmailConfirmationTokenAsync(string userId)
     {
         await _semaphore.WaitAsync();
         try
@@ -221,7 +221,7 @@ public class UserViewModel(IUserService userService) : IUserViewModel
         }
     }
 
-    public async Task<Either<string, Error>> GeneratePasswordResetTokenAsync(string userId)
+    public async Task<Either<string, ErrorDomain>> GeneratePasswordResetTokenAsync(string userId)
     {
         await _semaphore.WaitAsync();
         try

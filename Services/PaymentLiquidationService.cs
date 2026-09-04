@@ -25,7 +25,7 @@ public class PaymentLiquidationService
         return await userManager.GetUserAsync(principal);
     }
 
-    public async Task<Either<List<PaymentDTO>, Error>> LiquidateAllAsync(
+    public async Task<Either<List<PaymentDTO>, ErrorDomain>> LiquidateAllAsync(
         PaymentFilter filter,
         PaymentLiquidationDTO liquidationDTO)
     {
@@ -33,7 +33,7 @@ public class PaymentLiquidationService
         {
             var queryableResult = await GetFilteredQueryableAsync(new QueryFilter());
 
-            return await queryableResult.Match<Task<Either<List<PaymentDTO>, Error>>>(
+            return await queryableResult.Match<Task<Either<List<PaymentDTO>, ErrorDomain>>>(
                 async iQueryable =>
                 {
                     if (filter.Client?.Id is Guid customerId && customerId != Guid.Empty)
@@ -47,7 +47,7 @@ public class PaymentLiquidationService
                     var filteredIds = await iQueryable.Select(p => p.Id).ToListAsync();
 
                     if (!filteredIds.Any())
-                        return new Error("PaymentLiquidationService.LiquidateAll",
+                        return new ErrorDomain("PaymentLiquidationService.LiquidateAll",
                             "Nenhuma conta a receber encontrada com os filtros especificados.");
 
                     var _context = await ContextFactory.CreateDbContextAsync();
@@ -56,7 +56,7 @@ public class PaymentLiquidationService
                         .FirstOrDefaultAsync(ca => ca.Id == liquidationDTO.CurrentAccountId && ca.IsActive);
 
                     if (account == null)
-                        return new Error("PaymentLiquidationService.LiquidateAll",
+                        return new ErrorDomain("PaymentLiquidationService.LiquidateAll",
                             "Conta corrente não encontrada ou inativa.");
 
                     var payments = await _context.Payment
@@ -117,23 +117,23 @@ public class PaymentLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error during bulk receipt of all filtered payments.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error during bulk receipt of all filtered payments.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<List<PaymentDTO>, Error>> LiquidateSelectedAsync(PaymentLiquidationDTO liquidationDTO)
+    public async Task<Either<List<PaymentDTO>, ErrorDomain>> LiquidateSelectedAsync(PaymentLiquidationDTO liquidationDTO)
     {
         try
         {
             var selectedIds = liquidationDTO.PaymentIds;
 
             if (!selectedIds.Any())
-                return new Error("PaymentLiquidationService.LiquidateSelected",
+                return new ErrorDomain("PaymentLiquidationService.LiquidateSelected",
                     "Nenhuma conta selecionada para recebimento.");
 
             var _context = await ContextFactory.CreateDbContextAsync();
@@ -142,7 +142,7 @@ public class PaymentLiquidationService
                 .FirstOrDefaultAsync(ca => ca.Id == liquidationDTO.CurrentAccountId && ca.IsActive);
 
             if (account == null)
-                return new Error("PaymentLiquidationService.LiquidateSelected",
+                return new ErrorDomain("PaymentLiquidationService.LiquidateSelected",
                     "Conta corrente não encontrada ou inativa.");
 
             var payments = await _context.Payment
@@ -161,7 +161,7 @@ public class PaymentLiquidationService
                 p.Situation == DebtSituation.LIQUIDADO).ToList();
 
             if (invalidPayments.Count != 0)
-                return new Error("PaymentLiquidationService.LiquidateSelected",
+                return new ErrorDomain("PaymentLiquidationService.LiquidateSelected",
                     $"Contas inválidas: {string.Join(", ", invalidPayments.Select(p => p.DocumentNumber))}");
 
             var remainingAmount = liquidationDTO.AmountToReceive;
@@ -212,16 +212,16 @@ public class PaymentLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error during selected payments receipt.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error during selected payments receipt.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<Payment>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<Payment>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -257,12 +257,12 @@ public class PaymentLiquidationService
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Payment.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Payment");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

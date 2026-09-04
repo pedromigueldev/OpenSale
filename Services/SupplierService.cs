@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class SupplierError
 {
-    public static readonly Error DocumentExists = new Error(
+    public static readonly ErrorDomain DocumentExists = new ErrorDomain(
         "SupplierError.SameEntity", "Documento já cadastrado.");
     
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "SupplierError.NotFound", "Fornecedor inexistente");
 }
 
 public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SupplierService> Logger) : IService<SupplierDTO>
 {
-    public async Task<Either<IEnumerable<SupplierDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SupplierDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -58,15 +58,15 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing suppliers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all suppliers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<SupplierDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -77,16 +77,16 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable suppliers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all suppliers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<SupplierDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SupplierDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -107,16 +107,16 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable suppliers.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all suppliers");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SupplierDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<SupplierDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -131,15 +131,15 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving supplier of id {id} due to DB.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving supplier of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<SupplierDTO, Error>> CreateAsync(SupplierDTO dto)
+    public async Task<Either<SupplierDTO, ErrorDomain>> CreateAsync(SupplierDTO dto)
     {
         try
         {
@@ -158,15 +158,15 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating supplier: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating supplier: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
-    public async Task<Either<SupplierDTO, Error>> UpdateAsync(SupplierDTO dto)
+    public async Task<Either<SupplierDTO, ErrorDomain>> UpdateAsync(SupplierDTO dto)
     {
         try
         {
@@ -182,16 +182,16 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating supplier {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating supplier {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SupplierDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SupplierDTO dto)
     {
         try
         {
@@ -207,12 +207,12 @@ public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting supplier {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting supplier {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }   

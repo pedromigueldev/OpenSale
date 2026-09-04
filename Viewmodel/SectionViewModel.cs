@@ -10,17 +10,17 @@ public class SectionViewModel(IService<SectionDTO> service) : IViewModel<Section
     public string SearchString { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
     public PaginationState Pagination { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
-    public Task<Either<SectionDTO, Error>> CreateAsync(SectionDTO dto)
+    public Task<Either<SectionDTO, ErrorDomain>> CreateAsync(SectionDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(SectionDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(SectionDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<SectionDTO, Error>> EditAsync(SectionDTO dto)
+    public Task<Either<SectionDTO, ErrorDomain>> EditAsync(SectionDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -30,12 +30,12 @@ public class SectionViewModel(IService<SectionDTO> service) : IViewModel<Section
         throw new NotImplementedException();
     }
 
-    public Task<Either<SectionDTO, Error>> LoadAsync(int id)
+    public Task<Either<SectionDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<SectionDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SectionDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

@@ -10,7 +10,7 @@ public class PaymentOptionsService(
     ILogger<PaymentOptionsService> Logger
 ) : IService<PaymentOptionsDTO>
 {
-    public async Task<Either<PaymentOptionsDTO, Error>> CreateAsync(PaymentOptionsDTO dto)
+    public async Task<Either<PaymentOptionsDTO, ErrorDomain>> CreateAsync(PaymentOptionsDTO dto)
     {
         try
         {
@@ -22,7 +22,7 @@ public class PaymentOptionsService(
 
             if (exists)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentOptionsService.Create",
                     "Já existe um meio de pagamento com esta descrição.");
             }
@@ -37,16 +37,16 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating payment option");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating payment option {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(PaymentOptionsDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(PaymentOptionsDTO dto)
     {
         // TODO: verify if existam vínculos, o sistema deve bloquear a exclusão e oferecer a opção de inativação (Inativo = true) como alternativa.
         try
@@ -58,7 +58,7 @@ public class PaymentOptionsService(
 
             if (entity == null)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentOptionsService.Delete",
                     "Meio de pagamento não encontrado.");
             }
@@ -72,26 +72,26 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting payment option");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting payment option {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<PaymentOptionsDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<PaymentOptionsDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         var result = await GetFilteredQueryableAsync(filter);
 
         return result.Match<
-            Either<IEnumerable<PaymentOptionsDTO>, Error>>(
+            Either<IEnumerable<PaymentOptionsDTO>, ErrorDomain>>(
             query => query.ToList(),
             error => error);
     }
 
-    public async Task<Either<PaymentOptionsDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<PaymentOptionsDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -103,7 +103,7 @@ public class PaymentOptionsService(
 
             if (entity == null)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentOptionsService.GetById",
                     "Meio de pagamento não encontrado.");
             }
@@ -113,16 +113,16 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error getting payment option");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error getting payment option");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<PaymentOptionsDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<PaymentOptionsDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -148,16 +148,16 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning payment options query");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving payment options");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<PaymentOptionsDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<PaymentOptionsDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -171,16 +171,16 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning payment options");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving payment options");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<PaymentOptionsDTO, Error>> UpdateAsync(PaymentOptionsDTO dto)
+    public async Task<Either<PaymentOptionsDTO, ErrorDomain>> UpdateAsync(PaymentOptionsDTO dto)
     {
         try
         {
@@ -191,7 +191,7 @@ public class PaymentOptionsService(
 
             if (entity == null)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentOptionsService.Update",
                     "Meio de pagamento não encontrado.");
             }
@@ -204,7 +204,7 @@ public class PaymentOptionsService(
 
             if (duplicated)
             {
-                return new Error(
+                return new ErrorDomain(
                     "PaymentOptionsService.Update",
                     "Já existe um meio de pagamento com esta descrição.");
             }
@@ -225,12 +225,12 @@ public class PaymentOptionsService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating payment option");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating payment option {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

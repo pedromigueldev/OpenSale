@@ -7,14 +7,14 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, ILogger<TributacaoService> Logger) : IService<TributacaoDTO>
 {
-    public async Task<Either<TributacaoDTO, Error>> CreateAsync(TributacaoDTO dto)
+    public async Task<Either<TributacaoDTO, ErrorDomain>> CreateAsync(TributacaoDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Tributacao.AnyAsync(e => e.Id == dto.Id))
-                return new Error("TributacaoService.CreateAsync", "Essa tributação já existe");
+                return new ErrorDomain("TributacaoService.CreateAsync", "Essa tributação já existe");
             
             var entity = dto.DTOToModel();
 
@@ -26,23 +26,23 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating Tributacao: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating Tributacao: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(TributacaoDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(TributacaoDTO dto)
     {
         try
         {
             using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Tributacao.FindAsync(dto.Id);
             if (entity == null)
-                return new Error("TributacaoService.DeleteAsync", "Essa tributação já não existe");
+                return new ErrorDomain("TributacaoService.DeleteAsync", "Essa tributação já não existe");
 
             _context.Tributacao.Remove(entity);
             await _context.SaveChangesAsync();
@@ -51,16 +51,16 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Tributacao {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Tributacao {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<TributacaoDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TributacaoDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -100,21 +100,21 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing Tributacao.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Tributacao");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<TributacaoDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<TributacaoDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<TributacaoDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<TributacaoDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -132,21 +132,21 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Tributacaos.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Tributacaos");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<TributacaoDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<TributacaoDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<TributacaoDTO, Error>> UpdateAsync(TributacaoDTO dto)
+    public async Task<Either<TributacaoDTO, ErrorDomain>> UpdateAsync(TributacaoDTO dto)
     {
         try
         {
@@ -155,7 +155,7 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
                 .Where( e => e.Id == dto.Id).FirstAsync();
 
             if (entity == null)
-                return new Error("TributacaoService.UpdateAsync", "Essa tributação já existe");
+                return new ErrorDomain("TributacaoService.UpdateAsync", "Essa tributação já existe");
 
             entity.SetFromDTO(dto);
 
@@ -166,12 +166,12 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Tributacao {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Tributacao {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

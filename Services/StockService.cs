@@ -6,15 +6,15 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public static class StockError
 {
-    public static readonly Error StockExists = new Error(
+    public static readonly ErrorDomain StockExists = new ErrorDomain(
         "StockError.SameEntity", "Local de estoque já cadastrado.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "StockError.NotFound", "Entidade inexistente");
 }
 public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockLocationDTO>
 {
-    public async Task<Either<StockLocationDTO, Error>> CreateAsync(StockLocationDTO dto)
+    public async Task<Either<StockLocationDTO, ErrorDomain>> CreateAsync(StockLocationDTO dto)
     {
         try
         {
@@ -33,16 +33,16 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating stock: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating stock: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(StockLocationDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(StockLocationDTO dto)
     {
         try
         {
@@ -58,16 +58,16 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Stock {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Stock {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<StockLocationDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<StockLocationDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -102,16 +102,16 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing Stock.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Stock");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<StockLocationDTO, Error>> GetByIdAsync(int Id)
+    public async Task<Either<StockLocationDTO, ErrorDomain>> GetByIdAsync(int Id)
     {
         try
         {
@@ -128,16 +128,16 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning Stock of Id {Id}", Id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving Stock of Id {Id}", Id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<StockLocationDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StockLocationDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -156,21 +156,21 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable stocks.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all stocks");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<StockLocationDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<StockLocationDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<StockLocationDTO, Error>> UpdateAsync(StockLocationDTO dto)
+    public async Task<Either<StockLocationDTO, ErrorDomain>> UpdateAsync(StockLocationDTO dto)
     {
         try
         {
@@ -186,12 +186,12 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Stock {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Stock {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

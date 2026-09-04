@@ -1,7 +1,6 @@
-using OpenSale.DTO;
+using OpenSale.Model;
 
-namespace OpenSale.Model;
-
+namespace OpenSale.Components.Pages.Client.Data;
 public class Client : PersonBaseModel
 {
     public string ContactName { get; set; } = string.Empty;

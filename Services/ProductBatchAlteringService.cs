@@ -9,14 +9,14 @@ namespace OpenSale.Services;
 
 public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductBatchAlteringService> Logger) : IProductBatchAlteringService
 {
-    public async ValueTask<Either<List<ProductDTO>, Error>> EditAllProductsAsync(ProductBatchFilter filter,
+    public async ValueTask<Either<List<ProductDTO>, ErrorDomain>> EditAllProductsAsync(ProductBatchFilter filter,
                                                                                 ProductBatchAlteringDTO productBatchAlteringDTO)
     {
         try
         {
             var queryableResult = await GetFilteredQueryableAsync(new());
 
-            return await queryableResult.Match<Task<Either<List<ProductDTO>, Error>>>(
+            return await queryableResult.Match<Task<Either<List<ProductDTO>, ErrorDomain>>>(
                 async iQueryable =>
                 {
                     if (filter.TaxClassificationDTO?.Id is Guid taxId && taxId != Guid.Empty)
@@ -66,7 +66,7 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
 
                     await _context.SaveChangesAsync();
 
-                    return (Either<List<ProductDTO>, Error>)entities.Select(Product.ModelToDTO).ToList();
+                    return (Either<List<ProductDTO>, ErrorDomain>)entities.Select(Product.ModelToDTO).ToList();
                 },
                 async error => error
             );
@@ -74,16 +74,16 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error editing all Products.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error editing all Products.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async ValueTask<Either<List<ProductDTO>, Error>> EditProduct(IEnumerable<ProductDTO> selectedProducts,
+    public async ValueTask<Either<List<ProductDTO>, ErrorDomain>> EditProduct(IEnumerable<ProductDTO> selectedProducts,
                                                                         ProductBatchAlteringDTO productBatchAlteringDTO,
                                                                         bool SelectAll)
     {
@@ -123,16 +123,16 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error editing Products.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Products");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<Product>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<Product>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -166,12 +166,12 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Product.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Product");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

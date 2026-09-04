@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class TaxClassificationError
 {
-    public static readonly Error TCExists = new Error(
+    public static readonly ErrorDomain TCExists = new ErrorDomain(
         "TaxClassificationError.SameEntity", "Classificação já cadastrada.");
     
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "TaxClassificationError.NotFound", "Entidade inexistente");
 }
 
 public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFactory, ILogger<TaxClassificationService> Logger) : IService<TaxClassificationDTO>
 {
-    public async Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> CreateAsync(TaxClassificationDTO dto)
     {
         try
         {
@@ -36,16 +36,16 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating TaxClassification: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating TaxClassification: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(TaxClassificationDTO dto)
     {
         try
         {
@@ -61,16 +61,16 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting TaxClassification {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting TaxClassification {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<TaxClassificationDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TaxClassificationDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -113,21 +113,21 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing TaxClassification.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all TaxClassification");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<TaxClassificationDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<TaxClassificationDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<TaxClassificationDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -152,21 +152,21 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable TaxClassifications.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all TaxClassifications");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<TaxClassificationDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<TaxClassificationDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<TaxClassificationDTO, Error>> UpdateAsync(TaxClassificationDTO dto)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> UpdateAsync(TaxClassificationDTO dto)
     {
         try
         {
@@ -203,12 +203,12 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating TAXCLASSIFICATION {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating TAXCLASSIFICATION {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

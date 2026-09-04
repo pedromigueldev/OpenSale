@@ -8,17 +8,17 @@ namespace OpenSale.Services;
 
 public class TableBService(IDbContextFactory<ApiContext> ContextFactory, ILogger<TableBService> Logger) : IService<TableBDTO>
 {
-    public Task<Either<TableBDTO, Error>> CreateAsync(TableBDTO dto)
+    public Task<Either<TableBDTO, ErrorDomain>> CreateAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(TableBDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<TableBDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TableBDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -60,31 +60,31 @@ public class TableBService(IDbContextFactory<ApiContext> ContextFactory, ILogger
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing tableB.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all tableB");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<TableBDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<TableBDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<TableBDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<TableBDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<TableBDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<TableBDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<TableBDTO, Error>> UpdateAsync(TableBDTO dto)
+    public Task<Either<TableBDTO, ErrorDomain>> UpdateAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }

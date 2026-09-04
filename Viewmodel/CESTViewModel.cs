@@ -14,17 +14,17 @@ public class CESTViewModel(IService<CESTDTO> service) : IViewModel<CESTDTO>
         ItemsPerPage = 10
     };
 
-    public Task<Either<CESTDTO, Error>> CreateAsync(CESTDTO dto)
+    public Task<Either<CESTDTO, ErrorDomain>> CreateAsync(CESTDTO dto)
     {
         return service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CESTDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(CESTDTO dto)
     {
         return service.DeleteAsync(dto);
     }
 
-    public Task<Either<CESTDTO, Error>> EditAsync(CESTDTO dto)
+    public Task<Either<CESTDTO, ErrorDomain>> EditAsync(CESTDTO dto)
     {
         return service.UpdateAsync(dto);
     }
@@ -53,12 +53,12 @@ public class CESTViewModel(IService<CESTDTO> service) : IViewModel<CESTDTO>
         );
     }
 
-    public Task<Either<CESTDTO, Error>> LoadAsync(int id)
+    public Task<Either<CESTDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<CESTDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CESTDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

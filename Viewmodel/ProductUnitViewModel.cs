@@ -10,17 +10,17 @@ public class ProductUnitViewModel(IService<ProductUnitDTO> service) : IProductUn
 {
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new PaginationState() { ItemsPerPage = 10 };
-    public async Task<Either<ProductUnitDTO, Error>> CreateAsync(ProductUnitDTO dto)
+    public async Task<Either<ProductUnitDTO, ErrorDomain>> CreateAsync(ProductUnitDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(ProductUnitDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(ProductUnitDTO dto)
     {
         return await service.DeleteAsync(dto);
     }
 
-    public async Task<Either<ProductUnitDTO, Error>> EditAsync(ProductUnitDTO dto)
+    public async Task<Either<ProductUnitDTO, ErrorDomain>> EditAsync(ProductUnitDTO dto)
     {
         return await service.UpdateAsync(dto);
     }
@@ -47,12 +47,12 @@ public class ProductUnitViewModel(IService<ProductUnitDTO> service) : IProductUn
         );
     }
 
-    public Task<Either<ProductUnitDTO, Error>> LoadAsync(int id)
+    public Task<Either<ProductUnitDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<ProductUnitDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductUnitDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

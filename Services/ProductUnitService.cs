@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class ProductUnitError
 {
-    public static readonly Error SameEntity = new Error(
+    public static readonly ErrorDomain SameEntity = new ErrorDomain(
         "ProductUnitError.SameEntity", "Unidade já cadastrada.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "ProductUnitError.NotFound", "Entidade inexistente");
 }
 
 public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductUnitService> Logger) : IService<ProductUnitDTO>
 {
-    public async Task<Either<ProductUnitDTO, Error>> CreateAsync(ProductUnitDTO dto)
+    public async Task<Either<ProductUnitDTO, ErrorDomain>> CreateAsync(ProductUnitDTO dto)
     {
         try
         {
@@ -36,16 +36,16 @@ public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating ProductUnit: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating ProductUnit: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(ProductUnitDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(ProductUnitDTO dto)
     {
         try
         {
@@ -61,16 +61,16 @@ public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting ProductUnit {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting ProductUnit {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<ProductUnitDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductUnitDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -109,21 +109,21 @@ public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing ProductUnit.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all ProductUnit");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<ProductUnitDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<ProductUnitDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<ProductUnitDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<ProductUnitDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -150,21 +150,21 @@ public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable ProductUnit.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all ProductUnit");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<ProductUnitDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<ProductUnitDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<ProductUnitDTO, Error>> UpdateAsync(ProductUnitDTO dto)
+    public async Task<Either<ProductUnitDTO, ErrorDomain>> UpdateAsync(ProductUnitDTO dto)
     {
         try
         {
@@ -181,12 +181,12 @@ public class ProductUnitService(IDbContextFactory<ApiContext> ContextFactory, IL
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating ProductUnit {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating ProductUnit {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

@@ -8,16 +8,16 @@ namespace OpenSale.Services;
 
 public static class EncarteError
 {
-    public static readonly Error SameDateRange = new Error(
+    public static readonly ErrorDomain SameDateRange = new ErrorDomain(
         "EncarteError.SameDateRange", "Já existe um encarte com o mesmo período de datas.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "EncarteError.NotFound", "Encarte inexistente");
 }
 
 public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogger<EncarteService> Logger) : IService<EncarteDTO>
 {
-    public async Task<Either<IEnumerable<EncarteDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<EncarteDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -64,16 +64,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing encartes.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all encartes");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<EncarteDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<EncarteDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -91,16 +91,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable encartes.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all encartes");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<EncarteDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<EncarteDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -133,16 +133,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable encartes.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all encartes");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<EncarteDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<EncarteDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -163,16 +163,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Error retrieving encarte of id {id} due to DB.", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving encarte of id {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<EncarteDTO, Error>> CreateAsync(EncarteDTO dto)
+    public async Task<Either<EncarteDTO, ErrorDomain>> CreateAsync(EncarteDTO dto)
     {
         try
         {
@@ -223,16 +223,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating encarte");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating encarte: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<EncarteDTO, Error>> UpdateAsync(EncarteDTO dto)
+    public async Task<Either<EncarteDTO, ErrorDomain>> UpdateAsync(EncarteDTO dto)
     {
         try
         {
@@ -287,16 +287,16 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating encarte {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating encarte {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(EncarteDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(EncarteDTO dto)
     {
         try
         {
@@ -312,12 +312,12 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting encarte {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting encarte {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

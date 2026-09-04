@@ -12,19 +12,19 @@ namespace OpenSale.Services;
 /// </summary>
 public static class StockRequestError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "StockRequestError.NotFound", "Requisição de estoque não encontrada.");
 
-    public static readonly Error SameLocation = new Error(
+    public static readonly ErrorDomain SameLocation = new ErrorDomain(
         "StockRequestError.SameLocation", "O local de origem deve ser diferente do local de destino.");
 
-    public static readonly Error DifferentStore = new Error(
+    public static readonly ErrorDomain DifferentStore = new ErrorDomain(
         "StockRequestError.DifferentStore", "Os locais de origem e destino devem pertencer à mesma loja.");
 
-    public static readonly Error InsufficientStock = new Error(
+    public static readonly ErrorDomain InsufficientStock = new ErrorDomain(
         "StockRequestError.InsufficientStock", "Saldo insuficiente no local de origem para um ou mais produtos.");
 
-    public static readonly Error InvalidQuantity = new Error(
+    public static readonly ErrorDomain InvalidQuantity = new ErrorDomain(
         "StockRequestError.InvalidQuantity", "A quantidade deve ser maior que zero.");
 }
 
@@ -33,7 +33,7 @@ public class StockRequestService(
     ILogger<StockRequestService> Logger,
     ILoggerFactory LoggerFactory) : IService<StockRequestDTO>
 {
-    public async Task<Either<StockRequestDTO, Error>> CreateAsync(StockRequestDTO dto)
+    public async Task<Either<StockRequestDTO, ErrorDomain>> CreateAsync(StockRequestDTO dto)
     {
         await using var _context = await ContextFactory.CreateDbContextAsync();
         await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -123,7 +123,7 @@ public class StockRequestService(
                 {
                     await transaction.RollbackAsync();
                     return flowsResult.Match(
-                        Left: _ => Error.UnknownError,
+                        Left: _ => ErrorDomain.UnknownError,
                         Right: error => error
                     );
                 }
@@ -141,32 +141,32 @@ public class StockRequestService(
         {
             await transaction.RollbackAsync();
             Logger.LogError(ex, "Database error creating stock requisition: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
             Logger.LogError(ex, "Error creating stock requisition: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(StockRequestDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(StockRequestDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<StockRequestDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<StockRequestDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<StockRequestDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<StockRequestDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<StockRequestDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<StockRequestDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -193,26 +193,26 @@ public class StockRequestService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable Stock Requisitions.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all Stock Requisitions");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<StockRequestDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<StockRequestDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<StockRequestDTO, Error>> UpdateAsync(StockRequestDTO dto)
+    public Task<Either<StockRequestDTO, ErrorDomain>> UpdateAsync(StockRequestDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<bool, Error>> RefoudAsync(StockRequestDTO dto)
+    public async Task<Either<bool, ErrorDomain>> RefoudAsync(StockRequestDTO dto)
     {
         using var _context = await ContextFactory.CreateDbContextAsync();
         using var transaction = await _context.Database.BeginTransactionAsync();
@@ -233,7 +233,7 @@ public class StockRequestService(
                     Doc = e.Doc
                 })];
                 
-            if (flowsToRevert is null || requestModel is null) return Error.None;
+            if (flowsToRevert is null || requestModel is null) return ErrorDomain.None;
             if (flowsToRevert.Count <= 0)
                 return StockRequestError.NotFound;
         
@@ -245,7 +245,7 @@ public class StockRequestService(
             {
                 await transaction.RollbackAsync();
                 return flowsResult.Match(
-                    Left: _ => Error.UnknownError,
+                    Left: _ => ErrorDomain.UnknownError,
                     Right: error => error
                 );
             }
@@ -259,12 +259,12 @@ public class StockRequestService(
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error RefoudAsync-ing Stock Requisitions.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error  RefoudAsync-ing Stock Requisitions");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

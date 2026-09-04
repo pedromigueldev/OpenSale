@@ -1,17 +1,18 @@
 @page "/client"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@using System.ComponentModel
+@using Data
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject NavigationManager Navigation
+@implements IDataTableGetDataAsync<ClientDTO>
 @rendermode InteractiveServer
 <PageTitle>Clientes</PageTitle>
 <FluentMenuProvider />
-<HeaderBar Title="Clientes"  >
+<HeaderBar Title="Clientes">
     <Actions>
         <SearchDebounced 
-            @bind-Value="ViewModel.SearchString"
-            OnDeboundEnd="RefreshData"
+            @bind-Value="SearchString"
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
             Placeholder="Pesquisar clientes..."
             AutoComplete="off" 
             />
@@ -24,8 +25,13 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="ClientDTO"
-    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+<FluentDataGrid 
+    style="height: min-content;" 
+    @ref="DataGrid" 
+    RowSize="@DataGridRowSize.Medium" 
+    ItemsProvider="@(((IDataTableGetDataAsync<ClientDTO>)this).GetDataAsync)"
+    TGridItem="ClientDTO"
+    EmptyContent="EmptyLabel" Pagination="@Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
@@ -34,22 +40,19 @@
          <ActionColumn TItem="ClientDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
+
 @code {
-    [Inject] public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
+    [Inject]
+    public required IService<ClientDTO> Service { get; set; }
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     public FluentDataGrid<ClientDTO> DataGrid { get; set; } = default!;
-
-    private async Task RefreshData()
-    {
-        await DataGrid.RefreshDataAsync();
-    }
-
     private RenderFragment EmptyLabel => @<h5>Não há clientes cadastrados...</h5>;
-
     private async void ActionEdit (ClientDTO dto) {
         Navigation.NavigateTo($"client/edit/{dto.ShortId}");
     }
-    private async Task ActionDelete(ClientDTO client)
+    private async Task ActionDelete(ClientDTO dto)
     {
         DialogParameters parameters = new()
         {
@@ -61,12 +64,12 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<ClientDeleteDialog>(client, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir cliente {dto.Document}?", parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(client);
+            var res = await Service.DeleteAsync(dto);
             res.Match(
                 async res => {
                     ToastService.ShowToast(
@@ -74,7 +77,7 @@
                         res ? "Cliente removido com sucesso!" : "Erro ao remover cliente.",
                         5000
                     );
-                    await RefreshData();
+                    await DataGrid.RefreshDataAsync();
                 },
                 error =>
                     ToastService.ShowToast(

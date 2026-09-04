@@ -1,5 +1,5 @@
 @page "/product/create"
-@using OpenSale.Components.Pages.Client.Create
+
 @using OpenSale.Components.Pages.Product.tabs
 @using OpenSale.Services
 @using System.ComponentModel.DataAnnotations
@@ -53,13 +53,13 @@
         },
         async error =>
         {
-            if (error == Services.Error.DataBaseError)
+            if (error == Services.ErrorDomain.DataBaseError)
             {
                 ToastService.ShowToast(ToastIntent.Error, "Temporariamente indisponível", 5000);
                 return;
             }
 
-            if (error == Services.Error.UnknownError)
+            if (error == Services.ErrorDomain.UnknownError)
             {
                 ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
                 return;

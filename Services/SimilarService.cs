@@ -7,16 +7,16 @@ namespace OpenSale.Services;
 
 public static class SimilarError
 {
-    public static readonly Error SimilarExists = new Error(
+    public static readonly ErrorDomain SimilarExists = new ErrorDomain(
         "SimilarError.SameEntity", "Grupo similar já cadastrado.");
 
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "SimilarError.NotFound", "Entidade inexistente");
 }
 
 public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SimilarService> Logger) : IService<SimilarDTO>
 {
-    public async Task<Either<SimilarDTO, Error>> CreateAsync(SimilarDTO dto)
+    public async Task<Either<SimilarDTO, ErrorDomain>> CreateAsync(SimilarDTO dto)
     {
         try
         {
@@ -52,16 +52,16 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating similar: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating similar: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SimilarDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SimilarDTO dto)
     {
         try
         {
@@ -80,26 +80,26 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting Similar {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting Similar {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IEnumerable<SimilarDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<SimilarDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<SimilarDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<SimilarDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<SimilarDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SimilarDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -118,21 +118,21 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable similars.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all similars");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<SimilarDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<SimilarDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<SimilarDTO, Error>> UpdateAsync(SimilarDTO dto)
+    public async Task<Either<SimilarDTO, ErrorDomain>> UpdateAsync(SimilarDTO dto)
     {
         try
         {
@@ -168,12 +168,12 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating Similar {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating Similar {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

@@ -12,17 +12,17 @@ public class PaymentOptionsViewModel (IService<PaymentOptionsDTO> service) : IVi
     public string SearchString { get; set; } = "";
     public PaginationState Pagination { get; set; } = new ();
 
-    public Task<Either<PaymentOptionsDTO, Error>> CreateAsync(PaymentOptionsDTO dto)
+    public Task<Either<PaymentOptionsDTO, ErrorDomain>> CreateAsync(PaymentOptionsDTO dto)
     {
         return service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(PaymentOptionsDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(PaymentOptionsDTO dto)
     {
         return service.DeleteAsync(dto);
     }
 
-    public Task<Either<PaymentOptionsDTO, Error>> EditAsync(PaymentOptionsDTO dto)
+    public Task<Either<PaymentOptionsDTO, ErrorDomain>> EditAsync(PaymentOptionsDTO dto)
     {
         return service.UpdateAsync(dto);
     }
@@ -51,12 +51,12 @@ public class PaymentOptionsViewModel (IService<PaymentOptionsDTO> service) : IVi
         );
     }
 
-    public Task<Either<PaymentOptionsDTO, Error>> LoadAsync(int id)
+    public Task<Either<PaymentOptionsDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<PaymentOptionsDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<PaymentOptionsDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

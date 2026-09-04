@@ -8,7 +8,7 @@ namespace OpenSale.Services;
 
 public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory, ILogger<AccountChartRegisterService> Logger) : IService<CurrentAccountDTO>
 {
-    public async Task<Either<CurrentAccountDTO, Error>> CreateAsync(CurrentAccountDTO dto)
+    public async Task<Either<CurrentAccountDTO, ErrorDomain>> CreateAsync(CurrentAccountDTO dto)
     {
         try
         {
@@ -22,7 +22,7 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
                     .AnyAsync(e => e.Agency == register.Agency);
 
                 if (regs)
-                    return new Error("CurrentAccount.Create", "Há conta com o mesmo banco e agencia no sistema...");
+                    return new ErrorDomain("CurrentAccount.Create", "Há conta com o mesmo banco e agencia no sistema...");
             }
 
             await _context.CurrentAccounts.AddAsync(register);
@@ -32,22 +32,22 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating current account");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating current account: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(CurrentAccountDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(CurrentAccountDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.CurrentAccounts.FindAsync(dto.Id);
-            if (entity == null) return Error.NotFound;
+            if (entity == null) return ErrorDomain.NotFound;
 
             _context.CurrentAccounts.Remove(entity);
             await _context.SaveChangesAsync();
@@ -56,16 +56,16 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting current account {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting current account {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<CurrentAccountDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CurrentAccountDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -119,21 +119,21 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing account current accounts.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all account current accounts");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<CurrentAccountDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<CurrentAccountDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<CurrentAccountDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -164,21 +164,21 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable current account.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all current account");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<CurrentAccountDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<CurrentAccountDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<CurrentAccountDTO, Error>> UpdateAsync(CurrentAccountDTO dto)
+    public async Task<Either<CurrentAccountDTO, ErrorDomain>> UpdateAsync(CurrentAccountDTO dto)
     {
         try
         {
@@ -186,12 +186,12 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
             var entity = await context.CurrentAccounts.Include(e => e.Store).Include(e => e.Bank).FirstOrDefaultAsync(e => e.Id == dto.Id);
             if (entity is null)
             if (entity == null)
-                return Error.NotFound;
+                return ErrorDomain.NotFound;
             
             if (entity.Type == CurrentAccountType.CAIXA && entity.StoreId != dto.StoreId)
-                return new Error("CurrentAccount.Update", "Não é possivel editar loja de um caixa");
+                return new ErrorDomain("CurrentAccount.Update", "Não é possivel editar loja de um caixa");
             if (entity.Type == CurrentAccountType.BANCARIA && entity.BankId != dto.BankId)
-                return new Error("CurrentAccount.Update", "Não é possivel editar banco de uma conta");
+                return new ErrorDomain("CurrentAccount.Update", "Não é possivel editar banco de uma conta");
 
             entity.SetFromDTO(dto);
             await context.SaveChangesAsync();
@@ -200,12 +200,12 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating current account {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating current account {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

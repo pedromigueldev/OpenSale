@@ -1,10 +1,8 @@
 @page "/client/edit/{EntityId:int}"
-@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Components
-@using OpenSale.Model
-@using System.ComponentModel
 @inject IToastService ToastService
 @inject NavigationManager Navigation
+@inject IService<Data.ClientDTO> Service
 @rendermode InteractiveServer
 
 <PageTitle>Editar Cliente</PageTitle>
@@ -44,28 +42,27 @@
 </PersonForm>
 
 @code {
-    [Inject]
-    public IViewModel<ClientDTO> ViewModel { get; set; } = default!;
+
     [Parameter]
     public int EntityId { get; set; }
-    private ClientDTO Entity { get; set ;} = new ();
+    private Data.ClientDTO Entity { get; set ;} = new ();
     private bool initialized { get; set; }
     protected override async Task OnInitializedAsync()
     {
         if (!initialized) {
-            var res = await ViewModel.LoadAsync(EntityId);
+            var res = await Service.GetByIdAsync(EntityId);
             res.Match(
                 entity => Entity.SetFromDTO(entity),
                 error =>  {
                     ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Cliente.", 5000);
 
-                    if (error == Services.Error.DataBaseError)
+                    if (error == Services.ErrorDomain.DataBaseError)
                         ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
 
-                    if (error == Services.Error.UnknownError)
+                    if (error == Services.ErrorDomain.UnknownError)
                         ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
 
-                    if (error == Services.ClientError.NotFound) {
+                    if (error == Services.ErrorDomain.NotFound) {
                         ToastService.ShowToast(ToastIntent.Success, "Cliente não encontrado...", 5000);
                         Navigation.NavigateTo("/client");
                     }
@@ -73,9 +70,30 @@
             );
         }
     }
+
+    private bool Validate()
+    {
+        var ctx = new System.ComponentModel.DataAnnotations.ValidationContext(Entity);
+        var validationResults = Entity.Validate(ctx);
+
+        if (validationResults.Any()) {
+            foreach (var validationResult in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    validationResult.ErrorMessage ?? "Erro de validação",
+                    4000
+                );
+            }
+            return false;
+        }
+        return true;
+    }
+
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.EditAsync(Entity);
+        if (!Validate()) return;
+        var res = await Service.UpdateAsync(Entity);
 
         res.Match(
             res =>
@@ -96,5 +114,6 @@
     private async Task OnInvalidSubmit()
     {
         ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+        Validate();
     }
 }

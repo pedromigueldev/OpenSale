@@ -9,13 +9,13 @@ namespace OpenSale.Services;
 
 public static class GroupError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "GroupError.NotFound", "Grupo inexistente");
 }
 
 public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<GroupService> Logger) : IService<GroupDTO>
 {
-    public async Task<Either<GroupDTO, Error>> CreateAsync(GroupDTO dto)
+    public async Task<Either<GroupDTO, ErrorDomain>> CreateAsync(GroupDTO dto)
     {
      try
         {
@@ -30,16 +30,16 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating group: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating group: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }   
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(GroupDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(GroupDTO dto)
     {
         try
         {
@@ -55,16 +55,16 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting section {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting section {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<GroupDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<GroupDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -109,31 +109,31 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable sections.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all sections");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<GroupDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<GroupDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<GroupDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<GroupDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<GroupDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<GroupDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<GroupDTO, Error>> UpdateAsync(GroupDTO dto)
+    public async Task<Either<GroupDTO, ErrorDomain>> UpdateAsync(GroupDTO dto)
     {
         try
         {
@@ -149,12 +149,12 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating group: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating group: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }
