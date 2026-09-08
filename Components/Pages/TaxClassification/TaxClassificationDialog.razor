@@ -27,17 +27,16 @@
         <DataAnnotationsValidator />
         
         <FluentStack Gap="16" Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
-            
-            @* TABLE A AND B Dropdown *@
-            <div>
-                <GenSelector TOption="TableADTO" Label="Tabela A" OptionText="@(t => $"{t.Code} - {t.Description}")" @bind-Value="Content.TableADTO" />
-            </div>
-            <ValidationMessage For="@(() => Content.TableAId)" />
-
-            <div>
-                <GenSelector TOption="TableBDTO" Label="Tabela B" OptionText="@(t => $"{t.Code} - {t.Description}")" @bind-Value="Content.TableBDTO" />
-            </div>
-            <ValidationMessage For="@(() => Content.TableBId)" />
+            <FluentStack>
+                <div style="width: 100%;">
+                    <GenSelector TOption="TableADTO" Label="Tabela A" OptionText="@(t => $"{t.Code}")" @bind-Value="Content.TableADTO" />
+                    <ValidationMessage For="@(() => Content.TableAId)" />
+                </div>
+                <div style="width: 100%;">
+                    <GenSelector TOption="TableBDTO" Label="Tabela B" OptionText="@(t => $"{t.Code}")" @bind-Value="Content.TableBDTO" />
+                    <ValidationMessage For="@(() => Content.TableBId)" />
+                </div>
+            </FluentStack>
             
             @* Description *@
             <FluentTextField @bind-Value="@Content.Description" 
