@@ -2,6 +2,7 @@
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.DTO;
 
 namespace OpenSale.Components.Pages.StockRequisition.DTO;

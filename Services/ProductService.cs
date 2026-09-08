@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;

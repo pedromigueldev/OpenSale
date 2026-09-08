@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Identity;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Components.Pages.Supplier.Data;
 using OpenSale.DTO;
 

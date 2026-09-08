@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.Extensions;
 using OpenSale.Model;

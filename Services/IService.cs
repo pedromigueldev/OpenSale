@@ -9,7 +9,7 @@ public sealed record ErrorDomain(string Code, string Description){
     public static readonly ErrorDomain None = new(string.Empty, string.Empty);
 
     public static readonly ErrorDomain NotFound = new(
-        "Error.NotFoun", "Recurso indisponível");
+        "Error.NotFound", "Recurso não foi econtrado");
     public static readonly ErrorDomain DataBaseError = new(
         "Error.Service", "Serviço temporariamente indisponível");
     public static readonly ErrorDomain UnknownError = new(

@@ -1,15 +1,15 @@
 @page "/store"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@using System.ComponentModel
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
 @inject IToastService ToastService
+@implements IDataTableGetDataAsync<Data.StoreDTO>
 <FluentMenuProvider />
 
-<HeaderBar Title="Lojas"  >
+<HeaderBar Title="Lojas">
     <Actions>
-        <SearchDebounced @bind-Value="ViewModel.SearchString" OnDeboundEnd="@RefreshData" AutoComplete="off" Placeholder="Pesquisar lojas..." />
+        <SearchDebounced @bind-Value="SearchString" OnDeboundEnd="@RefreshData" AutoComplete="off" Placeholder="Pesquisar lojas..." />
         <NavLink Href="store/create">
             <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
         </NavLink>
@@ -19,34 +19,41 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="StoreDTO"
-    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+<FluentDataGrid 
+    style="height: min-content;" 
+    @ref="DataGrid" 
+    RowSize="@DataGridRowSize.Medium" 
+    ItemsProvider="@(((IDataTableGetDataAsync<Data.StoreDTO>)this).GetDataAsync)"
+    TGridItem="Data.StoreDTO"
+    EmptyContent="EmptyLabel" Pagination="@Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
     <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
     <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.End">
-        <ActionColumn TItem="StoreDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+        <ActionColumn TItem="Data.StoreDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
-    [Inject]
-    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
+    [Inject] public required IService<Data.StoreDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
-    private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
+    private FluentDataGrid<Data.StoreDTO> DataGrid { get; set; } = default!;
     private async Task RefreshData()
     {
         await DataGrid.RefreshDataAsync();
     }
 
-    private async void ActionEdit(StoreDTO dto) {
+    private async void ActionEdit(Data.StoreDTO dto) {
         Navigation.NavigateTo($"store/edit/{dto.ShortId}");
     }
     
-    private async Task ActionDelete(StoreDTO dto)
+    private async Task ActionDelete(Data.StoreDTO dto)
     {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",
@@ -62,7 +69,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 res => {

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;

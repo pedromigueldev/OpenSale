@@ -1,11 +1,4 @@
 @page "/store/create"
-@using LanguageExt
-@using LanguageExt.Traits
-@using Microsoft.EntityFrameworkCore
-@using Microsoft.EntityFrameworkCore.Metadata
-@using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@using System.Reflection.Metadata
-@using System.ComponentModel
 @using OpenSale.Model
 @using OpenSale.Services
 @inject IToastService ToastService
@@ -46,15 +39,14 @@
 <FluentToastProvider />
 
 @code {
-    [Inject]
-    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
-    private StoreDTO NewEntity { get; set; } = new StoreDTO() {
+    [Inject] public required IService<Data.StoreDTO> Service { get; set; }
+    private Data.StoreDTO NewEntity { get; set; } = new Data.StoreDTO() {
         PersonType = PersonType.LegalPerson,
         CRT = 1
     };
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.CreateAsync(this.NewEntity);
+        var res = await Service.CreateAsync(this.NewEntity);
         res.Match(
         _ =>
         {
@@ -63,7 +55,7 @@
         },
         async error =>
         {
-            if (error == StoreError.StoreExists)
+            if (error == ErrorDomain.Exists)
             {
                 DialogParameters parameters = new()
                 {

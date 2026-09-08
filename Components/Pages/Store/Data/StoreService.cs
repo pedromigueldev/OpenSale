@@ -1,19 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
-using OpenSale.DTO;
 using OpenSale.Model;
+using OpenSale.Services;
 
-namespace OpenSale.Services;
-
-public static class StoreError
-{
-    public static readonly ErrorDomain StoreExists = new ErrorDomain(
-        "StoreError.SameEntity", "Loja já cadastrada.");
-    
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "StoreError.NotFound", "Loja inexistente");
-}
+namespace OpenSale.Components.Pages.Store.Data;
 
 public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StoreService> Logger) : IService<StoreDTO>
 {
@@ -28,9 +19,9 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             {
                 entity = entity.Where(c =>
                     c.ShortId.ToString().Contains(filter.Search) ||
-                    (c.Document != null && c.Document.Contains(filter.Search)) ||
-                    (c.ShortName != null && c.ShortName.Contains(filter.Search)) ||
-                    (c.Name != null && c.Name.Contains(filter.Search))
+                    c.Document.Contains(filter.Search) ||
+                    c.ShortName.Contains(filter.Search)||
+                    c.Name.Contains(filter.Search)
                 );
             }
             
@@ -124,7 +115,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             var entity = await _context.Store.Where(e => e.ShortId == id).FirstOrDefaultAsync();
 
             if (entity is null)
-                return StoreError.NotFound;
+                return ErrorDomain.NotFound;
 
             return Store.ModelToDTO(entity);
         }
@@ -146,7 +137,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Store.AnyAsync(e => e.Document == dto.Document))
-                return StoreError.StoreExists;
+                return ErrorDomain.Exists;
 
             var entity = Store.DTOToModel(dto);
 
@@ -173,7 +164,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Store.FindAsync(dto.Id);
             if (entity == null)
-                return StoreError.NotFound;
+                return ErrorDomain.NotFound;
 
             entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();

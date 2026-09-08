@@ -1,11 +1,5 @@
 @page "/store/edit/{EntityId:int}"
-@using LanguageExt
-@using LanguageExt.Traits
-@using Microsoft.EntityFrameworkCore
-@using Microsoft.EntityFrameworkCore.Metadata
-@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.Reflection.Metadata
-@using System.ComponentModel
 @using OpenSale.Model
 @using OpenSale.Services
 @inject IToastService ToastService
@@ -45,16 +39,15 @@
 <FluentToastProvider />
 
 @code {
-    [Inject]
-    public IViewModel<StoreDTO> ViewModel { get; set; } = default!;
+    [Inject] public required IService<Data.StoreDTO> Service { get; set; }
     [Parameter]
     public int EntityId { get; set; }
-    private StoreDTO NewEntity { get; set; } = new StoreDTO() {
+    private Data.StoreDTO NewEntity { get; set; } = new Data.StoreDTO() {
         PersonType = PersonType.LegalPerson,
     };
     protected override async Task OnInitializedAsync()
     {
-        var res = await ViewModel.LoadAsync(EntityId);
+        var res = await Service.GetByIdAsync(EntityId);
         res.Match(
             entity => NewEntity.SetFromDTO(entity),
             error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar loja.", 5000)
@@ -63,18 +56,13 @@
 
     private async Task OnValidSubmit()
     {
-        var res = await ViewModel.EditAsync(NewEntity);
+        var res = await Service.UpdateAsync(NewEntity);
         res.Match(
             success => {
                 ToastService.ShowToast(ToastIntent.Success, "Loja editada com sucesso!", 5000);
                 Navigation.NavigateTo("/store");
             },
             error => {
-                if (error == StoreError.NotFound) {
-                    ToastService.ShowToast(ToastIntent.Error, "Loja não encontrada. Reinicie e tente novamente", 5000);    
-                    return;
-                }
-
                 ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
             }
         );

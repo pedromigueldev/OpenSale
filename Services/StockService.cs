@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;

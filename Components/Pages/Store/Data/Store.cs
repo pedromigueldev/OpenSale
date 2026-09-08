@@ -1,7 +1,6 @@
-using System.ComponentModel.DataAnnotations;
-using OpenSale.DTO;
+using OpenSale.Model;
 
-namespace OpenSale.Model;
+namespace OpenSale.Components.Pages.Store.Data;
 
 public class Store : PersonBaseModel, IBaseModel<StoreDTO, Store>
 {
