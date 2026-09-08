@@ -1,4 +1,5 @@
 @page "/client/edit/{EntityId:int}"
+@attribute [Authorize]
 @using OpenSale.Components.Components
 @inject IToastService ToastService
 @inject NavigationManager Navigation

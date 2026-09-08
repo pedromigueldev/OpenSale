@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
+using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.DTO;
 
@@ -52,7 +53,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
     public virtual Tributacao? Tributacao { get; set; }
     public virtual ImpostoFederal? ImpostoFederal { get; set; }
     public virtual NCM? NCM { get; set; }
-    public virtual CEST? Cest { get; set; }
+    public virtual Cest? Cest { get; set; }
     public virtual ProductUnit? SaleUnit { get; set; }
     public virtual ProductUnit? PurchaseUnit { get; set; }
     public void SetFromEditDto(ProductBatchAlteringDTO dto)
@@ -269,7 +270,7 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             Tributacao = model.Tributacao?.ModelToDTO(),
             ImpostoFederal = model.ImpostoFederal?.ModelToDTO(),
             NCM = model.NCM is not null ? NCM.ModelToDTO(model.NCM) : null,
-            CEST = model.Cest is not null ? CEST.ModelToDTO(model.Cest) : null,
+            CEST = model.Cest is not null ? Cest.ModelToDTO(model.Cest) : null,
             SaleUnit = model.SaleUnit is not null ? ProductUnit.ModelToDTO(model.SaleUnit) : null,
             PurchaseUnit = model.PurchaseUnit is not null ? ProductUnit.ModelToDTO(model.PurchaseUnit) : null,
             SimilarId = model.SimilarId,

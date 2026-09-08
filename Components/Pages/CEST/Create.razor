@@ -1,9 +1,9 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Pages.NCM.Data
-@implements IDialogContentComponent<CESTDTO>
-@inject IService<NcmDTO> Service
-@inject IToastService ToastService
+@implements IDialogContentComponent<OpenSale.Components.Pages.CEST.Data.CestDto>
 @rendermode InteractiveServer
-@* Header *@
+
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
         <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
@@ -12,7 +12,7 @@
         </FluentLabel>
     </FluentStack>
 </FluentDialogHeader>
-@* Body *@
+
 <EditForm Model="@Content" OnValidSubmit="@SaveAsync">
     <FluentDialogBody>
         <DataAnnotationsValidator />
@@ -23,19 +23,17 @@
             <FluentValidationMessage For="@(() => Content.CestId)" />
             <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
             <FluentValidationMessage For="@(() => Content.Description)" />
-            <FluentAutocomplete 
-                        TOption="NcmDTO"
-                        @ref="NCMList"
-                        Style="max-width: 750px"
-                        MaxAutoHeight="800px"
-                        Placeholder="NCMs"
-                        OptionComparer="MyComparer.Instance"
-                        ShowProgressIndicator="IsSearching"
-                        OnOptionsSearch="@OnSearchNcmAsync"
-                        OptionText="@(item => $"{item.NCMId} - {item.Description}")"
-                        OptionStyle="min-height: 40px;"
-                        @bind-SelectedOptions="@SelectedNcms" 
-                        />
+            <GenSelector
+                TOption="NcmDTO"
+                MaxAutoHeight="800px"
+                Placeholder="NCMs"
+                OptionComparer="MyComparer.Instance"
+                ShowProgressIndicator="IsSearching"
+                OptionText="@(item => $"{item.NCMId} - {item.Description}")"
+                OptionStyle="min-height: 40px;"
+                Multiple="true"
+                @bind-Values="@SelectedNcms"
+            />
             <FluentValidationMessage For="@(() => Content.NCMs)" />
         </FluentStack>
     </FluentDialogBody>
@@ -49,7 +47,7 @@
 
 @code {
     [Parameter]
-    public CESTDTO Content { get; set; } = default!;
+    public CestDto Content { get; set; } = null!;
     private string CestIdDisplay
     {
         get => Content.CestIdCode;
@@ -68,16 +66,14 @@
                 Content.CestId = result;
         }
     }
-    private bool IsSearching;
     private IEnumerable<NcmDTO> SelectedNcms
     {
         get => Content.NCMs;
         set => Content.NCMs = value.ToList();
     }
-    private FluentAutocomplete<NcmDTO> NCMList = default!;
 
     [CascadingParameter]
-    public FluentDialog Dialog { get; set; } = default!;
+    public FluentDialog Dialog { get; set; } = null!;
 
     private async Task SaveAsync()
     {
@@ -87,46 +83,5 @@
     private async Task CancelAsync()
     {
         await Dialog.CancelAsync();
-    }
-
-    private async Task OnSearchNcmAsync(OptionsSearchEventArgs<NcmDTO> element)
-    {
-        IsSearching = true;
-
-        Either<IEnumerable<NcmDTO>, Services.ErrorDomain>? res = await Service.GetAllAsync(new() {Search = element.Text});
-
-        res.Match (
-            ncms => element.Items = ncms,
-            error => ToastService.ShowToast(
-                ToastIntent.Error,
-                error.Description,
-                5000
-            )
-        );
-
-        IsSearching = false;
-    }
-
-    public class MyComparer : IEqualityComparer<NcmDTO>
-    {
-        public static readonly MyComparer Instance = new();
-
-        public bool Equals(NcmDTO? x, NcmDTO? y)
-        {
-            if (ReferenceEquals(x, y))
-            {
-                return true;
-            }
-
-            if (x is null || y is null)
-            {
-                return false;
-            }
-
-            return x.Id == y.Id &&
-                   x.NCMId == y.NCMId;
-        }
-
-        public int GetHashCode(NcmDTO obj) => HashCode.Combine(obj.Id, obj.NCMId);
     }
 }

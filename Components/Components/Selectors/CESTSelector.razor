@@ -1,11 +1,12 @@
 @using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Pages.CEST.Data
 @inject IToastService ToastService
-@inject IViewModel<CESTDTO> ViewModel
+@inject IViewModel<CestDto> ViewModel
 @rendermode InteractiveServer
 
 <FluentSelect 
     @ref="FluSelect"
-    TOption="CESTDTO"
+    TOption="CestDto"
     Items="@CESTOptions"
     OptionValue="@(t => t.Description)" 
     OptionText="@(t => t.Description)" 
@@ -17,12 +18,12 @@
     />
 
 @code {
-    [Parameter] public CESTDTO Value { get; set; } = default!;
-    [Parameter] public EventCallback<CESTDTO?> ValueChanged { get; set; }
+    [Parameter] public CestDto Value { get; set; } = default!;
+    [Parameter] public EventCallback<CestDto?> ValueChanged { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
-    private FluentSelect<CESTDTO> FluSelect { get; set; } = default!;
-    private List<CESTDTO> CESTOptions { get; set; } = new();
-    private CESTDTO? _selectedCEST
+    private FluentSelect<CestDto> FluSelect { get; set; } = default!;
+    private List<CestDto> CESTOptions { get; set; } = new();
+    private CestDto? _selectedCEST
     {
         get => field;
         set

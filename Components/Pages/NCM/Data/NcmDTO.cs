@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.DTO;
 
 namespace OpenSale.Components.Pages.NCM.Data;
@@ -47,7 +48,7 @@ public class NcmDTO : BaseDTO, IValidatableObject
 
     [StringLength(200, ErrorMessage = "O campo 'Origem' pode ter no máximo 200 caracteres.")]
     public string Origin { get; set; } = string.Empty;
-    public List<CESTDTO> Cests { get; set; } = [];
+    public List<CestDto> Cests { get; set; } = [];
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EndTerm < InitialTerm)

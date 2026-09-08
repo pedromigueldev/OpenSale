@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.NCM.Data;
+using OpenSale.DTO;
 using OpenSale.Extensions;
-using OpenSale.Model;
 
-namespace OpenSale.DTO;
-public class CESTDTO : BaseDTO
+namespace OpenSale.Components.Pages.CEST.Data;
+public class CestDto : BaseDTO
 {
     [Required(ErrorMessage = "O campo 'Código CEST' é obrigatório.")]
     [Range(1, 9999999, ErrorMessage = "O campo 'Código CEST' deve ser um número positivo entre 1 e 9999999.")]

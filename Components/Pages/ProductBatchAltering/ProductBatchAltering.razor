@@ -3,6 +3,7 @@
 @using Microsoft.IdentityModel.Tokens
 @using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Pages.NCM.Data
 @using OpenSale.Components.Pages.PriceAltering
 @using OpenSale.Components.Pages.ProductBatchAltering.tabs
@@ -56,7 +57,7 @@
                         <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => $"{s.NCMId}-{s.Description}")" @bind-Value="_stateFilter.NcmDTO" />
                     </FluentGridItem>
                     <FluentGridItem xs="12" sm="6" md="3">
-                        <GenSelector TOption="CESTDTO" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.CESTDTO" />
+                        <GenSelector TOption="CestDto" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.CESTDTO" />
                     </FluentGridItem>
                     <FluentGridItem xs="12" sm="6" md="3">
                         <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />

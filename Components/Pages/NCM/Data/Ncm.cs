@@ -16,7 +16,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
     public string Serial { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string Origin { get; set; } = string.Empty;
-    public List<Model.CEST> Cests { get; set; } = [];
+    public List<CEST.Data.Cest> Cests { get; set; } = [];
 
     public static NCM DTOToModel(NcmDTO dto)
     {
@@ -60,7 +60,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
             Serial = model.Serial,
             Version = model.Version,
             Origin = model.Origin,
-            Cests = [.. model.Cests.Select(Model.CEST.ShallowModelToDTO)]
+            Cests = [.. model.Cests.Select(CEST.Data.Cest.ShallowModelToDTO)]
         };
     }
 

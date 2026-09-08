@@ -1,5 +1,6 @@
 @page "/NCM/edit/{ShortId:int}"
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Pages.NCM.Data
 @using OpenSale.Services
 @rendermode InteractiveServer
@@ -112,7 +113,7 @@
                     <GenSelector
                         Label="CESTs"
                         Placeholder="Selecione CESTs"
-                        TOption="CESTDTO"
+                        TOption="CestDto"
                         OptionText="@(item => $"{item.CestIdCode} - {item.Description}")"
                         @bind-Values="@CESTDTOs"
                         Multiple="true"
@@ -188,7 +189,7 @@
     [Parameter]
     public int ShortId { get; set; }
     private NcmDTO? Model { get; set; }
-    private IEnumerable<CESTDTO> CESTDTOs {
+    private IEnumerable<CestDto> CESTDTOs {
         get => Model?.Cests ?? [];
         set {
             Model?.Cests = value.ToList();

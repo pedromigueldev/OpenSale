@@ -1,22 +1,20 @@
-using System;
-using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.DTO;
+using OpenSale.Model;
 
-namespace OpenSale.Model;
+namespace OpenSale.Components.Pages.CEST.Data;
 
-public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
+public class Cest : BaseModel, IBaseModel<CestDto, Cest>
 {
     public int CestId { get; set; }
     public string Description { get; set; } = string.Empty;
-    public List<NCM> NCMs { get; set; } = [];
+    public List<NCM.Data.NCM> NCMs { get; set; } = [];
 
     public string CestIdCode => CestId.ToString().PadLeft(7, '0');
-    public static CEST DTOToModel(CESTDTO dto)
+    public static Cest DTOToModel(CestDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
 
-        return new CEST
+        return new Cest
         {
             Id = dto.Id,
             CreatedAt = dto.CreatedAt,
@@ -28,11 +26,11 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
         };
     }
 
-    public static CESTDTO ModelToDTO(CEST model)
+    public static CestDto ModelToDTO(Cest model)
     {
         ArgumentNullException.ThrowIfNull(model);
         
-        return new CESTDTO
+        return new CestDto
         {
             Id = model.Id,
             CreatedAt = model.CreatedAt,
@@ -40,14 +38,14 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
             ShortId = model.ShortId,
             CestId = model.CestId,
             Description = model.Description,
-            NCMs = [.. model.NCMs.Select(NCM.ModelToDTO)]
+            NCMs = [.. model.NCMs.Select(NCM.Data.NCM.ModelToDTO)]
         };
     }
-    public static CESTDTO ShallowModelToDTO(CEST model)
+    public static CestDto ShallowModelToDTO(Cest model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
-        return new CESTDTO
+        return new CestDto
         {
             Id = model.Id,
             CreatedAt = model.CreatedAt,
@@ -58,7 +56,7 @@ public class CEST : BaseModel, IBaseModel<CESTDTO, CEST>
         };
     }
 
-    public void SetFromDTO(CESTDTO dto)
+    public void SetFromDTO(CestDto dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
 

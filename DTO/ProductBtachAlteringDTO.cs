@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.Components.Pages.NCM.Data;
 
 namespace OpenSale.DTO;
@@ -162,7 +163,7 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public CESTDTO? CEST
+    public CestDto? CEST
     {
         get => field;
         set

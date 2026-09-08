@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.Model.SaleUpload;
 using OpenSale.Components.Pages.Client.Data;
 using OpenSale.Components.Pages.NCM.Data;
@@ -109,7 +110,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     }
 
     public DbSet<Brand> Brand { get; set; } = null!;
-    public DbSet<CEST> CEST { get; set; } = null!;
+    public DbSet<Cest> Cest { get; set; } = null!;
     public DbSet<Client> Client { get; set; } = null!;
     public DbSet<CST> CST { get; set; } = null!;
     public DbSet<EAN> EAN { get; set; } = null!;

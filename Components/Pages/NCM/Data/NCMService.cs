@@ -31,7 +31,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
 
             foreach (var ncmDto in dto.Cests)
             {
-                var existingCEST = await _context.CEST
+                var existingCEST = await _context.Cest
                     .FirstOrDefaultAsync(n => n.Id == ncmDto.Id);
                 
                 if (existingCEST != null)
@@ -215,8 +215,8 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
             {
                 if (!entity.Cests.Any(e => e.Id == child.Id))
                 {
-                    var ncm = await _context.CEST.FindAsync(child.Id)
-                            ?? Model.CEST.DTOToModel(child);
+                    var ncm = await _context.Cest.FindAsync(child.Id)
+                            ?? CEST.Data.Cest.DTOToModel(child);
 
                     entity.Cests.Add(ncm);
                 }

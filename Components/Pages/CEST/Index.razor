@@ -1,7 +1,9 @@
 @page "/CEST"
+@attribute [Authorize]
+@using OpenSale.Components.Pages.CEST.Data
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject IViewModel<CESTDTO> ViewModel
+@implements IDataTableGetDataAsync<Data.CestDto>
 @rendermode InteractiveServer
 <FluentMenuProvider />
 
@@ -9,7 +11,7 @@
     <Actions>
         <SearchDebounced 
             OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
-            @bind-Value="ViewModel.SearchString" 
+            @bind-Value="SearchString" 
             AutoComplete="off" 
             Placeholder="Pesquisar CESTs..."
         />
@@ -23,24 +25,27 @@
 <FluentDataGrid 
     style="height: min-content;" @ref="DataGrid" 
     RowSize="@DataGridRowSize.Medium"
-    ItemsProvider="ViewModel.GetDataAsync" 
-    TGridItem="CESTDTO"
+    ItemsProvider="@(((IDataTableGetDataAsync<Data.CestDto>)this).GetDataAsync)"
+    TGridItem="CestDto"
     EmptyContent="EmptyLabel" 
-    Pagination="@ViewModel.Pagination">
+    Pagination="@Pagination">
 
     <PropertyColumn Sortable="true" Title="COD. CEST" Property="@(c => c.CestIdCode)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.Description)" Align="Align.Start" />
     <TemplateColumn Title="Ações" Align="Align.Center">
-        <ActionColumn TItem="CESTDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+        <ActionColumn TItem="CestDto" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
+    [Inject] public required IService<Data.CestDto> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     private RenderFragment EmptyLabel => @<h5>Não há CESTs cadastrados...</h5>;
-    private FluentDataGrid<CESTDTO> DataGrid { get; set; } = default!;
-    private async Task ActionEdit(CESTDTO dto) {
+    private FluentDataGrid<CestDto> DataGrid { get; set; } = null!;
+    private async Task ActionEdit(CestDto dto) {
         DialogParameters parameters = new() {
             Title = $"Edição de CEST",
             TitleTypo = Typography.H2,
@@ -50,17 +55,17 @@
             PreventScroll = false
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<CESTCreate>(dto, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Create>(dto, parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled) {
-            var res = await ViewModel.EditAsync(dto);
+            var res = await Service.UpdateAsync(dto);
 
             res.Match(
-                res => {
+                _ => {
                     ToastService.ShowToast(
-                        res is not null ? ToastIntent.Success : ToastIntent.Error,
-                        res is not null ? "CEST editado com sucesso!" : "Erro ao editar CEST.",
+                        ToastIntent.Success,
+                        "CEST editado com sucesso!",
                         5000
                     );
                 },
@@ -85,19 +90,19 @@
             PreventScroll = true
         };
 
-        var dto = new CESTDTO();
+        var dto = new CestDto();
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<CESTCreate>(dto, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Create>(dto, parameters);
 
         var result = await dialog.Result;
         if (!result.Cancelled) {
-            var res = await ViewModel.CreateAsync(dto);
+            var res = await Service.CreateAsync(dto);
 
             res.Match(
-                res => {
+                _ => {
                     ToastService.ShowToast(
-                        res is not null ? ToastIntent.Success : ToastIntent.Error,
-                        res is not null ? "CEST criado com sucesso!" : "Erro ao criar CEST.",
+                        ToastIntent.Success ,
+                        "CEST criado com sucesso!",
                         5000
                     );
                 },
@@ -112,7 +117,7 @@
             await DataGrid.RefreshDataAsync();
         }
     }
-    private async Task ActionDelete(CESTDTO dto)
+    private async Task ActionDelete(CestDto dto)
     {
         DialogParameters parameters = new() {
             Title = $"Exclusão de CEST",
@@ -129,13 +134,13 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
-                res => {
+                message => {
                     ToastService.ShowToast(
-                        res ? ToastIntent.Success : ToastIntent.Error,
-                        res ? "CEST removido com sucesso!" : "Erro ao remover CEST.",
+                        message ? ToastIntent.Success : ToastIntent.Error,
+                        message ? "CEST removido com sucesso!" : "Erro ao remover CEST.",
                         5000
                     );
                 },

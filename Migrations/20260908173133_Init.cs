@@ -116,7 +116,7 @@ namespace OpenSale.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "CEST",
+                name: "Cest",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -130,7 +130,7 @@ namespace OpenSale.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CEST", x => x.Id);
+                    table.PrimaryKey("PK_Cest", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -709,7 +709,7 @@ namespace OpenSale.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "CESTNCM",
+                name: "CestNCM",
                 columns: table => new
                 {
                     CestsId = table.Column<Guid>(type: "uuid", nullable: false),
@@ -717,15 +717,15 @@ namespace OpenSale.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CESTNCM", x => new { x.CestsId, x.NCMsId });
+                    table.PrimaryKey("PK_CestNCM", x => new { x.CestsId, x.NCMsId });
                     table.ForeignKey(
-                        name: "FK_CESTNCM_CEST_CestsId",
+                        name: "FK_CestNCM_Cest_CestsId",
                         column: x => x.CestsId,
-                        principalTable: "CEST",
+                        principalTable: "Cest",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_CESTNCM_NCM_NCMsId",
+                        name: "FK_CestNCM_NCM_NCMsId",
                         column: x => x.NCMsId,
                         principalTable: "NCM",
                         principalColumn: "Id",
@@ -1376,14 +1376,14 @@ namespace OpenSale.Migrations
                         principalTable: "Brand",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Product_CEST_CestId",
-                        column: x => x.CestId,
-                        principalTable: "CEST",
-                        principalColumn: "Id");
-                    table.ForeignKey(
                         name: "FK_Product_CST_CSTId",
                         column: x => x.CSTId,
                         principalTable: "CST",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Product_Cest_CestId",
+                        column: x => x.CestId,
+                        principalTable: "Cest",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Product_Group_GroupId",
@@ -1745,19 +1745,19 @@ namespace OpenSale.Migrations
                 columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CEST_ShortId",
-                table: "CEST",
+                name: "IX_Cest_ShortId",
+                table: "Cest",
                 column: "ShortId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_CEST_Status_CreatedAt",
-                table: "CEST",
+                name: "IX_Cest_Status_CreatedAt",
+                table: "Cest",
                 columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CESTNCM_NCMsId",
-                table: "CESTNCM",
+                name: "IX_CestNCM_NCMsId",
+                table: "CestNCM",
                 column: "NCMsId");
 
             migrationBuilder.CreateIndex(
@@ -2566,7 +2566,7 @@ namespace OpenSale.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "CESTNCM");
+                name: "CestNCM");
 
             migrationBuilder.DropTable(
                 name: "City");
@@ -2671,10 +2671,10 @@ namespace OpenSale.Migrations
                 name: "Brand");
 
             migrationBuilder.DropTable(
-                name: "CEST");
+                name: "CST");
 
             migrationBuilder.DropTable(
-                name: "CST");
+                name: "Cest");
 
             migrationBuilder.DropTable(
                 name: "ImpostoFederal");
