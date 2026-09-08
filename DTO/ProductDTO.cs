@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.Extensions;
 using OpenSale.Model;
 

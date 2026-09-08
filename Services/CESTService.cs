@@ -1,6 +1,7 @@
 
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;

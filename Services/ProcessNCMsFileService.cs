@@ -6,6 +6,7 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
+using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.Context;
 using OpenSale.Model.CSV;
 
@@ -215,7 +216,7 @@ public class ProcessNCMsFileService(FileProcessingQueue Queue, ILogger<ProcessNC
             throw;
         }
 
-        static Model.NCM MapToNcm(NcmTax row) => new()
+        static NCM MapToNcm(NcmTax row) => new()
         {
             NCMId = row.Codigo,
             Exeption = int.TryParse(row.Ex, out var ex) ? ex : 0,
@@ -231,7 +232,7 @@ public class ProcessNCMsFileService(FileProcessingQueue Queue, ILogger<ProcessNC
             Origin = row.Fonte
         };
 
-        static Model.NCM UpdateNcm(Model.NCM ncm, NcmTax row)
+        static NCM UpdateNcm(NCM ncm, NcmTax row)
         {
             ncm.Exeption = int.TryParse(row.Ex, out var ex) ? ex : ncm.Exeption;
             ncm.Type = int.TryParse(row.Tipo, out var type) ? type : ncm.Type;

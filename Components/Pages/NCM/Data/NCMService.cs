@@ -3,8 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
+using OpenSale.Services;
 
-namespace OpenSale.Services;
+namespace OpenSale.Components.Pages.NCM.Data;
 
 public static class NCMError
 {
@@ -215,7 +216,7 @@ public class NCMService (IDbContextFactory<ApiContext> ContextFactory, ILogger<N
                 if (!entity.Cests.Any(e => e.Id == child.Id))
                 {
                     var ncm = await _context.CEST.FindAsync(child.Id)
-                            ?? CEST.DTOToModel(child);
+                            ?? Model.CEST.DTOToModel(child);
 
                     entity.Cests.Add(ncm);
                 }

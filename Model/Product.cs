@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
+using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.DTO;
 
 namespace OpenSale.Model;

@@ -1,10 +1,11 @@
 @page "/NCM/edit/{ShortId:int}"
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.NCM.Data
 @using OpenSale.Services
 @rendermode InteractiveServer
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject IViewModel<NcmDTO> ViewModel
+@inject IService<NcmDTO> Service
 @inject NavigationManager Navigation
 
 <HeaderBar Title="NCM  → Editar"  >
@@ -195,7 +196,7 @@
     }
     protected override async Task OnInitializedAsync()
     {
-        var res = await ViewModel.LoadAsync(ShortId);
+        var res = await Service.GetByIdAsync(ShortId);
         Model = res.Match<NcmDTO?>(
             supplier => supplier,
             error => null
@@ -215,7 +216,7 @@
             return;
         }
 
-        var res = await ViewModel.EditAsync(Model); 
+        var res = await Service.UpdateAsync(Model); 
 
         res.Match(
         _ =>

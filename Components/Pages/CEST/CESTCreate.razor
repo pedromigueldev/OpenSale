@@ -1,5 +1,6 @@
+@using OpenSale.Components.Pages.NCM.Data
 @implements IDialogContentComponent<CESTDTO>
-@inject IViewModel<NcmDTO> ViewModel
+@inject IService<NcmDTO> Service
 @inject IToastService ToastService
 @rendermode InteractiveServer
 @* Header *@
@@ -92,7 +93,7 @@
     {
         IsSearching = true;
 
-        Either<IEnumerable<NcmDTO>, Services.ErrorDomain>? res = await ViewModel.SearchAsync(new() {Search = element.Text});
+        Either<IEnumerable<NcmDTO>, Services.ErrorDomain>? res = await Service.GetAllAsync(new() {Search = element.Text});
 
         res.Match (
             ncms => element.Items = ncms,

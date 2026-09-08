@@ -15,25 +15,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8ece25e0-e482-40fa-947b-377f0ad13d04" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/Components/Components/Selectors/SupplierSelector.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Components/Selectors/SupplierSelector.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Debt/DebtDialog.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/Debt/DebtDialog.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Debt/DebtEditDialog.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/Debt/DebtEditDialog.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Debt/DebtLiquidar.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/Debt/DebtLiquidar.razor" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Supplier/Create/SupplierCreate.razor" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Supplier/Edit/SupplierEdit.razor" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Components/Pages/Supplier/Supplier.razor" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Context/ApiContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Context/ApiContext.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DTO/DebtDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DTO/DebtDTO.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DTO/ProductSupplierDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DTO/ProductSupplierDTO.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/DTO/SupplierDTO.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Model/Debt.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Model/Debt.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Model/ProductSupplier.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Model/ProductSupplier.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Model/Supplier.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.opensale/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.opensale/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Components/Selectors/NCMSelector.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Components/Selectors/NCMSelector.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/CEST/CESTCreate.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/CEST/CESTCreate.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/NCM/NCM.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Index.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/NCM/NCMCreate.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Create.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/NCM/NCMCreateForm.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/NCMCreateForm.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/NCM/NCMEdit.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Edit.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/Product/Components/ProductNCMListing.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/Product/Components/ProductNCMListing.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Components/Pages/ProductBatchAltering/ProductBatchAltering.razor" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/ProductBatchAltering/ProductBatchAltering.razor" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DTO/CESTDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DTO/CESTDTO.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DTO/NcmDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Data/NcmDTO.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DTO/ProductBtachAlteringDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DTO/ProductBtachAlteringDTO.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DTO/ProductDTO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/DTO/ProductDTO.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Model/Ncm.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Data/Ncm.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Model/ProductBatchFilter.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Model/ProductBatchFilter.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Program.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Services/SupplierService.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Viewmodel/ISupplierViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Viewmodel/ISupplierViewModel.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Viewmodel/SupplierViewModel.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Viewmodel/TributacaoViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Viewmodel/TributacaoViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/NCMService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Components/Pages/NCM/Data/NCMService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Viewmodel/NCMViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Viewmodel/NCMViewModel.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

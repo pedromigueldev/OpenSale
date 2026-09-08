@@ -1,8 +1,6 @@
-using System;
-using System.ComponentModel.DataAnnotations;
-using OpenSale.DTO;
+using OpenSale.Model;
 
-namespace OpenSale.Model;
+namespace OpenSale.Components.Pages.NCM.Data;
 
 public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
 {
@@ -18,7 +16,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
     public string Serial { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string Origin { get; set; } = string.Empty;
-    public List<CEST> Cests { get; set; } = [];
+    public List<Model.CEST> Cests { get; set; } = [];
 
     public static NCM DTOToModel(NcmDTO dto)
     {
@@ -62,7 +60,7 @@ public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
             Serial = model.Serial,
             Version = model.Version,
             Origin = model.Origin,
-            Cests = [.. model.Cests.Select(CEST.ShallowModelToDTO)]
+            Cests = [.. model.Cests.Select(Model.CEST.ShallowModelToDTO)]
         };
     }
 

@@ -3,11 +3,11 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Services
 @using System.ComponentModel
-@inject IViewModel<NcmDTO> ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject NavigationManager Navigation
 @inject FileProcessingQueue ProcessingQueue
+@implements IDataTableGetDataAsync<Data.NcmDTO>
 @implements IDisposable
 @rendermode InteractiveServer
 <FluentMenuProvider />
@@ -16,7 +16,7 @@
     <Actions>
         <SearchDebounced 
             OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
-            @bind-Value="ViewModel.SearchString" 
+            @bind-Value="SearchString" 
             AutoComplete="off" 
             Placeholder="Pesquisar NCMs..."
         />
@@ -35,24 +35,27 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="ViewModel.GetDataAsync" TGridItem="NcmDTO"
-    EmptyContent="EmptyLabel" Pagination="@ViewModel.Pagination">
+<FluentDataGrid style="height: min-content;" @ref="DataGrid" RowSize="@DataGridRowSize.Medium" ItemsProvider="@(((IDataTableGetDataAsync<Data.NcmDTO>)this).GetDataAsync)" TGridItem="Data.NcmDTO"
+    EmptyContent="EmptyLabel" Pagination="@Pagination">
     <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="ID NCM" Property="@(c => c!.NCMId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Início" Property="@(c => c!.InitialTerm.ToDateOnly())" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Fim" Property="@(c => c!.EndTerm.ToDateOnly())" Align="Align.Start" />
 
-     <TemplateColumn Title="Ações" Align="Align.Center">
-        <ActionColumn TItem="NcmDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+     <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="Data.NcmDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
     </TemplateColumn>
 </FluentDataGrid>
 
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
+    [Inject] public required IService<Data.NcmDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
-    private FluentDataGrid<NcmDTO> DataGrid { get; set; } = default!;
+    private FluentDataGrid<Data.NcmDTO> DataGrid { get; set; } = default!;
     private FileProcessingRequest file = new ();
 
     public void Dispose()
@@ -125,11 +128,11 @@
         });
     }
 
-    private async void ActionEdit (NcmDTO dto) {
+    private async void ActionEdit (Data.NcmDTO dto) {
         Navigation.NavigateTo($"NCM/edit/{dto.ShortId}");
     }
 
-    private async void ActionDelete(NcmDTO dto)
+    private async void ActionDelete(Data.NcmDTO dto)
     {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",
@@ -145,7 +148,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 res => {

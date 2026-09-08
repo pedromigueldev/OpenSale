@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenSale.Components.Pages.Encarte;
 using Coravel;
 using OpenSale.Components.Pages.Client.Data;
+using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Components.Pages.Supplier.Data;
 
@@ -96,7 +97,6 @@ builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
 builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
 builder.Services.AddScoped<IProductBatchAlteringViewModel, ProductBatchAlteringViewModel>();
 builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
-builder.Services.AddScoped<IViewModel<NcmDTO>, NCMViewModel>();
 builder.Services.AddScoped<IViewModel<CESTDTO>, CESTViewModel>();
 builder.Services.AddScoped<IViewModel<TaxClassificationDTO>, TaxClassificationViewModel>();
 builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
