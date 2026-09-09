@@ -27,7 +27,7 @@
                 <ValidationMessage For="@(() => Content.ProductSupplierRefCode)" class="text-danger small d-block mt-1" />
             </div>
             <div style="width: 100%;">
-                <ProductUnitSelector @bind-Value="Content.SupplierSaleUnit" Placeholder="Selecione unidade de compra..." Label="UNidade de compra" />
+                <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Content.SupplierSaleUnit" Placeholder="Selecione unidade de compra..." Label="UNidade de compra" />
                 <ValidationMessage For="@(() => Content.SupplierSaleUnit)" class="text-danger small d-block mt-1" />
             </div>
             <div style="width: 100%;">
@@ -35,8 +35,13 @@
                 <ValidationMessage For="@(() => Content.Multiplier)" class="text-danger small d-block mt-1" />
             </div>
             <div style="width: 100%;">
-                <SupplierSelector @bind-Value="Content.Supplier" />
+                @* <SupplierSelector @bind-Value="Content.Supplier" /> *@
                 @* <FluentNumberField @bind-Value="Content.Supplier" Placeholder="0" Label="Multiplicador" style="width: 100%;"/> *@
+                <GenSelector
+                    Label="Fornecedor: "
+                    OptionText="@((o) => $"{o?.Name} - {o?.Document}")"
+                    @bind-Value="Content.Supplier"
+                />
                 <ValidationMessage For="@(() => Content.Supplier)" class="text-danger small d-block mt-1" />
             </div>
         </FluentStack>

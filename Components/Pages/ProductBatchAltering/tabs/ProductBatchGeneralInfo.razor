@@ -1,5 +1,4 @@
 @using System.ComponentModel.DataAnnotations
-@using OpenSale.Components.Components.BrandSelector
 @using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.Product.Components
@@ -14,13 +13,11 @@
             <!-- Product Details Panel -->
             <div class="row g-2">
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda"
-                        placeholder="Ex: UN, KG, LT" />
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" />
                     <FluentValidationMessage For="@(() => Model.SaleUnitId)" />
                 </div>
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra"
-                        placeholder="Ex: UN, CX, PT" />
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" />
                     <FluentValidationMessage For="@(() => Model.PurchaseUnitId)" />
                 </div>
 
@@ -75,11 +72,16 @@
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
                 </div>
                 <div class="col-6">
-                    <CESTSelector @bind-Value="Model.CEST" />
+                    @* <CESTSelector @bind-Value="Model.CEST" /> *@
+                    <GenSelector
+                        Label="Cest: "
+                        OptionText="@((o) => $"{o?.CestIdCode}")"
+                        @bind-Value="Model.CEST"
+                    />
                     <FluentValidationMessage For="@(() => Model.CestId)" />
                 </div>
                 <div class="col-6">
-                    <BrandSelector @bind-Value="Model.Brand" Style="width: 100%" />
+                    <GenSelector Label="Marca: " OptionText="@(p => $"{p?.Description}")" @bind-Value="Model.Brand" Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.BrandId)" />
                 </div>
                 <div class="col-12">

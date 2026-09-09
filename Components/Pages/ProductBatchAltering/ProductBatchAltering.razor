@@ -63,10 +63,26 @@
                         <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />
                     </FluentGridItem>
                     <FluentGridItem xs="12" sm="6" md="3">
-                        <GroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.GroupDTO" @bind-sectionDTO="_stateFilter.SectionDTO" />
+                        @* <GroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.GroupDTO" @bind-sectionDTO="_stateFilter.SectionDTO" /> *@
+                        <GenDependentSelector 
+                            TOption="GroupDTO"
+                            TDep="SectionDTO"
+                            Label="Grupo: "
+                            OptionText="@(p => p.Description)"
+                            @bind-Value="_stateFilter.GroupDTO" 
+                            @bind-dependOn="_stateFilter.SectionDTO" 
+                        />
                     </FluentGridItem>
                     <FluentGridItem xs="12" sm="6" md="3">
-                        <SubgroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" @bind-groupDTO="_stateFilter.GroupDTO" />
+                        @* <SubgroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" @bind-groupDTO="_stateFilter.GroupDTO" /> *@
+                        <GenDependentSelector 
+                            TOption="SubgroupDTO"
+                            TDep="GroupDTO"
+                            Label="Subgrupo: "
+                            OptionText="@(p => p.Description)"
+                            @bind-Value="_stateFilter.SubgroupDTO" 
+                            @bind-dependOn="_stateFilter.GroupDTO" 
+                        />
                     </FluentGridItem>
                 </FluentGrid>
             </FluentAccordionItem>

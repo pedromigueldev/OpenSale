@@ -26,13 +26,11 @@
                 </div>
 
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector @bind-Value="Model.SaleUnit" Label="Unidade de Venda"
-                        placeholder="Ex: UN, KG, LT" />
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" />
                     <FluentValidationMessage For="@(() => Model.SaleUnitId)" />
                 </div>
                 <div class="col-sm-12 col-md-6">
-                    <ProductUnitSelector @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra"
-                        placeholder="Ex: UN, CX, PT" />
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" />
                     <FluentValidationMessage For="@(() => Model.PurchaseUnitId)" />
                 </div>
 
@@ -88,6 +86,7 @@
                 </div>
                 <div class="col-6">
                     <GenSelector 
+                        Label="Cest: "
                         TOption="CestDto"
                         @bind-Value="Model.CEST" 
                         OptionText="@(t => t?.Description)" 
