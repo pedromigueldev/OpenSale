@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
@@ -40,13 +41,33 @@ public interface IDataTableGetDataAsync<T> where T : BaseDTO
 }
 
 
-public class DataTableGetDataAsync<T> (IService<T> Service) where T : BaseDTO
+public class DataTableGetDataAsync<T>(IService<T> service) : IComponent, IDisposable
+    where T : BaseDTO
 {
-    public string SearchString { get; set; } = "";
-    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
-    public async ValueTask<GridItemsProviderResult<T>> GetDataAsync(GridItemsProviderRequest<T> request)
+    public ISite? Site
     {
-        var result = await Service.GetFilteredQueryableAsync(
+        get => null;
+        set { }
+    }
+
+    public event EventHandler? Disposed;
+
+    public void Dispose()
+    {
+        Disposed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public string SearchString { get; set; } = string.Empty;
+
+    public PaginationState Pagination { get; set; } = new()
+    {
+        ItemsPerPage = 10
+    };
+
+    public async ValueTask<GridItemsProviderResult<T>> GetDataAsync(
+        GridItemsProviderRequest<T> request)
+    {
+        var result = await service.GetFilteredQueryableAsync(
             new Model.QueryFilter
             {
                 Search = SearchString
@@ -65,8 +86,7 @@ public class DataTableGetDataAsync<T> (IService<T> Service) where T : BaseDTO
 
                 return GridItemsProviderResult.From(items, totalCount);
             },
-            error => Task.FromResult(
-                GridItemsProviderResult.From<T>([], 0))
-        );
+            _ => Task.FromResult(
+                GridItemsProviderResult.From<T>([], 0)));
     }
 }

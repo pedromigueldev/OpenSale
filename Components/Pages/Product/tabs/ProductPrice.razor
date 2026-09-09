@@ -4,25 +4,24 @@
 @using OpenSale.Components.Pages.Product.Components
 @using OpenSale.Components.Pages.Store.Data
 @inject IToastService ToastService
-@inject IViewModel<StoreDTO> StoreViewModel
-@inject IViewModel<ProductPriceDTO> ViewModel
 @inject IDialogService DialogService
+@implements IDataTableGetDataAsync<StoreDTO>
 @rendermode InteractiveServer
 
 <FluentCard Class="p-2">
     <SearchDebounced 
         OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-        @bind-Value="StoreViewModel.SearchString"
+        @bind-Value="SearchString"
         Placeholder="Pesquisar lojas..."
     />
     <div class="overflow-auto">
         <FluentDataGrid 
             @ref="DataGrid" 
             RowSize="@DataGridRowSize.Small" 
-            ItemsProvider="StoreViewModel.GetDataAsync" 
+            ItemsProvider="@(((IDataTableGetDataAsync<StoreDTO>)this).GetDataAsync)"
             TGridItem="StoreDTO"
             EmptyContent="EmptyLabel" 
-            Pagination="@StoreViewModel.Pagination"
+            Pagination="@Pagination"
             DisplayMode="DataGridDisplayMode.Table"
             Style="display: inline-table;"
             OnRowClick="@OnRowClick"
@@ -34,10 +33,14 @@
             <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
         </FluentDataGrid>
     </div>
-    <FluentPaginator State="@StoreViewModel.Pagination" />
+    <FluentPaginator State="@Pagination" />
 </FluentCard>
 
 @code {
+    [Inject]
+    public IService<StoreDTO> Service { get; set; } = default!;
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     [CascadingParameter][Required] public required ProductDTO Model { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;

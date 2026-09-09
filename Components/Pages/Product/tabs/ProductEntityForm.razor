@@ -13,7 +13,11 @@
         <DataAnnotationsValidator />
 
         <FluentTabs  @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size" >
-            <FluentTab Label="Informções" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())" Id="infromações">
+            <FluentTab Id="infromações" >
+                <Header>
+                    Informções
+                    <FluentIcon Value="@(new Icons.Regular.Size24.NumberCircle0())" />
+                </Header>
                 <Content>
                     <ProductGeneralInfo />
                 </Content>

@@ -1,21 +1,22 @@
 @using OpenSale.Components.Pages.NCM.Data
 @using System.Timers;
 @inject IToastService ToastService
-@inject IViewModel<NcmDTO> ViewModel
+@implements IDataTableGetDataAsync<NcmDTO>
 @rendermode InteractiveServer
 
 <FluentStack Orientation="Orientation.Vertical">
     <SearchDebounced
-        @bind-Value="ViewModel.SearchString"
+        @bind-Value="SearchString"
         OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
         Placeholder="Pesquisar NCMs..." />
+
     <FluentDataGrid 
         @ref="DataGrid" 
-        ItemsProvider="ViewModel.GetDataAsync" 
+        ItemsProvider="@(((IDataTableGetDataAsync<NcmDTO>)this).GetDataAsync)"
         DisplayMode="DataGridDisplayMode.Table"
         TGridItem="NcmDTO"
         EmptyContent="EmptyLabel" 
-        Pagination="@ViewModel.Pagination"
+        Pagination="@Pagination"
         style="width: 100%;"
     >
         <SelectColumn 
@@ -28,10 +29,14 @@
         <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Description)" Align="Align.Start" />
         <PropertyColumn Sortable="true" Title="Tax. Feder." Property="@(c => c!.FederalTaxRate)" Align="Align.Start" />
     </FluentDataGrid>
-    <FluentPaginator State="@ViewModel.Pagination" style="width: 100%;" />
+    <FluentPaginator State="@Pagination" style="width: 100%;" />
 </FluentStack>
 
 @code {
+    [Inject]
+    public IService<NcmDTO> Service { get; set; } = default!;
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     [Parameter] public NcmDTO Value {get;set;} = default!;
     [Parameter] public EventCallback<NcmDTO?> ValueChanged { get; set; }
     private RenderFragment EmptyLabel => @<h5>Não há NCMs cadastrados...</h5>;
@@ -57,7 +62,7 @@
 
         if (!string.IsNullOrWhiteSpace(Value?.NCMId))
         {
-            ViewModel.SearchString = Value.NCMId;
+            SearchString = Value.NCMId;
             if (DataGrid is not null)
                 await DataGrid.RefreshDataAsync();
 
