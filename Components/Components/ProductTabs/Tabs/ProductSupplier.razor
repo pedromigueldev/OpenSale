@@ -1,6 +1,5 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@using OpenSale.Components.Components.ProductTabs.Components
 @rendermode InteractiveServer
 @inject IDialogService DialogService
 @inject IToastService ToastService
@@ -81,7 +80,7 @@
             Product = Model,
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductSupplierDialog>(dto, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.ProductSupplierDialog>(dto, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled)
@@ -104,7 +103,7 @@
         ProductSupplierDTO dtoUpdate = new ();
         dtoUpdate.SetFromDTO(dto);
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<ProductSupplierDialog>(dtoUpdate, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.ProductSupplierDialog>(dtoUpdate, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled)

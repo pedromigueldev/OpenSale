@@ -1,4 +1,3 @@
-@using OpenSale.Components.Components.ProductTabs.Components
 @using OpenSale.Components.Components.Selectors
 @using System.ComponentModel.DataAnnotations
 <FluentDivider />
@@ -11,7 +10,7 @@
                     <Content>
                         <div class="row">
                             <div class="col-12">
-                                <ProductNCMListing @bind-Value="Model.NCM" />
+                                @* <ProductNCMListing @bind-Value="Model.NCM" /> *@
                                 <ValidationMessage For="@(() => Model.NCM)" />
                             </div>
                         </div>

@@ -1,5 +1,5 @@
 @using System.ComponentModel.DataAnnotations
-@using OpenSale.Components.Components.ProductTabs.Components
+@using OpenSale.Components.Components.ProductTabs.Tabs.Components
 @using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Components.MarketingSelector
 @using OpenSale.Components.Components.Selectors
@@ -132,44 +132,7 @@
                     </FluentCard>
                 </FluentGridItem>
                 <FluentGridItem xs=12 md=6>
-                    <FluentCard>
-                        <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit" OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
-                            <DataAnnotationsValidator />
-                            <FluentGrid Spacing="1">
-                                <FluentGridItem xs=12 md=7 class="col-md-7">
-                                    <FluentTextField Name="newBarcodeName" @bind-Value="TempBarCode.EANString"
-                                        Label="EAN/AUX" style="width: 100%" />
-                                    <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
-                                </FluentGridItem>
-                                <FluentGridItem xs=12 md=5 class="col-md-5">
-                                    <FluentNumberField Name="newBarcodeMultiplyer" @bind-Value="TempBarCode.Factor"
-                                        TValue="decimal" Label="Multipl." />
-                                    <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
-                                </FluentGridItem>
-                                <FluentGridItem xs=12>
-                                    <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Outline"
-                                        style="width: 100%">
-                                        Adicionar
-                                    </FluentButton>
-                                </FluentGridItem>
-                            </FluentGrid>
-                        </EditForm>
-
-                        <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
-                            <FluentDataGrid Items="@EANsQueryable" Virtualize="true" TGridItem="EANDTO" GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"GridTemplateColumns=" 4fr 2fr 1fr" EmptyContent="EmptyLabel">
-                                <PropertyColumn Property="@(p => p.EANString)" />
-                                <TemplateColumn Title="" Align="Align.End">
-                                    x @context.Factor
-                                </TemplateColumn>
-                                <TemplateColumn Title="" Align="Align.End">
-                                    <FluentButton Style="border-radius: 100%;"
-                                        IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
-                                        BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
-                                        @onclick="() => DeleteBarcode(context.EANString)" />
-                                </TemplateColumn>
-                            </FluentDataGrid>
-                        </div>
-                    </FluentCard>
+                    <EANCard @bind-Value="Model.EANs" />
                 </FluentGridItem>
                 <FluentGridItem xs=12>
                     <FluentCard Width="100%" Height="375px">

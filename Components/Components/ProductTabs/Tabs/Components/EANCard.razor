@@ -1,5 +1,3 @@
-    @using System.ComponentModel.DataAnnotations
-
     @inject IToastService ToastService
 
     <FluentCard>
@@ -63,22 +61,28 @@
 
     @code {
         [Parameter, EditorRequired]
-        public List<EANDTO> EANs { get; set; } = [];
+        public List<EANDTO> Value { get; set; } = [];
+        [Parameter] 
+        public EventCallback<List<EANDTO>> ValueChanged { get; set; }
+
 
         private EANDTO TempBarCode { get; set; } = new();
 
         private IQueryable<EANDTO> EANsQueryable =>
-            EANs.AsQueryable();
+            Value.AsQueryable();
 
         private RenderFragment EmptyLabel =>
             @<b>Não há códigos de barra cadastrados...</b>;
 
         private Task OnEANValidSubmit(EditContext context)
         {
-            EANs.Add(TempBarCode);
-            TempBarCode = new EANDTO();
-
-            return Task.CompletedTask;
+            Value.Add(TempBarCode);
+            
+            return ValueChanged
+                .InvokeAsync(Value)
+                .ContinueWith((a) => {
+                    TempBarCode = new EANDTO();
+                });
         }
 
         private Task OnEANInvalidSubmit(EditContext context)
@@ -98,10 +102,10 @@
 
         private Task DeleteBarcode(string barcode)
         {
-            var ean = EANs.Find(e => e.EANString == barcode);
+            var ean = Value.Find(e => e.EANString == barcode);
 
             if (ean is not null)
-                EANs.Remove(ean);
+                Value.Remove(ean);
 
             return Task.CompletedTask;
         }

@@ -1,5 +1,4 @@
 @using System.ComponentModel.DataAnnotations
-@using OpenSale.Components.Components.ProductTabs.Components
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.NCM.Data
 @using OpenSale.Extensions
@@ -10,28 +9,6 @@
 </style>
 <FluentGrid>
     <FluentGridItem md="6" xs="12" sm="12">
-        @* <FluentTabs Size="TabSize.Small">
-            <FluentTab Label="NCM" Id="tab-1-ncm">
-                <Content>
-                    <div class="pt-2">
-                        <ProductNCMListing @bind-Value="Model.NCM" />
-                        <ValidationMessage For="@(() => Model.NCM)" />
-                    </div>
-                </Content>
-            </FluentTab>
-            <FluentTab Label="Tributação" Id="tab-1-ct">
-                <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
-                    <FluentStack Orientation="Orientation.Vertical">
-                        <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
-                        <ValidationMessage For="@(() => Model.TaxClassificationId)" /> 
-                    </FluentStack>
-                    <FluentStack Orientation="Orientation.Vertical">
-                        <GenSelector TOption="TributacaoDTO" Label="Tributação:" OptionText="@(s => s.Descricao)" @bind-Value="Model.Tributacao" />
-                        <ValidationMessage For="@(() => Model.TributacaoId)" /> 
-                    </FluentStack>
-                </FluentStack>
-            </FluentTab>
-        </FluentTabs> *@
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
             <FluentStack Orientation="Orientation.Vertical">
                 <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
@@ -42,7 +19,6 @@
                 <ValidationMessage For="@(() => Model.TributacaoId)" /> 
             </FluentStack>
             <FluentStack Orientation="Orientation.Vertical">
-                @* <ProductNCMListing @bind-Value="Model.NCM" /> *@
                 <GenSelector TOption="NcmDTO" Label="NCM: " OptionText="@(e => $"{e?.NCMId} - {e?.Description.TruncateWithEllipsis(40)}")" @bind-Value="Model.NCM" />
                 <ValidationMessage For="@(() => Model.NCM)" />
             </FluentStack>
@@ -51,14 +27,14 @@
     <FluentGridItem md="6" sm="12">
         <FluentCard>
             <FluentStack Orientation="Orientation.Vertical">
-                <FluentLabel Typo="Typography.HeroTitle" Weight="FontWeight.Bold">
+                <FluentLabel Typo="Typography.HeroTitle">
                     Resumo de Impostos
                 </FluentLabel>
 
                 @* ===== CST =====
                 <Tip >
                     <FluentStack Gap="6">
-                        <FluentLabel Typo="Typography.EmailHeader" Weight="FontWeight.Bold">
+                        <FluentLabel Typo="Typography.EmailHeader">
                             CST
                         </FluentLabel>
                     </FluentStack>
@@ -67,7 +43,7 @@
                 @* ===== CLASSIFICAÇÃO TRIBUTÁRIA ===== *@
                 <Tip>
                     <FluentStack Gap="6" Orientation="Orientation.Vertical">
-                        <FluentLabel Typo="Typography.EmailHeader" Weight="FontWeight.Bold">
+                        <FluentLabel Typo="Typography.EmailHeader">
                             Classificação Tributária
                         </FluentLabel>
                         @if (Model.TaxClassification is not null)
@@ -114,7 +90,7 @@
                 <Tip Style="width:100%; height:100%;">
                     <FluentStack Gap="12" Orientation="Orientation.Vertical">
 
-                        <FluentLabel Typo="Typography.PaneHeader" Weight="FontWeight.Bold">
+                        <FluentLabel Typo="Typography.PaneHeader">
                             📦 Resumo NCM
                         </FluentLabel>
 
