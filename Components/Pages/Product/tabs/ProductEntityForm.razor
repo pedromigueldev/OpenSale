@@ -1,5 +1,5 @@
 @using System.ComponentModel.DataAnnotations
-@using OpenSale.Components.Pages.Product.tabs
+@using OpenSale.Components.Components.ProductTabs.Tabs
 @inject NavigationManager Navigation
 <FluentMenuProvider />
 
@@ -13,11 +13,7 @@
         <DataAnnotationsValidator />
 
         <FluentTabs  @bind-ActiveTabId="@ActiveTabId" OnTabChange="@HandleOnTabChange" Size="@size" >
-            <FluentTab Id="infromações" >
-                <Header>
-                    Informções
-                    <FluentIcon Value="@(new Icons.Regular.Size24.NumberCircle0())" />
-                </Header>
+            <FluentTab Label="Informções" Id="infromações" >
                 <Content>
                     <ProductGeneralInfo />
                 </Content>

@@ -7,94 +7,82 @@
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
-<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0"
-    HorizontalAlignment="HorizontalAlignment.Stretch">
-    <div class="row w-full">
-        <div class="col-lg-6 col-md-12 mb-3">
-
-            <!-- Product Details Panel -->
-            <div class="row g-2">
-                <div class="col-sm-12 col-md-7">
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0" HorizontalAlignment="HorizontalAlignment.Stretch">
+    <FluentGrid Spacing="2">
+        <FluentGridItem xs="12" md="6">
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs="12" md="7">
                     <FluentTextField Name="name" @bind-Value="Model.Description" Label="Nome do Produto"
                         Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.Description)" />
-                </div>
-                <div class="col-sm-12 col-md-5 ">
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="5">
                     <FluentTextField Name="reducedName" @bind-Value="Model.DescriptionReduced" Label="Nome Reduzido"
                         Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
-                </div>
-
-                <div class="col-sm-12 col-md-6">
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
                     <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" />
                     <FluentValidationMessage For="@(() => Model.SaleUnitId)" />
-                </div>
-                <div class="col-sm-12 col-md-6">
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
                     <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Model.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" />
                     <FluentValidationMessage For="@(() => Model.PurchaseUnitId)" />
-                </div>
-
-                <div class="col-lg-4 col-md-6">
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
                     <FluentNumberField Name="saleQuantity" @bind-Value="Model.SaleQuantity" Label="Qtd. Venda"
                         Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Venda">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.SaleQuantity)" />
-                </div>
-                <div class="col-lg-4 col-md-6">
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
                     <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.PurchaseQuantity" Label="Qtd. Compra"
                         Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Compra">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.PurchaseQuantity)" />
-                </div>
-                <div class="col-lg-4 col-md-6">
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
                     <FluentNumberField Name="maxDiscount" @bind-Value="Model.MaxDiscount" Label="Desc.Máx.(%)"
                         Step="0.01" Style="width: 100%" Min="0" Max="100" />
                     <FluentValidationMessage For="@(() => Model.MaxDiscount)" />
-                </div>
-            </div>
+                </FluentGridItem>
+            </FluentGrid>
 
             <!-- Information about unit configuration -->
             <Tip>
-                <span style="margin-left: 0.25rem; flex: 1;">
-                    <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
-                    A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
-                </span>
+                <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
+                A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
             </Tip>
 
             <!-- Additional Product Attributes Panel -->
-            <div class="row g-2">
-                <div class="col-6">
-                    <FluentNumberField Name="netWeight" @bind-Value="Model.NetWeight" Label="Peso liquido" Step="0.01"
-                        Style="width: 100%" Min="0" />
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Name="netWeight" @bind-Value="Model.NetWeight" Label="Peso liquido" Step="0.01" Style="width: 100%" Min="0" />
                     <FluentValidationMessage For="@(() => Model.NetWeight)" />
-                </div>
-                <div class="col-6">
-                    <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.GrossWeight" Label="Peso bruto"
-                        Step="0.001" Style="width: 100%" Min="0" DisplayName="Peso bruto">
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Name="purchaseQuantity" @bind-Value="Model.GrossWeight" Label="Peso bruto"Step="0.001" Style="width: 100%" Min="0" DisplayName="Peso bruto">
                     </FluentNumberField>
                     <FluentValidationMessage For="@(() => Model.GrossWeight)" />
-                </div>
-                <div class="col-6">
-                    <FluentNumberField Step="1" Min="0" Name="MinStock" Label="Estoque Mínimo" Style="width: 100%"
-                        @bind-Value="Model.MinStock" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Step="1" Min="0" Name="MinStock" Label="Estoque Mínimo" Style="width: 100%" @bind-Value="Model.MinStock" />
                     <FluentValidationMessage For="@(() => Model.MinStock)" />
-                </div>
-                <div class="col-6">
-                    <FluentNumberField Step="1" Min="0" Name="MaxStock" Label="Estoque Máximo" Style="width: 100%"
-                        @bind-Value="Model.MaxStock" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Step="1" Min="0" Name="MaxStock" Label="Estoque Máximo" Style="width: 100%" @bind-Value="Model.MaxStock" />
                     <FluentValidationMessage For="@(() => Model.DescriptionReduced)" />
-                </div>
-                <div class="col-6">
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
                     <GenSelector 
                         Label="Cest: "
                         TOption="CestDto"
                         @bind-Value="Model.CEST" 
                         OptionText="@(t => t?.Description)" 
                     />
-
                     <FluentValidationMessage For="@(() => Model.CestId)" />
-                </div> 
-                <div class="col-6">
+                </FluentGridItem> 
+                <FluentGridItem xs="12" md="6">
                     <FluentStack Orientation="Orientation.Vertical" Width="100%" VerticalGap="5">
                         <FluentLabel>Grupo similar:</FluentLabel>
                         <FluentButton  
@@ -102,97 +90,73 @@
                             Appearance="Appearance.Outline" 
                             class="text-truncate"
                             style="width: 100%"
-                            >
+                        >
                             @(Model.Similar is not null ? Model.Similar.Description.ToUpper() : "Não há grupo similar associado")
                         </FluentButton>
                     </FluentStack>
-                </div>
-                <div class="col-12">
+                </FluentGridItem>
+                <FluentGridItem xs="12">
                     <GenSelector TOption="BrandDTO" Label="Marca" OptionText="@((brand) => $"{brand.ShortId} - {brand.Description}")" @bind-Value="Model.Brand" Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.BrandId)" />
-                </div>
-                <div class="col-12">
+                </FluentGridItem>
+                <FluentGridItem xs="12">
                     <MarketingSelector Value="_marketingDTO" ValueChanged="OnMarketingChanged" Style="width: 100%" />
                     <FluentValidationMessage For="@(() => Model.SectionId)" />
                     <FluentValidationMessage For="@(() => Model.GroupId)" />
                     <FluentValidationMessage For="@(() => Model.SubgroupId)" />
-                </div>
-            </div>
+                </FluentGridItem>
+            </FluentGrid>
 
-        </div>
-
-        <!-- Side Panel (Right Column) -->
-        <div class="col-lg-6 col-md-12">
-            <div class="row g-2">
-                <!-- Boolean Flags Panel (Right Column) -->
-                <div class="col-sm-12 col-md-6 ">
-                    <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px; width: 100%;">
-                        <label class="form-label"
-                            style="font-weight: bold; margin-bottom: 0.75rem;">Características</label>
-
+        </FluentGridItem>
+        <FluentGridItem xs="12" md="6">
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs=12 md=6>
+                    <FluentCard>
+                        <FluentLabel Typo="Typography.Header">Características</FluentLabel>
+                        <FluentSpacer Width="10" />
                         <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
                             <FluentCheckbox @bind-Value="Model.HasStock" Label="Tem Estoque" />
-
                             <FluentCheckbox @bind-Value="Model.IsFractioned" Label="Fracionado" />
-
                             <FluentCheckbox @bind-Value="Model.HasScaleIntegration" Label="Integração com Balança" />
-
                             <FluentCheckbox @bind-Value="Model.HasPDVIntegration" Label="Integração com PDV" />
                         </FluentStack>
-
-                        <!-- Information about fractioned products -->
+                        <FluentSpacer Width="10" />
                         @if (Model.IsFractioned)
                         {
-                            <Tip>
-                                <span style="margin-left: 0.25rem; flex: 1;">
-                                    Produto fracionado permite venda em quantidades fracionadas.
-                                </span>
-                            </Tip>
+                            <Tip>Produto fracionado permite venda em quantidades fracionadas.</Tip>
                         }
-
-                        <!-- Information about stock management -->
                         @if (!Model.HasStock)
                         {
-                            <Tip>
-                                <span style="margin-left: 0.25rem; flex: 1;">
-                                    Produto sem controle de estoque.
-                                </span>
-                            </Tip>
+                            <Tip>Produto sem controle de estoque.</Tip>
                         }
-                    </div>
-                </div>
-
-                <!-- EAN Section -->
-                <div class="col-sm-12 col-md-6">
-                    <div style="border: 1px solid #ccc; padding: .5rem; border-radius: 4px;">
-                        <!-- Separate Form for EAN -->
-                        <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit"
-                            OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
+                    </FluentCard>
+                </FluentGridItem>
+                <FluentGridItem xs=12 md=6>
+                    <FluentCard>
+                        <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit" OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
                             <DataAnnotationsValidator />
-                            <div class="row gx-0 g-1">
-                                <div class="col-md-7">
+                            <FluentGrid Spacing="1">
+                                <FluentGridItem xs=12 md=7 class="col-md-7">
                                     <FluentTextField Name="newBarcodeName" @bind-Value="TempBarCode.EANString"
                                         Label="EAN/AUX" style="width: 100%" />
                                     <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
-                                </div>
-                                <div class="col-md-5">
+                                </FluentGridItem>
+                                <FluentGridItem xs=12 md=5 class="col-md-5">
                                     <FluentNumberField Name="newBarcodeMultiplyer" @bind-Value="TempBarCode.Factor"
                                         TValue="decimal" Label="Multipl." />
                                     <FluentValidationMessage For="@(() => TempBarCode.Factor)" />
-                                </div>
-                                <div class="col-12 mb-1">
+                                </FluentGridItem>
+                                <FluentGridItem xs=12>
                                     <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Outline"
                                         style="width: 100%">
                                         Adicionar
                                     </FluentButton>
-                                </div>
-                            </div>
+                                </FluentGridItem>
+                            </FluentGrid>
                         </EditForm>
 
                         <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
-                            <FluentDataGrid Items="@EANsQueryable" Virtualize="true" TGridItem="EANDTO"
-                                GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"
-                                GridTemplateColumns=" 4fr 2fr 1fr" EmptyContent="EmptyLabel">
+                            <FluentDataGrid Items="@EANsQueryable" Virtualize="true" TGridItem="EANDTO" GenerateHeader="@GenerateHeaderOption.None" ItemSize="45"GridTemplateColumns=" 4fr 2fr 1fr" EmptyContent="EmptyLabel">
                                 <PropertyColumn Property="@(p => p.EANString)" />
                                 <TemplateColumn Title="" Align="Align.End">
                                     x @context.Factor
@@ -205,11 +169,9 @@
                                 </TemplateColumn>
                             </FluentDataGrid>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Image Upload Section (Full Width) -->
-                <div class="col-12 mt-3">
+                    </FluentCard>
+                </FluentGridItem>
+                <div class="col-12">
                     <div style="
                         width: 100%; 
                         height: 375px; 
@@ -224,11 +186,9 @@
                         <ProductImageUpload @bind-Value="Model.Image" />
                     </div>
                 </div>
-            </div>
-
-
-        </div>
-    </div>
+            </FluentGrid>
+        </FluentGridItem>
+    </FluentGrid>
 </FluentStack>
 
 @code {
