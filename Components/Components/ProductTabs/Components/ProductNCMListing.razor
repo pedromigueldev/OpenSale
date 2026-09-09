@@ -2,8 +2,6 @@
 @using System.Timers;
 @inject IToastService ToastService
 @implements IDataTableGetDataAsync<NcmDTO>
-@rendermode InteractiveServer
-
 <FluentStack Orientation="Orientation.Vertical">
     <SearchDebounced
         @bind-Value="SearchString"

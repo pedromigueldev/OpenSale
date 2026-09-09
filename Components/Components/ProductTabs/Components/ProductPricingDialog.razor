@@ -3,7 +3,6 @@
 @using System.ComponentModel.DataAnnotations
 @inject IToastService ToastService
 @implements IDialogContentComponent<ProductPriceDTO>
-@rendermode InteractiveServer
 
 <EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid" id="ProductPricing">
     @* Header *@

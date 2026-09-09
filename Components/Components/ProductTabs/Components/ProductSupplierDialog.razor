@@ -4,10 +4,7 @@
 @using System.ComponentModel.DataAnnotations
 @inject IToastService ToastService
 @implements IDialogContentComponent<ProductSupplierDTO>
-@rendermode InteractiveServer
-
 <EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
-
     @* Header *@
     <FluentDialogHeader ShowDismiss="true">
         <FluentStack VerticalAlignment="VerticalAlignment.Center">

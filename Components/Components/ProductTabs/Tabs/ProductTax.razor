@@ -1,6 +1,8 @@
-@using OpenSale.Components.Components.Selectors
-@using OpenSale.Components.Pages.Product.Components
 @using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.ProductTabs.Components
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.NCM.Data
+@using OpenSale.Extensions
 <style>
     fluent-anchored-region {
         transform: none !important;
@@ -8,7 +10,7 @@
 </style>
 <FluentGrid>
     <FluentGridItem md="6" xs="12" sm="12">
-        <FluentTabs Size="TabSize.Small">
+        @* <FluentTabs Size="TabSize.Small">
             <FluentTab Label="NCM" Id="tab-1-ncm">
                 <Content>
                     <div class="pt-2">
@@ -29,7 +31,22 @@
                     </FluentStack>
                 </FluentStack>
             </FluentTab>
-        </FluentTabs>
+        </FluentTabs> *@
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
+            <FluentStack Orientation="Orientation.Vertical">
+                <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
+                <ValidationMessage For="@(() => Model.TaxClassificationId)" /> 
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Vertical">
+                <GenSelector TOption="TributacaoDTO" Label="Tributação:" OptionText="@(s => s.Descricao)" @bind-Value="Model.Tributacao" />
+                <ValidationMessage For="@(() => Model.TributacaoId)" /> 
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Vertical">
+                @* <ProductNCMListing @bind-Value="Model.NCM" /> *@
+                <GenSelector TOption="NcmDTO" Label="NCM: " OptionText="@(e => $"{e?.NCMId} - {e?.Description.TruncateWithEllipsis(40)}")" @bind-Value="Model.NCM" />
+                <ValidationMessage For="@(() => Model.NCM)" />
+            </FluentStack>
+        </FluentStack>
     </FluentGridItem>
     <FluentGridItem md="6" sm="12">
         <FluentCard>

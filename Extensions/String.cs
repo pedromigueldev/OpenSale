@@ -12,7 +12,7 @@ public static class StringExt
             if (value.Length <= maxLength)
                 return value;
 
-            return value.Substring(0, maxLength - 3) + "...";
+            return string.Concat(value.AsSpan(0, maxLength - 3), "...");
         }
 
         public string FirstCharToUpper()
@@ -41,6 +41,6 @@ public static class StringMeth
         if (separatorIndex == -1)
             separatorIndex = input.IndexOf(" – ");
             
-        return separatorIndex != -1 ? input.Substring(0, separatorIndex) : input;
+        return separatorIndex != -1 ? input[..separatorIndex] : input;
     }
 }
