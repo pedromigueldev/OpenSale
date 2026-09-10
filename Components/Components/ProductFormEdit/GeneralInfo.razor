@@ -1,0 +1,235 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.MarketingSelector
+@using OpenSale.Components.Components.ProductTabs.Tabs.Components
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.CEST.Data
+@using OpenSale.Interfaces
+@inject IDialogService DialogService
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<FluentStack VerticalAlignment="VerticalAlignment.Center" VerticalGap="0" HorizontalGap="0" HorizontalAlignment="HorizontalAlignment.Stretch">
+    <FluentGrid Spacing="2">
+        <FluentGridItem xs="12" md="6">
+            <FluentGrid Spacing="2">
+                @if (Multiple is false) {
+                    <FluentGridItem xs="12" md="7">
+                        <FluentTextField Name="name" @bind-Value="Product.Description" Label="Nome do Produto"
+                            Style="width: 100%" />
+                        <FluentValidationMessage For="@(() => Product.Description)" />
+                    </FluentGridItem>
+                    <FluentGridItem xs="12" md="5">
+                        <FluentTextField Name="reducedName" @bind-Value="Product.DescriptionReduced" Label="Nome Reduzido"
+                            Style="width: 100%" />
+                        <FluentValidationMessage For="@(() => Product.DescriptionReduced)" />
+                    </FluentGridItem>
+                }
+                <FluentGridItem xs="12" md="6">
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Product.SaleUnit" Label="Unidade de Venda" placeholder="Ex: UN, KG, LT" />
+                    <FluentValidationMessage For="@(() => Product.SaleUnitId)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Product.PurchaseUnit" Label="Unidade de Compra" placeholder="Ex: UN, CX, PT" />
+                    <FluentValidationMessage For="@(() => Product.PurchaseUnitId)" />
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
+                    <FluentNumberField Name="saleQuantity" @bind-Value="Product.SaleQuantity" Label="Qtd. Venda"
+                        Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Venda">
+                    </FluentNumberField>
+                    <FluentValidationMessage For="@(() => Product.SaleQuantity)" />
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
+                    <FluentNumberField Name="purchaseQuantity" @bind-Value="Product.PurchaseQuantity" Label="Qtd. Compra"
+                        Step="0.001" Style="width: 100%" Min="0" DisplayName="Quantidade de Compra">
+                    </FluentNumberField>
+                    <FluentValidationMessage For="@(() => Product.PurchaseQuantity)" />
+                </FluentGridItem>
+                <FluentGridItem sm="4" xs="12">
+                    <FluentNumberField Name="maxDiscount" @bind-Value="Product.MaxDiscount" Label="Desc.Máx.(%)"
+                        Step="0.01" Style="width: 100%" Min="0" Max="100" />
+                    <FluentValidationMessage For="@(() => Product.MaxDiscount)" />
+                </FluentGridItem>
+            </FluentGrid>
+
+            <!-- Information about unit configuration -->
+            <Tip>
+                <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
+                A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
+            </Tip>
+
+            <!-- Additional Product Attributes Panel -->
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Name="netWeight" @bind-Value="Product.NetWeight" Label="Peso liquido" Step="0.01" Style="width: 100%" Min="0" />
+                    <FluentValidationMessage For="@(() => Product.NetWeight)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Name="purchaseQuantity" @bind-Value="Product.GrossWeight" Label="Peso bruto"Step="0.001" Style="width: 100%" Min="0" DisplayName="Peso bruto">
+                    </FluentNumberField>
+                    <FluentValidationMessage For="@(() => Product.GrossWeight)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Step="1" Min="0" Name="MinStock" Label="Estoque Mínimo" Style="width: 100%" @bind-Value="Product.MinStock" />
+                    <FluentValidationMessage For="@(() => Product.MinStock)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <FluentNumberField Step="1" Min="0" Name="MaxStock" Label="Estoque Máximo" Style="width: 100%" @bind-Value="Product.MaxStock" />
+                    <FluentValidationMessage For="@(() => Product.MaxStock)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="6">
+                    <GenSelector 
+                        Label="Cest: "
+                        TOption="CestDto"
+                        @bind-Value="Product.CEST" 
+                        OptionText="@(t => t?.Description)" 
+                    />
+                    <FluentValidationMessage For="@(() => Product.CestId)" />
+                </FluentGridItem> 
+                @if (Multiple is false) {
+                    <FluentGridItem xs="12" md="6">
+                        <FluentStack Orientation="Orientation.Vertical" Width="100%" VerticalGap="5">
+                            <FluentLabel>Grupo similar:</FluentLabel>
+                            <FluentButton  
+                                Disabled=@(Product.Similar is null)
+                                Appearance="Appearance.Outline" 
+                                class="text-truncate"
+                                style="width: 100%"
+                            >
+                                @(Product.Similar is not null ? Product.Similar.Description.ToUpper() : "Não há grupo similar associado")
+                            </FluentButton>
+                        </FluentStack>
+                    </FluentGridItem>
+                }
+                <FluentGridItem xs="12">
+                    <GenSelector TOption="BrandDTO" Label="Marca" OptionText="@((brand) => $"{brand.ShortId} - {brand.Description}")" @bind-Value="Product.Brand" Style="width: 100%" />
+                    <FluentValidationMessage For="@(() => Product.BrandId)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12">
+                    <MarketingSelector Value="_marketingDTO" ValueChanged="OnMarketingChanged" Style="width: 100%" />
+                    <FluentValidationMessage For="@(() => Product.SectionId)" />
+                    <FluentValidationMessage For="@(() => Product.GroupId)" />
+                    <FluentValidationMessage For="@(() => Product.SubgroupId)" />
+                </FluentGridItem>
+            </FluentGrid>
+
+        </FluentGridItem>
+        <FluentGridItem xs="12" md="6">
+            <FluentGrid Spacing="2">
+                <FluentGridItem xs=12 md=@(Multiple is false ? 6 : 12)>
+                    <FluentCard>
+                        <FluentLabel Typo="Typography.Header">Características</FluentLabel>
+                        <FluentSpacer Width="10" />
+                        @if (Multiple is false) {
+                            <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
+                                <FluentCheckbox @bind-Value="Product.HasStock" Label="Tem Estoque" />
+                                <FluentCheckbox @bind-Value="Product.IsFractioned" Label="Fracionado" />
+                                <FluentCheckbox @bind-Value="Product.HasScaleIntegration" Label="Integração com Balança" />
+                                <FluentCheckbox @bind-Value="Product.HasPDVIntegration" Label="Integração com PDV" />
+                            </FluentStack>
+                        } else {
+                            @code {
+                                public bool? hasState1, hasState2, hasState3, hasState4;
+                            }
+                            <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState1" @bind-Value="Product.HasStock" Label="Tem Estoque" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState2" @bind-Value="Product.IsFractioned" Label="Fracionado" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState3" @bind-Value="Product.HasScaleIntegration" Label="Integração com Balança" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState4" @bind-Value="Product.HasPDVIntegration" Label="Integração com PDV" />
+                            </FluentStack>
+                        }
+                        <FluentSpacer Width="10" />
+                        @if (Product.IsFractioned)
+                        {
+                            <Tip>Produto fracionado permite venda em quantidades fracionadas.</Tip>
+                        }
+                        @if (!Product.HasStock)
+                        {
+                            <Tip>Produto sem controle de estoque.</Tip>
+                        }
+                    </FluentCard>
+                </FluentGridItem>
+                @if (Multiple is false) {
+                    <FluentGridItem xs=12 md=6>
+                            <EANCard @bind-Value="Product.EANs" />
+                    </FluentGridItem>
+                    <FluentGridItem xs=12>
+                        <FluentCard Width="100%" Height="375px">
+                            <FluentStack Class="h-100" VerticalAlignment="VerticalAlignment.Center" HorizontalAlignment="HorizontalAlignment.Center">
+                                <ProductImageUpload @bind-Value="Product.Image" />
+                            </FluentStack>
+                        </FluentCard>
+                    </FluentGridItem>
+                } else {
+                    <FluentGridItem xs=12>
+                        <FluentCard>
+                            <FluentNumberField Name="newBarcodeMultiplyer" @bind-Value="Product.EANFactor" Label="Multipl." style="width: 100%" />
+                        </FluentCard>
+                    </FluentGridItem>
+                }
+            </FluentGrid>
+        </FluentGridItem>
+    </FluentGrid>
+</FluentStack>
+
+@code {
+    [Parameter, EditorRequired] public required IProduct Product { get; set; }
+    [Parameter, EditorRequired] public bool Multiple { get; set; } = false;
+    private RenderFragment EmptyLabel => @<b>Não há códigos de barra cadastrados...</b>;
+    private EANDTO TempBarCode { get; set; } = new EANDTO();
+    private IQueryable<EANDTO> EANsQueryable => Product.EanGetter.AsQueryable();
+    private MarketingDTO _marketingDTO = new();
+    protected override void OnParametersSet()
+    {
+        _marketingDTO.Section = Product.Section;
+        _marketingDTO.Group = Product.Group;
+        _marketingDTO.Subgroup = Product.Subgroup;
+    }
+    private async Task OnMarketingChanged(MarketingDTO? value)
+    {
+        if (value is null)
+            return;
+
+        if (value.Section is null || value.Group is null || value.Subgroup is null)
+            return;
+
+        _marketingDTO = value;
+
+        Product.Section = value.Section;
+        Product.Group = value.Group;
+        Product.Subgroup = value.Subgroup;
+    }
+
+    private async Task OnEANValidSubmit(EditContext context)
+    {
+        Product.EanGetter.Add(TempBarCode);
+        TempBarCode = new EANDTO();
+    }
+    private async Task OnEANInvalidSubmit(EditContext context)
+    {
+        var validationMessages = context.GetValidationMessages();
+        var firstError = validationMessages.FirstOrDefault();
+
+        if (!string.IsNullOrEmpty(firstError))
+        {
+            ToastService.ShowToast(
+            ToastIntent.Warning,
+            firstError,
+            4000
+            );
+        }
+        else
+        {
+            ToastService.ShowToast(
+            ToastIntent.Warning,
+            "Por favor, corrija os erros no formulário de código de barras.",
+            4000
+            );
+        }
+    }
+    private async Task DeleteBarcode(string barcode)
+    {
+        var res = Product.EanGetter.Find(e => e.EANString == barcode);
+        if (res is not null)
+            Product.EanGetter.Remove(res);
+    }
+}

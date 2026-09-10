@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Interfaces
+@inject NavigationManager Navigation
+
+<FluentMenuProvider />
+<EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    @ChildContent
+    <DataAnnotationsValidator />
+    <FluentTabs Size="@TabSize.Large" >
+        <FluentTab Label="Informções" Id="infromações">
+            <Content>
+                <GeneralInfo Multiple=Multiple Product=Model />
+            </Content>
+        </FluentTab>
+    </FluentTabs>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public required IProduct Model { get; set; }
+    [Parameter] public bool Multiple { get; set; } = false;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
+    [Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+}

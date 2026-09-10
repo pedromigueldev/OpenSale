@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Components.Pages.PriceAltering.Components;
-using OpenSale.Components.Pages.ProductBatchAltering.Components;
 using OpenSale.DTO;
 using OpenSale.Model;
 using OpenSale.Services;

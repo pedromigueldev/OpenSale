@@ -2,10 +2,11 @@ using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.Components.Pages.NCM.Data;
 using OpenSale.Extensions;
+using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
 
-public class ProductDTO : BaseDTO, IValidatableObject
+public class ProductDTO : BaseDTO, IProduct, IValidatableObject
 {
     public override bool Equals(object? obj) => 
         obj is ProductDTO other && Id == other.Id;
@@ -52,9 +53,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
     [Range(0, 100, ErrorMessage = "O desconto máximo deve estar entre 0 e 100.")]
     public decimal MaxDiscount { get; set; }
 
-    // [Required]
-    // [NotEmptyGuid(ErrorMessage = "O campo 'CST' é obrigatório.")]
-    // public Guid CSTId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
     //TODO: [NotEmptyGuid(ErrorMessage = "O campo 'Imposto Federal' é obrigatório.")]
@@ -75,6 +73,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
     public Guid TributacaoId { get; set; }
     public DateTime InactivationDate { get; set; }
     public List<ProductSupplierDTO> Suppliers { get; set; } = [];
+
     public ProductUnitDTO? SaleUnit 
     { 
         get => field; 
@@ -142,17 +141,6 @@ public class ProductDTO : BaseDTO, IValidatableObject
                 SubgroupId = value.Id;
         }
     }
-    
-    // public CSTDTO? CST
-    // {
-    //     get => field;
-    //     set
-    //     {
-    //         field = value;
-    //         if (value is not null)
-    //             CSTId = value.Id;
-    //     }
-    // }
     
     public TaxClassificationDTO? TaxClassification
     {
@@ -232,11 +220,12 @@ public class ProductDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public List<ProductPriceDTO> Prices = [];
+    public List<ProductPriceDTO> Prices { get; set; } = [];
     public ProductPriceDTO? FirstPrice => Prices.FirstOrDefault();
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;
     public decimal? Price3 => FirstPrice?.SalePrice3;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (GrossWeight > 0 && NetWeight > GrossWeight)
@@ -308,5 +297,124 @@ public class ProductDTO : BaseDTO, IValidatableObject
         Similar = dto.Similar;
         Tributacao = dto.Tributacao;
         ImpostoFederal = dto.ImpostoFederal;
+    }
+
+    //Explicit IProduct implementation. It bridges non-nullable public API to nullable interface contract.
+
+    string? IProduct.Description
+    {
+        get => Description;
+        set => Description = value ?? string.Empty;
+    }
+
+    string? IProduct.DescriptionReduced
+    {
+        get => DescriptionReduced;
+        set => DescriptionReduced = value ?? string.Empty;
+    }
+
+    decimal? IProduct.MinStock
+    {
+        get => MinStock;
+        set => MinStock = value ?? 0m;
+    }
+
+    decimal? IProduct.MaxStock
+    {
+        get => MaxStock;
+        set => MaxStock = value ?? 0m;
+    }
+
+    decimal? IProduct.SaleQuantity
+    {
+        get => SaleQuantity;
+        set => SaleQuantity = value ?? 0m;
+    }
+
+    decimal? IProduct.PurchaseQuantity
+    {
+        get => PurchaseQuantity;
+        set => PurchaseQuantity = value ?? 0m;
+    }
+
+    decimal? IProduct.NetWeight
+    {
+        get => NetWeight;
+        set => NetWeight = value ?? 0m;
+    }
+
+    decimal? IProduct.GrossWeight
+    {
+        get => GrossWeight;
+        set => GrossWeight = value ?? 0m;
+    }
+
+    decimal? IProduct.MaxDiscount
+    {
+        get => MaxDiscount;
+        set => MaxDiscount = value ?? 0m;
+    }
+
+    Guid IProduct.SaleUnitId
+    {
+        get => SaleUnitId ?? Guid.Empty;
+        set => SaleUnitId = value == Guid.Empty ? null : value;
+    }
+
+    Guid IProduct.PurchaseUnitId
+    {
+        get => PurchaseUnitId ?? Guid.Empty;
+        set => PurchaseUnitId = value == Guid.Empty ? null : value;
+    }
+
+    Guid IProduct.SimilarId
+    {
+        get => SimilarId ?? Guid.Empty;
+        set => SimilarId = value == Guid.Empty ? null : value;
+    }
+
+    DateTime IProduct.InactivationDate
+    {
+        get => InactivationDate;
+        set => InactivationDate = value;
+    }
+
+    List<ProductSupplierDTO>? IProduct.Suppliers
+    {
+        get => Suppliers;
+        set => Suppliers = value ?? [];
+    }
+
+    List<EANDTO>? IProduct.EANs
+    {
+        get => EANs;
+        set => EANs = value ?? [];
+    }
+
+    List<EANDTO> IProduct.EanGetter
+    {
+        get => EANs;
+        set => EANs = value ?? [];
+    }
+
+    List<ProductPriceDTO>? IProduct.Prices
+    {
+        get => Prices;
+        set => Prices = value ?? [];
+    }
+
+    SimilarDTO? IProduct.Similar
+    {
+        get => Similar;
+        set => Similar = value;
+    }
+
+    // EANFactor is not a member of ProductDTO. Add a backing field
+    // so it can satisfy the interface contract.
+    private int _eanFactor;
+    int IProduct.EANFactor
+    {
+        get => _eanFactor;
+        set => _eanFactor = value;
     }
 }

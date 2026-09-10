@@ -1,6 +1,6 @@
 @page "/product/create"
 
-@using OpenSale.Components.Components.ProductTabs
+@using OpenSale.Components.Components.ProductFormEdit 
 @using OpenSale.Services
 @using System.ComponentModel.DataAnnotations
 @rendermode InteractiveServer
@@ -9,23 +9,21 @@
 @inject IService<ProductDTO> ViewModel
 @inject NavigationManager Navigation
 
-<ProductEntityForm Model="newEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
-    <Top>
-        <HeaderBar Title="Produto  → Criar"  >
-            <Actions>
-                <NavLink class="text-decoration-none" href="/product">
-                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
-                        Voltar
-                    </FluentButton>
-                </NavLink>
-                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
-            </Actions>
-            <BottomContent>
-                <p>Criando Produto.</p>
-            </BottomContent>
-        </HeaderBar>
-    </Top>
-</ProductEntityForm>
+<ProductFormEdit Model="newEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <HeaderBar Title="Produto  → Criar">
+        <Actions>
+            <NavLink class="text-decoration-none" href="/product">
+                <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                    Voltar
+                </FluentButton>
+            </NavLink>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
+        </Actions>
+        <BottomContent>
+            <p>Criando Produto.</p>
+        </BottomContent>
+    </HeaderBar>
+</ProductFormEdit>
 
 @code {
     private ProductDTO newEntity = new ProductDTO();
