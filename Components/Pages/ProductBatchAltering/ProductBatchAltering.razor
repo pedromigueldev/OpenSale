@@ -1,20 +1,15 @@
 @page "/products/edit/batch"
-@using Microsoft.EntityFrameworkCore.Metadata.Internal
 @using Microsoft.IdentityModel.Tokens
-@using OpenSale.Components.Components.MarketingSelector
+@using OpenSale.Components.Components.ProductBatchTabs.tabs
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Pages.NCM.Data
-@using OpenSale.Components.Pages.PriceAltering
-@using OpenSale.Components.Pages.ProductBatchAltering.tabs
-@using OpenSale.Components.Pages.TaxClassification
 @using OpenSale.Model
-@using OpenSale.Services
 @rendermode InteractiveServer
 
 @inject IToastService ToastService
 @inject IProductBatchAlteringViewModel ViewModel
-@inject IViewModel<ProductDTO> ProductViewModel
+@inject IService<ProductDTO> ProductViewModel
 
 <style>
     fluent-accordion-item::part(heading) {
@@ -157,7 +152,7 @@
 
     private async Task HandleSimilarCheckboxChange(bool isChecked, SimilarDTO similar)
     {
-        var similarSearch = await ProductViewModel.SearchAsync(new() { 
+        var similarSearch = await ProductViewModel.GetAllAsync(new() { 
             HasFK = new Filter<SimilarDTO>(similar.Id) 
         });
         
