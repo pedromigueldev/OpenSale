@@ -1,15 +1,32 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Interfaces
 @inject NavigationManager Navigation
-
+<style>
+    fluent-anchored-region {
+        transform: none !important;
+    }
+</style>
 <FluentMenuProvider />
 <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     @ChildContent
     <DataAnnotationsValidator />
     <FluentTabs Size="@TabSize.Large" >
-        <FluentTab Label="Informções" Id="infromações">
+        <FluentTab Id="infromações">
+            <Header>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Info())" />
+                Informções
+            </Header>
             <Content>
                 <GeneralInfo Multiple=Multiple Product=Model />
+            </Content>
+        </FluentTab>
+        <FluentTab Id="impostos">
+            <Header>
+                <FluentIcon Value="@(new Icons.Regular.Size16.Wallet())" />
+                Impostos
+            </Header>
+            <Content>
+                <ProductTax Multiple=Multiple Product=Model />
             </Content>
         </FluentTab>
     </FluentTabs>

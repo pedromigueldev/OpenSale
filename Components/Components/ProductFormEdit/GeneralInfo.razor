@@ -50,14 +50,10 @@
                     <FluentValidationMessage For="@(() => Product.MaxDiscount)" />
                 </FluentGridItem>
             </FluentGrid>
-
-            <!-- Information about unit configuration -->
             <Tip>
                 <strong>Configuração de Unidades:</strong> Defina a unidade base para vendas e compras.
                 A quantidade determina a conversão entre elas se necessário (ex: 1 CX = 12 UN).
             </Tip>
-
-            <!-- Additional Product Attributes Panel -->
             <FluentGrid Spacing="2">
                 <FluentGridItem xs="12" md="6">
                     <FluentNumberField Name="netWeight" @bind-Value="Product.NetWeight" Label="Peso liquido" Step="0.01" Style="width: 100%" Min="0" />
@@ -111,7 +107,6 @@
                     <FluentValidationMessage For="@(() => Product.SubgroupId)" />
                 </FluentGridItem>
             </FluentGrid>
-
         </FluentGridItem>
         <FluentGridItem xs="12" md="6">
             <FluentGrid Spacing="2">
