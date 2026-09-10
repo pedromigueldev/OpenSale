@@ -8,15 +8,15 @@
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
             <FluentStack Orientation="Orientation.Vertical">
                 <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Product.TaxClassification" />
-                <ValidationMessage For="@(() => Product.TaxClassificationId)" /> 
+                <FluentValidationMessage For="@(() => Product.TaxClassificationId)" /> 
             </FluentStack>
             <FluentStack Orientation="Orientation.Vertical">
                 <GenSelector TOption="TributacaoDTO" Label="Tributação:" OptionText="@(s => s.Descricao)" @bind-Value="Product.Tributacao" />
-                <ValidationMessage For="@(() => Product.TributacaoId)" /> 
+                <FluentValidationMessage For="@(() => Product.TributacaoId)" /> 
             </FluentStack>
             <FluentStack Orientation="Orientation.Vertical">
                 <GenSelector TOption="NcmDTO" Label="NCM: " OptionText="@(e => $"{e?.NCMId} - {e?.Description.TruncateWithEllipsis(40)}")" @bind-Value="Product.NCM" />
-                <ValidationMessage For="@(() => Product.NCM)" />
+                <FluentValidationMessage For="@(() => Product.NCMId)" />
             </FluentStack>
         </FluentStack>
     </FluentGridItem>

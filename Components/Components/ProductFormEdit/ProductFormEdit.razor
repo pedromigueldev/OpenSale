@@ -1,16 +1,13 @@
 @using System.ComponentModel.DataAnnotations
+@using System.Linq.Expressions
 @using OpenSale.Interfaces
 @inject NavigationManager Navigation
-<style>
-    fluent-anchored-region {
-        transform: none !important;
-    }
-</style>
+
 <FluentMenuProvider />
 <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
     @ChildContent
     <DataAnnotationsValidator />
-    <FluentTabs Size="@TabSize.Large" >
+    <FluentTabs Size="TabSize.Large">
         <FluentTab Id="infromações">
             <Header>
                 <FluentIcon Value="@(new Icons.Regular.Size16.Info())" />
@@ -26,7 +23,12 @@
                 Impostos
             </Header>
             <Content>
-                <ProductTax Multiple=Multiple Product=Model />
+                <Tax Multiple=Multiple Product=Model />
+            </Content>
+        </FluentTab>
+         <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="preços">
+            <Content>
+                <Price Multiple=Multiple Product=Model />
             </Content>
         </FluentTab>
     </FluentTabs>
@@ -38,4 +40,13 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
     [Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+
+    private bool HasErrors(EditContext editContext, params Expression<Func<object?>>[] fields)
+    {
+        return fields.Any(field =>
+        {
+            var fieldIdentifier = FieldIdentifier.Create(field);
+            return editContext.GetValidationMessages(fieldIdentifier).Any();
+        });
+    }
 }

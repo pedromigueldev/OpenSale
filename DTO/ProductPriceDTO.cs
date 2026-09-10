@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.Store.Data;
+using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
 
@@ -68,7 +69,7 @@ public class ProductPriceDTO : BaseDTO, IValidatableObject
 
     [Range(0, double.MaxValue)]
     public decimal MinQuantitySale3 { get; set; }
-    public ProductDTO? Product
+    public IProduct? Product
     {
         get => field;
         set
