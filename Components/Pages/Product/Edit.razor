@@ -1,33 +1,29 @@
 @page "/product/edit/{EntityId:int}"
 @using Microsoft.AspNetCore.WebUtilities
-@using OpenSale.Components.Components.ProductTabs
+@using OpenSale.Components.Components.ProductFormEdit
 @using OpenSale.Services
 @using System.ComponentModel.DataAnnotations
 @inject IToastService ToastService
 @inject IDialogService DialogService
-@inject IViewModel<ProductDTO> ViewModel
+@inject IService<ProductDTO> ViewModel
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<ProductEntityForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit"
-    @bind-ActiveTabId="TabId"
->
-    <Top>
-        <HeaderBar Title="Produto  → Editar"  >
-            <Actions>
-                <NavLink class="text-decoration-none" href="/product">
-                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
-                        Voltar
-                    </FluentButton>
-                </NavLink>
-                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
-            </Actions>
-            <BottomContent>
-                <p>Editando Produto.</p>
-            </BottomContent>
-        </HeaderBar>
-    </Top>
-</ProductEntityForm>
+<ProductFormEdit Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <HeaderBar Title="Produto  → Editar" >
+        <Actions>
+            <NavLink class="text-decoration-none" href="/product">
+                <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                    Voltar
+                </FluentButton>
+            </NavLink>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
+        </Actions>
+        <BottomContent>
+            <p>Editando Produto.</p>
+        </BottomContent>
+    </HeaderBar>
+</ProductFormEdit>
 
 @code {
     [Parameter] public required int EntityId { get; set; }
@@ -46,7 +42,7 @@
             else 
                 TabId = "informacoes";
 
-            var res = await ViewModel.LoadAsync(EntityId);
+            var res = await ViewModel.GetByIdAsync(EntityId);
             res.Match(
                 entity => NewEntity.SetFromDTO(entity),
                 error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000)
@@ -73,7 +69,7 @@
     }
     private async void OnValidSubmit()
     {
-        var res = await ViewModel.EditAsync(NewEntity);
+        var res = await ViewModel.UpdateAsync(NewEntity);
 
         res.Match(
         _ =>

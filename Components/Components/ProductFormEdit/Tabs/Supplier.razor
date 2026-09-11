@@ -1,74 +1,101 @@
 @using OpenSale.Interfaces
 @inject IDialogService DialogService
-@implements IDataTableGetDataAsync<ProductSupplierDTO>
 
-<FluentCard>
-    <FluentStack Wrap Width="100%" VerticalAlignment="VerticalAlignment.Bottom" HorizontalAlignment="HorizontalAlignment.Start" VerticalGap="10" class="mb-4">
-        <SearchDebounced 
-            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-            @bind-Value="SearchString"
-            Placeholder="Pesquisar Fornecedores..."
-        />
-        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo Fornecedor</FluentButton>
-    </FluentStack>
-    <div class="overflow-auto">
-        <FluentDataGrid 
-            @ref="DataGrid" 
-            RowSize="@DataGridRowSize.Small" 
+
+<FluentGrid>
+    <FluentGridItem xs=12>
+        <FluentGrid>
+            <FluentGridItem xs=12 sm=8>
+                <SearchDebounced 
+                    OnDeboundEnd="@(async () => DataGrid?.RefreshDataAsync())"
+                    @bind-Value="SearchString"
+                    Placeholder="Pesquisar Fornecedores..."
+                />
+            </FluentGridItem>
+            <FluentGridItem xs=12 sm=4 Justify="JustifyContent.FlexEnd">
+                <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo Fornecedor</FluentButton>
+            </FluentGridItem>
+        </FluentGrid>
+    </FluentGridItem>
+    <FluentGridItem xs=12>
+        <FluentDataGrid
+            @ref="DataGrid"
             ItemKey="(e => e.ShortId.ToString())"
-            Pagination="@Pagination"
+            ItemsProvider="LoadSuppliersAsync"
+            RowSize="@DataGridRowSize.Large"
             TGridItem="ProductSupplierDTO"
-            Items="@Items"
-            ShowHover
-            DisplayMode="DataGridDisplayMode.Table"
-            Style="display: inline-table;"
-            >
+            Pagination="@Pagination"
+            ShowHover>
             <EmptyContent>
                 Sem fornecedores adicionados...
             </EmptyContent>
             <ChildContent>
                 <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-                <PropertyColumn Sortable="true"
-                    Title="Nome do Fornecedor"
-                    Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Name)"
-                    Align="Align.Start" />
-                <PropertyColumn Title="Referência" Property="@(c => c!.Code)" Align="Align.Start" />
-                <PropertyColumn Title="CPF/CGC" Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Document)" Align="Align.Start" />
+                <PropertyColumn Sortable="true" Width="1f" Title="Nome do Fornecedor" Property="@(c => $"{c.Supplier!.Name}")"Align="Align.Start" />
+                <PropertyColumn Title="Referência" Property="@(c => $"{c!.Code}")" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => $"{c.Supplier!.Document}")" Align="Align.Start" />
                 <PropertyColumn Title="Multpl." Property="@(c => c!.Multiplier)" Align="Align.Start" />
-                <PropertyColumn Title="UN" Property="@(c => c.SupplierSaleUnit == null ? string.Empty : c.SupplierSaleUnit.DescriptionReduced)" Align="Align.Start" />
-                <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
-                    <FluentButton OnClick="@(() => ActionEdit(context))">   
-                        <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
-                        Editar
-                    </FluentButton>
-                    <FluentButton OnClick="@(() => ActionDelete(context))">
-                        <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                        Excluir
-                    </FluentButton>
+                <PropertyColumn Title="UN" Property="@(c => $"{c.SupplierSaleUnit!.DescriptionReduced}")" Align="Align.Start" />
+                <TemplateColumn Title="Ações" Align="Align.End">
+                    <ActionColumn TItem="ProductSupplierDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
                 </TemplateColumn>
             </ChildContent>
         </FluentDataGrid>
-    </div>
-    <FluentPaginator State="@Pagination" />
-</FluentCard>
+        <FluentPaginator State="@Pagination" />
+    </FluentGridItem>
+</FluentGrid>
 
 @code {
-    [Inject] public required IService<ProductSupplierDTO> Service { get; set; }
     public string SearchString { get; set; } = "";
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
     [Parameter, EditorRequired] public required IProduct Product { get; set; }
     [Parameter, EditorRequired] public bool Multiple { get; set; } = false;
+    FluentDataGrid<ProductSupplierDTO>? DataGrid { get; set; } = null!;
 
-    FluentDataGrid<ProductSupplierDTO> DataGrid { get; set; } = default!;
-    IEnumerable<ProductSupplierDTO> _SelectedItems {get;set;} = [];
-    IQueryable<ProductSupplierDTO> Items => (Product.Suppliers ?? []).AsQueryable();
+    protected override Task OnParametersSetAsync()
+    {
+        if (Product.Suppliers?.Any() is true)
+            DataGrid?.RefreshDataAsync();
+        return base.OnParametersSetAsync();
+    }
 
-    private async Task ActionDelete (ProductSupplierDTO dto) {
+    async ValueTask<GridItemsProviderResult<ProductSupplierDTO>> LoadSuppliersAsync(GridItemsProviderRequest<ProductSupplierDTO> request)
+    {
+        var suppliers = Product.Suppliers ?? [];
+
+        IEnumerable<ProductSupplierDTO> query = suppliers;
+
+        if (!string.IsNullOrWhiteSpace(SearchString))
+        {
+            var search = SearchString.Trim();
+
+            query = query.Where(x =>
+                (x.Supplier?.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (x.Code?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)||
+                (x.Supplier?.Document?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)||
+                x.ShortId.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        var totalItemCount = query.Count();
+
+        query = query
+            .Skip(request.StartIndex)
+            .Take(request.Count ?? 10);
+
+        return GridItemsProviderResult.From(
+            query.ToList(),
+            totalItemCount
+        );
+    }
+
+
+    async Task ActionDelete (ProductSupplierDTO dto) {
         Product.Suppliers?.RemoveAll(s => s.Id == dto.Id);
     }
     
-    private async Task ActionCreate() {
+    async Task ActionCreate() {
         DialogParameters parameters = new() {
             Title = $"Relacionando fornecedor",
             TitleTypo = Typography.H2,
@@ -89,11 +116,11 @@
         {
             if (Product.Suppliers is null) Product.Suppliers = [];
             Product.Suppliers.Add(dto);
-            await DataGrid.RefreshDataAsync();
+            DataGrid?.RefreshDataAsync();
         }
     }
 
-    private async Task ActionEdit(ProductSupplierDTO dto) {
+    async Task ActionEdit(ProductSupplierDTO dto) {
         DialogParameters parameters = new() {
             Title = $"Relacionando fornecedor",
             TitleTypo = Typography.H2,
@@ -112,7 +139,7 @@
         if (!result.Cancelled)
         {
             dto.SetFromDTO(dtoUpdate);
-            await DataGrid.RefreshDataAsync();
+            DataGrid?.RefreshDataAsync();
         }
     }
 }

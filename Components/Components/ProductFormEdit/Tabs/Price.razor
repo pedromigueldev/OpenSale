@@ -5,36 +5,38 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 
-<FluentCard>
-    <SearchDebounced 
-        OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-        @bind-Value="SearchString"
-        Placeholder="Pesquisar lojas..."
-        class="mb-4"
-    />
-    
-    <FluentDataGrid 
-        @ref="DataGrid" 
-        RowSize="@DataGridRowSize.Small" 
-        ItemsProvider="@(((IDataTableGetDataAsync<StoreDTO>)this).GetDataAsync)"
-        TGridItem="StoreDTO"
-        Pagination="@Pagination"
-        DisplayMode="DataGridDisplayMode.Table"
-        Style="display: inline-table;"
-        OnRowClick="@OnRowClick"
-        ShowHover>
-        <EmptyContent>
-            Não há lojas cadastradas...
-        </EmptyContent>
-        <ChildContent>
-            <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-            <PropertyColumn Sortable="true" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
-            <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
-            <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
-        </ChildContent>
-    </FluentDataGrid>
-    <FluentPaginator State="@Pagination" />
-</FluentCard>
+<FluentGrid >
+    <FluentGridItem xs=12>
+        <SearchDebounced 
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            @bind-Value="SearchString"
+            Placeholder="Pesquisar lojas..."
+        />
+    </FluentGridItem>
+    <FluentGridItem xs=12>
+        <FluentDataGrid 
+            @ref="DataGrid" 
+            RowSize="@DataGridRowSize.Large"
+            ItemsProvider="@(((IDataTableGetDataAsync<StoreDTO>)this).GetDataAsync)"
+            TGridItem="StoreDTO"
+            Pagination="@Pagination"
+            OnRowClick="@OnRowClick"
+            ShowHover>
+            <EmptyContent>
+                Não há lojas cadastradas...
+            </EmptyContent>
+            <ChildContent>
+                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+                <PropertyColumn Sortable="true" Width="1f" Title="Nomde da Loja" Property="@(c => c!.Name)" Align="Align.Start"/>
+                <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+            </ChildContent>
+        </FluentDataGrid>
+        <FluentPaginator State="@Pagination" />
+    </FluentGridItem>
+</FluentGrid>
+
+
 
 
 @code {

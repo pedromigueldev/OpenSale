@@ -1,8 +1,8 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @inject IToastService ToastService
 @inject IService<TOption> Service
+
 <FluentAutocomplete 
-    Id="GenSelector"
     Class="multiline-label"
     @ref="autocomplete"
     TOption="TOption"
@@ -19,8 +19,6 @@
     SelectedOptions="Values"
     SelectedOptionsChanged="OnMultipleSelectedChanged"
     AdditionalAttributes="@AdditionalAttributes"
-    OptionClass="break-option"
-    MaxAutoHeight="300px"
     Style="@Style"
     ShowOverlayOnEmptyResults="true"
 >

@@ -6,11 +6,6 @@
 @inject IToastService ToastService
 @implements IDialogContentComponent<ProductSupplierDTO>
 
-<style>
-    fluent-anchored-region {
-        transform: none !important;
-    }
-</style>
 <EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
     <FluentDialogHeader ShowDismiss="true">
         <FluentStack VerticalAlignment="VerticalAlignment.Center">
