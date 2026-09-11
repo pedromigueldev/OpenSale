@@ -1,0 +1,85 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.DTO
+@using OpenSale.Extensions
+@inject IToastService ToastService
+@implements IDialogContentComponent<ProductSupplierDTO>
+
+<style>
+    fluent-anchored-region {
+        transform: none !important;
+    }
+</style>
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.Tag())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Orientation="Orientation.Vertical" Width="100%">
+            <div style="width: 100%;">
+                <FluentTextField @bind-Value="Content.ProductSupplierRefCode" Placeholder="Digite a referencia..." Label="Id de produto do fornecedor" />
+                <FluentValidationMessage For="@(() => Content.ProductSupplierRefCode)"/>
+            </div>
+            <div style="width: 100%;">
+                <GenSelector OptionText="@(un => $"{un?.DescriptionReduced} - {un?.Description}")" @bind-Value="Content.SupplierSaleUnit" Placeholder="Selecione unidade de compra..." Label="UNidade de compra" />
+                <FluentValidationMessage For="@(() => Content.SupplierSaleUnit)"/>
+            </div>
+            <div style="width: 100%;">
+                <FluentNumberField @bind-Value="Content.Multiplier" Placeholder="0" Label="Multiplicador" style="width: 100%;"/>
+                <FluentValidationMessage For="@(() => Content.Multiplier)"/>
+            </div>
+            <div style="width: 100%;">
+                <GenSelector
+                    Label="Fornecedor: "
+                    OptionText="@((o) => $"{o?.ShortName.TruncateWithEllipsis(50)} - {o?.Document}")"
+                    @bind-Value="Content.Supplier"
+                />
+                <FluentValidationMessage For="@(() => Content.Supplier)"/>
+            </div>
+        </FluentStack>
+    </FluentDialogBody>
+    <FluentDialogFooter>
+        <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+            <FluentButton Appearance="Appearance.Neutral" OnClick="async () => await Dialog.CancelAsync()">
+                Cancelar
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">
+                Salvar
+            </FluentButton>
+        </FluentStack>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public ProductSupplierDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    private async Task Save()
+    {
+        await Dialog.CloseAsync(Content);
+    }
+
+    private async Task Invalid()
+    {
+        var ctx = new ValidationContext(Content);
+        var results = new List<ValidationResult>();
+        Validator.TryValidateObject(Content, ctx, results, true);
+
+        foreach (var error in results)
+        {
+            ToastService.ShowToast(
+                ToastIntent.Error,
+                error.ErrorMessage ?? string.Empty,
+                5000
+            );
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+}

@@ -1,0 +1,118 @@
+@using OpenSale.Interfaces
+@inject IDialogService DialogService
+@implements IDataTableGetDataAsync<ProductSupplierDTO>
+
+<FluentCard>
+    <FluentStack Wrap Width="100%" VerticalAlignment="VerticalAlignment.Bottom" HorizontalAlignment="HorizontalAlignment.Start" VerticalGap="10" class="mb-4">
+        <SearchDebounced 
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
+            @bind-Value="SearchString"
+            Placeholder="Pesquisar Fornecedores..."
+        />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo Fornecedor</FluentButton>
+    </FluentStack>
+    <div class="overflow-auto">
+        <FluentDataGrid 
+            @ref="DataGrid" 
+            RowSize="@DataGridRowSize.Small" 
+            ItemKey="(e => e.ShortId.ToString())"
+            Pagination="@Pagination"
+            TGridItem="ProductSupplierDTO"
+            Items="@Items"
+            ShowHover
+            DisplayMode="DataGridDisplayMode.Table"
+            Style="display: inline-table;"
+            >
+            <EmptyContent>
+                Sem fornecedores adicionados...
+            </EmptyContent>
+            <ChildContent>
+                <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+                <PropertyColumn Sortable="true"
+                    Title="Nome do Fornecedor"
+                    Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Name)"
+                    Align="Align.Start" />
+                <PropertyColumn Title="Referência" Property="@(c => c!.Code)" Align="Align.Start" />
+                <PropertyColumn Title="CPF/CGC" Property="@(c => c.Supplier == null ? string.Empty : c.Supplier.Document)" Align="Align.Start" />
+                <PropertyColumn Title="Multpl." Property="@(c => c!.Multiplier)" Align="Align.Start" />
+                <PropertyColumn Title="UN" Property="@(c => c.SupplierSaleUnit == null ? string.Empty : c.SupplierSaleUnit.DescriptionReduced)" Align="Align.Start" />
+                <TemplateColumn Title="Ações" Align="Align.End" style="min-width: 250px;">
+                    <FluentButton OnClick="@(() => ActionEdit(context))">   
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
+                        Editar
+                    </FluentButton>
+                    <FluentButton OnClick="@(() => ActionDelete(context))">
+                        <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                        Excluir
+                    </FluentButton>
+                </TemplateColumn>
+            </ChildContent>
+        </FluentDataGrid>
+    </div>
+    <FluentPaginator State="@Pagination" />
+</FluentCard>
+
+@code {
+    [Inject] public required IService<ProductSupplierDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
+    [Parameter, EditorRequired] public required IProduct Product { get; set; }
+    [Parameter, EditorRequired] public bool Multiple { get; set; } = false;
+
+    FluentDataGrid<ProductSupplierDTO> DataGrid { get; set; } = default!;
+    IEnumerable<ProductSupplierDTO> _SelectedItems {get;set;} = [];
+    IQueryable<ProductSupplierDTO> Items => (Product.Suppliers ?? []).AsQueryable();
+
+    private async Task ActionDelete (ProductSupplierDTO dto) {
+        Product.Suppliers?.RemoveAll(s => s.Id == dto.Id);
+    }
+    
+    private async Task ActionCreate() {
+        DialogParameters parameters = new() {
+            Title = $"Relacionando fornecedor",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new ProductSupplierDTO() {
+            Product = Product,
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<SupplierDialog>(dto, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            if (Product.Suppliers is null) Product.Suppliers = [];
+            Product.Suppliers.Add(dto);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionEdit(ProductSupplierDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Relacionando fornecedor",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        ProductSupplierDTO dtoUpdate = new ();
+        dtoUpdate.SetFromDTO(dto);
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<SupplierDialog>(dtoUpdate, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled)
+        {
+            dto.SetFromDTO(dtoUpdate);
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}

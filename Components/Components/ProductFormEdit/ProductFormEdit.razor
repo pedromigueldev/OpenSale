@@ -1,5 +1,5 @@
-@using System.ComponentModel.DataAnnotations
 @using System.Linq.Expressions
+@using OpenSale.Components.Components.ProductFormEdit.Tabs
 @using OpenSale.Interfaces
 @inject NavigationManager Navigation
 
@@ -31,6 +31,13 @@
                 <Price Multiple=Multiple Product=Model />
             </Content>
         </FluentTab>
+        @if (Multiple is false) {
+            <FluentTab Label="Fornecedores" Icon="@(new Icons.Regular.Size24.Box())" Id="fornecedores">
+                <Content>
+                    <Supplier Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+        }
     </FluentTabs>
 </EditForm>
 
