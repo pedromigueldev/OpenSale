@@ -2,8 +2,6 @@ using System.ComponentModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.DTO;
-using OpenSale.Interfaces;
-using OpenSale.Model;
 using OpenSale.Services;
 
 namespace OpenSale.ViewModel;
@@ -22,17 +20,16 @@ public interface IDataTableGetDataAsync<T> where T : BaseDTO
             });
 
         return await result.Match(
-            async query =>
+            async iQueryable =>
             {
-                var totalCount = await query.CountAsync();
-
-                var items = await request
-                    .ApplySorting(query)
+                var totalCount = await iQueryable.CountAsync();
+                var entities = await iQueryable.ToListAsync();
+                var entity = request.ApplySorting(entities.AsQueryable())
                     .Skip(request.StartIndex)
                     .Take(request.Count ?? Pagination.ItemsPerPage)
-                    .ToListAsync();
+                    .ToList();
 
-                return GridItemsProviderResult.From(items, totalCount);
+                return GridItemsProviderResult.From(entity, totalCount);
             },
             error => Task.FromResult(
                 GridItemsProviderResult.From<T>([], 0))
