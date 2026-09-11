@@ -9,6 +9,11 @@ public interface IProduct : IEntity
 {
     string? Description { get; set; }
     string? DescriptionReduced { get; set; }
+    bool? HasState1 { get; set; } 
+    bool? HasState2 { get; set; } 
+    bool? HasState3 { get; set; } 
+    bool? HasState4 { get; set; } 
+    
     bool HasStock { get; set; }
     bool IsFractioned { get; set; }
     bool HasScaleIntegration { get; set; }

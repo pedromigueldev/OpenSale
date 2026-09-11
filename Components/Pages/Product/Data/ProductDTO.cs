@@ -417,4 +417,8 @@ public class ProductDTO : BaseDTO, IProduct, IValidatableObject
         get => _eanFactor;
         set => _eanFactor = value;
     }
+    public bool? HasState1 { get; set; }
+    public bool? HasState2 { get; set; }
+    public bool? HasState3 { get; set; }
+    public bool? HasState4 { get; set; }
 }

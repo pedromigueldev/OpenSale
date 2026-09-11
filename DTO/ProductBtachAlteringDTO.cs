@@ -1,19 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.CEST.Data;
 using OpenSale.Components.Pages.NCM.Data;
+using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
 
-public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
+public class ProductBatchAlteringDTO : BaseDTO, IProduct, IValidatableObject
 {
-    public override bool Equals(object? obj) => 
-        obj is ProductBatchAlteringDTO other && Id == other.Id;
-    public override int GetHashCode() => 
-        Id.GetHashCode();
     public string? Description { get; set; }
     public string? DescriptionReduced { get; set; }
-
-    public bool? hasState1, hasState2, hasState3, hasState4;
+    public bool? HasState1 { get; set; }
+    public bool? HasState2 { get; set; }
+    public bool? HasState3 { get; set; }
+    public bool? HasState4 { get; set; }
     public bool HasStock { get; set; }
     public bool IsFractioned { get; set; }
     public bool HasScaleIntegration { get; set; }
@@ -174,11 +173,16 @@ public class ProductBatchAlteringDTO : BaseDTO, IValidatableObject
         }
     }
     
-    public List<ProductPriceDTO>? Prices;
+    public List<ProductPriceDTO>? Prices { get; set; }
     public ProductPriceDTO? FirstPrice => Prices?.FirstOrDefault();
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;
     public decimal? Price3 => FirstPrice?.SalePrice3;
+
+    public Guid SimilarId { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    DateTime IProduct.InactivationDate { get => throw new NotImplementedException(); set => InactivationDate = value; }
+    public SimilarDTO? Similar { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public byte[] Image { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

@@ -121,14 +121,11 @@
                                 <FluentCheckbox @bind-Value="Product.HasPDVIntegration" Label="Integração com PDV" />
                             </FluentStack>
                         } else {
-                            @code {
-                                public bool? hasState1, hasState2, hasState3, hasState4;
-                            }
                             <FluentStack Orientation="Orientation.Vertical" Style="gap: 0.75rem;">
-                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState1" @bind-Value="Product.HasStock" Label="Tem Estoque" />
-                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState2" @bind-Value="Product.IsFractioned" Label="Fracionado" />
-                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState3" @bind-Value="Product.HasScaleIntegration" Label="Integração com Balança" />
-                                <FluentCheckbox ThreeState="true" @bind-CheckState="hasState4" @bind-Value="Product.HasPDVIntegration" Label="Integração com PDV" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="Product.HasState1" @bind-Value="Product.HasStock" Label="Tem Estoque" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="Product.HasState2" @bind-Value="Product.IsFractioned" Label="Fracionado" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="Product.HasState3" @bind-Value="Product.HasScaleIntegration" Label="Integração com Balança" />
+                                <FluentCheckbox ThreeState="true" @bind-CheckState="Product.HasState4" @bind-Value="Product.HasPDVIntegration" Label="Integração com PDV" />
                             </FluentStack>
                         }
                         <FluentSpacer Width="10" />

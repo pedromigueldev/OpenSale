@@ -1,6 +1,6 @@
 @page "/products/edit/batch"
 @using Microsoft.IdentityModel.Tokens
-@using OpenSale.Components.Components.ProductBatchTabs.tabs
+@using OpenSale.Components.Components.ProductFormEdit
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.CEST.Data
 @using OpenSale.Components.Pages.NCM.Data
@@ -13,23 +13,20 @@
 
 <style>
     fluent-accordion-item::part(heading) {
-        background-color: var(--navbar-accent);
+        border: 2px solid;
+        border-color: var(--brand-800);
         border-top-left-radius: 5px;
         border-top-right-radius: 5px;
     }
 </style>
+
 <HeaderBar Title="Alterações em lote"  >
     <Actions>
-        <FluentStack Orientation="Orientation.Horizontal"
-                     HorizontalAlignment="HorizontalAlignment.End">
-
-            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())"
-                          OnClick="ClearFilters">
+        <FluentStack Orientation="Orientation.Horizontal" HorizontalAlignment="HorizontalAlignment.End">
+            <FluentButton IconStart="@(new Icons.Regular.Size16.Broom())" OnClick="@ClearFilters">
                 Limpar
             </FluentButton>
-            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())"
-                          Appearance="Appearance.Accent"
-                          OnClick="RefreshGrid">
+            <FluentButton IconStart="@(new Icons.Regular.Size16.ArrowClockwise())" Appearance="Appearance.Accent" OnClick="RefreshGrid">
                 Aplicar filtros
             </FluentButton>
         </FluentStack>
@@ -39,107 +36,122 @@
     </BottomContent>
 </HeaderBar>
 
+<FluentOverlay Transparent=false FullScreen=false Dismissable=false Visible="@_isSaving" Justification="JustifyContent.Center" Alignment="Align.Center">
+    <FluentLabel Typo="Typography.H1">Salvando</FluentLabel>
+    <FluentProgressRing />
+</FluentOverlay>
 <FluentStack Orientation="Orientation.Vertical">
-    <div style="width: 100%">
-        <FluentAccordion>
-            <FluentAccordionItem Heading="Filtros" Expanded="true">
-                <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
-                <FluentGrid Spacing="2" Justify="JustifyContent.FlexStart" Style="padding: 8px;">
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.TaxClassificationDTO" />
-                    </FluentGridItem>
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => $"{s.NCMId}-{s.Description}")" @bind-Value="_stateFilter.NcmDTO" />
-                    </FluentGridItem>
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        <GenSelector TOption="CestDto" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.CESTDTO" />
-                    </FluentGridItem>
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />
-                    </FluentGridItem>
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        @* <GroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.GroupDTO" @bind-sectionDTO="_stateFilter.SectionDTO" /> *@
-                        <GenDependentSelector 
-                            TOption="GroupDTO"
-                            TDep="SectionDTO"
-                            Label="Grupo: "
-                            OptionText="@(p => p.Description)"
-                            @bind-Value="_stateFilter.GroupDTO" 
-                            @bind-dependOn="_stateFilter.SectionDTO" 
-                        />
-                    </FluentGridItem>
-                    <FluentGridItem xs="12" sm="6" md="3">
-                        @* <SubgroupSelector OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SubgroupDTO" @bind-groupDTO="_stateFilter.GroupDTO" /> *@
-                        <GenDependentSelector 
-                            TOption="SubgroupDTO"
-                            TDep="GroupDTO"
-                            Label="Subgrupo: "
-                            OptionText="@(p => p.Description)"
-                            @bind-Value="_stateFilter.SubgroupDTO" 
-                            @bind-dependOn="_stateFilter.GroupDTO" 
-                        />
-                    </FluentGridItem>
-                </FluentGrid>
-            </FluentAccordionItem>
-        </FluentAccordion>
-        <br />
-        <FluentDivider class=""/>
-        <br />
-        <FluentAccordion>
-            <FluentAccordionItem Heading="Produtos filtrados:" Expanded="true">
-                <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
-                <FluentCheckbox @bind-Value="ViewModel.SelectAll" Label="Selecionar todos os produtos do filtro" slot="end"/>
-                <FluentDataGrid style="height: min-content;"
-                    @ref="DataGrid"
-                    RowSize="@DataGridRowSize.Medium"
-                    GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
-                    ItemsProvider="GetFilteredDataAsync"
-                    TGridItem="ProductDTO"
-                    EmptyContent="EmptyLabel"
-                    Pagination="@ViewModel.Pagination">
+    <FluentAccordion Style="width: 100%">
+        <FluentGrid>
+            <FluentGridItem xs=12 lg=6>
+                <FluentAccordionItem Heading="Filtros" Expanded="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Slot="start" />
+                    <FluentGrid Spacing="2" Justify="JustifyContent.FlexStart" Style="padding: 8px;">
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.TaxClassificationDTO" />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => $"{s.NCMId}-{s.Description}")" @bind-Value="_stateFilter.NcmDTO" />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenSelector TOption="CestDto" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.CESTDTO" />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenDependentSelector 
+                                TOption="GroupDTO"
+                                TDep="SectionDTO"
+                                Label="Grupo: "
+                                OptionText="@(p => p.Description)"
+                                @bind-Value="_stateFilter.GroupDTO" 
+                                @bind-dependOn="_stateFilter.SectionDTO" 
+                            />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
+                            <GenDependentSelector 
+                                TOption="SubgroupDTO"
+                                TDep="GroupDTO"
+                                Label="Subgrupo: "
+                                OptionText="@(p => p.Description)"
+                                @bind-Value="_stateFilter.SubgroupDTO" 
+                                @bind-dependOn="_stateFilter.GroupDTO" 
+                            />
+                        </FluentGridItem>
+                    </FluentGrid>
+                </FluentAccordionItem>
+            </FluentGridItem>
+            <FluentGridItem xs=12 lg=6>
+                <FluentAccordionItem Heading="Produtos filtrados:" Expanded="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
+                    <FluentCheckbox @bind-Value="ViewModel.SelectAll" Label="Selecionar todos os produtos do filtro" slot="end"/>
+                    <FluentDataGrid style="height: min-content;"
+                        @ref="DataGrid"
+                        RowSize="@DataGridRowSize.Medium"
+                        GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
+                        ItemsProvider="GetFilteredDataAsync"
+                        TGridItem="ProductDTO"
+                        EmptyContent="EmptyLabel"
+                        Pagination="@ViewModel.Pagination">
 
-                    @if (!ViewModel.SelectAll)
-                    {
-                        <SelectColumn
-                            TGridItem="ProductDTO"
-                            SelectMode="DataGridSelectMode.Multiple"
-                            @bind-SelectedItems="SelectedProducts"
-                        />
-                    }
-
-
-                    <PropertyColumn Sortable="true" Title="Codigo"
-                                    Property="@(c => c!.ShortId)" />
-                    <PropertyColumn Sortable="true" Title="Nome"
-                                    Property="@(c => c!.Description)" />
-
-                    <TemplateColumn>
-                        @if (context.SimilarId is not null && context.Similar is not null){
-                            var similarId = context.Similar.Id;
-                            var isSelected = ViewModel.Similars.Any(s => s.Id == similarId);
-
-                            if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
-                                SelectedProducts = SelectedProducts.Append(context);
-                                StateHasChanged();
-                            }
-
-                            <FluentCheckbox
-                                ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
-                                Value="@isSelected"
-                                Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
+                        @if (!ViewModel.SelectAll)
+                        {
+                            <SelectColumn
+                                TGridItem="ProductDTO"
+                                SelectMode="DataGridSelectMode.Multiple"
+                                @bind-SelectedItems="SelectedProducts"
                             />
                         }
-                    </TemplateColumn>
-                </FluentDataGrid>
 
-                <FluentPaginator State="@ViewModel.Pagination" />
-            </FluentAccordionItem>
-        </FluentAccordion>
-    </div>
-    <ProductBatchEntityForm Model="NewEntity" Batch="SelectedProducts" OnValidSubmit="OnValidSubmit" @bind-IsBusy="@_isSaving" />
-    <br />
+
+                        <PropertyColumn Sortable="true" Title="Codigo"
+                                        Property="@(c => c!.ShortId)" />
+                        <PropertyColumn Sortable="true" Title="Nome"
+                                        Property="@(c => c!.Description)" />
+
+                        <TemplateColumn>
+                            @if (context.SimilarId is not null && context.Similar is not null){
+                                var similarId = context.Similar.Id;
+                                var isSelected = ViewModel.Similars.Any(s => s.Id == similarId);
+
+                                if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
+                                    SelectedProducts = SelectedProducts.Append(context);
+                                    StateHasChanged();
+                                }
+
+                                <FluentCheckbox
+                                    ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
+                                    Value="@isSelected"
+                                    Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
+                                />
+                            }
+                        </TemplateColumn>
+                    </FluentDataGrid>
+
+                    <FluentPaginator State="@ViewModel.Pagination" />
+                </FluentAccordionItem>
+            </FluentGridItem>
+            <FluentGridItem xs=12>
+                <ProductFormEdit 
+                    Shell=typeof(FluentAccordionItem) 
+                    ShellParameters=@(new { Heading="Edição dos produtos filtrados", Expanded=true }) 
+                    Multiple=true 
+                    Model="NewEntity" 
+                    OnValidSubmit="OnValidSubmit">
+                    <FluentButton IconStart="@(new Icons.Regular.Size16.SaveMultiple())" 
+                        Appearance="Appearance.Accent" 
+                        Loading="@(_isSaving)"
+                        Disabled="@(_isSaving || !SelectedProducts.Any())"
+                        Type="ButtonType.Submit"
+                        Title="Salvar"
+                        slot="end"
+                    >Salvar</FluentButton>
+                </ProductFormEdit>
+            </FluentGridItem>
+        </FluentGrid>
+    </FluentAccordion>
 </FluentStack>
-
 @code {
     private bool _isSaving { get; set; } = false;
     private ProductBatchAlteringDTO NewEntity { get; set; } = new ();
@@ -190,6 +202,8 @@
     private void ClearFilters()
     {
         _stateFilter = new();
+        SelectedProducts = [];
+        NewEntity = new ();
         InvokeAsync(RefreshGrid);
     }
 
@@ -198,8 +212,7 @@
         await DataGrid.RefreshDataAsync();
     }
 
-    private async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(
-        GridItemsProviderRequest<ProductDTO> request)
+    private async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(GridItemsProviderRequest<ProductDTO> request)
     {
         var productRequest = new GridItemsProviderRequest<Product>
         {
@@ -228,8 +241,12 @@
         _isSaving = true;
         try
         {
-            if (ViewModel.SelectAll) await SaveAll();
-            else await SaveSelected();
+            var res = ViewModel.SelectAll switch {
+                true => SaveAll(),
+                false => SaveSelected()
+            };
+
+            if (await res) ClearFilters();
         }
         finally
         {
@@ -237,46 +254,52 @@
         }
     }
 
-    private async Task SaveAll () {
+    private async Task<bool> SaveAll () {
         if(!ViewModel.SelectAll) 
-            return;
+            return false;
 
         var res = await ViewModel.ProductBatchEditAllAsync(_stateFilter, NewEntity);
 
-        res.Match(
+        return res.Match<bool>(
             res => {
                 ToastService.ShowToast(
                     !res.IsNullOrEmpty() ? ToastIntent.Success : ToastIntent.Error,
                     !res.IsNullOrEmpty() ? "Produtos editados com sucesso!" : "Erro ao editar Produtos.",
                     5000
                 );
+                return true;
             },
-            error =>
+            error => {
                 ToastService.ShowToast(
                     ToastIntent.Error,
                     error.Description,
                     5000
-                )
+                );
+                return false;
+            }
         );    
     }
 
-    private async Task SaveSelected () {
+    private async Task<bool> SaveSelected () {
         var res = await ViewModel.ProductBatchEdit(SelectedProducts, NewEntity);
 
-        res.Match(
+        return res.Match<bool>(
             res => {
                 ToastService.ShowToast(
                     !res.IsNullOrEmpty() ? ToastIntent.Success : ToastIntent.Error,
                     !res.IsNullOrEmpty() ? "Produtos editados com sucesso!" : "Erro ao editar Produtos.",
                     5000
-                );
+                );           
+                return true;     
             },
-            error =>
+            error => {
                 ToastService.ShowToast(
                     ToastIntent.Error,
                     error.Description,
                     5000
-                )
+                );
+                return false;
+            }
         );
     }
 }

@@ -112,16 +112,16 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             }
         }
 
-        if (dto.hasState1.HasValue)
+        if (dto.HasState1.HasValue)
             HasStock = dto.HasStock;
 
-        if (dto.hasState2.HasValue)
+        if (dto.HasState2.HasValue)
             IsFractioned = dto.IsFractioned;
 
-        if (dto.hasState3.HasValue)
+        if (dto.HasState3.HasValue)
             HasScaleIntegration = dto.HasScaleIntegration;
 
-        if (dto.hasState4.HasValue)
+        if (dto.HasState4.HasValue)
             HasPDVIntegration = dto.HasPDVIntegration;
 
         if (dto.MinStock.HasValue)
