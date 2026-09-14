@@ -7,10 +7,9 @@
 <FluentMenuProvider />
 <HeaderBar Title="Unidades"  >
     <Actions>
-        <FluentSearch 
+        <SearchDebounced 
             @bind-Value="SearchString"
-            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })" 
-            AutoComplete="off" 
+            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
             Placeholder="Pesquisar unidades..."
         />
         <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Nova unidade</FluentButton>
