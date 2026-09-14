@@ -6,9 +6,7 @@
 @using OpenSale.Components.Pages.NCM.Data
 @using OpenSale.Model
 @rendermode InteractiveServer
-
 @inject IToastService ToastService
-@inject IProductBatchAlteringViewModel ViewModel
 @inject IService<ProductDTO> ProductViewModel
 
 <style>
@@ -48,16 +46,16 @@
                     <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Slot="start" />
                     <FluentGrid Spacing="2" Justify="JustifyContent.FlexStart" Style="padding: 8px;">
                         <FluentGridItem xs="12" sm="6" md="3">
-                            <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.TaxClassificationDTO" />
+                            <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="StateFilter.TaxClassificationDTO" />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
-                            <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => $"{s.NCMId}-{s.Description}")" @bind-Value="_stateFilter.NcmDTO" />
+                            <GenSelector TOption="NcmDTO" Label="Ncm:" OptionText="@(s => $"{s.NCMId}-{s.Description}")" @bind-Value="StateFilter.NcmDTO" />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
-                            <GenSelector TOption="CestDto" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.CESTDTO" />
+                            <GenSelector TOption="CestDto" Label="CEST:" OptionText="@(s => s.Description)" @bind-Value="StateFilter.CESTDTO" />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
-                            <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="_stateFilter.SectionDTO" />
+                            <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="StateFilter.SectionDTO" />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
                             <GenDependentSelector 
@@ -65,8 +63,8 @@
                                 TDep="SectionDTO"
                                 Label="Grupo: "
                                 OptionText="@(p => p.Description)"
-                                @bind-Value="_stateFilter.GroupDTO" 
-                                @bind-dependOn="_stateFilter.SectionDTO" 
+                                @bind-Value="StateFilter.GroupDTO" 
+                                @bind-dependOn="StateFilter.SectionDTO" 
                             />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
@@ -75,8 +73,8 @@
                                 TDep="GroupDTO"
                                 Label="Subgrupo: "
                                 OptionText="@(p => p.Description)"
-                                @bind-Value="_stateFilter.SubgroupDTO" 
-                                @bind-dependOn="_stateFilter.GroupDTO" 
+                                @bind-Value="StateFilter.SubgroupDTO" 
+                                @bind-dependOn="StateFilter.GroupDTO" 
                             />
                         </FluentGridItem>
                     </FluentGrid>
@@ -85,51 +83,52 @@
             <FluentGridItem xs=12 lg=6>
                 <FluentAccordionItem Heading="Produtos filtrados:" Expanded="true">
                     <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
-                    <FluentCheckbox @bind-Value="ViewModel.SelectAll" Label="Selecionar todos os produtos do filtro" slot="end"/>
+                    <FluentCheckbox @bind-Value="SelectAll" Label="Selecionar todos os produtos do filtro" slot="end"/>
                     <FluentDataGrid style="height: min-content;"
                         @ref="DataGrid"
                         RowSize="@DataGridRowSize.Medium"
-                        GridTemplateColumns="@(!ViewModel.SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
+                        GridTemplateColumns="@(!SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
                         ItemsProvider="GetFilteredDataAsync"
-                        TGridItem="ProductDTO"
-                        EmptyContent="EmptyLabel"
-                        Pagination="@ViewModel.Pagination">
-
-                        @if (!ViewModel.SelectAll)
-                        {
-                            <SelectColumn
-                                TGridItem="ProductDTO"
-                                SelectMode="DataGridSelectMode.Multiple"
-                                @bind-SelectedItems="SelectedProducts"
-                            />
-                        }
-
-
-                        <PropertyColumn Sortable="true" Title="Codigo"
-                                        Property="@(c => c!.ShortId)" />
-                        <PropertyColumn Sortable="true" Title="Nome"
-                                        Property="@(c => c!.Description)" />
-
-                        <TemplateColumn>
-                            @if (context.SimilarId is not null && context.Similar is not null){
-                                var similarId = context.Similar.Id;
-                                var isSelected = ViewModel.Similars.Any(s => s.Id == similarId);
-
-                                if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
-                                    SelectedProducts = SelectedProducts.Append(context);
-                                    StateHasChanged();
-                                }
-
-                                <FluentCheckbox
-                                    ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
-                                    Value="@isSelected"
-                                    Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
+                        TGridItem="ProductDTO"=
+                        Pagination="@Pagination">
+                        <EmptyContent><h5>Não há produtos que satisfaçam o filtro...</h5></EmptyContent>
+                        <ChildContent>
+                            @if (!SelectAll)
+                            {
+                                <SelectColumn
+                                    TGridItem="ProductDTO"
+                                    SelectMode="DataGridSelectMode.Multiple"
+                                    @bind-SelectedItems="SelectedProducts"
                                 />
                             }
-                        </TemplateColumn>
+
+
+                            <PropertyColumn Sortable="true" Title="Codigo"
+                                            Property="@(c => c!.ShortId)" />
+                            <PropertyColumn Sortable="true" Title="Nome"
+                                            Property="@(c => c!.Description)" />
+
+                            <TemplateColumn>
+                                @if (context.SimilarId is not null && context.Similar is not null){
+                                    var similarId = context.Similar.Id;
+                                    var isSelected = Similars.Any(s => s.Id == similarId);
+
+                                    if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
+                                        SelectedProducts = SelectedProducts.Append(context);
+                                        StateHasChanged();
+                                    }
+
+                                    <FluentCheckbox
+                                        ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
+                                        Value="@isSelected"
+                                        Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
+                                    />
+                                }
+                            </TemplateColumn>
+                        </ChildContent>
                     </FluentDataGrid>
 
-                    <FluentPaginator State="@ViewModel.Pagination" />
+                    <FluentPaginator State="@Pagination" />
                 </FluentAccordionItem>
             </FluentGridItem>
             <FluentGridItem xs=12>
@@ -137,7 +136,7 @@
                     Shell=typeof(FluentAccordionItem) 
                     ShellParameters=@(new { Heading="Edição dos produtos filtrados", Expanded=true }) 
                     Multiple=true 
-                    Model="NewEntity" 
+                    Model="BatchEditEntity" 
                     OnValidSubmit="OnValidSubmit">
                     <FluentButton IconStart="@(new Icons.Regular.Size16.SaveMultiple())" 
                         Appearance="Appearance.Accent" 
@@ -153,14 +152,64 @@
     </FluentAccordion>
 </FluentStack>
 @code {
-    private bool _isSaving { get; set; } = false;
-    private ProductBatchAlteringDTO NewEntity { get; set; } = new ();
-    private IEnumerable<ProductDTO> SelectedProducts { get; set; } = new List<ProductDTO>();
-    private ProductBatchFilter _stateFilter { get; set; } = new();
-    private FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
-    private RenderFragment EmptyLabel =>
-        @<h5>Não há produtos que satisfaçam o filtro...</h5>;
-    private Dictionary<Guid, bool> _similarCheckboxes = new();
+    /*Ref*/ FluentDataGrid<ProductDTO> DataGrid { get; set; } = default!;
+
+    [Inject]
+    IProductBatchAlteringService service { get; set; } = null!;
+    PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    bool SelectAll { get; set; }
+    bool _isSaving { get; set; } = false;
+    string SearchString { get; set; } = "";
+
+    ProductBatchAlteringDTO BatchEditEntity { get; set; } = new ();
+    List<SimilarDTO> Similars { get; set; } = new ();
+    IEnumerable<ProductDTO> SelectedProducts { get; set; } = new List<ProductDTO>();
+    ProductBatchFilter StateFilter { get; set; } = new();
+    Dictionary<Guid, bool> SimilarCheckboxes = new();
+    
+    public async ValueTask<GridItemsProviderResult<ProductDTO>> GetFilteredDataAsync(
+        GridItemsProviderRequest<Product> request,
+        ProductBatchFilter filter)
+    {
+        var baseQuery = await service.GetFilteredQueryableAsync(
+            new QueryFilter() { Search = SearchString }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                if (filter.TaxClassificationDTO?.Id is Guid taxId && taxId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.TaxClassificationId == taxId);
+
+                if (filter.NcmDTO?.Id is Guid ncmId && ncmId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.NCMId == ncmId);
+
+                if (filter.CESTDTO?.Id is Guid cestId && cestId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.CestId == cestId);
+
+                if (filter.SectionDTO?.Id is Guid sectionId && sectionId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.SectionId == sectionId);
+
+                if (filter.GroupDTO?.Id is Guid groupId && groupId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.GroupId == groupId);
+
+                if (filter.SubgroupDTO?.Id is Guid subgroupId && subgroupId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.SubgroupId == subgroupId);
+
+                var totalCount = await iQueryable.CountAsync();
+
+                var items = await request
+                    .ApplySorting(iQueryable.Include(p => p.Similar))
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .Select(p => Product.ModelToDTO(p))
+                    .ToListAsync();
+
+                return GridItemsProviderResult.From(items, totalCount);
+            },
+            async error => GridItemsProviderResult.From<ProductDTO>([], 0)
+        );
+    }
 
     private async Task HandleSimilarCheckboxChange(bool isChecked, SimilarDTO similar)
     {
@@ -169,10 +218,10 @@
         });
         
         if (isChecked) {
-            ViewModel.Similars.Add(similar);
+            Similars.Add(similar);
         }
         else {
-            ViewModel.Similars.RemoveAll(e => e.Id == similar.Id);
+            Similars.RemoveAll(e => e.Id == similar.Id);
         }
 
         similarSearch.Match(
@@ -201,9 +250,9 @@
 
     private void ClearFilters()
     {
-        _stateFilter = new();
+        StateFilter = new();
         SelectedProducts = [];
-        NewEntity = new ();
+        BatchEditEntity = new ();
         InvokeAsync(RefreshGrid);
     }
 
@@ -221,14 +270,14 @@
             CancellationToken = request.CancellationToken,
         };
         
-        return await ViewModel.GetFilteredDataAsync(productRequest, _stateFilter);
+        return await GetFilteredDataAsync(productRequest, StateFilter);
     }
 
     private async Task OnValidSubmit()
     {
         if (_isSaving) return;
 
-        if (!ViewModel.SelectAll && SelectedProducts.IsNullOrEmpty())
+        if (!SelectAll && SelectedProducts.IsNullOrEmpty())
         {
             ToastService.ShowToast(
                 ToastIntent.Error,
@@ -241,7 +290,7 @@
         _isSaving = true;
         try
         {
-            var res = ViewModel.SelectAll switch {
+            var res = SelectAll switch {
                 true => SaveAll(),
                 false => SaveSelected()
             };
@@ -255,10 +304,10 @@
     }
 
     private async Task<bool> SaveAll () {
-        if(!ViewModel.SelectAll) 
+        if(!SelectAll) 
             return false;
 
-        var res = await ViewModel.ProductBatchEditAllAsync(_stateFilter, NewEntity);
+        var res = await service.EditAllProductsAsync(StateFilter, BatchEditEntity);
 
         return res.Match<bool>(
             res => {
@@ -281,7 +330,7 @@
     }
 
     private async Task<bool> SaveSelected () {
-        var res = await ViewModel.ProductBatchEdit(SelectedProducts, NewEntity);
+        var res = await service.EditProduct(SelectedProducts, BatchEditEntity, false);
 
         return res.Match<bool>(
             res => {
