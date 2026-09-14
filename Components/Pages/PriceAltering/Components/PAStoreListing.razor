@@ -1,9 +1,8 @@
-@using System.Timers
-@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Pages.Store.Data
 @inject IToastService ToastService
-@inject IViewModel<StoreDTO> ViewModel
-@inject IViewModel<ProductDTO> productViewModel
+@inject IService<StoreDTO> StoreService
+@inject IService<ProductDTO> ProductService
+@implements IDataTableGetDataAsync<StoreDTO>
 @rendermode InteractiveServer
 
 <FluentCard class="p-3">
@@ -11,7 +10,7 @@
         Selecione mais de uma loja para replicar o preço.
     </FluentLabel>
     <SearchDebounced
-        @bind-Value="ViewModel.SearchString"
+        @bind-Value="SearchString"
         OnDeboundEnd="async () => await DataGrid.RefreshDataAsync()"
         Style="width:100%"
         Placeholder="Pesquisar lojas..." />
@@ -19,48 +18,58 @@
     <FluentStack>
         <FluentDataGrid @ref="DataGrid"
                         RowSize="DataGridRowSize.Medium"
-                        ItemsProvider="ViewModel.GetDataAsync"
+                            ItemsProvider="@(((IDataTableGetDataAsync<StoreDTO>)this).GetDataAsync)"
+
                         TGridItem="StoreDTO"
-                        EmptyContent="@EmptyLabel"
-                        Pagination="ViewModel.Pagination"
+                        Pagination="Pagination"
                         ShowHover="true">
-            <SelectColumn SelectFromEntireRow="false"
-                          TGridItem="StoreDTO"
-                          SelectMode="DataGridSelectMode.Multiple"
-                          Selectable="@(e => e.Name != string.Empty)"
-                          SelectedItems="@_selectedItems"
-                          SelectedItemsChanged="@OnSelectionChanged" />
-            <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
-            <TemplateColumn Title="P1" Align="Align.Start">
-                @{
-                    var price1 = GetPriceForStore(context);
-                    <text>@(price1?.SalePrice.ToString("C") ?? "Sem info.")</text>
-                }
-            </TemplateColumn>
-            <TemplateColumn Title="P2" Align="Align.Start">
-                @{
-                    var price2 = GetPriceForStore(context);
-                    <text>@(price2?.SalePrice2.ToString("C") ?? "Sem info.")</text>
-                }
-            </TemplateColumn>
-            <TemplateColumn Title="P3" Align="Align.Start">
-                @{
-                    var price3 = GetPriceForStore(context);
-                    <text>@(price3?.SalePrice3.ToString("C") ?? "Sem info.")</text>
-                }
-            </TemplateColumn>
-            <TemplateColumn Title="Ação" Align="Align.End">
-                <FluentButton Appearance="Appearance.Accent" OnClick="@(() => SelectSingle(context))">
-                    Mostrar
-                </FluentButton>
-            </TemplateColumn>
+            <EmptyContent>
+                <h5>Não há lojas cadastradas...</h5>
+            </EmptyContent>
+            <ChildContent>
+                <SelectColumn SelectFromEntireRow="false"
+                    TGridItem="StoreDTO"
+                    SelectMode="DataGridSelectMode.Multiple"
+                    Selectable="@(e => e.Name != string.Empty)"
+                    SelectedItems="@_selectedItems"
+                    SelectedItemsChanged="@OnSelectionChanged" />
+
+                <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+                <TemplateColumn Title="P1" Align="Align.Start">
+                    @{
+                        var price1 = GetPriceForStore(context);
+                        <text>@(price1?.SalePrice.ToString("C") ?? "Sem info.")</text>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="P2" Align="Align.Start">
+                    @{
+                        var price2 = GetPriceForStore(context);
+                        <text>@(price2?.SalePrice2.ToString("C") ?? "Sem info.")</text>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="P3" Align="Align.Start">
+                    @{
+                        var price3 = GetPriceForStore(context);
+                        <text>@(price3?.SalePrice3.ToString("C") ?? "Sem info.")</text>
+                    }
+                </TemplateColumn>
+                <TemplateColumn Title="Ação" Align="Align.End">
+                    <FluentButton Appearance="Appearance.Accent" OnClick="@(() => SelectSingle(context))">
+                        Mostrar
+                    </FluentButton>
+                </TemplateColumn>
+            </ChildContent>
         </FluentDataGrid> 
     </FluentStack>
 
-    <FluentPaginator State="@ViewModel.Pagination" class="p-1" />
+    <FluentPaginator State="@Pagination" class="p-1" />
 </FluentCard>
 
 @code {
+    [Inject] public required IService<StoreDTO> Service { get; set; }
+    public string SearchString { get; set; }= "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
     [Parameter] public ProductDTO Content { get; set; } = new();
     [Parameter] public EventCallback<ProductDTO> ContentChanged { get; set; }
 
@@ -72,8 +81,6 @@
 
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
     private List<StoreDTO> _selectedItems = new();
-    @* private Guid _lastProductId; *@
-    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     private Dictionary<Guid, ProductPriceDTO> _priceLookup = new();
     private IEnumerable<StoreDTO> SelectedItems
     {
