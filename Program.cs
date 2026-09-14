@@ -91,8 +91,6 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 // view models
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
 builder.Services.AddScoped<ProductViewModel, ProductViewModel>();
-builder.Services.AddScoped<IProductUnitViewModel, ProductUnitViewModel>();
-builder.Services.AddScoped<IMarketingViewModel, MarketingViewModel>();
 builder.Services.AddScoped<IProductBatchAlteringViewModel, ProductBatchAlteringViewModel>();
 builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
 builder.Services.AddScoped<IViewModel<TaxClassificationDTO>, TaxClassificationViewModel>();

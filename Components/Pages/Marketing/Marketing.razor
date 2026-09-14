@@ -1,5 +1,4 @@
 @page "/marketing"
-@using OpenSale.ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @rendermode InteractiveServer
@@ -50,8 +49,11 @@
 
 @code
 {
-    [Inject]
-    private IMarketingViewModel ViewModel { get; set; } = default!;
+    [Inject] private IService<MarketingDTO> MarketingService { get; set; } = default!;
+    [Inject] private IService<SectionDTO> SectionService { get; set; } = default!;
+    [Inject] private IService<GroupDTO> GroupService { get; set; } = default!;
+    [Inject] private IService<SubgroupDTO> SubgroupService { get; set; } = default!;
+        
     private ITreeViewItem? SelectedItem;
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
@@ -69,7 +71,7 @@
     
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        Either<IEnumerable<SectionDTO>, Services.ErrorDomain> sections = await ViewModel.GetDataAsync();
+        Either<IEnumerable<SectionDTO>, Services.ErrorDomain> sections = await SectionService.GetAllAsync(new ());
 
         var list = sections.Match<IEnumerable<ITreeViewItem>>(
         sections => sections.Select(section => new TreeViewItem
@@ -210,7 +212,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            Either<MarketingDTO, Services.ErrorDomain> res = await ViewModel.CreateAsync(NewMarketingItem);
+            Either<MarketingDTO, Services.ErrorDomain> res = await MarketingService.CreateAsync(NewMarketingItem);
 
             res.Match(
             async success =>
@@ -263,7 +265,7 @@
             return;
         }
 
-        Either<bool, Services.ErrorDomain> res = await ViewModel.DeleteAsync(itemToDelete);
+        Either<bool, Services.ErrorDomain> res = await MarketingService.DeleteAsync(itemToDelete);
 
         res.Match(
         async success =>
@@ -296,7 +298,7 @@
         if (result.Cancelled)
             return;
 
-        Either<MarketingDTO, Services.ErrorDomain> res = await ViewModel.CreateAsync(itemToDelete);
+        Either<MarketingDTO, Services.ErrorDomain> res = await MarketingService.CreateAsync(itemToDelete);
 
         res.Match(
         async success =>
@@ -347,7 +349,7 @@
         if (result.Cancelled)
             return;
 
-        Either<MarketingDTO, Services.ErrorDomain> res = await ViewModel.UpdateAsync(itemToDelete);
+        Either<MarketingDTO, Services.ErrorDomain> res = await MarketingService.UpdateAsync(itemToDelete);
 
         res.Match(
         async success =>
