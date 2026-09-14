@@ -1,18 +1,10 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
-
-public static class SimilarError
-{
-    public static readonly ErrorDomain SimilarExists = new ErrorDomain(
-        "SimilarError.SameEntity", "Grupo similar já cadastrado.");
-
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "SimilarError.NotFound", "Entidade inexistente");
-}
 
 public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SimilarService> Logger) : IService<SimilarDTO>
 {
@@ -23,7 +15,7 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Similar.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
-                return SimilarError.SimilarExists;
+                return ErrorDomain.Exists;
 
             var entity = new Similar
             {
@@ -89,9 +81,55 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         }
     }
 
-    public Task<Either<IEnumerable<SimilarDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SimilarDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
-        throw new NotImplementedException();
+        try
+        { 
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = _context.Similar
+                .AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var hasValidGuid = Guid.TryParse(filter.Search, out Guid storeId);
+
+                entity = entity.Where(c =>
+                    c.ShortId.ToString().Contains(filter.Search) ||
+                    (c.Description != null && c.Description.Contains(filter.Search))
+                );
+            }
+            
+            if (!string.IsNullOrWhiteSpace(filter.SortBy))
+            {
+                var param = Expression.Parameter(typeof(Product), "x");
+                var property = Expression.PropertyOrField(param, filter.SortBy);
+                var selector = Expression.Lambda(property, param);
+
+                string methodName = filter.Desc ? "OrderByDescending" : "OrderBy";
+
+                var method = typeof(Queryable).GetMethods()
+                    .First(m => m.Name == methodName && m.GetParameters().Length == 2)
+                    .MakeGenericMethod(typeof(Similar), property.Type);
+
+                entity = (IQueryable<Similar>)method.Invoke(null, [entity, selector])!;
+            }
+
+            return await entity
+                .Select(c => Similar.ModelToDTO(c))
+                .Skip(filter.Page - 1)
+                .Take(filter.PageSize)
+                .ToListAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Database error listing Similar.");
+            return ErrorDomain.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving all Similar");
+            return ErrorDomain.UnknownError;
+        }
     }
 
     public Task<Either<SimilarDTO, ErrorDomain>> GetByIdAsync(int id)
@@ -142,7 +180,7 @@ public class SimilarService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                 .FirstOrDefaultAsync(s => s.Id == dto.Id);
 
             if (entity == null)
-                return SimilarError.NotFound;
+                return ErrorDomain.NotFound;
 
             entity.Description = dto.Description ?? string.Empty;
 

@@ -37,6 +37,9 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
                     if (filter.SubgroupDTO?.Id is Guid subgroupId && subgroupId != Guid.Empty)
                         iQueryable = iQueryable.Where(x => x.SubgroupId == subgroupId);
 
+                    if (filter.SimilarDTO?.Id is Guid Id && Id != Guid.Empty)
+                        iQueryable = iQueryable.Where(x => x.SimilarId == Id);
+
                     var filteredIds = await iQueryable.Select(p => p.Id).ToListAsync();
 
                     var _context = await ContextFactory.CreateDbContextAsync();
@@ -50,6 +53,9 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
                         .Include(p => p.Cest)
                         .Include(p => p.CST)
                         .Include(p => p.TaxClassification)
+                            .ThenInclude(p => p!.TableA)
+                        .Include(p => p.TaxClassification)
+                            .ThenInclude(p => p!.TableB)
                         .Include(p => p.NCM)
                         .Include(p => p.EANs)
                         .Include(p => p.Prices)
@@ -89,7 +95,7 @@ public class ProductBatchAlteringService(IDbContextFactory<ApiContext> ContextFa
     {
         try
         {
-            var selectedIds = selectedProducts.Select(p => p.Id).ToList();
+            var selectedIds = selectedProducts.Select(p => p.Id).Distinct().ToList();
 
             var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Product

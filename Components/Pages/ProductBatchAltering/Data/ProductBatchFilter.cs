@@ -12,4 +12,5 @@ public class ProductBatchFilter()
     public SectionDTO? SectionDTO { get; set; }
     public GroupDTO? GroupDTO { get; set; }
     public SubgroupDTO? SubgroupDTO { get; set; }
+    public SimilarDTO? SimilarDTO { get; set; }
 }

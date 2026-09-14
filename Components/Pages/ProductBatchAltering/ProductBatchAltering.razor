@@ -58,6 +58,9 @@
                             <GenSelector TOption="SectionDTO" Label="Seção:" OptionText="@(s => s.Description)" @bind-Value="StateFilter.SectionDTO" />
                         </FluentGridItem>
                         <FluentGridItem xs="12" sm="6" md="3">
+                            <GenSelector TOption="SimilarDTO" Label="Similares:" OptionText="@(s => s.Description)" @bind-Value="StateFilter.SimilarDTO" />
+                        </FluentGridItem>
+                        <FluentGridItem xs="12" sm="6" md="3">
                             <GenDependentSelector 
                                 TOption="GroupDTO"
                                 TDep="SectionDTO"
@@ -89,7 +92,7 @@
                         RowSize="@DataGridRowSize.Medium"
                         GridTemplateColumns="@(!SelectAll ? "1fr 1fr 10fr auto" : "1fr 10fr auto")"
                         ItemsProvider="GetFilteredDataAsync"
-                        TGridItem="ProductDTO"=
+                        TGridItem="ProductDTO"
                         Pagination="@Pagination">
                         <EmptyContent><h5>Não há produtos que satisfaçam o filtro...</h5></EmptyContent>
                         <ChildContent>
@@ -101,30 +104,10 @@
                                     @bind-SelectedItems="SelectedProducts"
                                 />
                             }
-
-
                             <PropertyColumn Sortable="true" Title="Codigo"
                                             Property="@(c => c!.ShortId)" />
                             <PropertyColumn Sortable="true" Title="Nome"
                                             Property="@(c => c!.Description)" />
-
-                            <TemplateColumn>
-                                @if (context.SimilarId is not null && context.Similar is not null){
-                                    var similarId = context.Similar.Id;
-                                    var isSelected = Similars.Any(s => s.Id == similarId);
-
-                                    if (isSelected && !SelectedProducts.Any(p => p.SimilarId == similarId)) {
-                                        SelectedProducts = SelectedProducts.Append(context);
-                                        StateHasChanged();
-                                    }
-
-                                    <FluentCheckbox
-                                        ValueChanged="@(async (bool isChecked) => await HandleSimilarCheckboxChange(isChecked, context.Similar))"
-                                        Value="@isSelected"
-                                        Label="@($"Selecionar grupo de similares: {context.Similar.Description}?")"
-                                    />
-                                }
-                            </TemplateColumn>
                         </ChildContent>
                     </FluentDataGrid>
 
@@ -141,7 +124,7 @@
                     <FluentButton IconStart="@(new Icons.Regular.Size16.SaveMultiple())" 
                         Appearance="Appearance.Accent" 
                         Loading="@(_isSaving)"
-                        Disabled="@(_isSaving || !SelectedProducts.Any())"
+                        Disabled="@(_isSaving ? true : SelectAll ? false : !SelectedProducts.Any())"
                         Type="ButtonType.Submit"
                         Title="Salvar"
                         slot="end"
@@ -196,6 +179,9 @@
                 if (filter.SubgroupDTO?.Id is Guid subgroupId && subgroupId != Guid.Empty)
                     iQueryable = iQueryable.Where(x => x.SubgroupId == subgroupId);
 
+                if (filter.SimilarDTO?.Id is Guid Id && Id != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.SimilarId == Id);
+
                 var totalCount = await iQueryable.CountAsync();
 
                 var items = await request
@@ -213,6 +199,7 @@
 
     private async Task HandleSimilarCheckboxChange(bool isChecked, SimilarDTO similar)
     {
+        if (!isChecked) return;
         var similarSearch = await ProductViewModel.GetAllAsync(new() { 
             HasFK = new Filter<SimilarDTO>(similar.Id) 
         });
@@ -253,6 +240,7 @@
         StateFilter = new();
         SelectedProducts = [];
         BatchEditEntity = new ();
+        SelectAll = false;
         InvokeAsync(RefreshGrid);
     }
 
@@ -304,9 +292,6 @@
     }
 
     private async Task<bool> SaveAll () {
-        if(!SelectAll) 
-            return false;
-
         var res = await service.EditAllProductsAsync(StateFilter, BatchEditEntity);
 
         return res.Match<bool>(
