@@ -109,7 +109,7 @@
             Product = Product,
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<SupplierDialog>(dto, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.SupplierDialog>(dto, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled)
@@ -133,7 +133,7 @@
         ProductSupplierDTO dtoUpdate = new ();
         dtoUpdate.SetFromDTO(dto);
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<SupplierDialog>(dtoUpdate, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.SupplierDialog>(dtoUpdate, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled)

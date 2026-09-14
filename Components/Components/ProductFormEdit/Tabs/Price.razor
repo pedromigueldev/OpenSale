@@ -56,7 +56,7 @@
         var new_prices = new ProductPriceDTO();
         new_prices.SetFromDTO(prices);
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<PricingDialog>(new_prices, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.PricingDialog>(new_prices, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled) {
@@ -79,7 +79,7 @@
             Product = Product
         };
 
-        IDialogReference dialog = await DialogService.ShowDialogAsync<PricingDialog>(prices, parameters);
+        IDialogReference dialog = await DialogService.ShowDialogAsync<Components.PricingDialog>(prices, parameters);
         var result = await dialog.Result;
 
         if (!result.Cancelled) {
