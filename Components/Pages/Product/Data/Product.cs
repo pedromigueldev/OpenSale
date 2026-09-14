@@ -265,7 +265,6 @@ public class Product : BaseModel, IBaseModel<ProductDTO, Product>
             Section = model.Section is not null ? Section.ModelToDTO(model.Section) : null,
             Group = model.Group is not null ? Group.ModelToDTO(model.Group) : null,
             Subgroup = model.Subgroup is not null ? Subgroup.ModelToDTO(model.Subgroup) : null,
-            // CST = model.CST is not null ? CST.ModelToDTO(model.CST) : null,
             TaxClassification = model.TaxClassification is not null ? TaxClassification.ModelToDTO(model.TaxClassification) : null,
             Tributacao = model.Tributacao?.ModelToDTO(),
             ImpostoFederal = model.ImpostoFederal?.ModelToDTO(),

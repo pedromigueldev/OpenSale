@@ -93,6 +93,7 @@
 
     async Task ActionDelete (ProductSupplierDTO dto) {
         Product.Suppliers?.RemoveAll(s => s.Id == dto.Id);
+        DataGrid?.RefreshDataAsync();
     }
     
     async Task ActionCreate() {
