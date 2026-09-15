@@ -90,17 +90,12 @@ builder.Services.AddScoped<IRoleService, RoleService>();
 
 // view models
 builder.Services.AddScoped<ICSTViewModel, CSTViewModel>();
-builder.Services.AddScoped<IViewModel<BrandDTO>, BrandViewModel>();
 builder.Services.AddScoped<IViewModel<TaxClassificationDTO>, TaxClassificationViewModel>();
 builder.Services.AddScoped<IViewModel<TableADTO>, TableAViewModel>();
 builder.Services.AddScoped<IViewModel<TableBDTO>, TableBViewModel>();
 builder.Services.AddScoped<IViewModel<ProductPriceDTO>, ProductPriceViewModel>();
 builder.Services.AddScoped<IViewModel<CityDTO>, CityViewModel>();
 builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewModel>();
-builder.Services.AddScoped<IViewModel<SectionDTO>, SectionViewModel>();
-builder.Services.AddScoped<IViewModel<GroupDTO>, GroupViewModel>();
-builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
-builder.Services.AddScoped<IViewModel<StockLocationDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 builder.Services.AddScoped<IViewModel<StockRequestDTO>, StockRequestViewModel>();
 builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();

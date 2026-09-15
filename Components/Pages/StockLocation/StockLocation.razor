@@ -1,91 +1,66 @@
 @page "/stock"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@using OpenSale.Components.Components.Selectors
 @using System.ComponentModel
 @using System.Globalization
 @using OpenSale.Components.Pages.Store.Data
-@inject IViewModel<StockLocationDTO> ViewModel
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @rendermode InteractiveServer
+@implements IDataTableGetDataAsync<StockLocationDTO>
 <FluentMenuProvider />
 
 <HeaderBar Title="Estoques">
     <Actions>
-        <SearchDebounced 
-            Placeholder="Pesquisar por estoque..." AutoComplete="off" 
-            @bind-Value="ViewModel.SearchString"
-            OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
-        />
+        <SearchDebounced Placeholder="Pesquisar por estoque..." AutoComplete="off" @bind-Value="SearchString" OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())" />
         <FluentButton Appearance="Appearance.Accent" OnClick="@(async () => await DialogWithAction(Action.Create, new StockLocationDTO()))">
             Novo estoque
         </FluentButton>
     </Actions>
-    <BottomContent> 
+    <BottomContent>
         <p>Listando estoques por loja</p>
     </BottomContent>
 </HeaderBar>
 
-@* <FluentStack Orientation="Orientation.Vertical" Width="100%">
-    <FluentAccordion Style="width: 100%">
-        <FluentAccordionItem Heading="Filtros" Expanded="true">
-            <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
-            <FluentStack slot="end">
-                <FluentButton >Limpar filtro</FluentButton>
-                <FluentButton Appearance="Appearance.Accent" >Aplicar filtro</FluentButton>
-            </FluentStack>
-            <GenSelector TOption="StoreDTO" Label="Loja:" OptionText="@(s => s.Name)" @bind-Value="storefilter" />
-        </FluentAccordionItem>
-    </FluentAccordion>
-</FluentStack> *@
-
-
-<FluentDataGrid @ref="DataGrid"
-                Id="Entitygrid"
-                RowSize="DataGridRowSize.Medium"
-                TGridItem="StockLocationDTO"
-                ItemsProvider="ViewModel.GetDataAsync"
-                EmptyContent="@EmptyLabel"
-                Pagination="@ViewModel.Pagination"
-                Style="height: min-content;
-                    position: relative;
-                    z-index: 0;
-                ">
-    <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Loja" Property="@(c => $"{c.Store!.Name}")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Neutral"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
-            <FluentMenuItem  OnClick="@(async () => {
-                    var dto = new StockLocationDTO() {
-                        Id = context.Id,
-                        Description = context.Description,
-                        Store = context.Store
-                    };
-                    await DialogWithAction(Action.Edit, dto);
-                })">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
+<FluentDataGrid @ref="DataGrid" Id="Entitygrid" RowSize="DataGridRowSize.Medium" TGridItem="StockLocationDTO" ItemsProvider="@(((IDataTableGetDataAsync<StockLocationDTO>)this).GetDataAsync)" Pagination="@Pagination">
+    <EmptyContent>
+        <h5>Não há lojas cadastradas...</h5>
+    </EmptyContent>
+    <ChildContent>
+        <PropertyColumn Sortable="true" Title="Código" Property="@(c => c.ShortId)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Description)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Loja" Property="@(c => $"{c.Store!.Name}")" Align="Align.Start" />
+        <TemplateColumn Title="Ações" Align="Align.End">
+            <FluentMenuButton Text="Ações" ButtonAppearance="Appearance.Neutral"
+                              IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+                <FluentMenuItem 
+                    OnClick="@(async () => await DialogWithAction(Action.Edit, new StockLocationDTO()
+                        {
+                            Id = context.Id,
+                            Description = context.Description,
+                            Store = context.Store
+                        })
+                )">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Edit())" Color="Color.Accent" Slot="start" />
                     Editar
-            </FluentMenuItem>
-            <FluentDivider />
-            <FluentMenuItem OnClick="@(() => DialogWithAction(Action.Delete, context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
-                Excluir
-            </FluentMenuItem>
-        </FluentMenuButton>
-    </TemplateColumn>
+                </FluentMenuItem>
+                <FluentDivider />
+                <FluentMenuItem OnClick="@(() => DialogWithAction(Action.Delete, context))">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Delete())" Color="Color.Error" Slot="start" />
+                    Excluir
+                </FluentMenuItem>
+            </FluentMenuButton>
+        </TemplateColumn>
+    </ChildContent>
 </FluentDataGrid>
 
 @code {
+    [Inject] public required IService<StockLocationDTO> Service { get; set; }
+    public string SearchString { get; set; } = string.Empty;
+    public PaginationState Pagination { get; set; } = new() { ItemsPerPage = 10 };
     private FluentDataGrid<StockLocationDTO> DataGrid { get; set; } = default!;
-    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
     StoreDTO? storefilter { get; set; }
-
-    enum Action {
+    enum Action
+    {
         [Description("Editar")]
         Edit,
         [Description("Criar")]
@@ -94,9 +69,11 @@
         Delete,
     }
 
-    private async Task DialogWithAction(Action action, StockLocationDTO dto) {
+    private async Task DialogWithAction(Action action, StockLocationDTO dto)
+    {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
-        DialogParameters parameters = new() {
+        DialogParameters parameters = new()
+        {
             Title = $"{textInfo.ToTitleCase(action.GetDescription() ?? "")} estoque",
             TitleTypo = Typography.H2,
             Width = "500px",
@@ -105,46 +82,53 @@
             PreventScroll = true
         };
 
-        IDialogReference dialog = action switch {
+        IDialogReference dialog = action switch
+        {
             var e when e == Action.Create || e == Action.Edit => await DialogService.ShowDialogAsync<StockLocationCreateDialog>(dto, parameters),
             var e when e == Action.Delete => await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a marca {dto.Description}?", parameters),
-            _ => throw new InvalidOperationException() 
+            _ => throw new InvalidOperationException()
         };
 
         var result = await dialog.Result;
-        if (!result.Cancelled) {
-            
-            if (action == Action.Delete) {
-                var resp = await ViewModel.DeleteAsync(dto);
+        if (!result.Cancelled)
+        {
+
+            if (action == Action.Delete)
+            {
+                var resp = await Service.DeleteAsync(dto);
 
                 resp.Match(
-                    res => {
+                    res =>
+                    {
                         ToastService.ShowToast(
                             res ? ToastIntent.Success : ToastIntent.Error,
                             res ? $"{action.GetDescription()} estoque bem sucedido!" : $"Erro ao {action.GetDescription()} estoque!",
                             5000
                         );
                     },
-                    error => {
+                    error =>
+                    {
                         ToastService.ShowToast(
                             ToastIntent.Error,
                             error.Description,
                             5000
                         );
                     }
-                );   
+                );
                 await DataGrid.RefreshDataAsync();
                 return;
             }
 
-            var res = action switch {
-                var e when e == Action.Create => await ViewModel.CreateAsync(dto),
-                var e when e == Action.Edit => await ViewModel.EditAsync(dto),
+            var res = action switch
+            {
+                var e when e == Action.Create => await Service.CreateAsync(dto),
+                var e when e == Action.Edit => await Service.UpdateAsync(dto),
                 _ => throw new InvalidOperationException()
             };
 
             res.Match(
-                res => {
+                res =>
+                {
                     ToastService.ShowToast(
                         res is not null ? ToastIntent.Success : ToastIntent.Error,
                         res is not null ? $"{action.GetDescription()} estoque bem sucedido!" : $"Erro ao {action.GetDescription()} estoque!",
