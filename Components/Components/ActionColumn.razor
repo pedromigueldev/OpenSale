@@ -12,18 +12,17 @@
                         Color="Color.Accent" />
             Editar
         </FluentMenuItem>
+        <FluentDivider />
     }
 
-        @if (ChildContent is not null)
-        {
-            <FluentDivider />
-            @ChildContent(Item)
-        }
+    @if (ChildContent is not null)
+    {
+        @ChildContent(Item)
+        <FluentDivider />
+    }
 
     @if (OnDelete.HasDelegate)
     {
-        <FluentDivider />
-
         <FluentMenuItem OnClick="@OnDeleteClick">
             <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
                         Slot="start"

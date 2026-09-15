@@ -103,7 +103,6 @@ builder.Services.AddScoped<IViewModel<SubgroupDTO>, SubgroupViewModel>();
 builder.Services.AddScoped<IViewModel<StockLocationDTO>, StockViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
 builder.Services.AddScoped<IViewModel<StockRequestDTO>, StockRequestViewModel>();
-builder.Services.AddScoped<IViewModel<EncarteDTO>, EncarteViewModel>();
 builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();
 builder.Services.AddScoped<IViewModel<CurrentAccountDTO>, CurrentAccountViewModel>();
 builder.Services.AddScoped<IViewModel<BankDTO>, BankViewModel>();

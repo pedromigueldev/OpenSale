@@ -7,7 +7,7 @@ public sealed class NonEmptyArrayAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
-        if (value is IEnumerable array)
+        if (value is IList array)
         {
             if (array.GetEnumerator().MoveNext())
             {
@@ -20,6 +20,6 @@ public sealed class NonEmptyArrayAttribute : ValidationAttribute
             );
         }
 
-        throw new InvalidOperationException("Cannot use with non Guid fields");
+        throw new InvalidOperationException("Cannot use with non array fields");
     }
 }
