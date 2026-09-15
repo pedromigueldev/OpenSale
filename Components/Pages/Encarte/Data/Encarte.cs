@@ -8,8 +8,8 @@ public class Encarte : BaseModel, IBaseModel<EncarteDTO, Encarte>
     public required DateTime EndDate { get; set; }
     public string? Description { get; set; }
     public Status EncarteStatus { get; set; } = Status.PENDING;
-    public virtual ICollection<EncarteStore> EncarteStores { get; set; } = [];
-    public virtual ICollection<EncarteItem> Items { get; set; } = [];
+    public virtual List<EncarteStore> EncarteStores { get; set; } = [];
+    public virtual List<EncarteItem> Items { get; set; } = [];
 
     public static Encarte DTOToModel(EncarteDTO dto)
     {

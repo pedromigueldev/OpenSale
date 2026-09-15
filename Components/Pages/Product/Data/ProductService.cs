@@ -26,8 +26,22 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
 
             if (await _context.Product.AnyAsync(e => e.Id == dto.Id))
                 return ProductError.SameEntity;
+
+            if (await _context.Product.AnyAsync(e => e.Description == dto.Description))
+                return ProductError.SameEntity;
+
+            if (await _context.Product.AnyAsync(e => e.DescriptionReduced == dto.DescriptionReduced))
+                return ProductError.SameEntity;
             
             var entity = Product.DTOToModel(dto);
+            var entity_prices = await _context.Store
+                .AsNoTracking()
+                .Select(e => new ProductPrice ()
+                {
+                    Product = entity,
+                    StoreId = e.Id
+                })
+                .ToListAsync();
 
             var eanStrings = entity.EANs
                 .Select(e => e.EANString)
@@ -47,7 +61,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     })
                     .ToListAsync();
 
-                if (conflicts.Any())
+                if (conflicts.Count != 0)
                 {
                     var message = string.Join(
                         "\n",
@@ -62,6 +76,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 }
             }
 
+            entity.Prices = entity_prices;
             await _context.Product.AddAsync(entity);
             await _context.SaveChangesAsync();
             return dto;

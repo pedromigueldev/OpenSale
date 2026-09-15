@@ -14,20 +14,20 @@ public class ProductPrice : BaseModel, IBaseModel<ProductPriceDTO, ProductPrice>
     public Guid ProductId { get; set; }
     public virtual Product Product { get; set; } = null!;
 
-    public decimal Cost { get; set; }
-    public decimal Markup { get; set; }
-    public decimal OfferPrice { get; set; }
-    public decimal SalePrice { get; set; }
+    public decimal Cost { get; set; } = 0;
+    public decimal Markup { get; set; }  = 0;
+    public decimal OfferPrice { get; set; }  = 0;
+    public decimal SalePrice { get; set; }  = 0;
 
-    public decimal Markup2 { get; set; }
-    public decimal OfferPrice2 { get; set; }
-    public decimal SalePrice2 { get; set; }
-    public decimal MinQuantitySale2 { get; set; }
+    public decimal Markup2 { get; set; }  = 0;
+    public decimal OfferPrice2 { get; set; }  = 0;
+    public decimal SalePrice2 { get; set; }  = 0;
+    public decimal MinQuantitySale2 { get; set; }  = 0;
 
-    public decimal Markup3 { get; set; }
-    public decimal OfferPrice3 { get; set; }
-    public decimal SalePrice3 { get; set; }
-    public decimal MinQuantitySale3 { get; set; }
+    public decimal Markup3 { get; set; }  = 0;
+    public decimal OfferPrice3 { get; set; }  = 0;
+    public decimal SalePrice3 { get; set; }  = 0;
+    public decimal MinQuantitySale3 { get; set; }  = 0;
 
     /* ===============================
        DTO -> MODEL
