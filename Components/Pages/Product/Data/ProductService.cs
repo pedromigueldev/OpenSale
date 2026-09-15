@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
@@ -101,6 +100,12 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
             var entity = await _context.Product.FindAsync(dto.Id);
             if (entity == null)
                 return ProductError.NotFound;
+            if (entity.SimilarId != Guid.Empty)
+            {
+                var similar = await _context.Similar.Include(e => e.Products).FirstOrDefaultAsync(e => e.Id == entity.SimilarId);
+                if (similar is not null && similar.Products.Count - 1 <= 1)
+                    _context.Similar.Remove(similar);
+            }
 
             _context.Product.Remove(entity);
             await _context.SaveChangesAsync();
