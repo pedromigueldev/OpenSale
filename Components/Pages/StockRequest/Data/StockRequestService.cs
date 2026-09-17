@@ -3,6 +3,7 @@ using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Interfaces;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -31,7 +32,7 @@ public static class StockRequestError
 public class StockRequestService(
     IDbContextFactory<ApiContext> ContextFactory,
     ILogger<StockRequestService> Logger,
-    ILoggerFactory LoggerFactory) : IService<StockRequestDTO>
+    ILoggerFactory LoggerFactory) : IService<StockRequestDTO>, IStockResquest
 {
     public async Task<Either<StockRequestDTO, ErrorDomain>> CreateAsync(StockRequestDTO dto)
     {

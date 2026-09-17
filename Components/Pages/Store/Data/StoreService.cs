@@ -137,7 +137,7 @@ public class StoreService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Store.AnyAsync(e => e.Document == dto.Document))
-                return ErrorDomain.Exists;
+                return new ErrorDomain("StoreService.CreateAsync", "Loja com esse documento já existe...");
 
             var entity = Store.DTOToModel(dto);
 

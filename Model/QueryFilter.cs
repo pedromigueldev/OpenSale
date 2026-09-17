@@ -1,8 +1,8 @@
 using OpenSale.DTO;
 
 namespace OpenSale.Model;
-public abstract record Base;
-public record Filter<T>(Guid Id) : Base where T : BaseDTO;
+public abstract record Base(Guid Id);
+public record Filter<T>(Guid Id) : Base(Id) where T : BaseDTO;
 
 public class QueryFilter
 {
@@ -12,4 +12,5 @@ public class QueryFilter
     public string? SortBy { get; set; }
     public bool Desc { get; set; }
     public Base? HasFK { get; set; }
+    public List<Base> HasFKs { get; set; } = [];
 }

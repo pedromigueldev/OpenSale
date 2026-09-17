@@ -66,7 +66,7 @@ public record class StockReqDTO(string UserId) : IValidatableObject
             Items = [.. Items.Select(item => new StockRequestItemDTO
             {
                 ProductId = item.ProductId,
-                Quantity = item.Quantity ?? 0
+                Quantity = item.Quantity
             })]
         };
     }
@@ -90,12 +90,15 @@ public record StockRequisitionItemDTO
         set
         {
             field = value;
-            if (value != null)
-                ProductId = value.Id;
+            ProductId = value?.Id  switch
+            {
+                null => Guid.Empty,
+                Guid Id => Id
+            };
         }
     }
     
     [Required(ErrorMessage = "O campo 'Quantidade' é obrigatório.")]
     [Range(0.01, double.MaxValue, ErrorMessage = "A quantidade deve ser maior que zero.")]
-    public decimal? Quantity { get; set; }
+    public decimal Quantity { get; set; } = 0;
 }

@@ -13,7 +13,7 @@ public static class StockError
     public static readonly ErrorDomain NotFound = new ErrorDomain(
         "StockError.NotFound", "Entidade inexistente");
 }
-public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockLocationDTO>
+public class StockLocationService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockLocationService> Logger) : IService<StockLocationDTO>
 {
     public async Task<Either<StockLocationDTO, ErrorDomain>> CreateAsync(StockLocationDTO dto)
     {

@@ -56,25 +56,20 @@
         },
         async error =>
         {
-            if (error == ErrorDomain.Exists)
+            DialogParameters parameters = new()
             {
-                DialogParameters parameters = new()
-                {
-                    Title = $"Erro ao salvar.",
-                    TitleTypo = Typography.H2,
-                    PrimaryAction = "Entendi",
-                    PrimaryActionEnabled = true,
-                    SecondaryAction = null,
-                    SecondaryActionEnabled = false,
-                    Width = "500px",
-                    TrapFocus = true,
-                    Modal = true,
-                    PreventScroll = true
-                };
-                IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>(error.Description, parameters);
-                return;
-            }
-            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
+                Title = $"Erro ao salvar.",
+                TitleTypo = Typography.H2,
+                PrimaryAction = "Entendi",
+                PrimaryActionEnabled = true,
+                SecondaryAction = null,
+                SecondaryActionEnabled = false,
+                Width = "500px",
+                TrapFocus = true,
+                Modal = true,
+                PreventScroll = true
+            };
+            IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>(error.Description, parameters);
             return;
         }
         );
