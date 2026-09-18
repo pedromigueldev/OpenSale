@@ -3,7 +3,7 @@
 @using OpenSale.Components.Pages.Store.Data
 @using OpenSale.Model
 @inject IToastService ToastService
-@inject IViewModel<CurrentAccountDTO> ViewModel;
+@inject IService<CurrentAccountDTO> Service;
 @implements IDialogContentComponent<CurrentAccountDTO>
 
 @* Header *@
@@ -133,7 +133,7 @@
         if (IsEditing || Content.Type != CurrentAccountType.CAIXA || Content.Store != null && Content.StoreId != Guid.Empty)
             return false;
 
-        var existingAccounts = await ViewModel.SearchAsync(new QueryFilter {
+        var existingAccounts = await Service.GetAllAsync(new QueryFilter {
             HasFK = new Filter<StoreDTO>(store.Id)
         });
 
