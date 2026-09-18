@@ -1,10 +1,6 @@
 @page "/accountChart"
-@using OpenSale.ViewModel
-@using OpenSale.Model
-@using OpenSale.Components
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IViewModel<AccountChartRegisterDTO> ViewModel
 @rendermode InteractiveServer
 
 <style>
@@ -31,14 +27,28 @@
         </FluentButton>
     </Actions>
     <BottomContent>
-        <p>contas, subgrupos e grupo. <b>Total de contas:</b> @(AccountChartTreeRef.Items?.Count() ?? 0)</p>
+        @if (AccountChartTreeRef.Items is null)
+        {
+            <p>carregando</p>
+        } else {
+            <p>contas, subgrupos e grupo. <b>Total de contas:</b> @(AccountChartTreeRef.Items.Count)</p>
+        }
     </BottomContent>
 </HeaderBar>
 
 <AccountChartTree @ref="AccountChartTreeRef" @bind-SearchString="SearchString" @bind-ShowOnlyDirectLaunch="lancados"/>
 
 @code {
-    private string SearchString { get; set; } = string.Empty;
-    private AccountChartTree AccountChartTreeRef { get; set; } = default!;
-    private bool lancados = false;
+    public required AccountChartTree AccountChartTreeRef { get; set; }
+    public string SearchString { get; set; } = string.Empty;
+    public bool lancados { get; set; }= false;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (AccountChartTreeRef is not null && AccountChartTreeRef.Items is not null)
+        {
+            StateHasChanged ();
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
 }

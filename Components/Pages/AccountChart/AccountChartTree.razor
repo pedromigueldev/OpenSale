@@ -1,12 +1,9 @@
-@using System.Diagnostics
 @using OpenSale.Components
 @using OpenSale.Model
-@using OpenSale.ViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IViewModel<AccountChartRegisterDTO> ViewModel
+@inject IService<AccountChartRegisterDTO> ViewModel
 @rendermode InteractiveServer
-
 
 <FilterableTreeView Items="@Items"
                     SearchString="@SearchString"
@@ -41,18 +38,12 @@
     [Parameter] public bool ShowEditButtons { get; set; } = true;
     [Parameter] public bool ShowOnlyDirectLaunch { get; set; } = false;
     [Parameter] public EventCallback<bool> ShowOnlyDirectLaunchChanged { get; set; }
-    public IEnumerable<ITreeViewItem>? Items { get; private set; }
+    public List<ITreeViewItem>? Items { get; private set; }
     private ITreeViewItem? SelectedItem;
     private HashSet<string> ExpandedItems = new();
 
     private Icon IconCollapsed = new Icons.Regular.Size20.Folder();
     private Icon IconExpanded = new Icons.Regular.Size20.FolderOpen();
-
-    protected override async Task OnParametersSetAsync()
-    {
-        await RefreshTree();
-    }
-
     private async Task HandleRowClick(ITreeViewItem item)
     {
         if (Guid.TryParse(item.Id, out var guid))
@@ -72,7 +63,6 @@
         var expandedBackup = new HashSet<string>(ExpandedItems);
         Items = await GetItemsAsync();
         ExpandedItems = expandedBackup;
-        await InvokeAsync(StateHasChanged);
     }
 
     public async Task CreateNewSection()
@@ -82,7 +72,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        Items = await GetItemsAsync();
+        await RefreshTree();
+
+        await base.OnInitializedAsync();
     }
 
     private async Task OnSearchKeyPress(KeyboardEventArgs e)
@@ -93,10 +85,10 @@
         }
     }
 
-    private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
+    private async Task<List<ITreeViewItem>> GetItemsAsync()
     {
-        Either<IEnumerable<AccountChartRegisterDTO>, Services.ErrorDomain>? result = await ViewModel.SearchAsync(new QueryFilter());
-        return result.Match(data => BuildTree(FilterData(data)), error => Enumerable.Empty<ITreeViewItem>());
+        Either<IEnumerable<AccountChartRegisterDTO>, Services.ErrorDomain>? result = await ViewModel.GetAllAsync(new QueryFilter());
+        return result.Match(data => BuildTree(FilterData(data)), error => []);
     }
 
     private IEnumerable<AccountChartRegisterDTO> FilterData(IEnumerable<AccountChartRegisterDTO> nodes)
@@ -149,11 +141,11 @@
             Enumerable.Repeat(node, 1)
                     .Concat(FlattenPureLinq(node.AccountChartRegisters)));
     }
-    private IEnumerable<ITreeViewItem> BuildTree(IEnumerable<AccountChartRegisterDTO> registers)
+    private List<ITreeViewItem> BuildTree(IEnumerable<AccountChartRegisterDTO> registers)
     {
         registers = FlattenPureLinq(registers).ToList();
         var lookup = registers.ToLookup(r => r.ParentId);
-        return BuildLevel(lookup, null, AccountChartRegisterLevel.Group);
+        return BuildLevel(lookup, null, AccountChartRegisterLevel.Group).ToList();
     }
 
     private IEnumerable<ITreeViewItem> BuildLevel(
@@ -217,23 +209,17 @@
         
         newItem.ParentId = Guid.TryParse(item.Id, out var guidP) ? guidP : Guid.Empty;
         IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(newItem, parameters);
-        var result = await dialog.Result;
-        if (result.Cancelled)
+        if ((await dialog.Result).Cancelled)
             return;
 
         var res = await ViewModel.CreateAsync(newItem);
 
         res.Match(
-            async success =>
-            {
-                ToastService.ShowSuccess("Registro criado com sucesso.");
-                await RefreshTree();
-            },
-            error =>
-            {
-                ToastService.ShowError($"Erro ao criar o registro: {error.Description}");
-            }
+            success => ToastService.ShowSuccess("Registro criado com sucesso."),
+            error => ToastService.ShowError($"Erro ao criar o registro: {error.Description}")
         );
+
+        await RefreshTree();
     }
 
     private async Task OnDeleteItem(ITreeViewItem item)
@@ -273,16 +259,11 @@
         var res = await ViewModel.DeleteAsync(itemToDelete);
 
         res.Match(
-            async success =>
-            {
-                ToastService.ShowSuccess("Registro excluído com sucesso.");
-                await RefreshTree();
-            },
-            error =>
-            {
-                ToastService.ShowError($"Erro ao excluir o registro: {error.Description}");
-            }
+            success => ToastService.ShowSuccess("Registro excluído com sucesso."),
+            error => ToastService.ShowError($"Erro ao excluir o registro: {error.Description}")
         );
+
+        await RefreshTree();
     }
 
     private async Task OnEditItem(ITreeViewItem item)
@@ -297,40 +278,32 @@
             PreventScroll = true
         };
 
-        var searchRes = await ViewModel.SearchAsync(new () {
+        var searchRes = await ViewModel.GetAllAsync(new () {
             Search = item.Id
         });
 
-        await searchRes.Match(
-            async e => {
-                var itemToEdit = e.FirstOrDefault();
-                if (itemToEdit is null) {
-                    ToastService.ShowError($"Erro ao editar o registro: registro não encontrado");
-                    return;
-                }
-
-                IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(itemToEdit, parameters);
-                var result = await dialog.Result;
-                if (result.Cancelled)
-                    return;
-
-                var res = await ViewModel.EditAsync(itemToEdit);
-
-                res.Match(
-                    async success =>
-                    {
-                        ToastService.ShowSuccess("Registro editado com sucesso.");
-                        await RefreshTree();
-                    },
-                    error =>
-                    {
-                        ToastService.ShowError($"Erro ao editar o registro: {error}");
-                    }
-                );
-            },
-            async c => {
-                ToastService.ShowError(c.Description);
-            }
+        var itemToEdit = await searchRes.Match(
+            async e => e.FirstOrDefault(),
+            async c => null
         );
+
+        if (itemToEdit is null) {
+            ToastService.ShowError($"Erro ao editar o registro: registro não encontrado");
+            return;
+        }
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<AccountChartRegisterCreateDialog>(itemToEdit, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+            return;
+
+        var res = await ViewModel.UpdateAsync(itemToEdit);
+        res.Match(
+            success => ToastService.ShowSuccess("Registro editado com sucesso."),
+            error => ToastService.ShowError($"Erro ao editar o registro: {error}")
+        );
+
+        await RefreshTree();
     }
 }

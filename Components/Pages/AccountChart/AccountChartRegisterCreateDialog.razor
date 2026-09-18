@@ -1,6 +1,6 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Model
-@inject IViewModel<AccountChartRegisterDTO> ViewModel;
+@inject IService<AccountChartRegisterDTO> ViewModel;
 @implements IDialogContentComponent<AccountChartRegisterDTO>
 
 @rendermode InteractiveServer
@@ -103,7 +103,7 @@
 
         if (Content.ParentId.HasValue && Content.ParentId != Guid.Empty)
         {
-            var searchRes = await ViewModel.SearchAsync(new QueryFilter {
+            var searchRes = await ViewModel.GetAllAsync(new QueryFilter {
                 Search = Content.ParentId.ToString()
             });
 

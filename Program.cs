@@ -96,7 +96,6 @@ builder.Services.AddScoped<IViewModel<ProductPriceDTO>, ProductPriceViewModel>()
 builder.Services.AddScoped<IViewModel<CityDTO>, CityViewModel>();
 builder.Services.AddScoped<IViewModel<ProductSupplierDTO>, ProductSupplierViewModel>();
 builder.Services.AddScoped<IViewModel<StockFlowsDTO>, StockFlowsViewModel>();
-builder.Services.AddScoped<IViewModel<AccountChartRegisterDTO>, AccountChartRegisterViewModel>();
 builder.Services.AddScoped<IViewModel<CurrentAccountDTO>, CurrentAccountViewModel>();
 builder.Services.AddScoped<IViewModel<BankDTO>, BankViewModel>();
 builder.Services.AddScoped<IViewModel<DebtDTO>, DebtViewModel>();
