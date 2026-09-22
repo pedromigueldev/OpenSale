@@ -1,13 +1,14 @@
 @page "/debt"
+@using OpenSale.Model
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IViewModel<DebtDTO> ViewModel
-
+@implements IDataTableGetDataAsync<DebtDTO>
 @rendermode InteractiveServer
+
 <FluentMenuProvider />
 <HeaderBar Title="Contas a pagar">
     <Actions>
-        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
         <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
             Adicionar uma conta
         </FluentButton>
@@ -24,86 +25,92 @@
     style="height: min-content;"
     @ref="DataGrid"
     RowSize="DataGridRowSize.Medium"
-    ItemsProvider="ViewModel.GetDataAsync"
-    EmptyContent="EmptyLabel"
-    Pagination="@ViewModel.Pagination"
+    ItemsProvider="@(((IDataTableGetDataAsync<DebtDTO>)this).GetDataAsync)"
+    Pagination="@Pagination"
     TGridItem="DebtDTO">
+    <EmptyContent>
+        <h5>Não há contas registradas...</h5>
+    </EmptyContent>
+    <ChildContent>
 
-    <PropertyColumn
-        Sortable="true"
-        Title="Id"
-        Property="@(d => d.ShortId)"
-        Align="Align.Start" />
+        <PropertyColumn
+            Sortable="true"
+            Title="Id"
+            Property="@(d => d.ShortId)"
+            Align="Align.Start" />
 
-    <PropertyColumn
-        Sortable="true"
-        Title="Fornecedor"
-        Property="@(d => d.Supplier != null ? d.Supplier.Name : "N/A")"
-        Align="Align.Start" />
+        <PropertyColumn
+            Sortable="true"
+            Title="Fornecedor"
+            Property="@(d => d.Supplier != null ? d.Supplier.Name : "N/A")"
+            Align="Align.Start" />
 
-    <PropertyColumn
-        Sortable="true"
-        Title="Emissão"
-        Property="@(d => d.IssueDate)"
-        Format="dd/MM/yyyy"
-        Align="Align.Start" />
+        <PropertyColumn
+            Sortable="true"
+            Title="Emissão"
+            Property="@(d => d.IssueDate)"
+            Format="dd/MM/yyyy"
+            Align="Align.Start" />
 
-    <PropertyColumn
-        Sortable="true"
-        Title="Vencimento"
-        Property="@(d => d.DueDate)"
-        Format="dd/MM/yyyy"
-        Align="Align.Start" />
-        
-    <PropertyColumn
-        Sortable="true"
-        Title="Valor"
-        Property="@(d => d.Amount)"
-        Align="Align.Start" />
-
-    <PropertyColumn
-        Sortable="true"
-        Title="Saldo restante"
-        Property="@(d => d.RemainingBalance)"
-        Align="Align.Start" />
-
-    <TemplateColumn Title="Situacao" Align="Align.Start">
-        <FluentBadge>
-            @context.Situation
-        </FluentBadge>
-    </TemplateColumn>
-
-    <TemplateColumn Title="Ações" Align="Align.End">
-        <FluentMenuButton Text="Ações"
-                        ButtonAppearance="Appearance.Stealth"
-                        IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+        <PropertyColumn
+            Sortable="true"
+            Title="Vencimento"
+            Property="@(d => d.DueDate)"
+            Format="dd/MM/yyyy"
+            Align="Align.Start" />
             
-            <FluentMenuItem OnClick="@(() => ActionEdit(context))"
-                            Disabled="@(context.Situation != Model.DebtSituation.ABERTO)">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                            Color="Color.Accent"
-                            Slot="start" />
-                Editar
-            </FluentMenuItem>
-            
-            <FluentDivider />
-            
-            <FluentMenuItem OnClick="@(() => ActionDelete(context))"
-                            Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO || 
-                                    context.Situation == Model.DebtSituation.CANCELADO)">
-                <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
-                            Color="Color.Error"
-                            Slot="start" />
-                Cancelar
-            </FluentMenuItem>
-        </FluentMenuButton>
-    </TemplateColumn>
+        <PropertyColumn
+            Sortable="true"
+            Title="Valor"
+            Property="@(d => d.Amount)"
+            Align="Align.Start" />
 
+        <PropertyColumn
+            Sortable="true"
+            Title="Saldo restante"
+            Property="@(d => d.RemainingBalance)"
+            Align="Align.Start" />
+
+        <TemplateColumn Title="Situacao" Align="Align.Start">
+            <FluentBadge>
+                @context.Situation
+            </FluentBadge>
+        </TemplateColumn>
+
+        <TemplateColumn Title="Ações" Align="Align.End">
+            <FluentMenuButton Text="Ações"
+                            ButtonAppearance="Appearance.Stealth"
+                            IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+                
+                <FluentMenuItem OnClick="@(() => ActionEdit(context))"
+                                Disabled="@(context.Situation != Model.DebtSituation.ABERTO)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
+                                Color="Color.Accent"
+                                Slot="start" />
+                    Editar
+                </FluentMenuItem>
+                
+                <FluentDivider />
+                
+                <FluentMenuItem OnClick="@(() => ActionDelete(context))"
+                                Disabled="@(context.Situation == Model.DebtSituation.LIQUIDADO || 
+                                        context.Situation == Model.DebtSituation.CANCELADO)">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
+                                Color="Color.Error"
+                                Slot="start" />
+                    Cancelar
+                </FluentMenuItem>
+            </FluentMenuButton>
+        </TemplateColumn>
+    </ChildContent>
 </FluentDataGrid>
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
-    private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
+    [Inject] public required IDebtLiquidationService DebtLiquidationService { get; set; }
+    [Inject] public required IService<DebtDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     public required FluentDataGrid<DebtDTO> DataGrid { get; set; }
 
     private async void ActionCreate () {
@@ -123,7 +130,7 @@
         if (result.Cancelled)
             return;
 
-        var res = await ViewModel.CreateAsync(newItem);
+        var res = await Service.CreateAsync(newItem);
 
         res.Match(
             res => {
@@ -160,7 +167,7 @@
         if (result.Cancelled)
             return;
 
-        var res = await ViewModel.EditAsync(dto);
+        var res = await Service.UpdateAsync(dto);
 
         res.Match(
             res => {
@@ -197,7 +204,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 res => {
@@ -217,5 +224,55 @@
 
             await DataGrid.RefreshDataAsync();
         }
+    }
+
+
+     public async ValueTask<GridItemsProviderResult<DebtDTO>> GetFilteredDataAsync(GridItemsProviderRequest<Model.Debt> request, DebtFilter filter)
+    {
+        var baseQuery = await DebtLiquidationService.GetFilteredQueryableAsync(
+            new Model.QueryFilter() { Search = "" }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                if (filter.Supplier?.Id is Guid supplierId && supplierId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.SupplierId == supplierId);
+
+                if (filter.DueDate.HasValue)
+                    iQueryable = iQueryable.Where(x => x.DueDate.CompareTo(filter.DueDate.Value.ToUniversalTime()) == 0);
+
+                iQueryable = iQueryable.Where(x => x.Situation == filter.Situation.ToDebitSituation());
+
+                var totalCount = await iQueryable.CountAsync();
+
+                var items = await request
+                    .ApplySorting(iQueryable)
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .Select(e => e.ModelToDTO())
+                    .ToListAsync();
+
+                return GridItemsProviderResult.From(items, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<DebtDTO>([], 0)
+            )
+        );
+    }
+
+    public async Task<Either<bool, ErrorDomain>> LiquidateAsync(DebtLiquidationDTO request)
+    {
+        var totalSelected = request.TotalSelectedForValidation;
+        if (request.AmountToPay > totalSelected)
+            return new ErrorDomain("DebtViewModel.Liquidate",
+                $"Valor a pagar ({request.AmountToPay:C}) excede o total selecionado ({totalSelected:C}).");
+
+        var result = await DebtLiquidationService.LiquidateSelectedAsync(request);
+
+        return result.Match(
+            debts => (Either<bool, ErrorDomain>)true,
+            error => error
+        );
     }
 }

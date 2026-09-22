@@ -6,11 +6,13 @@
 @using OpenSale.Services
 @rendermode InteractiveServer
 @inject IToastService ToastService
-@inject IViewModel<DebtDTO> DebtViewModel
 @inject IService<CurrentAccountDTO> AccountService
+@inject IDebtLiquidationService DebtLiquidationService
+@implements IDataTableGetDataAsync<DebtDTO>
 <style>
     fluent-accordion-item::part(heading) {
-        background-color: var(--navbar-accent);
+        border: 2px solid;
+        border-color: var(--brand-800);
         border-top-left-radius: 5px;
         border-top-right-radius: 5px;
     }
@@ -28,7 +30,7 @@
                           OnClick="RefreshGrid">
                 Aplicar filtros
             </FluentButton>
-            <NavLink class="text-decoration-none" href="/payment">
+            <NavLink class="text-decoration-none" href="/debt">
                 <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
                     Voltar
                 </FluentButton>
@@ -40,102 +42,111 @@
     </BottomContent>
 </HeaderBar>
 
-<FluentStack Orientation="Orientation.Vertical">
-    <!-- ================= FILTERS ================= -->
-    <FluentAccordion style="width: 100%">
-        <FluentAccordionItem Heading="Filtros" Expanded="true">
-            <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
-            <FluentGrid Spacing="2">
-                <FluentGridItem xs="12" md="4">
-                    <GenSelector TOption="SupplierDTO"
-                                 Label="Fornecedor"
-                                 OptionText="@(s => s.Name)"
-                                 @bind-Value="_filter.Supplier" style="width: 100%" />
-                </FluentGridItem>
-                <FluentGridItem xs="12" md="4">
-                    <FluentDatePicker Label="Vencimento"
-                                      @bind-Value="_filter.DueDate" style="width: 100%" />
-                </FluentGridItem>
-                <FluentGridItem xs="12" md="4">
-                    <FluentSelectEnum TEnum="DebtSituationFilter"
-                                Label="Situação"
-                                @bind-EnumSelectedValue="@_filter.Situation" style="width: 100%" />
-                </FluentGridItem>
-            </FluentGrid>
-        </FluentAccordionItem>
-    </FluentAccordion>
+<FluentGrid>
+    <FluentGridItem xs=12 sm=6>
+        <FluentAccordion style="width: 100%">
+            <FluentAccordionItem Heading="Filtros" Expanded="true">
+                <FluentIcon Value="@(new Icons.Regular.Size20.FilterAdd())" Color="@Color.Neutral" Slot="start" />
+                <FluentGrid Spacing="2">
+                    <FluentGridItem xs="12" md="6">
+                        <GenSelector TOption="SupplierDTO"
+                                    Label="Fornecedor"
+                                    OptionText="@(s => s.Name)"
+                                    @bind-Value="_filter.Supplier"/>
+                    </FluentGridItem>
+                    <FluentGridItem xs="12" md="6">
+                        <FluentDatePicker Label="Vencimento"
+                                        @bind-Value="_filter.DueDate"/>
+                    </FluentGridItem>
+                    <FluentGridItem xs="12">
+                        <FluentSelectEnum TEnum="DebtSituationFilter"
+                                    Label="Situação"
+                                    @bind-EnumSelectedValue="@_filter.Situation"/>
+                    </FluentGridItem>
+                </FluentGrid>
+            </FluentAccordionItem>
+        </FluentAccordion>
+    </FluentGridItem>
+    <FluentGridItem xs=12 sm=6>
+        <FluentAccordion style="width: 100%">
+            <FluentAccordionItem Heading="Contas a Pagar" Expanded="true">
+                <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
+                <FluentDataGrid @ref="DataGrid"
+                                TGridItem="DebtDTO"
+                                ItemsProvider="GetDataAsync"
+                                Pagination="@Pagination"
+                                GridTemplateColumns="1fr 2fr 2fr 1fr 1fr auto">
+                    
+                   <EmptyContent>
+                    <h5>Nada a mostra...</h5>
+                   </EmptyContent>
+                   <ChildContent>
+                        <SelectColumn TGridItem="DebtDTO"
+                                    SelectMode="DataGridSelectMode.Multiple"
+                                    @bind-SelectedItems="SelectedDebts" />
 
-    <FluentDivider />
+                        <PropertyColumn Title="Fornecedor"
+                                        Property="@(d => d.Supplier!.Name)" />
+                        <PropertyColumn Title="Documento"
+                                        Property="@(d => d.Document)" />
+                        <PropertyColumn Title="Vencimento"
+                                        Property="@(d => d.DueDate)"
+                                        Format="dd/MM/yyyy" />
+                        <PropertyColumn Title="Saldo"
+                                        Property="@(d => d.RemainingBalance)"
+                                        Format="C" />
+                        <TemplateColumn Title="Status">
+                            <FluentBadge Appearance="@GetBadge(context.Situation)">
+                                @GetSituationText(context.Situation)
+                            </FluentBadge>
+                        </TemplateColumn>
+                   </ChildContent>
+                </FluentDataGrid>
+                <FluentPaginator State="@Pagination" />
+            </FluentAccordionItem>
+        </FluentAccordion>    
+    </FluentGridItem>
+    <FluentGridItem xs=12>
 
-    <!-- ================= GRID ================= -->
-    <FluentAccordion style="width: 100%">
-        <FluentAccordionItem Heading="Contas a Pagar" Expanded="true">
-            <FluentIcon Value="@(new Icons.Regular.Size24.ProductionCheckmark())" Color="@Color.Neutral" Slot="start" />
-            <FluentDataGrid @ref="DataGrid"
-                            TGridItem="DebtDTO"
-                            ItemsProvider="GetDataAsync"
-                            Pagination="@DebtViewModel.Pagination"
-                            GridTemplateColumns="1fr 2fr 2fr 1fr 1fr auto">
-                
-                <SelectColumn TGridItem="DebtDTO"
-                              SelectMode="DataGridSelectMode.Multiple"
-                              @bind-SelectedItems="SelectedDebts" />
-
-                <PropertyColumn Title="Fornecedor"
-                                Property="@(d => d.Supplier!.Name)" />
-                <PropertyColumn Title="Documento"
-                                Property="@(d => d.Document)" />
-                <PropertyColumn Title="Vencimento"
-                                Property="@(d => d.DueDate)"
-                                Format="dd/MM/yyyy" />
-                <PropertyColumn Title="Saldo"
-                                Property="@(d => d.RemainingBalance)"
-                                Format="C" />
-                <TemplateColumn Title="Status">
-                    <FluentBadge Appearance="@GetBadge(context.Situation)">
-                        @GetSituationText(context.Situation)
-                    </FluentBadge>
-                </TemplateColumn>
-            </FluentDataGrid>
-            <FluentPaginator State="@DebtViewModel.Pagination" />
-        </FluentAccordionItem>
-    </FluentAccordion>
-
-    <FluentCard Style="padding:16px">
-        <FluentStack Orientation="Orientation.Vertical">
-            <FluentLabel>
-                Total selecionado:
-                <b>@TotalSelected.ToString("C")</b>
-            </FluentLabel>
-            
-            @if (SelectedDebts.Any())
-            {
+        <FluentCard Style="padding:16px">
+            <FluentStack Orientation="Orientation.Vertical">
                 <FluentLabel>
-                    Contas selecionadas: @SelectedDebts.Count()
+                    Total selecionado:
+                    <b>@TotalSelected.ToString("C")</b>
                 </FluentLabel>
-            }
+                
+                @if (SelectedDebts.Any())
+                {
+                    <FluentLabel>
+                        Contas selecionadas: @SelectedDebts.Count()
+                    </FluentLabel>
+                }
 
-            <FluentNumberField TValue="decimal"
-                            @bind-Value="AmountToPay"
-                            Label="Valor a pagar"
-                            Min="0"
-                            Max="@TotalSelected.ToString()" />
+                <FluentNumberField TValue="decimal"
+                                @bind-Value="AmountToPay"
+                                Label="Valor a pagar"
+                                Min="0"
+                                Max="@TotalSelected.ToString()" />
 
-            <GenSelector TOption="CurrentAccountDTO"
-                        Label="Conta Corrente (ativa)"
-                        OptionText="@(c => $"{(c.IsActive ? "ATIVA" : "INATIVA")} - {c.Name}")"
-                        @bind-Value="SelectedAccount" />
+                <GenSelector TOption="CurrentAccountDTO"
+                            Label="Conta Corrente (ativa)"
+                            OptionText="@(c => $"{(c.IsActive ? "ATIVA" : "INATIVA")} - {c.Name}")"
+                            @bind-Value="SelectedAccount" />
 
-            <FluentButton Appearance="Appearance.Accent"
-                        Disabled="@(!CanProceed)"
-                        OnClick="OpenConfirm">
-                Liquidar
-            </FluentButton>
-        </FluentStack>
-    </FluentCard>
-</FluentStack>
+                <FluentButton Appearance="Appearance.Accent"
+                            Disabled="@(!CanProceed)"
+                            OnClick="OpenConfirm">
+                    Liquidar
+                </FluentButton>
+            </FluentStack>
+        </FluentCard>
+    </FluentGridItem>
+</FluentGrid>
 
 @code {
+    [Inject] public required IService<DebtDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
     private FluentDataGrid<DebtDTO> DataGrid = default!;
     private IEnumerable<DebtDTO> SelectedDebts { get; set; } = Enumerable.Empty<DebtDTO>();
     private DebtFilter _filter = new();
@@ -160,10 +171,41 @@
             Count = request.Count,
             CancellationToken = request.CancellationToken,
         };
-        var dvm = DebtViewModel as DebtViewModel;
-        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
-        
-        return await dvm.GetFilteredDataAsync(productRequest, _filter);
+        return await GetFilteredDataAsync(productRequest, _filter);
+    }
+
+    public async ValueTask<GridItemsProviderResult<DebtDTO>> GetFilteredDataAsync(GridItemsProviderRequest<Model.Debt> request, DebtFilter filter)
+    {
+        var baseQuery = await DebtLiquidationService.GetFilteredQueryableAsync(
+            new QueryFilter() { Search = "" }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                if (filter.Supplier?.Id is Guid supplierId && supplierId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.SupplierId == supplierId);
+
+                if (filter.DueDate.HasValue)
+                    iQueryable = iQueryable.Where(x => x.DueDate.CompareTo(filter.DueDate.Value.ToUniversalTime()) == 0);
+
+                iQueryable = iQueryable.Where(x => x.Situation == filter.Situation.ToDebitSituation());
+
+                var totalCount = await iQueryable.CountAsync();
+
+                var items = await request
+                    .ApplySorting(iQueryable)
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .Select(e => e.ModelToDTO())
+                    .ToListAsync();
+
+                return GridItemsProviderResult.From(items, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<DebtDTO>([], 0)
+            )
+        );
     }
 
     private void ClearFilters()
@@ -183,9 +225,6 @@
 
     private async Task OpenConfirm()
     {
-        var dvm = DebtViewModel as DebtViewModel;
-        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
-        
         if (!SelectedDebts.Any())
         {
             ToastService.ShowToast(ToastIntent.Error, "Selecione ao menos uma conta.", 4000);
@@ -225,7 +264,10 @@
             PaymentDate = DateTime.UtcNow
         };
 
-        var result = await dvm.LiquidateAsync(request);
+        var totalSelected = request.TotalSelectedForValidation;
+        if (request.AmountToPay > totalSelected)
+            return;
+        var result = await DebtLiquidationService.LiquidateSelectedAsync(request);
 
         result.Match(
             success =>
