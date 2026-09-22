@@ -17,13 +17,12 @@ public class Stock
     public decimal MinStock { get; set; }
     public decimal MaxStock { get; set; }
     public DateTime LastFlowDate { get; set; }
-    private Product? _product;
     public virtual Product Product
     {
-        get => _product!;
+        get => field!;
         set
         {
-            _product = value;
+            field = value;
             if (value is not null)
             {
                 ProductId = value.Id;

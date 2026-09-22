@@ -12,6 +12,8 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<NCM>(entity =>
         {
             entity.Property(e => e.InitialTerm)
@@ -25,12 +27,6 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
                     v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         });
 
-        modelBuilder.Entity<BaseModel>(entity =>
-        {
-            entity.Property(e => e.ShortId).ValueGeneratedOnAdd();
-            entity.UseTpcMappingStrategy();
-        });
-
         modelBuilder.Entity<SaleHeaderUpload>()
         .HasIndex(x => new
         {
@@ -41,17 +37,16 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
         })
         .IsUnique();
 
-        base.OnModelCreating(modelBuilder);
-
-        foreach (var entityType in modelBuilder.Model.GetEntityTypes() .Where(t => t.BaseType == null && typeof(BaseModel).IsAssignableFrom(t.ClrType)))
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes().Where(e => typeof(BaseModel).IsAssignableFrom(e.ClrType)))
         {
             var method = typeof(ApiContext)
                 .GetMethod(nameof(SetGlobalQueryFilter), BindingFlags.NonPublic | BindingFlags.Static)!
                 .MakeGenericMethod(entityType.ClrType);
-
+            
             method.Invoke(null, [modelBuilder]);
         }
     }
+
 
     private static void SetGlobalQueryFilter<TEntity>(ModelBuilder builder) where TEntity : BaseModel
     {
@@ -145,4 +140,8 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<PaymentType> PaymentType { get; set; }
     public DbSet<SaleUpload> SaleUploads { get; set; }
     public DbSet<Subsystem> Subsystems { get; set; }
-}
+    public DbSet<Cfop> Cfop { get; set; }
+    public DbSet<Tributacao> Tributacao { get; set; }
+    public DbSet<ImpostoFederal> ImpostoFederal { get; set; }
+    public DbSet<TabelaBPisCofins> TabelaBPisCofins { get; set; }
+} 

@@ -4,7 +4,7 @@ namespace OpenSale.Model;
 
 public class EncarteStore : BaseModel, IBaseModel<EncarteStoreDTO, EncarteStore>
 {
-    public required Store Store { get; set; }
+    public virtual required Store Store { get; set; }
 
     public static EncarteStore DTOToModel(EncarteStoreDTO dto)
     {

@@ -54,27 +54,24 @@ public class ProductDTO : BaseDTO, IValidatableObject
     // [Required]
     // [NotEmptyGuid(ErrorMessage = "O campo 'CST' é obrigatório.")]
     // public Guid CSTId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     public Guid TaxClassificationId { get; set; }
-    [Required]
+    //TODO: [NotEmptyGuid(ErrorMessage = "O campo 'Imposto Federal' é obrigatório.")]
+    public Guid ImpostoFederalId { get; set; }
     [NotEmptyGuid(ErrorMessage = "O campo 'NCM' é obrigatório.")]
     public Guid NCMId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'CEST' é obrigatório.")]
     public Guid CestId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Marca' é obrigatório.")]
     public Guid BrandId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Seção' é obrigatório.")]
     public Guid SectionId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Grupo' é obrigatório.")]
     public Guid GroupId { get; set; }
-    [Required]
     [NotEmptyGuid(ErrorMessage = "O campo 'Subgrupo' é obrigatório.")]
     public Guid SubgroupId { get; set; }
+    [NotEmptyGuid(ErrorMessage = "O campo 'Tributação' é obrigatório.")]
+    public Guid TributacaoId { get; set; }
     public DateTime InactivationDate { get; set; }
     public List<ProductSupplierDTO> Suppliers { get; set; } = [];
     public ProductUnitDTO? SaleUnit 
@@ -164,6 +161,28 @@ public class ProductDTO : BaseDTO, IValidatableObject
             field = value;
             if (value is not null)
                 TaxClassificationId = value.Id;
+        } 
+    }
+
+    public TributacaoDTO? Tributacao
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value is not null)
+                TributacaoId = value.Id;
+        } 
+    }
+
+    public ImpostoFederalDTO? ImpostoFederal
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value is not null)
+                ImpostoFederalId = value.Id;
         } 
     }
     
@@ -286,5 +305,7 @@ public class ProductDTO : BaseDTO, IValidatableObject
         PurchaseUnit = dto.PurchaseUnit;
         Suppliers = dto.Suppliers;
         Similar = dto.Similar;
+        Tributacao = dto.Tributacao;
+        ImpostoFederal = dto.ImpostoFederal;
     }
 }

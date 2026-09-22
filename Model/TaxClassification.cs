@@ -6,10 +6,8 @@ namespace OpenSale.Model;
 
 public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, TaxClassification>
 {
-    [ForeignKey(nameof(TableA))]
-    public Guid TableAId { get; set; }
-    [ForeignKey(nameof(TableB))]
-    public Guid TableBId { get; set; }
+    public string? TableAId { get; set; }
+    public string? TableBId { get; set; }
     public virtual TableA? TableA { get; set; }
     public virtual TableB? TableB { get; set; }
 
@@ -19,7 +17,7 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
     [Range(0, 100)]
     public decimal TaxRateReduction { get; set; }
     public TaxIndicator TaxIndicator { get; set; }
-    public List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
+    public virtual List<EletronicFiscalDocument> EletronicFiscalDocument { get; set; } = [];
     public static TaxClassification DTOToModel(TaxClassificationDTO dto)
     {
         return new TaxClassification
@@ -32,8 +30,8 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
             TaxRateReduction = dto.TaxRateReduction,
             TaxIndicator = dto.TaxIndicator,
             EletronicFiscalDocument = dto.EletronicFiscalDocument,
-            TableAId = dto.TableAId,
-            TableBId = dto.TableBId,
+            TableAId = $"{dto.TableAId ?? 0}",
+            TableBId = $"{dto.TableBId ?? 0}",
         };
     }
 
@@ -61,11 +59,11 @@ public class TaxClassification : BaseModel, IBaseModel<TaxClassificationDTO, Tax
 
     public void SetFromDTO(TaxClassificationDTO dto)
     {
-        if (dto.TableAId != Guid.Empty)
-            TableAId = dto.TableAId;
+        if (!string.IsNullOrWhiteSpace($"{dto.TableAId}"))
+            TableAId = $"{dto.TableAId}";
 
-        if (dto.TableBId != Guid.Empty)
-            TableBId = dto.TableBId;
+        if (!string.IsNullOrWhiteSpace($"{dto.TableBId}"))
+            TableBId = $"{dto.TableBId}";
 
         Description = dto.Description;
         TaxBaseReduction = dto.TaxBaseReduction;

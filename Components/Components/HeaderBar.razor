@@ -1,3 +1,4 @@
+@using OpenSale.Extensions
 <PageTitle>@Title</PageTitle>
 
 <div class="header-bar" style="z-index: 10;">
@@ -9,7 +10,7 @@
             }
             else
             {
-                <FluentLabel Typo="Typography.H1">@Title</FluentLabel>
+                <FluentLabel Typo="Typography.H1">@(Title.FirstCharToUpper())</FluentLabel>
             }
         </div>
 

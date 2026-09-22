@@ -1,0 +1,159 @@
+@page "/impostos_federais"
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@implements IDataTableGetDataAsync<ImpostoFederalDTO>
+@rendermode InteractiveServer
+
+<FluentMenuProvider />
+
+<HeaderBar Title="impostos federais"  >
+    <Actions>
+         <SearchDebounced 
+            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
+            @bind-Value="SearchString" 
+            AutoComplete="off" 
+            Placeholder="Pesquisar impostos federais..."
+        />
+        <FluentButton Appearance="Appearance.Accent" OnClick="ActionCreate">Novo imposto federal</FluentButton>
+    </Actions>
+    <BottomContent>
+        <p>Listando impostos federais.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid 
+    style="height: min-content;" @ref="DataGrid" 
+    RowSize="@DataGridRowSize.Medium"
+    ItemsProvider="@(((IDataTableGetDataAsync<ImpostoFederalDTO>)this).GetDataAsync)"
+    TGridItem="ImpostoFederalDTO"
+    EmptyContent="EmptyLabel" 
+    Pagination="@Pagination">
+
+    <PropertyColumn Sortable="true" Title="Descrição" Property="@(c => c!.Descricao)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+       <ActionColumn TItem="ImpostoFederalDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@Pagination" />
+
+@code {
+    [Inject]
+    public IService<ImpostoFederalDTO> Service { get; set; } = default!;
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    private RenderFragment EmptyLabel => @<h5>Não há impostos federais cadastrados...</h5>;
+    private FluentDataGrid<ImpostoFederalDTO> DataGrid { get; set; } = default!;
+
+    private async Task ActionEdit(ImpostoFederalDTO dto) {
+        DialogParameters parameters = new() {
+            Title = $"Edição de impostos federais",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<TDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await Service.UpdateAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "impostos federais editada com sucesso!" : "Erro ao editar impostos federais.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+    private async Task ActionCreate() {
+        DialogParameters parameters = new() {
+            Title = $"Criação de impostos federais",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        var dto = new ImpostoFederalDTO();
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<TDialog>(dto, parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled) {
+            var res = await Service.CreateAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res is not null ? ToastIntent.Success : ToastIntent.Error,
+                        res is not null ? "impostos federais criada com sucesso!" : "Erro ao criar impostos federais.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+
+    private async Task ActionDelete(ImpostoFederalDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de impostos federais",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir a impostos federais {dto.Descricao}?",
+        parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await Service.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "impostos federais removida com sucesso!" : "Erro ao remover impostos federais.",
+                        5000
+                    );
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+
+            await DataGrid.RefreshDataAsync();
+        }
+    }
+}

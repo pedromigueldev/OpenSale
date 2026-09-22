@@ -1,0 +1,215 @@
+@using System.ComponentModel.DataAnnotations
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.DTO
+@using OpenSale.Extensions
+@using OpenSale.Services
+@inject IService<ImpostoFederalDTO> ImpostoFederalService;
+@inject IToastService ToastService
+@implements IDialogContentComponent<ImpostoFederalDTO>
+@rendermode InteractiveServer
+
+<style>
+    fluent-anchored-region {
+        transform: none !important;
+    }
+</style>
+
+<EditForm Model="@Content" OnValidSubmit="@Save" OnInvalidSubmit="@Invalid">
+    @* Header *@
+    <FluentDialogHeader ShowDismiss="true">
+        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+            <FluentIcon Value="@(new Icons.Regular.Size24.DocumentBulletList())" />
+            <FluentLabel Typo="Typography.PaneHeader">
+                @Dialog.Instance.Parameters.Title
+            </FluentLabel>
+        </FluentStack>
+    </FluentDialogHeader>
+
+    @* Body *@
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        
+        <FluentStack Orientation="Orientation.Vertical" Wrap HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentTextField @bind-Value="@Content.Descricao" 
+                            Placeholder="Descrição do imposto federal" 
+                            Required="true"
+                            Maxlength="200"
+                            Style="width: 100%">
+                Descrição:
+            </FluentTextField>
+            <ValidationMessage For="@(() => Content.Descricao)" />
+            
+            <FluentTabs>
+                @* Saída Tab *@
+                <FluentTab Class="p-0 pt-2" Label="Saída" Icon="@(new Icons.Regular.Size24.ArrowRight())" Id="tab-0">
+                    <FluentStack Width="100%" VerticalGap="12" Orientation="Orientation.Vertical">
+                        <FluentStack>
+                            <GenSelector Label="CST PIS Saída:" @bind-Value="Content.CstPisSaida" OptionText="@(w => $"{w?.Codigo}")"/>
+                            <ValidationMessage For="@(() => Content.CstPisSaidaId)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <FluentNumberField @bind-Value="@Content.AliqPisSaida"
+                                            Min="0"
+                                            Max="99.9999"
+                                            Step="0.0001"
+                                            Format="P4"
+                                            Placeholder="0,0000%"
+                                            Required="true"
+                                            Style="width: 100%">
+                                Alíquota PIS Saída (%):
+                            </FluentNumberField>
+                            <ValidationMessage For="@(() => Content.AliqPisSaida)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <GenSelector Label="CST COFINS Saída:" @bind-Value="Content.CstCofinsSaida" OptionText="@(w => $"{w?.Codigo}")"/>
+                            <ValidationMessage For="@(() => Content.CstCofinsSaidaId)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <FluentNumberField @bind-Value="@Content.AliqCofinsSaida"
+                                            Min="0"
+                                            Max="99.9999"
+                                            Step="0.0001"
+                                            Format="P4"
+                                            Placeholder="0,0000%"
+                                            Required="true"
+                                            Style="width: 100%">
+                                Alíquota COFINS Saída (%):
+                            </FluentNumberField>
+                            <ValidationMessage For="@(() => Content.AliqCofinsSaida)" />
+                        </FluentStack>
+                    </FluentStack>
+                </FluentTab>
+                
+                @* Entrada Tab *@
+                <FluentTab Class="p-0 pt-2" Label="Entrada" Icon="@(new Icons.Regular.Size24.Door())" Id="tab-1">
+                    <FluentStack Width="100%" VerticalGap="12" Orientation="Orientation.Vertical">
+                        <FluentStack>
+                            <GenSelector Label="CST PIS Entrada:" @bind-Value="Content.CstPisEntrada" OptionText="@(w => $"{w?.Codigo}")"/>
+                            <ValidationMessage For="@(() => Content.CstPisEntradaId)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <FluentNumberField @bind-Value="@Content.AliqPisEntrada"
+                                            Min="0"
+                                            Max="99.9999"
+                                            Step="0.0001"
+                                            Format="P4"
+                                            Placeholder="0,0000%"
+                                            Required="true"
+                                            Style="width: 100%">
+                                Alíquota PIS Entrada (%):
+                            </FluentNumberField>
+                            <ValidationMessage For="@(() => Content.AliqPisEntrada)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <GenSelector Label="CST COFINS Entrada:" @bind-Value="Content.CstCofinsEntrada" OptionText="@(w => $"{w?.Codigo}")"/>
+                            <ValidationMessage For="@(() => Content.CstCofinsEntradaId)" />
+                        </FluentStack>
+                        
+                        <FluentStack>
+                            <FluentNumberField @bind-Value="@Content.AliqCofinsEntrada"
+                                            Min="0"
+                                            Max="99.9999"
+                                            Step="0.0001"
+                                            Format="P4"
+                                            Placeholder="0,0000%"
+                                            Required="true"
+                                            Style="width: 100%">
+                                Alíquota COFINS Entrada (%):
+                            </FluentNumberField>
+                            <ValidationMessage For="@(() => Content.AliqCofinsEntrada)" />
+                        </FluentStack>
+                    </FluentStack>
+                </FluentTab>
+            </FluentTabs>
+        </FluentStack>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <FluentStack HorizontalAlignment="HorizontalAlignment.End" Gap="8">
+            <FluentButton Appearance="Appearance.Neutral" OnClick="async () => await Dialog.CancelAsync()">
+                Cancelar
+            </FluentButton>
+            <FluentButton Appearance="Appearance.Accent" 
+                         Type="ButtonType.Submit">
+                Salvar
+            </FluentButton>
+        </FluentStack>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter]
+    public ImpostoFederalDTO Content { get; set; } = default!;
+    
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = default!;
+    
+    private bool _initialized;
+    
+    protected override async Task OnParametersSetAsync()
+    {   
+        if (_initialized) 
+            return;
+
+        // Initialize content if null
+        Content ??= new ImpostoFederalDTO();
+        
+        await InvokeAsync(StateHasChanged);
+        _initialized = true;
+    }
+
+    private async Task Save()
+    {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (isValid && !customValidationResults.Any())
+        {
+            await Dialog.CloseAsync(Content);
+        }
+        else
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Invalid()
+    {
+        var validationContext = new ValidationContext(Content);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(Content, validationContext, validationResults, true);
+
+        var customValidationResults = Content.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+        {
+            customValidationResults.ForEach(validation =>
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "Erro de validação",
+                    5000
+                );
+            });
+        }
+        else
+        {
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await Dialog.CancelAsync();
+    }
+}

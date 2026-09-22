@@ -6,9 +6,6 @@
 @rendermode InteractiveServer
 
 <AuthorizeView>
-    <NotAuthorized>
-        <RedirectToLogin />
-    </NotAuthorized>
     <Authorized>
         <!-- Mobile Overlay -->
         @if (IsMobile && IsMenuOpen)
@@ -67,6 +64,8 @@
                         <FluentNavLink Href="NCM" >NCM</FluentNavLink>
                         <FluentNavLink Href="CEST">CEST</FluentNavLink>
                         <FluentNavLink Href="tc">Classificação tributária</FluentNavLink>
+                        <FluentNavLink Href="tributacao" >Tributações</FluentNavLink>
+                        <FluentNavLink Href="impostos_federais" >Impostos Federais</FluentNavLink>
                     </FluentNavGroup>
                     <FluentNavGroup Title="Produtos" Tooltip="Seção de produtos" Icon="@(new Icons.Regular.Size24.ProductionCheckmark())">
                         <FluentNavLink Href="product">Produtos</FluentNavLink>

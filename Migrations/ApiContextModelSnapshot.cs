@@ -22,8 +22,6 @@ namespace OpenSale.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.HasSequence("BaseModelSequence");
-
             modelBuilder.Entity("CESTNCM", b =>
                 {
                     b.Property<Guid>("CestsId")
@@ -36,7 +34,7 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("NCMsId");
 
-                    b.ToTable("CESTNCM", (string)null);
+                    b.ToTable("CESTNCM");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -88,71 +86,6 @@ namespace OpenSale.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("AspNetRoleClaims", (string)null);
-                });
-
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUser", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("text");
-
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("text");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("text");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
-
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
-
-                    b.ToTable("AspNetUsers", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
@@ -257,81 +190,11 @@ namespace OpenSale.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("OpenSale.Model.BaseModel", b =>
+            modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("ShortId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValueSql("nextval('\"BaseModelSequence\"')");
-
-                    NpgsqlPropertyBuilderExtensions.UseSequence(b.Property<int>("ShortId"));
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable((string)null);
-
-                    b.UseTpcMappingStrategy();
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Stock", b =>
-                {
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("StockLocationId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("CurrentQuantity")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("LastFlowDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("MaxStock")
-                        .HasColumnType("numeric");
-
-                    b.Property<decimal>("MinStock")
-                        .HasColumnType("numeric");
-
-                    b.Property<int>("ShortId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("ProductId", "StockLocationId");
-
-                    b.HasIndex("StockLocationId");
-
-                    b.HasIndex("Status", "CreatedAt");
-
-                    b.ToTable("Stock", (string)null);
-                });
-
-            modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
-                {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
 
                     b.Property<bool>("AcceptDirectLaunch")
                         .HasColumnType("boolean");
@@ -346,6 +209,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -353,18 +219,42 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("ParentId");
 
-                    b.ToTable("AccountChartRegister", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("AccountChartRegister");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Bank", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -373,64 +263,192 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Banks", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Banks");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Brand", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Brand", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Brand");
                 });
 
             modelBuilder.Entity("OpenSale.Model.CEST", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<int>("CestId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("CEST", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("CEST");
                 });
 
             modelBuilder.Entity("OpenSale.Model.CST", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("CSTCode")
                         .IsRequired()
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<Guid?>("TableAId")
-                        .HasColumnType("uuid");
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<Guid?>("TableBId")
-                        .HasColumnType("uuid");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TableAId")
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("TableBId")
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("TableAId");
 
                     b.HasIndex("TableBId");
 
-                    b.ToTable("CST", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("CST");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Cfop", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("char(4)")
+                        .HasColumnName("Codigo");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Cfop");
                 });
 
             modelBuilder.Entity("OpenSale.Model.City", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<int>("CityCode")
                         .HasColumnType("integer");
@@ -439,24 +457,48 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("FederalUnityCode")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<Guid>("StateId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.Property<string>("UnityName")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("StateId");
 
-                    b.ToTable("City", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("City");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Client", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -469,6 +511,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("Country")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("CreditLimit")
                         .HasColumnType("numeric");
@@ -507,6 +552,12 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<string>("ShortName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -515,9 +566,15 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StreetName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
                         .HasColumnType("text");
@@ -526,12 +583,21 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Client", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Client");
                 });
 
             modelBuilder.Entity("OpenSale.Model.CurrentAccount", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Account")
                         .HasColumnType("text");
@@ -545,6 +611,9 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("BankId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -555,25 +624,49 @@ namespace OpenSale.Migrations
                     b.Property<string>("Operation")
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("StoreId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("BankId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("CurrentAccounts", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("CurrentAccounts");
                 });
 
             modelBuilder.Entity("OpenSale.Model.CurrentAccountMovement", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CreatedByUser")
                         .HasColumnType("text");
@@ -594,20 +687,44 @@ namespace OpenSale.Migrations
                     b.Property<int?>("PaymentReason")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("CurrentAccountId");
 
-                    b.ToTable("CurrentAccountMovements", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("CurrentAccountMovements");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Debt", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("AccountChartRegisterId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
@@ -635,7 +752,16 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("RemainingBalance")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<int>("Situation")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("StoreId")
@@ -644,18 +770,33 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("AccountChartRegisterId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("StoreId");
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("Debt", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Debt");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EAN", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("EANString")
                         .IsRequired()
@@ -670,14 +811,38 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("ProductId");
 
-                    b.ToTable("EAN", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("EAN");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Encarte", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -688,15 +853,39 @@ namespace OpenSale.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.ToTable("Encarte", (string)null);
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Encarte");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EncarteItem", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("EncarteId")
                         .HasColumnType("uuid");
@@ -707,33 +896,81 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("EncarteId");
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("EncarteItem", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("EncarteItem");
                 });
 
             modelBuilder.Entity("OpenSale.Model.EncarteStore", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("EncarteId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("EncarteId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("EncarteStore", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("EncarteStore");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -742,17 +979,112 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("SectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("SectionId");
 
-                    b.ToTable("Group", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Group");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AliqCofinsEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqCofinsSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqPisEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliqPisSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CstCofinsEntradaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstCofinsSaidaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstPisEntradaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("CstPisSaidaId")
+                        .IsRequired()
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CstCofinsEntradaId");
+
+                    b.HasIndex("CstCofinsSaidaId");
+
+                    b.HasIndex("CstPisEntradaId");
+
+                    b.HasIndex("CstPisSaidaId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ImpostoFederal");
                 });
 
             modelBuilder.Entity("OpenSale.Model.NCM", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("CityTaxRate")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -782,22 +1114,43 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<decimal>("StateTaxRate")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Version")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("NCM", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("NCM");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Payment", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("AccountChartRegisterId")
                         .HasColumnType("uuid");
@@ -807,6 +1160,9 @@ namespace OpenSale.Migrations
 
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
@@ -834,38 +1190,83 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("RemainingBalance")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<int>("Situation")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("AccountChartRegisterId");
 
                     b.HasIndex("ClientId");
 
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("StoreId");
 
-                    b.ToTable("Payment", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Payment");
                 });
 
             modelBuilder.Entity("OpenSale.Model.PaymentType", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Code")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("PaymentType", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("PaymentType");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("BrandId")
                         .HasColumnType("uuid");
@@ -875,6 +1276,9 @@ namespace OpenSale.Migrations
 
                     b.Property<Guid?>("CestId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -902,6 +1306,9 @@ namespace OpenSale.Migrations
                     b.Property<byte[]>("Image")
                         .IsRequired()
                         .HasColumnType("bytea");
+
+                    b.Property<Guid?>("ImpostoFederalId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("InactivationDate")
                         .HasColumnType("timestamp with time zone");
@@ -939,14 +1346,31 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("SectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<Guid?>("SimilarId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("SubgroupId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("TaxClassificationId")
                         .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TributacaoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("BrandId");
 
@@ -956,6 +1380,8 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("GroupId");
 
+                    b.HasIndex("ImpostoFederalId");
+
                     b.HasIndex("NCMId");
 
                     b.HasIndex("PurchaseUnitId");
@@ -964,21 +1390,33 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("SectionId");
 
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("SimilarId");
 
                     b.HasIndex("SubgroupId");
 
                     b.HasIndex("TaxClassificationId");
 
-                    b.ToTable("Product", (string)null);
+                    b.HasIndex("TributacaoId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Product");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Cost")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("Markup")
                         .HasColumnType("numeric");
@@ -1016,19 +1454,43 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("SalePrice3")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("ProductPrice", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ProductPrice");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductSupplier", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("Multiplier")
                         .HasColumnType("numeric");
@@ -1040,24 +1502,48 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("SupplierId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("SupplierSaleUnitId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("SupplierId");
 
                     b.HasIndex("SupplierSaleUnitId");
 
-                    b.ToTable("ProductSupplier", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ProductSupplier");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductUnit", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1069,12 +1555,33 @@ namespace OpenSale.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("varchar(5)");
 
-                    b.ToTable("ProductUnit", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ProductUnit");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.FiscalDataUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("AccessKey")
                         .HasColumnType("text");
@@ -1097,6 +1604,9 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("EmissionDateTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -1118,6 +1628,18 @@ namespace OpenSale.Migrations
                     b.Property<int>("Series")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("XmlContent")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1126,12 +1648,21 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("FiscalDataUpload", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("FiscalDataUpload");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleHeaderUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("AdditionTotal")
                         .HasColumnType("numeric");
@@ -1145,6 +1676,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("CpfOnInvoice")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("DiscountTotal")
                         .HasColumnType("numeric");
@@ -1189,18 +1723,39 @@ namespace OpenSale.Migrations
                     b.Property<int>("SequentialNumber")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<int>("StoreId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.HasIndex("StoreId", "PosNumber", "SaleDate", "SequentialNumber")
                         .IsUnique();
 
-                    b.ToTable("SaleHeaderUpload", (string)null);
+                    b.ToTable("SaleHeaderUpload");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleItemUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<decimal>("Addition")
                         .HasColumnType("numeric");
@@ -1215,6 +1770,9 @@ namespace OpenSale.Migrations
 
                     b.Property<decimal>("CofinsAliquot")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Csosn")
                         .IsRequired()
@@ -1260,6 +1818,15 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("SaleUploadId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TaxClassification")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1274,14 +1841,26 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("numeric");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("SaleUploadId");
 
-                    b.ToTable("SaleItemUpload", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("SaleItemUpload");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.SalePaymentUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("AcquirerCnpj")
                         .IsRequired()
@@ -1301,6 +1880,9 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("Change")
                         .HasColumnType("numeric");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("E2EId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1318,6 +1900,15 @@ namespace OpenSale.Migrations
                     b.Property<int>("PaymentSequential")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("TefTransactionId")
                         .HasColumnType("integer");
 
@@ -1325,12 +1916,27 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("SalePaymentUpload", (string)null);
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("SalePaymentUpload");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.SaleUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("FiscalDataId")
                         .HasColumnType("uuid");
@@ -1341,8 +1947,22 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("PaymentId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("TefTransactionId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("FiscalDataId");
 
@@ -1350,14 +1970,21 @@ namespace OpenSale.Migrations
 
                     b.HasIndex("PaymentId");
 
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("TefTransactionId");
 
-                    b.ToTable("SaleUploads", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("SaleUploads");
                 });
 
             modelBuilder.Entity("OpenSale.Model.SaleUpload.TefTransactionUpload", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("AcquirerCnpj")
                         .IsRequired()
@@ -1374,6 +2001,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("CardBrand")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("Installments")
                         .HasColumnType("integer");
@@ -1398,6 +2028,15 @@ namespace OpenSale.Migrations
                     b.Property<Guid?>("SaleHeaderId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("TefDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -1414,36 +2053,108 @@ namespace OpenSale.Migrations
                     b.Property<int?>("TransactionType")
                         .HasColumnType("integer");
 
-                    b.ToTable("TefTransactionUpload", (string)null);
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("TefTransactionUpload");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Section", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Section", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Section");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Similar", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Similar", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Similar");
                 });
 
             modelBuilder.Entity("OpenSale.Model.State", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("FederalUnityCode")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<string>("UnityName")
@@ -1454,12 +2165,68 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("State", (string)null);
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("State");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StockLocationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CurrentQuantity")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("LastFlowDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("MaxStock")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("MinStock")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ShortId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ProductId", "StockLocationId");
+
+                    b.HasIndex("StockLocationId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Stock");
                 });
 
             modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Doc")
                         .IsRequired()
@@ -1475,24 +2242,48 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("StockLocationId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("StockProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
                     b.HasIndex("StockProductId", "StockLocationId");
 
-                    b.ToTable("StockFlows", (string)null);
+                    b.ToTable("StockFlows");
                 });
 
             modelBuilder.Entity("OpenSale.Model.StockLocation", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1501,17 +2292,41 @@ namespace OpenSale.Migrations
                     b.Property<DateTime?>("FlowDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("StoreId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("StoreId");
 
-                    b.ToTable("StockLocation", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("StockLocation");
                 });
 
             modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("DestinationStockLocationId")
                         .HasColumnType("uuid");
@@ -1522,20 +2337,44 @@ namespace OpenSale.Migrations
                     b.Property<int>("RequestStatus")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("DestinationStockLocationId");
 
                     b.HasIndex("OriginStockLocationId");
 
-                    b.ToTable("StockRequest", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("StockRequest");
                 });
 
             modelBuilder.Entity("OpenSale.Model.StockRequestItem", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
@@ -1543,19 +2382,40 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("numeric");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("StockRequestId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
 
                     b.HasIndex("StockRequestId");
 
-                    b.ToTable("StockRequestItem", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("StockRequestItem");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Store", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<int>("CRT")
                         .HasColumnType("integer");
@@ -1567,6 +2427,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("Country")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Document")
                         .IsRequired()
@@ -1602,6 +2465,12 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<string>("ShortName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1610,9 +2479,15 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StreetName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
                         .HasColumnType("text");
@@ -1621,12 +2496,24 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Store", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Store");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subgroup", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1635,17 +2522,41 @@ namespace OpenSale.Migrations
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
                     b.HasIndex("GroupId");
 
-                    b.ToTable("Subgroup", (string)null);
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Subgroup");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Subsystem", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("APIKey")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -1657,23 +2568,44 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<int>("StoreId")
                         .HasColumnType("integer");
 
                     b.Property<Guid?>("StoreId1")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Version")
                         .HasColumnType("text");
 
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("StoreId1");
 
-                    b.ToTable("Subsystems", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Subsystems");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Supplier", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -1682,6 +2614,9 @@ namespace OpenSale.Migrations
                     b.Property<string>("Country")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Document")
                         .IsRequired()
@@ -1720,6 +2655,12 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
                     b.Property<string>("ShortName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1728,12 +2669,18 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StreetName")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("TaxType")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Whatsapp")
                         .HasColumnType("text");
@@ -1742,44 +2689,113 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.ToTable("Supplier", (string)null);
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Supplier");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.TabelaBPisCofins", b =>
+                {
+                    b.Property<string>("Codigo")
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Codigo");
+
+                    b.ToTable("TabelaBPisCofins");
                 });
 
             modelBuilder.Entity("OpenSale.Model.TableA", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(1)")
+                        .HasColumnName("Code");
 
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("varchar(1)");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.ToTable("TableA", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("TableA");
                 });
 
             modelBuilder.Entity("OpenSale.Model.TableB", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
+                    b.Property<string>("Id")
                         .HasColumnType("varchar(2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.ToTable("TableB", (string)null);
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("TableB");
                 });
 
             modelBuilder.Entity("OpenSale.Model.TaxClassification", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1789,11 +2805,20 @@ namespace OpenSale.Migrations
                         .IsRequired()
                         .HasColumnType("integer[]");
 
-                    b.Property<Guid>("TableAId")
-                        .HasColumnType("uuid");
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                    b.Property<Guid>("TableBId")
-                        .HasColumnType("uuid");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TableAId")
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("TableBId")
+                        .HasColumnType("varchar(2)");
 
                     b.Property<decimal>("TaxBaseReduction")
                         .HasColumnType("numeric");
@@ -1804,16 +2829,184 @@ namespace OpenSale.Migrations
                     b.Property<decimal>("TaxRateReduction")
                         .HasColumnType("numeric");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
                     b.HasIndex("TableAId");
 
                     b.HasIndex("TableBId");
 
-                    b.ToTable("TaxClassification", (string)null);
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("TaxClassification");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AliquotaEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaReducaoEntrada")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaReducaoSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<decimal>("AliquotaSaida")
+                        .HasColumnType("numeric(7,4)");
+
+                    b.Property<string>("CfopEntradaId")
+                        .HasColumnType("char(4)");
+
+                    b.Property<string>("CfopSaidaId")
+                        .HasColumnType("char(4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CsosnEntrada")
+                        .IsRequired()
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("CsosnSaida")
+                        .IsRequired()
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TabelaAEntradaId")
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("TabelaASaidaId")
+                        .HasColumnType("varchar(1)");
+
+                    b.Property<string>("TabelaBEntradaId")
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("TabelaBSaidaId")
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CfopEntradaId");
+
+                    b.HasIndex("CfopSaidaId");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("TabelaAEntradaId");
+
+                    b.HasIndex("TabelaASaidaId");
+
+                    b.HasIndex("TabelaBEntradaId");
+
+                    b.HasIndex("TabelaBSaidaId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Tributacao");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.User", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.ToTable("AspNetUsers", (string)null);
                 });
 
             modelBuilder.Entity("PaymentOptions", b =>
                 {
-                    b.HasBaseType("OpenSale.Model.BaseModel");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -1838,10 +3031,29 @@ namespace OpenSale.Migrations
                     b.Property<bool>("EnableReceiving")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("ShortId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShortId"));
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.ToTable("PaymentOptions", (string)null);
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShortId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("PaymentOptions");
                 });
 
             modelBuilder.Entity("CESTNCM", b =>
@@ -1870,7 +3082,7 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    b.HasOne("OpenSale.Model.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1879,7 +3091,7 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    b.HasOne("OpenSale.Model.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1888,7 +3100,7 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    b.HasOne("OpenSale.Model.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1923,7 +3135,7 @@ namespace OpenSale.Migrations
 
                             b1.HasKey("IdentityUserPasskeyCredentialId");
 
-                            b1.ToTable("AspNetUserPasskeys", (string)null);
+                            b1.ToTable("AspNetUserPasskeys");
 
                             b1
                                 .ToJson("Data")
@@ -1945,7 +3157,7 @@ namespace OpenSale.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    b.HasOne("OpenSale.Model.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1954,30 +3166,11 @@ namespace OpenSale.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                    b.HasOne("OpenSale.Model.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("OpenSale.Model.Stock", b =>
-                {
-                    b.HasOne("OpenSale.Model.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("OpenSale.Model.StockLocation", "StockLocation")
-                        .WithMany()
-                        .HasForeignKey("StockLocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("StockLocation");
                 });
 
             modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
@@ -2118,6 +3311,41 @@ namespace OpenSale.Migrations
                     b.Navigation("Section");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstCofinsEntrada")
+                        .WithMany()
+                        .HasForeignKey("CstCofinsEntradaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstCofinsSaida")
+                        .WithMany()
+                        .HasForeignKey("CstCofinsSaidaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstPisEntrada")
+                        .WithMany()
+                        .HasForeignKey("CstPisEntradaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.TabelaBPisCofins", "CstPisSaida")
+                        .WithMany()
+                        .HasForeignKey("CstPisSaidaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CstCofinsEntrada");
+
+                    b.Navigation("CstCofinsSaida");
+
+                    b.Navigation("CstPisEntrada");
+
+                    b.Navigation("CstPisSaida");
+                });
+
             modelBuilder.Entity("OpenSale.Model.Payment", b =>
                 {
                     b.HasOne("OpenSale.Model.AccountChartRegister", "AccountChartRegister")
@@ -2161,6 +3389,10 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("GroupId");
 
+                    b.HasOne("OpenSale.Model.ImpostoFederal", "ImpostoFederal")
+                        .WithMany("Products")
+                        .HasForeignKey("ImpostoFederalId");
+
                     b.HasOne("OpenSale.Model.NCM", "NCM")
                         .WithMany()
                         .HasForeignKey("NCMId");
@@ -2189,6 +3421,10 @@ namespace OpenSale.Migrations
                         .WithMany()
                         .HasForeignKey("TaxClassificationId");
 
+                    b.HasOne("OpenSale.Model.Tributacao", "Tributacao")
+                        .WithMany("Products")
+                        .HasForeignKey("TributacaoId");
+
                     b.Navigation("Brand");
 
                     b.Navigation("CST");
@@ -2196,6 +3432,8 @@ namespace OpenSale.Migrations
                     b.Navigation("Cest");
 
                     b.Navigation("Group");
+
+                    b.Navigation("ImpostoFederal");
 
                     b.Navigation("NCM");
 
@@ -2210,6 +3448,8 @@ namespace OpenSale.Migrations
                     b.Navigation("Subgroup");
 
                     b.Navigation("TaxClassification");
+
+                    b.Navigation("Tributacao");
                 });
 
             modelBuilder.Entity("OpenSale.Model.ProductPrice", b =>
@@ -2294,6 +3534,25 @@ namespace OpenSale.Migrations
                     b.Navigation("TefTransaction");
                 });
 
+            modelBuilder.Entity("OpenSale.Model.Stock", b =>
+                {
+                    b.HasOne("OpenSale.Model.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OpenSale.Model.StockLocation", "StockLocation")
+                        .WithMany()
+                        .HasForeignKey("StockLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("StockLocation");
+                });
+
             modelBuilder.Entity("OpenSale.Model.StockFlows", b =>
                 {
                     b.HasOne("OpenSale.Model.Stock", "Stock")
@@ -2366,19 +3625,54 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Model.TableA", "TableA")
                         .WithMany()
-                        .HasForeignKey("TableAId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TableAId");
 
                     b.HasOne("OpenSale.Model.TableB", "TableB")
                         .WithMany()
-                        .HasForeignKey("TableBId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TableBId");
 
                     b.Navigation("TableA");
 
                     b.Navigation("TableB");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.HasOne("OpenSale.Model.Cfop", "CfopEntrada")
+                        .WithMany()
+                        .HasForeignKey("CfopEntradaId");
+
+                    b.HasOne("OpenSale.Model.Cfop", "CfopSaida")
+                        .WithMany()
+                        .HasForeignKey("CfopSaidaId");
+
+                    b.HasOne("OpenSale.Model.TableA", "TabelaAEntrada")
+                        .WithMany()
+                        .HasForeignKey("TabelaAEntradaId");
+
+                    b.HasOne("OpenSale.Model.TableA", "TabelaASaida")
+                        .WithMany()
+                        .HasForeignKey("TabelaASaidaId");
+
+                    b.HasOne("OpenSale.Model.TableB", "TabelaBEntrada")
+                        .WithMany()
+                        .HasForeignKey("TabelaBEntradaId");
+
+                    b.HasOne("OpenSale.Model.TableB", "TabelaBSaida")
+                        .WithMany()
+                        .HasForeignKey("TabelaBSaidaId");
+
+                    b.Navigation("CfopEntrada");
+
+                    b.Navigation("CfopSaida");
+
+                    b.Navigation("TabelaAEntrada");
+
+                    b.Navigation("TabelaASaida");
+
+                    b.Navigation("TabelaBEntrada");
+
+                    b.Navigation("TabelaBSaida");
                 });
 
             modelBuilder.Entity("OpenSale.Model.AccountChartRegister", b =>
@@ -2401,6 +3695,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.Group", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.ImpostoFederal", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("OpenSale.Model.Product", b =>
@@ -2435,6 +3734,11 @@ namespace OpenSale.Migrations
             modelBuilder.Entity("OpenSale.Model.StockRequest", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("OpenSale.Model.Tributacao", b =>
+                {
+                    b.Navigation("Products");
                 });
 #pragma warning restore 612, 618
         }

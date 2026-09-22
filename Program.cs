@@ -75,6 +75,10 @@ builder.Services.AddScoped<IDebtLiquidationService, DebtLiquidationService>();
 builder.Services.AddScoped<IPaymentLiquidationService, PaymentLiquidationService>();
 builder.Services.AddScoped<IService<PaymentOptionsDTO>, PaymentOptionsService>();
 builder.Services.AddScoped<IService<SubsystemDTO>, SubsystemService>();
+builder.Services.AddScoped<IService<CfopDTO>, CfopService>();
+builder.Services.AddScoped<IService<TributacaoDTO>, TributacaoService>();
+builder.Services.AddScoped<IService<ImpostoFederalDTO>, ImpostoFederalService>();
+builder.Services.AddScoped<IService<TabelaBPisCofinsDTO>, TabelaBPisCofinsService>();
 
 builder.Services.AddScoped<ISubsystemAuthService, SubsystemAuthService>();
 // identity services
@@ -122,7 +126,13 @@ builder.Services.AddScoped<IUserViewModel, UserViewModel>();
 builder.Services.AddScoped<IRoleViewModel, RoleViewModel>();
 
 
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString, o => o.SetPostgresVersion(18, 0)));
+builder.Services.AddDbContextFactory<ApiContext>(options => {
+        options.UseNpgsql(connectionString, o => o.SetPostgresVersion(18, 0));    
+        #if DEBUG
+        options.EnableSensitiveDataLogging();
+        #endif
+    }
+);
 
 builder.Services.AddCascadingAuthenticationState();
 
@@ -173,6 +183,7 @@ using (var scope = app.Services.CreateScope())
         await Seed.InitializeTablesFromCsvAsync(dbContext);
         await Seed.InitializeBanksFromCsv(dbContext);
         await Seed.InitializePaymentMethods(dbContext);
+        await Seed.InitializeCFOP(dbContext);
         await Seed.InitializeDefaultUserAsync(services);
 
         timer.Stop();

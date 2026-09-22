@@ -169,7 +169,7 @@ public class Seed
         var records = csv.GetRecords<Model.CSV.Table>()
             .Select(row => new Model.TableA
             {
-                Code = row.Code,
+                Id = row.Code,
                 Description = row.Description
             })
             .ToList();
@@ -210,7 +210,7 @@ public class Seed
         var records = csv.GetRecords<Model.CSV.Table>()
             .Select(row => new Model.TableB
             {
-                Code = row.Code,
+                Id = row.Code,
                 Description = row.Description
             })
             .ToList();
@@ -218,6 +218,53 @@ public class Seed
         Console.WriteLine($"Inserting {records.Count} records...");
 
         await db.TableB.AddRangeAsync(records);
+        await db.SaveChangesAsync();
+
+        Console.WriteLine("TableB seed completed.");
+    }
+
+    private static async Task LoadTableBPisCofinsSeed (ApiContext db)
+    {
+        string path = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "",
+            @"Domain\TabelaBPisCofins.csv"
+        );
+
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"TabelaBPisCofins.csv file not found: {path}");
+
+        using var reader = new StreamReader(path);
+
+        var firstLine = await reader.ReadLineAsync() ?? "";
+        
+        reader.BaseStream.Position = 0;
+        reader.DiscardBufferedData();
+        var delimiter = firstLine.Contains(';') ? ";" : ",";
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            HasHeaderRecord = true,
+            Delimiter = delimiter,
+        };
+
+        using var csv = new CsvReader(reader, config);
+
+        var records = csv.GetRecords<Model.CSV.PisCofinsTable>()
+            .Select(row => new Model.TabelaBPisCofins
+            {
+                Codigo = row.CST,
+                Descricao = row.Descricao,
+                Tipo = row.Tipo switch
+                {
+                    "Saída" => TabelaBPisCofinsTipo.Saida,
+                    "Entrada" => TabelaBPisCofinsTipo.Entrada,
+                    _ => throw new InvalidCastException("Value not possible")
+                }
+            })
+            .ToList();
+
+        Console.WriteLine($"Inserting {records.Count} records...");
+
+        await db.TabelaBPisCofins.AddRangeAsync(records);
         await db.SaveChangesAsync();
 
         Console.WriteLine("TableB seed completed.");
@@ -234,6 +281,11 @@ public class Seed
             Console.WriteLine("TableB already populated. Skipping seed.");
         else
             await LoadTableBSeed(db);
+
+        if (await db.TabelaBPisCofins.AnyAsync())
+            Console.WriteLine("TabelaBPisCofins already populated. Skipping seed.");
+        else
+            await LoadTableBPisCofinsSeed(db);
     }
 
     public static async Task InitializeDefaultUserAsync(IServiceProvider serviceProvider)
@@ -354,6 +406,81 @@ public class Seed
         Console.WriteLine($"Inserting {records.Count} payment types...");
 
         await db.PaymentType.AddRangeAsync(records);
+        await db.SaveChangesAsync();
+
+        Console.WriteLine("Payment types seed completed.");
+    }
+
+    public static async Task InitializeCFOP(ApiContext db)
+    {
+        if (await db.Cfop.AnyAsync())
+        {
+            Console.WriteLine("CFOP already populated. Skipping seed.");
+            return;
+        }
+
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
+        string path = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "",
+            @"Domain\160314_Tabela_CFOP.xlsx"
+        );
+
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"Xlsx file not found: {path}");
+
+        using var stream = File.Open(path, FileMode.Open, FileAccess.Read);
+        using var reader = ExcelReaderFactory.CreateReader(stream);
+        var ds = reader.AsDataSet(new ExcelDataSetConfiguration
+        {
+            ConfigureDataTable = _ => new ExcelDataTableConfiguration
+            {
+                UseHeaderRow = false
+            }
+        });
+
+        var table = ds.Tables[0];
+
+        var records = new List<Cfop>();
+
+        // pula a primeira linhas:
+        // linha 0 -> cabeçalho
+        for (int i = 1; i < table.Rows.Count; i++)
+        {
+            var row = table.Rows[i];
+
+            if (row.ItemArray.All(x => string.IsNullOrWhiteSpace(x?.ToString())))
+                continue;
+
+            var id = row[0]?.ToString()?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(id))
+                continue;
+
+
+            records.Add(new Cfop
+            {
+                Id = id,
+                Descricao = row[1]?.ToString()?.Trim() ?? "",
+            });
+        }
+
+        var duplicateIds = records
+            .GroupBy(x => x.Id, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+
+        if (duplicateIds.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Duplicate CFOP IDs found: {string.Join(", ", duplicateIds)}"
+            );
+        }
+
+        Console.WriteLine($"Inserting {records.Count} payment types...");
+
+        await db.Cfop.AddRangeAsync(records);
         await db.SaveChangesAsync();
 
         Console.WriteLine("Payment types seed completed.");

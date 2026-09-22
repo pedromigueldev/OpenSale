@@ -14,7 +14,7 @@ public class ProductSupplier : BaseModel, IBaseModel<ProductSupplierDTO, Product
     public string Code => $"{Supplier.ShortId}:{Product.ShortId}:{ProductSupplierRefCode}";
     public decimal Multiplier { get; set; }
     public string ProductSupplierRefCode { get; set; } = string.Empty;
-    public ProductUnit SupplierSaleUnit { get; set; } = default!;
+    public virtual ProductUnit SupplierSaleUnit { get; set; } = default!;
     public virtual Supplier Supplier
     {
         get => field;

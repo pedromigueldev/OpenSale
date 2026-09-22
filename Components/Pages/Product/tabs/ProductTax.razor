@@ -11,17 +11,23 @@
         <FluentTabs Size="TabSize.Small">
             <FluentTab Label="NCM" Id="tab-1-ncm">
                 <Content>
-                    <FluentCard style="margin-top: 10px">
+                    <div class="pt-2">
                         <ProductNCMListing @bind-Value="Model.NCM" />
                         <ValidationMessage For="@(() => Model.NCM)" />
-                    </FluentCard>
+                    </div>
                 </Content>
             </FluentTab>
-            <FluentTab Label="Class. tributária" Id="tab-1-ct">
-                <div class="card p-4 mt-1 shadow-sm border-none">
-                    <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
-                    <ValidationMessage For="@(() => Model.TaxClassification)" /> 
-                </div>
+            <FluentTab Label="Tributação" Id="tab-1-ct">
+                <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
+                    <FluentStack Orientation="Orientation.Vertical">
+                        <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Model.TaxClassification" />
+                        <ValidationMessage For="@(() => Model.TaxClassificationId)" /> 
+                    </FluentStack>
+                    <FluentStack Orientation="Orientation.Vertical">
+                        <GenSelector TOption="TributacaoDTO" Label="Tributação:" OptionText="@(s => s.Descricao)" @bind-Value="Model.Tributacao" />
+                        <ValidationMessage For="@(() => Model.TributacaoId)" /> 
+                    </FluentStack>
+                </FluentStack>
             </FluentTab>
         </FluentTabs>
     </FluentGridItem>

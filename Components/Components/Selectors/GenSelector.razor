@@ -1,6 +1,6 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @inject IToastService ToastService
-@inject IViewModel<TOption> ViewModel
+@inject IService<TOption> Service
 <FluentAutocomplete 
     Id="GenSelector"
     Class="multiline-label"
@@ -61,6 +61,7 @@
 
         if (AfterBind is not null) await AfterBind();
     }
+    
     private async Task OnMultipleSelectedChanged(IEnumerable<TOption> value)
     {
         var userReturn = BeforeBindMultiple is not null && await BeforeBindMultiple(value);
@@ -88,7 +89,7 @@
 
     private async Task OnSearchAsync(OptionsSearchEventArgs<TOption> e)
     {
-        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        var result = await Service.GetAllAsync(new Model.QueryFilter
         {
             PageSize = PageSize,
             Search = e.Text?.ToUpperInvariant()

@@ -32,7 +32,7 @@ public class TableBService(IDbContextFactory<ApiContext> ContextFactory, ILogger
                 entity = entity.Where(c =>
                     EF.Functions.ILike(c.Description, $"%{search}%") ||
                     EF.Functions.ILike(c.ShortId.ToString(),  $"%{search}%") ||
-                    EF.Functions.ILike(c.Code.ToString(),  $"{search}%")
+                    EF.Functions.ILike(c.Id.ToString(),  $"{search}%")
                 );
             }
             
