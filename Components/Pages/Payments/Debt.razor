@@ -1,13 +1,13 @@
 @page "/payments"
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IViewModel<PaymentDTO> ViewModel
+@implements IDataTableGetDataAsync<PaymentDTO>
 
 @rendermode InteractiveServer
 <FluentMenuProvider />
 <HeaderBar Title="Contas a receber">
     <Actions>
-        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@SearchString" Placeholder="Pesquise por Id, Codigo ou documento"/>
         <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
             Adicionar uma conta
         </FluentButton>
@@ -24,9 +24,8 @@
     style="height: min-content;"
     @ref="DataGrid"
     RowSize="DataGridRowSize.Medium"
-    ItemsProvider="ViewModel.GetDataAsync"
-    EmptyContent="EmptyLabel"
-    Pagination="@ViewModel.Pagination"
+    ItemsProvider="@(((IDataTableGetDataAsync<PaymentDTO>)this).GetDataAsync)"
+    Pagination="@Pagination"
     TGridItem="PaymentDTO">
 
     <PropertyColumn
@@ -100,10 +99,12 @@
     </TemplateColumn>
 
 </FluentDataGrid>
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
-
+    [Inject] public required IService<PaymentDTO> Service { get ;set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get ;set; } = new () { ItemsPerPage = 10 };
     private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
     public required FluentDataGrid<PaymentDTO> DataGrid { get; set; }
 
@@ -124,7 +125,7 @@
         if (result.Cancelled)
             return;
 
-        var res = await ViewModel.CreateAsync(newItem);
+        var res = await Service.CreateAsync(newItem);
 
         res.Match(
             res => {
@@ -161,7 +162,7 @@
         if (result.Cancelled)
             return;
 
-        var res = await ViewModel.EditAsync(dto);
+        var res = await Service.UpdateAsync(dto);
 
         res.Match(
             res => {
@@ -198,7 +199,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 res => {

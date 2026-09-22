@@ -5,10 +5,8 @@
 @using OpenSale.Components.Pages.Store.Data
 
 @inject IToastService ToastService
-@inject IViewModel<PaymentDTO> ViewModel;
 @implements IDialogContentComponent<PaymentDTO>
 
-@* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
         <FluentIcon Value="@(new Icons.Regular.Size24.Wallet())" />
