@@ -8,8 +8,6 @@ public class PaymentOptionsDTO : BaseDTO, IValidatableObject
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(30, MinimumLength = 15, ErrorMessage = "Descrição deve possuir entre 15 e 30 caracteres.")]
     public string Description { get; set; } = string.Empty;
-
-    [StringLength(30, MinimumLength = 15, ErrorMessage = "Descrição NF deve possuir entre 15 e 30 caracteres.")]
     public string DescriptionNF { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Tipo é obrigatório.")]
@@ -29,7 +27,7 @@ public class PaymentOptionsDTO : BaseDTO, IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (Type == 99 && string.IsNullOrEmpty(DescriptionNF))
-            yield return new ValidationResult("É necessário descrição NF para essa especie de pagamento.", [nameof(DescriptionNF)]);
+            yield return new ValidationResult("É necessário descrição NF para essa especie de pag1amento.", [nameof(DescriptionNF)]);
         yield break;
     }
 }

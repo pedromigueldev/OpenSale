@@ -83,6 +83,7 @@ builder.Services.AddScoped<IService<CfopDTO>, CfopService>();
 builder.Services.AddScoped<IService<TributacaoDTO>, TributacaoService>();
 builder.Services.AddScoped<IService<ImpostoFederalDTO>, ImpostoFederalService>();
 builder.Services.AddScoped<IService<TabelaBPisCofinsDTO>, TabelaBPisCofinsService>();
+builder.Services.AddScoped<IService<PaymentTypeDTO>, PaymentTypeService>();
 
 builder.Services.AddScoped<ISubsystemAuthService, SubsystemAuthService>();
 // identity services
