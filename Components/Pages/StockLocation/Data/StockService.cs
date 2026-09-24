@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -87,11 +89,14 @@ public class StockLocationService(IDbContextFactory<ApiContext> ContextFactory, 
                 );
             }
 
-            entity = filter.HasFK is not null ? filter.HasFK switch
+            if (!filter.HasFKs.IsNullOrEmpty())
             {
-                Filter<StoreDTO>(var Id) => entity.Where(p => p.StoreId == Id),
-                _ => entity.Where((p) => false)
-            } : entity;
+                entity = entity.HasFks(filter.HasFKs, e => e switch
+                    {
+                        Filter<StoreDTO>(var Id) => ("StoreId", Id),
+                        _ => throw new InvalidCastException()
+                    });
+            }
 
             var res = await entity
                 .Select(s => StockLocation.ModelToDTO(s))
