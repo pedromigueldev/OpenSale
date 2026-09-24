@@ -38,7 +38,7 @@ public partial class SubsystemPOST : IValidatableObject
         if (!dbContext.Store.Any(e => StoreId.Equals(e.ShortId)))
             yield return new ValidationResult($"StoreId não encontrada: {StoreId}", [nameof(StoreId)]);
 
-        if (dbContext.Subsystems.Any(e => e.StoreId == StoreId && e.IsActive))
+        if (dbContext.Subsystems.Any(e => e.StoreShortId == StoreId && e.IsActive))
             yield return new ValidationResult($"Subsistema com mesma versão já existe para esta loja: {StoreId}", [nameof(StoreId)]);
         
         // TODO: Validate that Name is unique per Store (business rule)
@@ -60,7 +60,7 @@ public partial class SubsystemPOST : IValidatableObject
 public partial class SubsystemDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "Loja é obrigatório.")]
-    public int StoreId { get; set; }
+    public int StoreShortId { get; set; }
 
     [StringLength(500, ErrorMessage = "Descrição deve possuir no máximo 500 caracteres.")]
     public string? Description { get; set; }
@@ -89,11 +89,11 @@ public partial class SubsystemDTO : BaseDTO, IValidatableObject
             yield break;
         }
 
-        if (!dbContext.Store.Any(e => StoreId.Equals(e.ShortId)))
-            yield return new ValidationResult($"StoreId não encontrada: {StoreId}", [nameof(StoreId)]);
+        if (!dbContext.Store.Any(e => StoreShortId.Equals(e.ShortId)))
+            yield return new ValidationResult($"StoreId não encontrada: {StoreShortId}", [nameof(StoreShortId)]);
 
-        if (dbContext.Subsystems.Any(e => e.StoreId == StoreId && e.IsActive))
-            yield return new ValidationResult($"Subsistema com mesma versão já existe para esta loja: {StoreId}", [nameof(StoreId)]);
+        if (dbContext.Subsystems.Any(e => e.StoreShortId == StoreShortId && e.IsActive))
+            yield return new ValidationResult($"Subsistema com mesma versão já existe para esta loja: {StoreShortId}", [nameof(StoreShortId)]);
         
         // TODO: Validate that Name is unique per Store (business rule)
 
@@ -118,7 +118,7 @@ public static class SubsystemMapper
         {
             return new SubsystemDTO
             {
-                StoreId = postDto.StoreId,
+                StoreShortId = postDto.StoreId,
                 Description = postDto.Description,
                 MachineName = postDto.MachineName,
                 Version = postDto.Version,
@@ -131,7 +131,7 @@ public static class SubsystemMapper
         {
             return new Subsystem
             {
-                StoreId = postDto.StoreId,
+                StoreShortId = postDto.StoreId,
                 Description = postDto.Description,
                 MachineName = postDto.MachineName,
                 Version = postDto.Version,
@@ -157,7 +157,7 @@ public static class SubsystemMapper
             {
                 Id = model.Id,
                 ShortId = model.ShortId,
-                StoreId = model.StoreId,
+                StoreShortId = model.StoreShortId,
                 Description = model.Description,
                 MachineName = model.MachineName,
                 Version = model.Version,
@@ -189,7 +189,7 @@ public static class SubsystemMapper
             return new Subsystem
             {
                 Id = dto.Id,
-                StoreId = dto.StoreId,
+                StoreShortId = dto.StoreShortId,
                 Description = dto.Description,
                 MachineName = dto.MachineName,
                 Version = dto.Version,

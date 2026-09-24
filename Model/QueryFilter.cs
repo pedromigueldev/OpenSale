@@ -11,6 +11,5 @@ public class QueryFilter
     public int PageSize { get; set; } = 20;
     public string? SortBy { get; set; }
     public bool Desc { get; set; }
-    public Base? HasFK { get; set; }
     public List<Base> HasFKs { get; set; } = [];
 }

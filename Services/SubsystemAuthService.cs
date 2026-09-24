@@ -58,7 +58,7 @@ public class SubsystemAuthService(
             var subsystem = await _context.Subsystems
                 .Include(s => s.Store)
                 .FirstOrDefaultAsync(s =>
-                    s.StoreId == store.ShortId &&
+                    s.StoreShortId == store.ShortId &&
                     s.MachineName == machineName &&
                     s.APIKey == apiKey);
 

@@ -51,12 +51,15 @@ public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 );
             }
 
-            entity = filter.HasFK is not null ? filter.HasFK switch
+            if (!filter.HasFKs.IsNullOrEmpty())
             {
-                Filter<ProductDTO>(var Id) => entity.Where(p => p.ProductId == Id),
-                Filter<StockLocationDTO>(var Id) => entity.Where(p => p.StockLocationId == Id),
-                _ => entity.Where((p) => false)
-            } : entity;
+                entity = entity.HasFks(filter.HasFKs, e => e switch
+                    {
+                        Filter<ProductDTO>(var Id) => ("ProductId", Id),
+                        Filter<StockLocationDTO>(var Id) => ("StockLocationId", Id),
+                        _ => throw new InvalidCastException()
+                    });
+            }
             
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {
