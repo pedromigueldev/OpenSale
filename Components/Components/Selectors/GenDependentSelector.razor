@@ -3,7 +3,7 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @typeparam TDep where TDep : notnull, BaseDTO
 @inject IToastService ToastService
-@inject IViewModel<TOption> ViewModel
+@inject IService<TOption> ViewModel
 
 <FluentAutocomplete 
     @ref="autocomplete"
@@ -84,7 +84,7 @@
 
     private async Task OnSearchAsync(OptionsSearchEventArgs<TOption> e)
     {            
-        var result = await ViewModel.SearchAsync(new Model.QueryFilter
+        var result = await ViewModel.GetAllAsync(new Model.QueryFilter
         {
             PageSize = PageSize,
             Search = e.Text?.ToUpperInvariant(),

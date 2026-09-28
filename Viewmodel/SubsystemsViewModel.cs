@@ -12,17 +12,17 @@ public class SubsystemsViewModel (IService<SubsystemDTO> service) : IViewModel<S
     public string SearchString { get; set; } = "";
     public PaginationState Pagination { get; set; } = new ();
 
-    public Task<Either<SubsystemDTO, Error>> CreateAsync(SubsystemDTO dto)
+    public Task<Either<SubsystemDTO, ErrorDomain>> CreateAsync(SubsystemDTO dto)
     {
         return service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(SubsystemDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(SubsystemDTO dto)
     {
         return service.DeleteAsync(dto);
     }
 
-    public Task<Either<SubsystemDTO, Error>> EditAsync(SubsystemDTO dto)
+    public Task<Either<SubsystemDTO, ErrorDomain>> EditAsync(SubsystemDTO dto)
     {
         return service.UpdateAsync(dto);
     }
@@ -51,12 +51,12 @@ public class SubsystemsViewModel (IService<SubsystemDTO> service) : IViewModel<S
         );
     }
 
-    public Task<Either<SubsystemDTO, Error>> LoadAsync(int id)
+    public Task<Either<SubsystemDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<SubsystemDTO>, Error>> SearchAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<SubsystemDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }

@@ -1,28 +1,22 @@
 @page "/stockRequisition"
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using Microsoft.AspNetCore.Components.Authorization
-@using OpenSale.Components.Pages.StockRequisition.DTO
-@using OpenSale.Extensions
-@using System.Security.Claims
 @inject IDialogService DialogService
-@inject IViewModel<StockRequestDTO> ViewModel
 @inject IToastService ToastService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@implements IDataTableGetDataAsync<StockRequestDTO>
 @rendermode InteractiveServer
 
 <HeaderBar Title="Requisições de estoque">
     <Actions>
         <SearchDebounced
-            @bind-Value="ViewModel.SearchString"
-            @onkeyup="@(async (key) => { if (key.Key == "Enter") await DataGrid.RefreshDataAsync(); })"
+            @bind-Value="SearchString"
             Placeholder="Pesquisar requisições..."
             OnDeboundEnd="@(async () => await DataGrid.RefreshDataAsync())"
         />
-        <NavLink class="text-decoration-none" href="/stockRequisition/create">
-            <FluentButton Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
-                Nova Requisição
-            </FluentButton>
-        </NavLink>
+        <FluentButton OnClick="@(() => DialogCreate.ShowDialog(DialogService))" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
+            Nova Requisição
+        </FluentButton>
     </Actions>
     <BottomContent>
         Listagem de Requisições...
@@ -33,36 +27,42 @@
     style="height: min-content;" 
     @ref="DataGrid"
     RowSize="@DataGridRowSize.Medium"
-    ItemsProvider="ViewModel.GetDataAsync"
+    ItemsProvider="@(((IDataTableGetDataAsync<StockRequestDTO>)this).GetDataAsync)"
     TGridItem="StockRequestDTO"
-    EmptyContent="EmptyLabel"
-    Pagination="@ViewModel.Pagination"
+    Pagination="@Pagination"
     >
-    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Estado" Property="@(c => c.RequestStatus.GetDescription()!.ToUpper())" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Quantidade de items" Property="@(c => c.Items.Count)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.End">
-        @if (context.RequestStatus != Model.Status.REVERTED) {
-            <FluentButton OnClick="@(() => ActionRefound(context))">
-                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
-                Estornar
-            </FluentButton>
-        } else {
-            <FluentButton Disabled="true">
-                <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
-                Estornar
-            </FluentButton>
-        }
-    </TemplateColumn>
+    <EmptyContent>
+        <h5>Não há requisições feitas...</h5>
+    </EmptyContent>
+    <ChildContent>
+        <PropertyColumn Sortable="true" Title="ID" Property="@(c => c.ShortId)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Estado" Property="@(c => c.RequestStatus.GetDescription()!.ToUpper())" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Quantidade de items" Property="@(c => c.Items.Count)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Origem" Property="@(c => c.OriginStockLocation != null ? c.OriginStockLocation.Description : "")" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Destino" Property="@(c => c.DestinationStockLocation != null ? c.DestinationStockLocation.Description : "")" Align="Align.Start" />
+        <TemplateColumn Title="Ações" Align="Align.End">
+            @if (context.RequestStatus != Model.Status.REVERTED) {
+                <FluentButton OnClick="@(() => ActionRefound(context))">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                    Estornar
+                </FluentButton>
+            } else {
+                <FluentButton Disabled="true">
+                    <FluentIcon Value="@(new Icons.Regular.Size16.ArrowStepBack())" Color="Color.Warning" Slot="start" />
+                    Estornar
+                </FluentButton>
+            }
+        </TemplateColumn>
+    </ChildContent>
 </FluentDataGrid>
-
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
-    private FluentDataGrid<StockRequestDTO> DataGrid { get ; set; } = default!;
-    private RenderFragment EmptyLabel => @<h5>Não há requisições feitas...</h5>;
+    [Inject] public required IService<StockRequestDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    public required FluentDataGrid<StockRequestDTO> DataGrid { get ; set; }
+    public required DialogCreate dialogCreate { get; set; }
     public async Task ActionRefound (StockRequestDTO dto) {
         DialogParameters parameters = new() {
             Title = $"Estorno de Requisição",
@@ -77,7 +77,7 @@
             await DialogService.ShowDialogAsync<StandardMessageDialog>($"A requisição será estornada. Deseja continuar?", parameters);    
 
         DialogResult? result = await dialog.Result;
-        if (!result.Cancelled && ViewModel is StockRequestViewModel stockRequestViewModel) {
+        if (!result.Cancelled && Service is IStockResquest stockRequestViewModel) {
             var res = await stockRequestViewModel.RefoudAsync(dto);
 
             res.Match(

@@ -1,6 +1,11 @@
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.PriceAltering.Components
+@using OpenSale.Components.Pages.Store.Data
+@inject IDbContextFactory<ApiContext> ContextFactory
 @implements IDialogContentComponent<EncarteDTO>
 @rendermode InteractiveServer
+@inject IDialogService DialogService
+
 @* Header *@
 <FluentDialogHeader ShowDismiss="true">
     <FluentStack VerticalAlignment="VerticalAlignment.Center">
@@ -13,110 +18,191 @@
 
 @* Body *@
 <FluentDialogBody>
-    <EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+    <EditForm Model="@Content" OnValidSubmit="@(() => Dialog.CloseAsync())">
         <DataAnnotationsValidator />
-
-        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <FluentDatePicker Value="@Content.StartDate" 
-                                    ValueChanged="@((e) => {
-                                        Content.StartDate = e ?? DateTime.UtcNow;
-                                        StateHasChanged();
-                                    })"
-                                    Label="Data Início" 
-                                    AriaLabel="Start Date" 
-                                    Style="width: 100%" />
-                    <ValidationMessage For="@(() => Content.StartDate)" />
-                </div>
-                <div class="col-12 col-md-6">
-                    <FluentDatePicker Value="@Content.EndDate" 
-                                    ValueChanged="@((e) => {
-                                        Content.EndDate = e ?? DateTime.UtcNow;
-                                        StateHasChanged();
-                                    })" 
-                                    Label="Data Fim" 
-                                    AriaLabel="End Date" 
-                                    Style="width: 100%"/>
-                    <ValidationMessage For="@(() => Content.EndDate)" />
-                </div>
-            </div>
-            <div style="width: 100%;">
+        <FluentValidationSummary />
+        <FluentGrid>
+            <FluentGridItem xs=12 sm=6>
+                <FluentDatePicker Value="@Content.StartDate" 
+                                ValueChanged="@((e) => {
+                                    Content.StartDate = e ?? DateTime.UtcNow;
+                                    StateHasChanged();
+                                })"
+                                Label="Data Início" 
+                                AriaLabel="Start Date" 
+                                Style="width: 100%" />
+                <FluentValidationMessage For="@(() => Content.StartDate)" />
+            </FluentGridItem>
+            <FluentGridItem xs=12 sm=6>
+                <FluentDatePicker Value="@Content.EndDate" 
+                                ValueChanged="@((e) => {
+                                    Content.EndDate = e ?? DateTime.UtcNow;
+                                    StateHasChanged();
+                                })" 
+                                Label="Data Fim" 
+                                AriaLabel="End Date" 
+                                Style="width: 100%"/>
+                <FluentValidationMessage For="@(() => Content.EndDate)" />
+            </FluentGridItem>
+            <FluentGridItem xs=12>
                 <FluentTextField  style="width: 100%;" @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
-                <ValidationMessage For="@(() => Content.Description)" />
-            </div>
-            @if (!Stores.Any())
-            {
-                <div style="color: var(--error); font-size: 0.875rem;">Selecione pelo menos uma loja.</div>
-            }
-            <GenSelector TOption="StoreDTO" Height="300px" Width="100%" Label="Selecione lojas:" OptionText="@GetStoreOptionText" Multiple="true" @bind-Values="Stores" />
-            <GenSelector @ref="ProductGenSelector" Width="100%" Label="Selecione produtos:" OptionText="@GetProductOptionText" @bind-Value="Products" />
+                <FluentValidationMessage For="@(() => Content.Description)" />
+            </FluentGridItem>
+            <FluentGridItem xs=12>
+                <GenSelector TOption="StoreDTO" Height="300px" Width="100%" Label="Selecione lojas:" OptionText="@GetStoreOptionText" Multiple="true" @bind-Values="Stores" />
+                <FluentValidationMessage For="@(() => Content.EncarteStores)" />
+            </FluentGridItem>
+            <FluentGridItem xs=12>
+                <GenSelector id="ProductSelector" @ref="ProductGenSelector" Width="100%" Label="Selecione produtos:" OptionText="@GetProductOptionText" Value="_Product" TOption="ProductDTO" ValueChanged="@(OnProductSelector)" />
+                <FluentValidationMessage For="@(() => Content.Items)" />
+                @* @{
+                    var item = Content.Items.LastOrDefault();
+                }
+                @if (item is not null && context.Product is not null) {
+                    <FluentPopover style="width: min-content; min-width: 180px" @bind-Open="PopoverOpen" AutoFocus="true" AnchorId="ProductSelector">
+                        <Header>@(context.Product.DescriptionReduced) tem similares</Header>
+                        <Body>
+                            <FluentGrid>
+                                <FluentGridItem xs=12>
+                                    Deseja adicionar esses similares no encarte?
+                                </FluentGridItem>
+                                <FluentGridItem>
+                                    <FluentStack>
+                                        <FluentButton 
+                                            Appearance="Appearance.Accent" 
+                                            OnClick="@(async () => {
+                                                Content.Items.AddRange(await GetSimilarAsync(context.Product) switch {
+                                                    IEnumerable<ProductDTO> list => list.Select(s => new EncarteItemDTO() {
+                                                        Id = s.Id,
+                                                        Product = s,
+                                                    }),
+                                                    null => []
+                                                });
 
-        @* Selected Products List *@
-        <FluentLabel Typo="Typography.Body" Strong>Produtos selecionados:</FluentLabel>
-        @if (Content.Items.Any(i => i.Price <= 0))
-        {
-            <div style="color: var(--error); font-size: 0.875rem;">Todos os produtos devem ter preço maior que zero.</div>
-        }
-        <div style="overflow:auto;" tabindex="-1">
-            <FluentDataGrid
-                Items="@Content.Items.AsQueryable()" 
-                TGridItem="EncarteItemDTO"
-                GenerateHeader="@GenerateHeaderOption.Default"
-                GridTemplateColumns="1fr 9fr 0fr 1fr" 
-                EmptyContent="EmptyLabel"
-                Virtualize="false" 
-                DisplayMode="DataGridDisplayMode.Table"
-                >
-                <TemplateColumn Title="ID" Align="Align.Start" Context="item">
-                    @item.Product?.ShortId.ToString().PadLeft(10, '0')
-                </TemplateColumn>
-                <TemplateColumn Title="Descrição" Align="Align.Start" Context="item">
-                    @item.Product?.Description
-                </TemplateColumn>
-                <TemplateColumn Title="Preço de encarte" Align="Align.End" Context="item">
-                    @if (item.Id == Content.Items.LastOrDefault()?.Id) {
-                        <FluentNumberField
-                            @bind-Value="@item.Price"
-                            Placeholder="0,00"
-                            Min="0"
-                            Step="0.01"
-                            Style="width: 100%;"
-                            Required="true"
-                            @ref="lastNumberField"
-                            @onkeydown="OnKeyPressAsync"
-                        />
-                    } else {
-                        <FluentNumberField
-                            @bind-Value="@item.Price"
-                            Placeholder="0,00"
-                            Min="0"
-                            Step="0.01"
-                            Style="width: 100%;"
-                            Required="true"
-                            @onkeydown="OnKeyPressAsync"
-                        />
-                    }
-                </TemplateColumn>
-                <TemplateColumn Title="Ações" Align="Align.End" Context="item">
-                    <FluentButton 
-                        IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
-                        BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
-                        @onclick="() => RemoveProduct(item)">Remover</FluentButton>
-                </TemplateColumn>
-            </FluentDataGrid>
-        </div>
-    </FluentStack>
+                                                Content.Items = Content.Items.Distinct().ToList();
+                                                PopoverOpen = false;
+                                            })"
+                                        >
+                                            Adiconar
+                                        </FluentButton>
+                                        <FluentButton>Cancelar</FluentButton>
+                                    </FluentStack>
+                                </FluentGridItem>
+                            </FluentGrid>
+                        </Body>
+                    </FluentPopover>
+                } *@
+            </FluentGridItem>
+            <FluentGridItem xs=12>
+                <FluentDataGrid
+                    Items="@Content.Items.AsQueryable()" 
+                    TGridItem="EncarteItemDTO"
+                    EmptyContent="EmptyLabel"
+                    RowSize="DataGridRowSize.Large"
+                    Context="inside"
+                    >
+                    <TemplateColumn Title="ID" Align="Align.Start" Context="inside">
+                        @inside.Product?.ShortId.ToString().PadLeft(10, '0')
+                    </TemplateColumn>
+                    <TemplateColumn Title="Descrição" Align="Align.Start" Context="inside">
+                        @inside.Product?.Description
+                    </TemplateColumn>
+                    <TemplateColumn Title="Preço de encarte" Align="Align.End" Context="inside">
+                        @if (inside.Id == Content.Items.LastOrDefault()?.Id) {
+                            <FluentNumberField
+                                @bind-Value="@inside.Price"
+                                Placeholder="0,00"
+                                Min="0"
+                                Step="0.01"
+                                Style="width: 100%;"
+                                Required="true"
+                                @ref="lastNumberField"
+                                @onkeydown="OnKeyPressAsync"
+                            />
+                        } else {
+                            <FluentNumberField
+                                Id=@($"{inside.Id}")
+                                @bind-Value="@inside.Price"
+                                Placeholder="0,00"
+                                Min="0"
+                                Step="0.01"
+                                Style="width: 100%;"
+                                Required="true"
+                                @onkeydown="OnKeyPressAsync"
+                            />
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Ações" Align="Align.End" Context="inside">
+                        @if (inside.Product is not null && inside.Product.SimilarId != Guid.Empty && inside.Price > 0) {
+                            using var context = ContextFactory.CreateDbContext();
+                            var similares = context.Product.AsNoTracking().Where(i => i.SimilarId == inside.Product.SimilarId).Select(e => Model.Product.ModelToDTO(e)).ToList();
 
-    @* Footer *@
-    <FluentDialogFooter Style="z-index: 1000;">
-        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
-        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync" PreventDefault="true">Cancelar</FluentButton>
-    </FluentDialogFooter>
+                            <ActionColumn Context="another_name" TItem="EncarteItemDTO" Item="inside" OnDelete="RemoveProduct">
+                                <FluentMenuItem
+                                    OnClick="@(async () => {
+                                        var similars = await GetSimilarAsync(inside.Product) switch {
+                                            IEnumerable<ProductDTO> list => list.Select(s => new EncarteItemDTO() {
+                                                Id = s.Id,
+                                                Product = s,
+                                                Price = inside.Price
+                                            }),
+                                            null => []
+                                        };
+
+                                        Content.Items.RemoveAll(e => similars.Any(p => p.Id == e.Id));
+                                        Content.Items.AddRange(similars.Distinct());
+                                    })"
+                                >
+                                    <FluentIcon
+                                        Slot="start"
+                                        Color="Color.Accent" 
+                                        Value="@(new Icons.Regular.Size16.ArrowRepeatAll())" />
+                                    Replicar similares
+                                </FluentMenuItem>
+                                @if(Content.Items.Where(e => similares.Any(p => p.Id == e.Id)).Count() > 1) {
+                                    context.Dispose();
+                                    similares = null;
+
+                                    <FluentMenuItem
+                                        OnClick="@(async () => {
+                                            var similars = await GetSimilarAsync(inside.Product) switch {
+                                                IEnumerable<ProductDTO> list => list.Select(s => new EncarteItemDTO() {
+                                                    Id = s.Id,
+                                                    Product = s,
+                                                    Price = inside.Price
+                                                }),
+                                                null => []
+                                            };
+                                            Content.Items.RemoveAll(e => similars.Any(p => p.Id == e.Id));
+                                        })"
+                                    >
+                                        <FluentIcon
+                                            Slot="start"
+                                            Color="Color.Error" 
+                                            Value="@(new Icons.Regular.Size16.ArrowRepeatAll())" />
+                                        Remover similares
+                                    </FluentMenuItem>
+                                }
+                            </ActionColumn>
+                        } else {
+                             <FluentButton 
+                                IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                                BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)"
+                                @onclick="() => RemoveProduct(inside)">Remover</FluentButton>
+                        }
+                    </TemplateColumn>
+                </FluentDataGrid>
+            </FluentGridItem>
+        </FluentGrid>
+        <FluentDialogFooter Style="z-index: 1000;">
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+            <FluentButton Appearance="Appearance.Neutral" OnClick="@(() => Dialog.CancelAsync())" PreventDefault="true">Cancelar</FluentButton>
+        </FluentDialogFooter>
     </EditForm>
 </FluentDialogBody>
 
 @code {
+    [Inject] public required IService<ProductDTO> ProductService { get; set; }
     private RenderFragment EmptyLabel => @<b>Selecione no mínimo 2 produtos.</b>;
 
     [Parameter]
@@ -136,51 +222,56 @@
     private FluentNumberField<decimal>? lastNumberField { get; set; }
     private bool shouldFocusLastField = false;
     private ProductDTO? _Product { get; set; }
-    private ProductDTO? Products {
-        get {
-            return _Product;
-        }
-        set {
-            if (value != null)
-            {
-                _Product = null;
-                var existingProduct = Content.Items.Find(p => p.Id == value.Id);
-                if (existingProduct == null)
-                {
-                    Content.Items.Add(new () {
-                        Id = value.Id,
-                        Product = value,
-                    });
-                    shouldFocusLastField = true;
-                }
-                else Content.Items.Remove(existingProduct);
-            }
-        }
-    }
-    private async Task SaveAsync()
-    {
-        // Additional validation for stores and items
-        if (!Stores.Any())
-        {
-            return;
-        }
+    async Task OnProductSelector (ProductDTO? value) {
+        if (value is null) return;
 
-        if (Content.Items.Count < 2)
+        var existingProduct = Content.Items.Find(p => p.Id == value.Id);
+        if (existingProduct == null)
         {
-            return;
+            Content.Items.Add(new () {
+                Id = value.Id,
+                Product = value,
+            });
+            shouldFocusLastField = true;
         }
-
-        if (Content.Items.Any(i => i.Price <= 0))
-        {
-            return;
-        }
-
-        await Dialog.CloseAsync();
+        else Content.Items.Remove(existingProduct);
     }
 
-    private async Task CancelAsync()
+    private async Task<IEnumerable<ProductDTO>?> GetSimilarAsync(ProductDTO dto)
     {
-        await Dialog.CancelAsync();
+        var similarSearch = await ProductService.GetAllAsync(new() { HasFK = new Model.Filter<SimilarDTO>(dto.SimilarId!.Value) });
+
+        return await similarSearch.Match<Task<IEnumerable<ProductDTO>?>>(
+            async similars => similars,
+            async error => null
+        );
+    }
+
+    public async Task<SimilarProductsResult> ShowSimilarProductsDialogAsync(List<ProductDTO> similars)
+    {
+        DialogParameters parameters = new()
+        {
+            Title = $"Produtos Similares",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+        };
+
+        var dialogResult = new SimilarProductsResult
+        {
+            SimilarProducts = similars,
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<SimilarProductsDialog>(dialogResult, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Cancelled && result.Data is SimilarProductsResult similarResult)
+        {
+            return similarResult;
+        }
+
+        return dialogResult;
     }
 
     private void RemoveProduct(EncarteItemDTO product)
@@ -199,7 +290,6 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        // Initialize Stores with existing stores when editing
         if (Content?.EncarteStores != null && Content.EncarteStores.Any())
         {
             Stores = Content.EncarteStores

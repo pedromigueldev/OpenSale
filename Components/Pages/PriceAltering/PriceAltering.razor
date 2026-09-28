@@ -1,11 +1,9 @@
 @page "/products/price"
 @using Microsoft.AspNetCore.WebUtilities
-@using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using OpenSale.Components.Components.Selectors
-@using OpenSale.Components.Pages.PriceAltering.Components
-@using OpenSale.Components.Pages.Product.Components
-@inject IViewModel<ProductDTO> ViewModel
-@inject IViewModel<StoreDTO> StoreViewModel
+@using OpenSale.Components.Pages.Store.Data
+@inject IService<ProductDTO> ViewModel
+@inject IService<StoreDTO> StoreViewModel
 @inject IDialogService DialogService
 @inject IToastService ToastService
 @inject NavigationManager Navigation
@@ -67,21 +65,29 @@
         <FluentTab Label="Lojas"
                    Icon="@(new Icons.Regular.Size24.ProductionCheckmark())"
                    Id="lojas"
-                   RenderContentWhenNotActive="true"
-                   Style="padding: 0">
+                   RenderContentWhenNotActive="true">
             <Content>
-                <PriceAlteringStoreView />
+                @if (productDTO is not null && productDTO.Id != Guid.Empty) {
+                    <PriceAlteringStoreView />
+                } else {
+                    <FluentCard>
+                        <FluentLabel Typo="Typography.EmailHeader">Selecione um produto para alterar preços</FluentLabel>
+                    </FluentCard>
+                }
+
             </Content>
         </FluentTab>
-        <FluentTab Label="Preços"
-                   Icon="@(new Icons.Regular.Size24.Wallet())"
-                   Id="precos"
-                   RenderContentWhenNotActive="true"
-                   Style="padding: 0">
-            <Content>
-                <PriceAlteringMain InitialStoreId="@_storeId" />
-            </Content>
-        </FluentTab>
+        @if (productDTO is not null && productDTO.Id != Guid.Empty) {
+            <FluentTab Label="Preços"
+                    Icon="@(new Icons.Regular.Size24.Wallet())"
+                    Id="precos"
+                    RenderContentWhenNotActive="true"
+                    Style="padding: 0">
+                <Content>
+                    <PriceAlteringMain InitialStoreId="@_storeId" />
+                </Content>
+            </FluentTab>
+        }
     </FluentTabs>
 </CascadingValue>
 
@@ -109,7 +115,7 @@
         if (firstRender && _productId.HasValue && !_isLoading)
         {
             _isLoading = true;
-            var res = await ViewModel.LoadAsync(_productId.Value);
+            var res = await ViewModel.GetByIdAsync(_productId.Value);
             
             res.Match(
                 entity => productDTO = entity,

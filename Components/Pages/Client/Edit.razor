@@ -1,0 +1,120 @@
+@page "/client/edit/{EntityId:int}"
+@attribute [Authorize]
+@using OpenSale.Components.Components
+@inject IToastService ToastService
+@inject NavigationManager Navigation
+@inject IService<Data.ClientDTO> Service
+@rendermode InteractiveServer
+
+<PageTitle>Editar Cliente</PageTitle>
+
+<PersonForm Model="Entity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Clientes → Editar"  >
+            <Actions>
+                <NavLink class="text-decoration-none" href="/client">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                        Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">
+                    Editar cliente
+                </FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Editando cliente</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField @bind-Value="Entity.CreditLimit" Placeholder="Limite de Crédito"
+                Label="Limite de Crédito" style="width: 100%;" />
+            <ValidationMessage For="@(() => Entity.CreditLimit)" class="text-danger small d-block mt-1" />
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentTextField @bind-Value="Entity.ContactName" Placeholder="Responsável" Label="Responsável"
+                style="width: 100%;" />
+            <ValidationMessage For="@(() => Entity.ContactName)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+
+</PersonForm>
+
+@code {
+
+    [Parameter]
+    public int EntityId { get; set; }
+    private Data.ClientDTO Entity { get; set ;} = new ();
+    private bool initialized { get; set; }
+    protected override async Task OnInitializedAsync()
+    {
+        if (!initialized) {
+            var res = await Service.GetByIdAsync(EntityId);
+            res.Match(
+                entity => Entity.SetFromDTO(entity),
+                error =>  {
+                    ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Cliente.", 5000);
+
+                    if (error == Services.ErrorDomain.DataBaseError)
+                        ToastService.ShowToast(ToastIntent.Success, "Temporariamente indisponível", 5000);
+
+                    if (error == Services.ErrorDomain.UnknownError)
+                        ToastService.ShowToast(ToastIntent.Success, "Erro no servidor desconhecido", 5000);
+
+                    if (error == Services.ErrorDomain.NotFound) {
+                        ToastService.ShowToast(ToastIntent.Success, "Cliente não encontrado...", 5000);
+                        Navigation.NavigateTo("/client");
+                    }
+                }
+            );
+        }
+    }
+
+    private bool Validate()
+    {
+        var ctx = new System.ComponentModel.DataAnnotations.ValidationContext(Entity);
+        var validationResults = Entity.Validate(ctx);
+
+        if (validationResults.Any()) {
+            foreach (var validationResult in validationResults)
+            {
+                ToastService.ShowToast(
+                    ToastIntent.Warning,
+                    validationResult.ErrorMessage ?? "Erro de validação",
+                    4000
+                );
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private async Task OnValidSubmit()
+    {
+        if (!Validate()) return;
+        var res = await Service.UpdateAsync(Entity);
+
+        res.Match(
+            res =>
+                ToastService.ShowToast(
+                    ToastIntent.Success,
+                    "Cliente atualizado com sucesso!",
+                    5000
+                ),
+            error =>
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    error.Description,
+                    5000
+                )
+        );
+    }
+
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+        Validate();
+    }
+}

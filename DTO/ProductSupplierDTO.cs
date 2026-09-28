@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Components.Pages.Supplier.Data;
+using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
 
@@ -11,7 +12,7 @@ public class ProductSupplierDTO : BaseDTO
     public SupplierDTO? Supplier { get; set; }
 
     [Required(ErrorMessage = "O produto é obrigatório.")]
-    public ProductDTO? Product { get; set; }
+    public IProduct? Product { get; set; }
 
     [Required(ErrorMessage = "A unidade de venda do fornecedor é obrigatória.")]
     public ProductUnitDTO? SupplierSaleUnit { get; set; }

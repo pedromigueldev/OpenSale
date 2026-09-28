@@ -1,0 +1,99 @@
+@page "/client/create"
+@attribute [Authorize]
+@using OpenSale.Components.Pages.Client.Data
+@using LanguageExt
+@using LanguageExt.Traits
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.EntityFrameworkCore.Metadata
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using System.Reflection.Metadata
+@using System.ComponentModel
+@using OpenSale.Services
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@inject IService<ClientDTO> Service
+@rendermode InteractiveServer
+
+<PersonForm Model="Entity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Clientes → Criar"  >
+            <Actions>
+                <NavLink class="text-decoration-none" href="/client">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Criar novo cliente</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando clientes</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <!-- Credit Limit -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField @bind-Value="Entity.CreditLimit" Placeholder="Limite de Crédito"
+                Label="Limite de Crédito" style="width: 100%;" />
+            <ValidationMessage For="@(() => Entity.CreditLimit)" class="text-danger small d-block mt-1" />
+        </div>
+        <!-- Contact Name -->
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentTextField @bind-Value="Entity.ContactName" Placeholder="Responsável" Label="Responsável"
+                style="width: 100%;" />
+            <ValidationMessage For="@(() => Entity.ContactName)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+</PersonForm>
+
+<FluentToastProvider />
+
+@code {
+    public ClientDTO Entity { get; set; } = new ();
+    private async Task OnValidSubmit()
+    {
+        var res = await Service.CreateAsync(Entity);
+
+        res.Match(
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, "Cliente criado.", 5000);
+            Navigation.NavigateTo("/client");
+        },
+        async error =>
+        {
+            if (error == ErrorDomain.Exists)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<DocumentExistsDialog>(error.Description, parameters);
+                return;
+            }
+            ToastService.ShowToast(ToastIntent.Success, error.Description, 5000);
+            return;
+        }
+        );
+
+    }
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}
+
+<style>
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
+</style>

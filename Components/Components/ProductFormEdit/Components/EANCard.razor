@@ -1,0 +1,112 @@
+    @inject IToastService ToastService
+
+    <FluentCard>
+        <EditForm Model="TempBarCode" OnValidSubmit="OnEANValidSubmit" OnInvalidSubmit="OnEANInvalidSubmit" Context="EanFormContext">
+            <DataAnnotationsValidator />
+            <FluentGrid Spacing="1">
+                <FluentGridItem xs="12" md="7" class="col-md-7">
+                    <FluentTextField Name="newBarcodeName" @bind-Value="TempBarCode.EANString" Label="EAN/AUX" style="width: 100%" />
+                    <FluentValidationMessage For="@(() => TempBarCode.EANString)" />
+                </FluentGridItem>
+                <FluentGridItem xs="12" md="5" class="col-md-5">
+                    <FluentNumberField
+                        Name="newBarcodeMultiplyer"
+                        @bind-Value="TempBarCode.Factor"
+                        TValue="decimal"
+                        Label="Multipl." />
+
+                    <FluentValidationMessage
+                        For="@(() => TempBarCode.Factor)" />
+                </FluentGridItem>
+
+                <FluentGridItem xs="12">
+                    <FluentButton
+                        Type="ButtonType.Submit"
+                        Appearance="Appearance.Outline"
+                        style="width: 100%">
+                        Adicionar
+                    </FluentButton>
+                </FluentGridItem>
+            </FluentGrid>
+        </EditForm>
+
+        <div style="height: 150px; max-width: 800px; overflow-y: scroll;">
+            <FluentDataGrid
+                Items="@EANsQueryable"
+                Virtualize="true"
+                TGridItem="EANDTO"
+                GenerateHeader="@GenerateHeaderOption.None"
+                ItemSize="45"
+                GridTemplateColumns="4fr 2fr 1fr"
+                EmptyContent="EmptyLabel">
+
+                <PropertyColumn Property="@(p => p.EANString)" />
+
+                <TemplateColumn Title="" Align="Align.End">
+                    x @context.Factor
+                </TemplateColumn>
+
+                <TemplateColumn Title="" Align="Align.End">
+                    <FluentButton
+                        Style="border-radius: 100%;"
+                        IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                        BackgroundColor="var(--error)"
+                        Color="var(--foreground-on-accent-rest)"
+                        @onclick="() => DeleteBarcode(context.EANString)" />
+                </TemplateColumn>
+
+            </FluentDataGrid>
+        </div>
+    </FluentCard>
+
+    @code {
+        [Parameter, EditorRequired]
+        public List<EANDTO> Value { get; set; } = [];
+        [Parameter] 
+        public EventCallback<List<EANDTO>> ValueChanged { get; set; }
+
+
+        private EANDTO TempBarCode { get; set; } = new();
+
+        private IQueryable<EANDTO> EANsQueryable =>
+            Value.AsQueryable();
+
+        private RenderFragment EmptyLabel =>
+            @<b>Não há códigos de barra cadastrados...</b>;
+
+        private Task OnEANValidSubmit(EditContext context)
+        {
+            Value.Add(TempBarCode);
+            
+            return ValueChanged
+                .InvokeAsync(Value)
+                .ContinueWith((a) => {
+                    TempBarCode = new EANDTO();
+                });
+        }
+
+        private Task OnEANInvalidSubmit(EditContext context)
+        {
+            var firstError = context
+                .GetValidationMessages()
+                .FirstOrDefault();
+
+            ToastService.ShowToast(
+                ToastIntent.Warning,
+                firstError ??
+                    "Por favor, corrija os erros no formulário de código de barras.",
+                4000);
+
+            return Task.CompletedTask;
+        }
+
+        private Task DeleteBarcode(string barcode)
+        {
+            var ean = Value.Find(e => e.EANString == barcode);
+
+            if (ean is not null)
+                Value.Remove(ean);
+
+            return Task.CompletedTask;
+        }
+    }

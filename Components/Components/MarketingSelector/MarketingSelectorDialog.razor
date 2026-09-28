@@ -1,6 +1,5 @@
 @implements IDialogContentComponent<MarketingDTO>
-@inject IMarketingViewModel ViewModel
-
+@inject IService<SectionDTO> Service 
 <FluentDialogBody>
      <div style="overflow-y:auto; overflow-x: hidden; height:250px; position:relative;">
         <FluentStack
@@ -141,7 +140,7 @@
 
     private async Task<IEnumerable<ITreeViewItem>> GetItemsAsync()
     {
-        Either<IEnumerable<SectionDTO>, Services.Error> sections = await ViewModel.GetDataAsync();
+        var sections = await Service.GetAllAsync(new ());
 
         var list = sections.Match<IEnumerable<ITreeViewItem>>(
         sections => sections.Select(section => new TreeViewItem

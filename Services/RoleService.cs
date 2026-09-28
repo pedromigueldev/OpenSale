@@ -8,13 +8,13 @@ namespace OpenSale.Services;
 
 public static class RoleError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "RoleError.NotFound", "Role not found");
 
-    public static readonly Error RoleExists = new Error(
+    public static readonly ErrorDomain RoleExists = new ErrorDomain(
         "RoleError.Exists", "Role already exists");
 
-    public static readonly Error HasUsers = new Error(
+    public static readonly ErrorDomain HasUsers = new ErrorDomain(
         "RoleError.HasUsers", "Role cannot be deleted while it has users");
 }
 
@@ -23,7 +23,7 @@ public class RoleService(
     UserManager<User> userManager,
     ILogger<RoleService> logger) : IRoleService
 {
-    public async Task<Either<IEnumerable<RoleDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<RoleDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -55,11 +55,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving all roles");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<RoleDTO, Error>> GetByIdAsync(string id)
+    public async Task<Either<RoleDTO, ErrorDomain>> GetByIdAsync(string id)
     {
         try
         {
@@ -72,11 +72,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving role {RoleId}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<RoleDTO, Error>?> GetByNameAsync(string name)
+    public async Task<Either<RoleDTO, ErrorDomain>?> GetByNameAsync(string name)
     {
         try
         {
@@ -89,11 +89,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error retrieving role {RoleName}", name);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<RoleDTO, Error>> CreateAsync(RoleDTO dto)
+    public async Task<Either<RoleDTO, ErrorDomain>> CreateAsync(RoleDTO dto)
     {
         try
         {
@@ -111,7 +111,7 @@ public class RoleService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error creating role: {Errors}", errors);
-                return new Error("RoleError.CreateFailed", errors);
+                return new ErrorDomain("RoleError.CreateFailed", errors);
             }
 
             dto.Id = Guid.Parse(role.Id);
@@ -120,11 +120,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error creating role {RoleName}", dto.Name);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<RoleDTO, Error>> UpdateAsync(RoleDTO dto)
+    public async Task<Either<RoleDTO, ErrorDomain>> UpdateAsync(RoleDTO dto)
     {
         try
         {
@@ -140,7 +140,7 @@ public class RoleService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error updating role: {Errors}", errors);
-                return new Error("RoleError.UpdateFailed", errors);
+                return new ErrorDomain("RoleError.UpdateFailed", errors);
             }
 
             return ToDTO(role);
@@ -148,11 +148,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error updating role {RoleId}", dto.Id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(string id)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(string id)
     {
         try
         {
@@ -170,7 +170,7 @@ public class RoleService(
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 logger.LogError("Error deleting role: {Errors}", errors);
-                return new Error("RoleError.DeleteFailed", errors);
+                return new ErrorDomain("RoleError.DeleteFailed", errors);
             }
 
             return true;
@@ -178,11 +178,11 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error deleting role {RoleId}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> RoleExistsAsync(string roleName)
+    public async Task<Either<bool, ErrorDomain>> RoleExistsAsync(string roleName)
     {
         try
         {
@@ -192,7 +192,7 @@ public class RoleService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Error checking if role exists {RoleName}", roleName);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 

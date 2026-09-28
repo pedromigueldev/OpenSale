@@ -1,7 +1,8 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
-@inject IViewModel<StoreDTO> ViewModel
+@using OpenSale.Components.Pages.Store.Data
 @inject IToastService ToastService
 @inject NavigationManager Navigation
+@implements IDataTableGetDataAsync<StoreDTO>
 
 @if (Content == null || Content.Id == Guid.Empty)
 {
@@ -11,10 +12,10 @@
 }
 <FluentDataGrid @ref="DataGrid"
                 RowSize="DataGridRowSize.Medium"
-                ItemsProvider="GetStoresWithPricesAsync"
                 TGridItem="StoreDTO"
                 EmptyContent="@EmptyLabel"
-                Pagination="@ViewModel.Pagination">
+                ItemsProvider="@(((IDataTableGetDataAsync<StoreDTO>)this).GetDataAsync)"
+                >
     <PropertyColumn Sortable="true" Title="Código" Property="@(c => c!.ShortId)" Align="Align.Start" />
     <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
 
@@ -50,9 +51,13 @@
     </TemplateColumn>
 </FluentDataGrid>
 
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
+    [Inject] public required IService<StoreDTO> Service { get; set; }
+    public string SearchString { get; set; }= "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    
     [CascadingParameter] public ProductDTO? Content { get; set; }
     private FluentDataGrid<StoreDTO> DataGrid { get; set; } = default!;
     private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
@@ -75,20 +80,6 @@
     {
         _priceLookup.TryGetValue(store.Id, out var price);
         return price;
-    }
-
-    private async ValueTask<GridItemsProviderResult<StoreDTO>> GetStoresWithPricesAsync(GridItemsProviderRequest<StoreDTO> request)
-    {
-        try
-        {
-            var result = await ViewModel.GetDataAsync(request);
-            return result;
-        }
-        catch (Exception ex)
-        {   
-            ToastService?.ShowError($"Erro ao carregar lojas: {ex.Message}");
-            return GridItemsProviderResult.From(new List<StoreDTO>(), 0);
-        }
     }
 
     private void NavigateToPrices(StoreDTO store)

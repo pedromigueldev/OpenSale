@@ -10,17 +10,17 @@ public class ProductPriceViewModel (IService<ProductPriceDTO> service) : IViewMo
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public async Task<Either<ProductPriceDTO, Error>> CreateAsync(ProductPriceDTO dto)
+    public async Task<Either<ProductPriceDTO, ErrorDomain>> CreateAsync(ProductPriceDTO dto)
     {
         return await service.CreateAsync(dto);
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductPriceDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(ProductPriceDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductPriceDTO, Error>> EditAsync(ProductPriceDTO dto)
+    public Task<Either<ProductPriceDTO, ErrorDomain>> EditAsync(ProductPriceDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -30,12 +30,12 @@ public class ProductPriceViewModel (IService<ProductPriceDTO> service) : IViewMo
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductPriceDTO, Error>> LoadAsync(int id)
+    public Task<Either<ProductPriceDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<ProductPriceDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<ProductPriceDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

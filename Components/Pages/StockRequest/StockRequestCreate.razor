@@ -3,25 +3,17 @@
 @using Microsoft.EntityFrameworkCore
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.StockRequisition.DTO
-@using OpenSale.Model
-@using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
+@using OpenSale.Components.Pages.Store.Data
 @inject IDbContextFactory<ApiContext> ContextFactory
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
-@inject IViewModel<StockRequestDTO> ViewModel
 @rendermode InteractiveServer
 
-<EditForm 
-    Model="@Content" 
-    OnValidSubmit="@OnValidSubmit" 
-    OnInvalidSubmit="@OnInvalidSubmit" 
->
+<EditForm Model="@Content" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit">
     <button type="submit" disabled style="display: none" aria-hidden="true"></button>
-
-    @* Header *@
     <HeaderBar Title="Requisições de estoque → Criar">
         <Actions>
             <FluentStack Width="100%" style="margin-block: 10px" VerticalAlignment="VerticalAlignment.Center">
@@ -37,7 +29,6 @@
             Criação de Requisições...
         </BottomContent>
     </HeaderBar>
-    
     <DataAnnotationsValidator />
     <ValidationSummary />   
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
@@ -80,8 +71,6 @@
                 <ValidationMessage For="@(() => Content.OriginStockLocationId)" />
             </div>
         </FluentStack>
-
-        @* Item Composition *@
         <FluentStack Gap="8" Orientation="Orientation.Horizontal">
                 <GenDependentSelector 
                     @ref="productSelector" 
@@ -139,28 +128,30 @@
                     Items="@Content.Items.AsQueryable()"
                     TGridItem="StockRequisitionItemDTO"
                     GenerateHeader="GenerateHeaderOption.Default"
-                    GridTemplateColumns="0.5fr 2fr 1fr 0fr"
-                    EmptyContent="EmptyLabel"
-                    Virtualize="false"
                     DisplayMode="DataGridDisplayMode.Table">
-                    <TemplateColumn Title="Código" Align="Align.Start" Context="item">
-                        @item.Product?.ShortId.ToString().PadLeft(10, '0')
-                    </TemplateColumn>
-                    <TemplateColumn Title="Descrição do Produto" Align="Align.Start" Context="item">
-                        @item.Product?.Description
-                    </TemplateColumn>
-                    <TemplateColumn Title="Quantidade" Align="Align.End" Context="item">
-                        @item.Quantity?.ToString("N4")
-                    </TemplateColumn>
-                    <TemplateColumn Title="Ações" Align="Align.End" Context="item">
-                        <FluentButton
-                            OnClick="@(() => Content.Items = Content.Items.Remove(item))"
-                            IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
-                            BackgroundColor="var(--error)"
-                            Color="var(--foreground-on-accent-rest)"
-                            Style="border-radius: 100%;"
-                            Title="Remover item" />
-                    </TemplateColumn>
+                    <EmptyContent>
+                        <b>Nenhum item adicionado.</b>
+                    </EmptyContent>
+                    <ChildContent>
+                        <TemplateColumn Title="Código" Align="Align.Start" Context="item">
+                            @item.Product?.ShortId.ToString().PadLeft(10, '0')
+                        </TemplateColumn>
+                        <TemplateColumn Title="Descrição do Produto" Align="Align.Start" Context="item">
+                            @item.Product?.Description
+                        </TemplateColumn>
+                        <TemplateColumn Title="Quantidade" Align="Align.End" Context="item">
+                            @item.Quantity.ToString("N4")
+                        </TemplateColumn>
+                        <TemplateColumn Title="Ações" Align="Align.End" Context="item">
+                            <FluentButton
+                                OnClick="@(() => Content.Items = Content.Items.Remove(item))"
+                                IconEnd="@(new Icons.Regular.Size24.Delete().WithColor("white"))"
+                                BackgroundColor="var(--error)"
+                                Color="var(--foreground-on-accent-rest)"
+                                Style="border-radius: 100%;"
+                                Title="Remover item" />
+                        </TemplateColumn>
+                    </ChildContent>
                 </FluentDataGrid>
             </div>
         }
@@ -168,9 +159,9 @@
 </EditForm>
 
 @code {
+    [Inject] public required IService<StockRequestDTO> Service { get; set; }
     private ApiContext _context => ContextFactory.CreateDbContext();
     private StockReqDTO Content { get; set; } = new ("");
-    private RenderFragment EmptyLabel => @<b>Nenhum item adicionado.</b>;
     private StockRequisitionItemDTO selectedProduct { get; set;} = new ();
 
     public required GenDependentSelector<StockLocationDTO, StoreDTO> originSelector { get; set; }
@@ -178,7 +169,7 @@
     public required GenDependentSelector<ProductDTO, StoreDTO> productSelector { get; set; }
     public required FluentNumberField<decimal> quantityInput { get; set; }
     private decimal qnt {
-        get => selectedProduct.Quantity ?? 0;
+        get => selectedProduct.Quantity;
         set {
             selectedProduct.Quantity = value;
         }
@@ -206,7 +197,7 @@
 
         var payload = Content with { UserId = userId };
         
-        var res = await ViewModel.CreateAsync(payload.ToStockRequestDTO());
+        var res = await Service.CreateAsync(payload.ToStockRequestDTO());
 
         res.Match(
             results =>
@@ -245,7 +236,7 @@
         if (location is null) return string.Empty;
 
         var code = location.ShortId.ToString().PadLeft(10, '0');
-        return $"{code} - {location.Description}";
+        return $"{location.ShortId.ToString().PadLeft(10, '0')} - {location.Description}";
     }
 
 

@@ -8,17 +8,17 @@ namespace OpenSale.Services;
 
 public class CSTService (IDbContextFactory<ApiContext> ContextFactory, ILogger<CSTService> Logger) : IService<CSTDTO>
 {
-    public Task<Either<CSTDTO, Error>> CreateAsync(CSTDTO dto)
+    public Task<Either<CSTDTO, ErrorDomain>> CreateAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CSTDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<CSTDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CSTDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -58,31 +58,31 @@ public class CSTService (IDbContextFactory<ApiContext> ContextFactory, ILogger<C
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing CST.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all CST");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<CSTDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<CSTDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CSTDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<CSTDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CSTDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<CSTDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<CSTDTO, Error>> UpdateAsync(CSTDTO dto)
+    public Task<Either<CSTDTO, ErrorDomain>> UpdateAsync(CSTDTO dto)
     {
         throw new NotImplementedException();
     }

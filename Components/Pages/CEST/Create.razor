@@ -1,0 +1,87 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.CEST.Data
+@using OpenSale.Components.Pages.NCM.Data
+@implements IDialogContentComponent<OpenSale.Components.Pages.CEST.Data.CestDto>
+@rendermode InteractiveServer
+
+<FluentDialogHeader ShowDismiss="true">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center">
+        <FluentIcon Value="@(new Icons.Regular.Size24.WindowApps())" />
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Dialog.Instance.Parameters.Title
+        </FluentLabel>
+    </FluentStack>
+</FluentDialogHeader>
+
+<EditForm Model="@Content" OnValidSubmit="@SaveAsync">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+        <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
+            <FluentTextField @bind-Value="CestIdDisplay">
+                Cod. do CEST:
+            </FluentTextField>
+            <FluentValidationMessage For="@(() => Content.CestId)" />
+            <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição da inclusão">Descrição:</FluentTextField>
+            <FluentValidationMessage For="@(() => Content.Description)" />
+            <GenSelector
+                TOption="NcmDTO"
+                MaxAutoHeight="800px"
+                Placeholder="NCMs"
+                OptionComparer="MyComparer.Instance"
+                ShowProgressIndicator="IsSearching"
+                OptionText="@(item => $"{item.NCMId} - {item.Description}")"
+                OptionStyle="min-height: 40px;"
+                Multiple="true"
+                @bind-Values="@SelectedNcms"
+            />
+            <FluentValidationMessage For="@(() => Content.NCMs)" />
+        </FluentStack>
+    </FluentDialogBody>
+
+    @* Footer *@
+    <FluentDialogFooter>
+        <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar</FluentButton>
+        <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Não</FluentButton>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter]
+    public CestDto Content { get; set; } = null!;
+    private string CestIdDisplay
+    {
+        get => Content.CestIdCode;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                Content.CestId = 0;
+                return;
+            }
+
+            if (value.EndsWith("0"))
+                value = value[..^1];
+
+            if (int.TryParse(value, out var result))
+                Content.CestId = result;
+        }
+    }
+    private IEnumerable<NcmDTO> SelectedNcms
+    {
+        get => Content.NCMs;
+        set => Content.NCMs = value.ToList();
+    }
+
+    [CascadingParameter]
+    public FluentDialog Dialog { get; set; } = null!;
+
+    private async Task SaveAsync()
+    {
+        await Dialog.CloseAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+}

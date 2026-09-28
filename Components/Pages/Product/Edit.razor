@@ -1,0 +1,122 @@
+@page "/product/edit/{EntityId:int}"
+@using Microsoft.AspNetCore.WebUtilities
+@using OpenSale.Components.Components.ProductFormEdit
+@using OpenSale.Components.Components.ProductFormEdit.Components
+@using OpenSale.Services
+@using System.ComponentModel.DataAnnotations
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject IService<ProductDTO> ViewModel
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<ProductFormEdit Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <HeaderBar Title="Produto  → Editar" >
+        <Actions>
+            <NavLink class="text-decoration-none" href="/product">
+                <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">
+                    Voltar
+                </FluentButton>
+            </NavLink>
+            <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Salvar Produto</FluentButton>
+        </Actions>
+        <BottomContent>
+            <p>Editando Produto.</p>
+        </BottomContent>
+    </HeaderBar>
+</ProductFormEdit>
+
+@code {
+    [Inject]
+    IProductBatchAlteringService BatchAlteringService { get; set; } = null!;
+    [Parameter] public required int EntityId { get; set; }
+    [Parameter] public string? TabId { get; set; }
+    private ProductDTO NewEntity = new ProductDTO();
+    private bool initialized { get; set; } = false;
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (!initialized) {
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var query = QueryHelpers.ParseQuery(uri.Query);
+            
+            if (query.TryGetValue("tab", out var tabValue))
+                TabId = tabValue.ToString();
+            else 
+                TabId = "informacoes";
+
+            var res = await ViewModel.GetByIdAsync(EntityId);
+            res.Match(
+                entity => NewEntity.SetFromDTO(entity),
+                error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar Produto.", 5000)
+            );
+        }
+    }
+
+    private async Task OnInvalidSubmit() {
+        var validationContext = new ValidationContext(NewEntity);
+        var validationResults = new List<ValidationResult>();
+        var isValid = Validator.TryValidateObject(NewEntity, validationContext, validationResults, true);
+
+        var customValidationResults = NewEntity.Validate(validationContext).ToList();
+        validationResults.AddRange(customValidationResults);
+
+        if (!isValid && customValidationResults.Any())
+            customValidationResults.ForEach(validation => {
+                ToastService.ShowToast(
+                    ToastIntent.Error,
+                    validation.ErrorMessage ?? "",
+                    5000
+                );
+            });
+    }
+
+    private async void OnValidSubmit()
+    {
+        var res = await ViewModel.UpdateAsync(NewEntity);
+
+        res.Match(
+        _ =>
+        {
+            ToastService.ShowToast(ToastIntent.Success, $"Produto {NewEntity.DescriptionReduced} editado.", 5000);
+            Navigation.NavigateTo("/product");
+        },
+        async error =>
+        {
+            if (error == Services.ErrorDomain.DataBaseError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Temporariamente indisponível", 5000);
+                return;
+            }
+
+            if (error == Services.ErrorDomain.UnknownError)
+            {
+                ToastService.ShowToast(ToastIntent.Error, "Erro no servidor desconhecido", 5000);
+                return;
+            }
+
+            if (error == ProductError.SameEntity)
+            {
+                DialogParameters parameters = new()
+                {
+                    Title = $"Erro ao salvar.",
+                    TitleTypo = Typography.H2,
+                    PrimaryAction = "Entendi",
+                    PrimaryActionEnabled = true,
+                    SecondaryAction = null,
+                    SecondaryActionEnabled = false,
+                    Width = "500px",
+                    TrapFocus = true,
+                    Modal = true,
+                    PreventScroll = true
+                };
+                IDialogReference dialog = await DialogService.ShowDialogAsync<WDialog>(error.Description, parameters);
+                return;
+            }
+ 
+            ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
+            return;
+        }
+        );
+    }
+}

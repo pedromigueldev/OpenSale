@@ -7,27 +7,27 @@ namespace OpenSale.Services;
 
 public class ProductSupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductSupplierService> Logger) : IService<ProductSupplierDTO>
 {
-    public Task<Either<ProductSupplierDTO, Error>> CreateAsync(ProductSupplierDTO dto)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> CreateAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(ProductSupplierDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<ProductSupplierDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public Task<Either<IEnumerable<ProductSupplierDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductSupplierDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<ProductSupplierDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<ProductSupplierDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -46,21 +46,21 @@ public class ProductSupplierService(IDbContextFactory<ApiContext> ContextFactory
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable PRODUCTSUPPLIER.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all PRODUCTSUPPLIER");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<ProductSupplierDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<ProductSupplierDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<ProductSupplierDTO, Error>> UpdateAsync(ProductSupplierDTO dto)
+    public Task<Either<ProductSupplierDTO, ErrorDomain>> UpdateAsync(ProductSupplierDTO dto)
     {
         throw new NotImplementedException();
     }

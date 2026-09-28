@@ -8,17 +8,17 @@ namespace OpenSale.Services;
 
 public class CityService(IDbContextFactory<ApiContext> ContextFactory, ILogger<CityService> Logger) : IService<CityDTO>
 {
-    public Task<Either<CityDTO, Error>> CreateAsync(CityDTO dto)
+    public Task<Either<CityDTO, ErrorDomain>> CreateAsync(CityDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(CityDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(CityDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<CityDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<CityDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -56,31 +56,31 @@ public class CityService(IDbContextFactory<ApiContext> ContextFactory, ILogger<C
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing City.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all City");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<CityDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<CityDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CityDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<CityDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<CityDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<CityDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<CityDTO, Error>> UpdateAsync(CityDTO dto)
+    public Task<Either<CityDTO, ErrorDomain>> UpdateAsync(CityDTO dto)
     {
         throw new NotImplementedException();
     }

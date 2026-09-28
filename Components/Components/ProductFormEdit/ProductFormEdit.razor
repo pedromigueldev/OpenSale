@@ -1,0 +1,120 @@
+@using System.Linq.Expressions
+@using OpenSale.Components.Components.ProductFormEdit.Tabs
+@using OpenSale.Extensions
+@using OpenSale.Interfaces
+@inject NavigationManager Navigation
+
+<FluentMenuProvider />
+@if (Shell is not null && ShellParameters is not null)
+{
+    var parameters = ShellParameters.AsDictionary();
+
+    parameters["ChildContent"] = (RenderFragment)(builder =>
+    {
+        builder.OpenComponent<DynamicComponent>(0);
+        builder.AddAttribute(1, "Type", typeof(ProductFormEdit));
+        builder.AddAttribute(2, "Parameters", SelfParameters);
+        builder.CloseComponent();
+    });
+
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+        <DynamicComponent Type="Shell" Parameters="parameters" />
+    </EditForm>
+} else if (Shell is not null && ShellParameters is null) {
+        @ChildContent
+        <DataAnnotationsValidator />
+        <FluentTabs Size="TabSize.Large" Class="mb-2">
+            <FluentTab Id="infromações">
+                <Header>
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Info())" />
+                    Informções
+                </Header>
+                <Content>
+                    <GeneralInfo Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            <FluentTab Id="impostos">
+                <Header>
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Wallet())" />
+                    Impostos
+                </Header>
+                <Content>
+                    <Tax Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="preços">
+                <Content>
+                    <Price Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            @if (Multiple is false) {
+                <FluentTab Label="Fornecedores" Icon="@(new Icons.Regular.Size24.Box())" Id="fornecedores">
+                    <Content>
+                        <Supplier Multiple=Multiple Product=Model />
+                    </Content>
+                </FluentTab>
+            }
+        </FluentTabs>
+} else {
+    <EditForm Model="Model" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+        @ChildContent
+        <DataAnnotationsValidator />
+        <FluentTabs Size="TabSize.Large" Class="mb-2">
+            <FluentTab Id="infromações">
+                <Header>
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Info())" />
+                    Informções
+                </Header>
+                <Content>
+                    <GeneralInfo Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            <FluentTab Id="impostos">
+                <Header> 
+                    <FluentIcon Value="@(new Icons.Regular.Size16.Wallet())" />
+                    Impostos
+                </Header>
+                <Content>
+                    <Tax Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            <FluentTab Label="Preços" Icon="@(new Icons.Regular.Size24.Money())" Id="preços">
+                <Content>
+                    <Price Multiple=Multiple Product=Model />
+                </Content>
+            </FluentTab>
+            @if (Multiple is false) {
+                <FluentTab Label="Fornecedores" Icon="@(new Icons.Regular.Size24.Box())" Id="fornecedores">
+                    <Content>
+                        <Supplier Multiple=Multiple Product=Model />
+                    </Content>
+                </FluentTab>
+            }
+        </FluentTabs>
+    </EditForm>
+}
+
+@code {
+    [Parameter, EditorRequired] public required IProduct Model { get; set; }
+    [Parameter] public bool Multiple { get; set; } = false;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public Type? Shell { get; set; }
+    [Parameter] public object? ShellParameters { get; set; }
+    [Parameter] public EventCallback<EditContext> OnValidSubmit { get; set; }
+    [Parameter] public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+
+    IDictionary<string, object?> keyValuePairsMerge (IEnumerable<IDictionary<string, object?>> keyValuePairs) {
+        return keyValuePairs.SelectMany(dict => dict)
+                         .ToDictionary();
+    }
+    IDictionary<string, object?> SelfParameters => (new {Model, Multiple, ChildContent, Shell, OnValidSubmit, OnInvalidSubmit}).AsDictionary();
+
+    private bool HasErrors(EditContext editContext, params Expression<Func<object?>>[] fields)
+    {
+        return fields.Any(field =>
+        {
+            var fieldIdentifier = FieldIdentifier.Create(field);
+            return editContext.GetValidationMessages(fieldIdentifier).Any();
+        });
+    }
+}

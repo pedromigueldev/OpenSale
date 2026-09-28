@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
 using OpenSale.Model;
@@ -11,29 +12,29 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
 {
     public static class SubsystemError
     {
-        public static readonly Error NotFound = new Error(
+        public static readonly ErrorDomain NotFound = new ErrorDomain(
             "SubsystemError.NotFound", "Subsystem not found.");
         
-        public static readonly Error AlreadyExists = new Error(
+        public static readonly ErrorDomain AlreadyExists = new ErrorDomain(
             "SubsystemError.AlreadyExists", "A subsystem with this name already exists in this store.");
         
-        public static readonly Error PosNumberAlreadyExists = new Error(
+        public static readonly ErrorDomain PosNumberAlreadyExists = new ErrorDomain(
             "SubsystemError.PosNumberAlreadyExists", "A subsystem with this POS number already exists in this store.");
         
-        public static readonly Error InvalidAPIKey = new Error(
+        public static readonly ErrorDomain InvalidAPIKey = new ErrorDomain(
             "SubsystemError.InvalidAPIKey", "Invalid or inactive API Key.");
         
-        public static readonly Error APIKeyAlreadyExists = new Error(
+        public static readonly ErrorDomain APIKeyAlreadyExists = new ErrorDomain(
             "SubsystemError.APIKeyAlreadyExists", "This API Key is already in use by another subsystem.");
         
-        public static readonly Error StoreNotFound = new Error(
+        public static readonly ErrorDomain StoreNotFound = new ErrorDomain(
             "SubsystemError.StoreNotFound", "The specified store was not found.");
         
-        public static readonly Error CannotDeleteActiveSubsystem = new Error(
+        public static readonly ErrorDomain CannotDeleteActiveSubsystem = new ErrorDomain(
             "SubsystemError.CannotDeleteActiveSubsystem", "Cannot delete an active subsystem. Deactivate it first.");
     }
 
-    public async Task<Either<IEnumerable<SubsystemDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SubsystemDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -88,16 +89,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing subsystems.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all subsystems.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<SubsystemDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<SubsystemDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -113,16 +114,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable subsystems.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving queryable subsystems.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<SubsystemDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SubsystemDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -150,16 +151,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning filtered queryable subsystems.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving filtered queryable subsystems.");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SubsystemDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<SubsystemDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -177,16 +178,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error retrieving subsystem {id}", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving subsystem {id}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SubsystemDTO, Error>> CreateAsync(SubsystemDTO dto)
+    public async Task<Either<SubsystemDTO, ErrorDomain>> CreateAsync(SubsystemDTO dto)
     {
         try
         {
@@ -214,16 +215,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating subsystem: {@dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating subsystem: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SubsystemDTO, Error>> UpdateAsync(SubsystemDTO dto)
+    public async Task<Either<SubsystemDTO, ErrorDomain>> UpdateAsync(SubsystemDTO dto)
     {
         try
         {
@@ -283,16 +284,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating subsystem: {@dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating subsystem: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SubsystemDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SubsystemDTO dto)
     {
         try
         {
@@ -318,18 +319,18 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting subsystem: {@dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting subsystem: {@dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
     // Additional service methods
 
-    public async Task<Either<SubsystemDTO, Error>> GetByAPIKeyAsync(Guid apiKey)
+    public async Task<Either<SubsystemDTO, ErrorDomain>> GetByAPIKeyAsync(Guid apiKey)
     {
         try
         {
@@ -349,16 +350,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error retrieving subsystem by API Key: {apiKey}", apiKey);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving subsystem by API Key: {apiKey}", apiKey);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<SubsystemDTO>, Error>> GetByStoreIdAsync(int storeId)
+    public async Task<Either<IEnumerable<SubsystemDTO>, ErrorDomain>> GetByStoreIdAsync(int storeId)
     {
         try
         {
@@ -378,16 +379,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error retrieving subsystems for store {storeId}", storeId);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving subsystems for store {storeId}", storeId);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> ToggleActiveStatusAsync(int id)
+    public async Task<Either<bool, ErrorDomain>> ToggleActiveStatusAsync(int id)
     {
         try
         {
@@ -409,16 +410,16 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error toggling subsystem {id} active status", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error toggling subsystem {id} active status", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> ValidateAPIKeyAsync(Guid apiKey)
+    public async Task<Either<bool, ErrorDomain>> ValidateAPIKeyAsync(Guid apiKey)
     {
         try
         {
@@ -431,12 +432,12 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error validating API Key: {apiKey}", apiKey);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error validating API Key: {apiKey}", apiKey);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

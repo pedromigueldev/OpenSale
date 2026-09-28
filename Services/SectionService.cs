@@ -9,13 +9,13 @@ namespace OpenSale.Services;
 
 public static class SectionError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "Section.NotFound", "Seção inexistente");
 }
 
 public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SectionService> Logger) : IService<SectionDTO>
 {
-    public async Task<Either<SectionDTO, Error>> CreateAsync(SectionDTO dto)
+    public async Task<Either<SectionDTO, ErrorDomain>> CreateAsync(SectionDTO dto)
     {
         try
         {
@@ -29,16 +29,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating section: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating section: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SectionDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SectionDTO dto)
     {
         try
         {
@@ -54,16 +54,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting section {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting section {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<SectionDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SectionDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -103,16 +103,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable sections.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all sections");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SectionDTO, Error>> GetByIdAsync(int id)
+    public async Task<Either<SectionDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         try
         {
@@ -127,16 +127,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error retrieving section with ID {}", id);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving section with ID {}", id);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<SectionDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<SectionDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -154,16 +154,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable sections.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving filtered queryable sections");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IQueryable<SectionDTO>, Error>> GetQueryableAsync()
+    public async Task<Either<IQueryable<SectionDTO>, ErrorDomain>> GetQueryableAsync()
     {
         try
         {
@@ -174,16 +174,16 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable sections.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all sections");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<SectionDTO, Error>> UpdateAsync(SectionDTO dto)
+    public async Task<Either<SectionDTO, ErrorDomain>> UpdateAsync(SectionDTO dto)
     {
         try
         {
@@ -199,12 +199,12 @@ public class SectionService(IDbContextFactory<ApiContext> ContextFactory, ILogge
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating section: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating section: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

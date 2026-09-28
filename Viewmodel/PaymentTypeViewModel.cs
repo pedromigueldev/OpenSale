@@ -14,17 +14,17 @@ public class PaymentTypeViewModel (IDbContextFactory<ApiContext> ContextFactory,
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new ();
 
-    public Task<Either<PaymentTypeDTO, Error>> CreateAsync(PaymentTypeDTO dto)
+    public Task<Either<PaymentTypeDTO, ErrorDomain>> CreateAsync(PaymentTypeDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(PaymentTypeDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(PaymentTypeDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<PaymentTypeDTO, Error>> EditAsync(PaymentTypeDTO dto)
+    public Task<Either<PaymentTypeDTO, ErrorDomain>> EditAsync(PaymentTypeDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -34,12 +34,12 @@ public class PaymentTypeViewModel (IDbContextFactory<ApiContext> ContextFactory,
         throw new NotImplementedException();
     }
 
-    public Task<Either<PaymentTypeDTO, Error>> LoadAsync(int id)
+    public Task<Either<PaymentTypeDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<PaymentTypeDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<PaymentTypeDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         try
         { 
@@ -79,12 +79,12 @@ public class PaymentTypeViewModel (IDbContextFactory<ApiContext> ContextFactory,
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing payment types.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all payment types");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

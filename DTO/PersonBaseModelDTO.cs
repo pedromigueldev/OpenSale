@@ -4,14 +4,13 @@ using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
-public abstract class PersonBaseModelDTO : BaseDTO
+public abstract class PersonBaseModelDTO : BaseDTO, IValidatableObject
 {
     [Required(ErrorMessage = "O campo 'Tipo de Pessoa' é obrigatório.")]
     public PersonType PersonType { get; set; }
 
     [StringLength(20, MinimumLength = 11, 
     ErrorMessage = "O campo 'Documento' deve ter entre 11 e 20 caracteres.")]
-    [DocumentValidator]
     public string Document { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "O campo 'Inscrição Estadual' é obrigatório.")]
@@ -86,4 +85,29 @@ public abstract class PersonBaseModelDTO : BaseDTO
         CreatedAt = client.CreatedAt;
         UpdatedAt = client.UpdatedAt;
     }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        switch (PersonType)
+        {
+            case PersonType.NaturalPerson:
+                if (!DocumentValidatorAttribute.IsValidCPF(Document))
+                {
+                    yield return new ValidationResult(
+                        "O campo 'Documento' deve conter um CPF válido.",
+                        [nameof(Document)]);
+                }
+                break;
+
+            case PersonType.LegalPerson:
+                if (!DocumentValidatorAttribute.IsValidCNPJ(Document))
+                {
+                    yield return new ValidationResult(
+                        "O campo 'Documento' deve conter um CNPJ válido.",
+                        [nameof(Document)]);
+                }
+                break;
+        }
+    }
+
 }

@@ -1,0 +1,93 @@
+@page "/store"
+@attribute [Authorize]
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@rendermode InteractiveServer
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@inject IToastService ToastService
+@implements IDataTableGetDataAsync<Data.StoreDTO>
+<FluentMenuProvider />
+
+<HeaderBar Title="Lojas">
+    <Actions>
+        <SearchDebounced @bind-Value="SearchString" OnDeboundEnd="@RefreshData" AutoComplete="off" Placeholder="Pesquisar lojas..." />
+        <NavLink Href="store/create">
+            <FluentButton Appearance="Appearance.Accent">Nova loja</FluentButton>
+        </NavLink>
+    </Actions>
+    <BottomContent>
+        <p>Listando lojas ativas.</p>
+    </BottomContent>
+</HeaderBar>
+
+<FluentDataGrid 
+    style="height: min-content;" 
+    @ref="DataGrid" 
+    RowSize="@DataGridRowSize.Medium" 
+    ItemsProvider="@(((IDataTableGetDataAsync<Data.StoreDTO>)this).GetDataAsync)"
+    TGridItem="Data.StoreDTO"
+    EmptyContent="EmptyLabel" Pagination="@Pagination">
+    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c!.ShortName)" Align="Align.Start" />
+    <PropertyColumn Title="Tipo de Pessoa" Property="@(c => c!.PersonType.GetDescription(false))" Align="Align.Start" />
+    <PropertyColumn Title="CPF/CGC" Property="@(c => c!.Document)" Align="Align.Start" />
+    <TemplateColumn Title="Ações" Align="Align.End">
+        <ActionColumn TItem="Data.StoreDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+    </TemplateColumn>
+</FluentDataGrid>
+
+<FluentPaginator State="@Pagination" />
+
+@code {
+    [Inject] public required IService<Data.StoreDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
+    private RenderFragment EmptyLabel => @<h5>Não há lojas cadastradas...</h5>;
+    private FluentDataGrid<Data.StoreDTO> DataGrid { get; set; } = default!;
+    private async Task RefreshData()
+    {
+        await DataGrid.RefreshDataAsync();
+    }
+
+    private async void ActionEdit(Data.StoreDTO dto) {
+        Navigation.NavigateTo($"store/edit/{dto.ShortId}");
+    }
+    
+    private async Task ActionDelete(Data.StoreDTO dto)
+    {
+        DialogParameters parameters = new() {
+            Title = $"Exclusão de registro",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await DialogService.ShowDialogAsync<StandardMessageDialog>($"Deseja excluir loja {dto.Name}?", parameters);
+
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            var res = await Service.DeleteAsync(dto);
+
+            res.Match(
+                res => {
+                    ToastService.ShowToast(
+                        res ? ToastIntent.Success : ToastIntent.Error,
+                        res ? "Loja removida com sucesso!" : "Erro ao remover loja.",
+                        5000
+                    );
+                    _ = RefreshData();
+                },
+                error =>
+                    ToastService.ShowToast(
+                        ToastIntent.Error,
+                        error.Description,
+                        5000
+                    )
+            );
+        }
+    }
+}

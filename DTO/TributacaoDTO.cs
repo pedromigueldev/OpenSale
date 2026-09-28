@@ -135,7 +135,7 @@ public static class TributacaoMapper
                 TabelaBSaida = new () { Code = model.TabelaBSaidaId },
 
                 CfopEntrada = new () { Id = model.CfopEntradaId },
-                CfopSaida = new () { Id = model.CfopEntradaId },
+                CfopSaida = new () { Id = model.CfopSaidaId },
 
                 Id = model.Id,
                 ShortId = model.ShortId,

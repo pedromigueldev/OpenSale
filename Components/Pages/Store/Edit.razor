@@ -1,0 +1,81 @@
+@page "/store/edit/{EntityId:int}"
+@attribute [Authorize]
+@using System.Reflection.Metadata
+@using OpenSale.Model
+@using OpenSale.Services
+@inject IToastService ToastService
+@inject IDialogService DialogService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PersonForm Model="NewEntity" OnValidSubmit="OnValidSubmit" OnInvalidSubmit="OnInvalidSubmit">
+    <Top>
+        <HeaderBar Title="Lojas → Editar"  >
+            <Actions>
+                <NavLink class="text-decoration-none" href="/store">
+                    <FluentButton BackgroundColor="var(--error)" Color="var(--foreground-on-accent-rest)">Voltar
+                    </FluentButton>
+                </NavLink>
+                <FluentButton Appearance="Appearance.Accent" Type="ButtonType.Submit">Editar loja</FluentButton>
+            </Actions>
+            <BottomContent>
+                <p>Criando Lojas</p>
+            </BottomContent>
+        </HeaderBar>
+    </Top>
+    <ExtraValidation>
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+            <FluentNumberField 
+                @bind-Value="NewEntity.CRT" 
+                Label="Tipo de tributação" 
+                Placeholder="Tipo de tributação"
+                Min="1" Max="5" Step="1"
+                Required="true"
+                Class="w-100" />
+            <ValidationMessage For="@(() => NewEntity.CRT)" class="text-danger small d-block mt-1" />
+        </div>
+    </ExtraValidation>
+</PersonForm>
+
+<FluentToastProvider />
+
+@code {
+    [Inject] public required IService<Data.StoreDTO> Service { get; set; }
+    [Parameter]
+    public int EntityId { get; set; }
+    private Data.StoreDTO NewEntity { get; set; } = new Data.StoreDTO() {
+        PersonType = PersonType.LegalPerson,
+    };
+    protected override async Task OnInitializedAsync()
+    {
+        var res = await Service.GetByIdAsync(EntityId);
+        res.Match(
+            entity => NewEntity.SetFromDTO(entity),
+            error => ToastService.ShowToast(ToastIntent.Error, "Erro ao carregar loja.", 5000)
+        );
+    }
+
+    private async Task OnValidSubmit()
+    {
+        var res = await Service.UpdateAsync(NewEntity);
+        res.Match(
+            success => {
+                ToastService.ShowToast(ToastIntent.Success, "Loja editada com sucesso!", 5000);
+                Navigation.NavigateTo("/store");
+            },
+            error => {
+                ToastService.ShowToast(ToastIntent.Error, error.Description, 5000);
+            }
+        );
+    }
+    private async Task OnInvalidSubmit()
+    {
+        ToastService.ShowToast(ToastIntent.Error, "Verifique os erros antes de continuar.");
+    }
+}
+
+<style>
+    fluent-text-field::part(control) {
+        text-transform: uppercase;
+    }
+</style>

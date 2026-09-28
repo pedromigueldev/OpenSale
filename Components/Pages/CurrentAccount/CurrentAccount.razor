@@ -2,14 +2,13 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @inject IDialogService DialogService
 @inject IToastService ToastService
-@inject IViewModel<CurrentAccountDTO> ViewModel
-
+@implements IDataTableGetDataAsync<CurrentAccountDTO>
 @rendermode InteractiveServer
 <FluentMenuProvider />
 
 <HeaderBar Title="Contas corrente">
     <Actions>
-        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@ViewModel.SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
+        <SearchDebounced OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())" @bind-Value="@SearchString" Placeholder="Buscar contas, subgrupos e grupo..."/>
         <FluentButton OnClick="@ActionCreate" Appearance="Appearance.Accent" IconStart="@(new Icons.Regular.Size16.Add())">
             Adicionar uma conta
         </FluentButton>
@@ -23,35 +22,42 @@
     style="height: min-content;"
     @ref="DataGrid"
     RowSize="DataGridRowSize.Medium"
-    ItemsProvider="ViewModel.GetDataAsync"
-    EmptyContent="EmptyLabel" 
-    Pagination="@ViewModel.Pagination"
+    ItemsProvider="@(((IDataTableGetDataAsync<CurrentAccountDTO>)this).GetDataAsync)"
+    Pagination="@Pagination"
     TGridItem="CurrentAccountDTO"
     >
-    <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
-    <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Name)" Align="Align.Start" />
-    <TemplateColumn Title="Tipo de conta" Align="Align.Start">
-        <FluentBadge Appearance="@(context.Type == Model.CurrentAccountType.CAIXA ? Appearance.Accent : Appearance.Neutral )">
-            @context.Type.GetDescription()
-        </FluentBadge>
-    </TemplateColumn>
-    <TemplateColumn Title="Tipo de conta" Align="Align.Start">
-        <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral )">
-            @(context.IsActive ? "Ativo" : "Intivo")
-        </FluentBadge>
-    </TemplateColumn>
-    <PropertyColumn Title="Banco" Property="@(c => c.Bank != null ? c.Bank.Name : "N/A")" Align="Align.Start" />
-    <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.ShortName : "N/A")" Align="Align.Start" />
-    <PropertyColumn Title="Agencia" Property="@(c => c.Agency ?? "N/A")" Align="Align.Start" />
-    <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
-    <TemplateColumn Title="Ações" Align="Align.End">
-        <ActionColumn TItem="CurrentAccountDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
-    </TemplateColumn>
+    <EmptyContent>
+        <h5>Não há contas registradas...</h5>
+    </EmptyContent>
+    <ChildContent>
+        <PropertyColumn Sortable="true" Title="ID" Property="@(c => c!.ShortId)" Align="Align.Start" />
+        <PropertyColumn Sortable="true" Title="Nome" Property="@(c => c.Name)" Align="Align.Start" />
+        <TemplateColumn Title="Tipo de conta" Align="Align.Start">
+            <FluentBadge Appearance="@(context.Type == Model.CurrentAccountType.CAIXA ? Appearance.Accent : Appearance.Neutral )">
+                @context.Type.GetDescription()
+            </FluentBadge>
+        </TemplateColumn>
+        <TemplateColumn Title="Tipo de conta" Align="Align.Start">
+            <FluentBadge Appearance="@(context.IsActive ? Appearance.Accent : Appearance.Neutral )">
+                @(context.IsActive ? "Ativo" : "Intivo")
+            </FluentBadge>
+        </TemplateColumn>
+        <PropertyColumn Title="Banco" Property="@(c => c.Bank != null ? c.Bank.Name : "N/A")" Align="Align.Start" />
+        <PropertyColumn Title="Loja" Property="@(c => c.Store != null ? c.Store.ShortName : "N/A")" Align="Align.Start" />
+        <PropertyColumn Title="Agencia" Property="@(c => c.Agency ?? "N/A")" Align="Align.Start" />
+        <PropertyColumn Title="Conta" Property="@(c => c.Account ?? "N/A")" Align="Align.Start" />
+        <TemplateColumn Title="Ações" Align="Align.End">
+            <ActionColumn TItem="CurrentAccountDTO" Item="context" OnEdit="ActionEdit" OnDelete="ActionDelete" />
+        </TemplateColumn>
+    </ChildContent>
 </FluentDataGrid>
-<FluentPaginator State="@ViewModel.Pagination" />
+<FluentPaginator State="@Pagination" />
 
 @code {
-    private RenderFragment EmptyLabel => @<h5>Não há contas registradas...</h5>;
+    [Inject] public required IService<CurrentAccountDTO> Service { get; set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+
     public required FluentDataGrid<CurrentAccountDTO> DataGrid { get; set; }
 
     private async void ActionCreate () {
@@ -71,7 +77,7 @@
         if (result.Cancelled)
             return;
 
-        var res = await ViewModel.CreateAsync(newItem);
+        var res = await Service.CreateAsync(newItem);
 
         res.Match(
             res => {
@@ -105,7 +111,7 @@
 
         var result = await dialog.Result;
         if (!result.Cancelled) {
-            var res = await ViewModel.EditAsync(dto);
+            var res = await Service.UpdateAsync(dto);
 
             res.Match(
                 res => {
@@ -143,7 +149,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            var res = await ViewModel.DeleteAsync(dto);
+            var res = await Service.DeleteAsync(dto);
 
             res.Match(
                 res => {

@@ -9,13 +9,13 @@ namespace OpenSale.Services;
 
 public static class SubgroupError
 {
-    public static readonly Error NotFound = new Error(
+    public static readonly ErrorDomain NotFound = new ErrorDomain(
         "SubgroupError.NotFound", "Subgrupo inexistente");
 }
 
 public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SubgroupService> Logger) : IService<SubgroupDTO>
 {
-    public async Task<Either<SubgroupDTO, Error>> CreateAsync(SubgroupDTO dto)
+    public async Task<Either<SubgroupDTO, ErrorDomain>> CreateAsync(SubgroupDTO dto)
     {
         try
         {
@@ -37,16 +37,16 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating subgroup: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating subgroup: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(SubgroupDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(SubgroupDTO dto)
     {
         try
         {
@@ -62,16 +62,16 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting section {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting section {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<SubgroupDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<SubgroupDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -116,31 +116,31 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable sections.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all sections");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<SubgroupDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<SubgroupDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<SubgroupDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<SubgroupDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<SubgroupDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<SubgroupDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<SubgroupDTO, Error>> UpdateAsync(SubgroupDTO dto)
+    public async Task<Either<SubgroupDTO, ErrorDomain>> UpdateAsync(SubgroupDTO dto)
     {
         try
         {
@@ -156,12 +156,12 @@ public class SubgroupService(IDbContextFactory<ApiContext> ContextFactory, ILogg
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating section: {dto}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating section: {dto}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

@@ -10,17 +10,17 @@ public class TableBViewModel (IService<TableBDTO> service) : IViewModel<TableBDT
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<TableBDTO, Error>> CreateAsync(TableBDTO dto)
+    public Task<Either<TableBDTO, ErrorDomain>> CreateAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(TableBDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<TableBDTO, Error>> EditAsync(TableBDTO dto)
+    public Task<Either<TableBDTO, ErrorDomain>> EditAsync(TableBDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -30,12 +30,12 @@ public class TableBViewModel (IService<TableBDTO> service) : IViewModel<TableBDT
         throw new NotImplementedException();
     }
 
-    public Task<Either<TableBDTO, Error>> LoadAsync(int id)
+    public Task<Either<TableBDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<TableBDTO>, Error>> SearchAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TableBDTO>, ErrorDomain>> SearchAsync(QueryFilter filter)
     {
         return await service.GetAllAsync(filter);
     }

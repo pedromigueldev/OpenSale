@@ -39,7 +39,7 @@
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        Either<UserDTO, Services.Error>? userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
+        Either<UserDTO, Services.ErrorDomain>? userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
         userResult.Match(
             userDto => currentPhone = userDto.PhoneNumber,
             error => ToastService.ShowToast(ToastIntent.Error, error.Description)

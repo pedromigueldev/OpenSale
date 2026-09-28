@@ -9,17 +9,17 @@ namespace OpenSale.Services;
 
 public class BankService(IDbContextFactory<ApiContext> ContextFactory, ILogger<AccountChartRegisterService> Logger) : IService<BankDTO>
 {
-    public Task<Either<BankDTO, Error>> CreateAsync(BankDTO dto)
+    public Task<Either<BankDTO, ErrorDomain>> CreateAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(BankDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IEnumerable<BankDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<BankDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         {
@@ -62,31 +62,31 @@ public class BankService(IDbContextFactory<ApiContext> ContextFactory, ILogger<A
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing banks.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all banks");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<BankDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<BankDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<BankDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public Task<Either<IQueryable<BankDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IQueryable<BankDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<BankDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<BankDTO, Error>> UpdateAsync(BankDTO dto)
+    public Task<Either<BankDTO, ErrorDomain>> UpdateAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }

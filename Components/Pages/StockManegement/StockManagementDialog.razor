@@ -1,6 +1,6 @@
 @using OpenSale.Components.Components.Selectors
 @using OpenSale.Components.Pages.StockManegement.DTO
-@using OpenSale.Model
+@using OpenSale.Components.Pages.Store.Data
 @implements IDialogContentComponent<FlowDetailsDTO>
 @inject IToastService ToastService
 @* Header *@
@@ -35,7 +35,6 @@
     </FluentDialogBody>
 
     <FluentDialogFooter>
-        @* ← type="submit" para disparar o OnValidSubmit *@
         <FluentButton Type="ButtonType.Submit" Appearance="Appearance.Accent">Salvar</FluentButton>
         <FluentButton Appearance="Appearance.Neutral" OnClick="@CancelAsync">Cancelar</FluentButton>
     </FluentDialogFooter>
@@ -60,11 +59,6 @@
     }
 
     private async Task OnInvalidSubmit (EditContext editContext) {
-        @* var validationMessages = editContext.GetValidationMessages();
-
-        foreach (var message in validationMessages)
-        {
-        } *@
         ToastService.ShowToast(ToastIntent.Warning, "Falha na validação do formulário");   
     }
 }

@@ -2,10 +2,12 @@
 @using OpenSale.Model
 @using OpenSale.DTO
 @using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.Client.Data
 @using OpenSale.Services
 @rendermode InteractiveServer
 @inject IToastService ToastService
-@inject IViewModel<PaymentDTO> PaymentViewModel
+@inject IPaymentLiquidationService DebtLiquidationService
+@implements IDataTableGetDataAsync<PaymentDTO>
 <style>
     fluent-accordion-item::part(heading) {
         background-color: var(--navbar-accent);
@@ -72,7 +74,7 @@
             <FluentDataGrid @ref="DataGrid"
                             TGridItem="PaymentDTO"
                             ItemsProvider="GetDataAsync"
-                            Pagination="@PaymentViewModel.Pagination"
+                            Pagination="@Pagination"
                             GridTemplateColumns="1fr 2fr 2fr 1fr 1fr auto">
                 
                 <SelectColumn TGridItem="PaymentDTO"
@@ -95,7 +97,7 @@
                     </FluentBadge>
                 </TemplateColumn>
             </FluentDataGrid>
-            <FluentPaginator State="@PaymentViewModel.Pagination" />
+            <FluentPaginator State="@Pagination" />
         </FluentAccordionItem>
     </FluentAccordion>
 
@@ -134,6 +136,9 @@
 </FluentStack>
 
 @code {
+    [Inject] public required IService<PaymentDTO> Service { get ;set; }
+    public string SearchString { get; set; } = "";
+    public PaginationState Pagination { get ;set; } = new () { ItemsPerPage = 10 };
     private FluentDataGrid<PaymentDTO> DataGrid = default!;
     private IEnumerable<PaymentDTO> SelectedDebts { get; set; } = Enumerable.Empty<PaymentDTO>();
     private PaymentFilter _filter = new();
@@ -158,10 +163,41 @@
             Count = request.Count,
             CancellationToken = request.CancellationToken,
         };
-        var dvm = PaymentViewModel as PaymentViewModel;
-        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
-        
-        return await dvm.GetFilteredDataAsync(productRequest, _filter);
+        return await GetFilteredDataAsync(productRequest, _filter);
+    }
+
+    public async ValueTask<GridItemsProviderResult<PaymentDTO>> GetFilteredDataAsync(GridItemsProviderRequest<Model.Payment> request, PaymentFilter filter)
+    {
+        var baseQuery = await DebtLiquidationService.GetFilteredQueryableAsync(
+            new QueryFilter() { Search = "" }
+        );
+
+        return await baseQuery.Match(
+            async iQueryable =>
+            {
+                if (filter.Client?.Id is Guid ClientId && ClientId != Guid.Empty)
+                    iQueryable = iQueryable.Where(x => x.ClientId == ClientId);
+
+                if (filter.DueDate.HasValue)
+                    iQueryable = iQueryable.Where(x => x.DueDate.CompareTo(filter.DueDate.Value.ToUniversalTime()) == 0);
+
+                iQueryable = iQueryable.Where(x => x.Situation == filter.Situation.ToDebitSituation());
+
+                var totalCount = await iQueryable.CountAsync();
+
+                var items = await request
+                    .ApplySorting(iQueryable)
+                    .Skip(request.StartIndex)
+                    .Take(request.Count ?? Pagination.ItemsPerPage)
+                    .Select(e => e.ModelToDTO())
+                    .ToListAsync();
+
+                return GridItemsProviderResult.From(items, totalCount);
+            },
+            error => Task.FromResult(
+                GridItemsProviderResult.From<PaymentDTO>([], 0)
+            )
+        );
     }
 
     private void ClearFilters()
@@ -181,9 +217,6 @@
 
     private async Task OpenConfirm()
     {
-        var dvm = PaymentViewModel as PaymentViewModel;
-        if (dvm is null) throw new InvalidCastException("Could not cast to DebtViewModel");
-        
         if (!SelectedDebts.Any())
         {
             ToastService.ShowToast(ToastIntent.Error, "Selecione ao menos uma conta.", 4000);
@@ -223,7 +256,11 @@
             ReceiptDate = DateTime.UtcNow
         };
 
-        var result = await dvm.LiquidateAsync(request);
+        var totalSelected = request.TotalSelectedForValidation;
+        if (request.AmountToReceive > totalSelected)
+            return;
+
+        var result = await DebtLiquidationService.LiquidateSelectedAsync(request);
 
         result.Match(
             success =>

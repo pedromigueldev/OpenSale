@@ -11,17 +11,17 @@ public class BankViewModel(IService<BankDTO> service) : IViewModel<BankDTO>
     public string SearchString { get; set; } = string.Empty;
     public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
 
-    public Task<Either<BankDTO, Error>> CreateAsync(BankDTO dto)
+    public Task<Either<BankDTO, ErrorDomain>> CreateAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<bool, Error>> DeleteAsync(BankDTO dto)
+    public Task<Either<bool, ErrorDomain>> DeleteAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<BankDTO, Error>> EditAsync(BankDTO dto)
+    public Task<Either<BankDTO, ErrorDomain>> EditAsync(BankDTO dto)
     {
         throw new NotImplementedException();
     }
@@ -31,10 +31,10 @@ public class BankViewModel(IService<BankDTO> service) : IViewModel<BankDTO>
         throw new NotImplementedException();
     }
 
-    public Task<Either<BankDTO, Error>> LoadAsync(int id)
+    public Task<Either<BankDTO, ErrorDomain>> LoadAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Either<IEnumerable<BankDTO>, Error>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
+    public Task<Either<IEnumerable<BankDTO>, ErrorDomain>> SearchAsync(QueryFilter filter) => service.GetAllAsync(filter);
 }

@@ -6,11 +6,12 @@
     Items="_enumOptions"
     Label="@Label"
     Placeholder="@Placeholder"
-    OptionText="@(i => i.Text)"
-    OptionValue="@(i => i.Value.ToString())"
+    OptionText="@(i => $"{i.Text}")"
+    OptionValue="@(i => $"{i.Value}")"
     OptionSelected="@(i => i.Selected)"
     @bind-Value="_selectedValue"
     AdditionalAttributes="@AdditionalAttributes"
+    style=@("min-width: inherit; width: 100%" + (style is not null ? ";" + style : ""))
 />
 @code {
     [Parameter] public TEnum EnumSelectedValue { get; set; }
@@ -18,6 +19,7 @@
     [Parameter] public TEnum[] ExcludeEnumItems { get; set; } = [];
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public string? Label { get; set; }
+    [Parameter] public string? style { get; set; }
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
 

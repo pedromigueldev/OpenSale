@@ -1,8 +1,8 @@
 @typeparam TOption where TOption : notnull, BaseDTO
 @inject IToastService ToastService
 @inject IService<TOption> Service
+
 <FluentAutocomplete 
-    Id="GenSelector"
     Class="multiline-label"
     @ref="autocomplete"
     TOption="TOption"
@@ -18,11 +18,12 @@
     SelectedOptionChanged="OnSelectedChanged"
     SelectedOptions="Values"
     SelectedOptionsChanged="OnMultipleSelectedChanged"
+    Autofocus=@Autofocus
     AdditionalAttributes="@AdditionalAttributes"
-    OptionClass="break-option"
-    MaxAutoHeight="300px"
     Style="@Style"
-/>
+    ShowOverlayOnEmptyResults="true"
+>
+</FluentAutocomplete>
 
 @code {
     private FluentAutocomplete<TOption>? autocomplete;
@@ -47,6 +48,7 @@
     [Parameter] public Func<TOption?, Task<bool>>? BeforeBind { get; set; }
     [Parameter] public Func<IEnumerable<TOption>?, Task<bool>>? BeforeBindMultiple { get; set; }
     [Parameter] public Func<Task>? AfterBind { get; set; }
+    [Parameter] public bool Autofocus { get; set; } = false;
     public async Task FocusAsync()
     {
         if (autocomplete?.Element is not null)

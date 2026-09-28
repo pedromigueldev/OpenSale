@@ -9,10 +9,10 @@ public interface ITaxClassificationViewModel
 {
     string SearchString { get; set; }
     PaginationState Pagination { get; set; }
-    Task<Either<TaxClassificationDTO, Error>> CreateAsync(TaxClassificationDTO dto);
-    Task<Either<TaxClassificationDTO, Error>> EditAsync(TaxClassificationDTO dto);
-    Task<Either<IEnumerable<TaxClassificationDTO>, Error>> SearchAsync(QueryFilter filter);
-    Task<Either<bool, Error>> DeleteAsync(TaxClassificationDTO dto);
-    Task<Either<TaxClassificationDTO, Error>> LoadAsync(int id);
+    Task<Either<TaxClassificationDTO, ErrorDomain>> CreateAsync(TaxClassificationDTO dto);
+    Task<Either<TaxClassificationDTO, ErrorDomain>> EditAsync(TaxClassificationDTO dto);
+    Task<Either<IEnumerable<TaxClassificationDTO>, ErrorDomain>> SearchAsync(QueryFilter filter);
+    Task<Either<bool, ErrorDomain>> DeleteAsync(TaxClassificationDTO dto);
+    Task<Either<TaxClassificationDTO, ErrorDomain>> LoadAsync(int id);
     ValueTask<GridItemsProviderResult<TaxClassificationDTO>> GetDataAsync(GridItemsProviderRequest<TaxClassificationDTO> request);
 }

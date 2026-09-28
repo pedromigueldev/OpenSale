@@ -1,0 +1,188 @@
+@using OpenSale.Components.Components.Selectors
+@using OpenSale.Components.Pages.NCM.Data
+@using OpenSale.Extensions
+@using OpenSale.Interfaces
+
+<FluentGrid>
+    <FluentGridItem md="6" xs="12" sm="12">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="16" Class="pt-2">
+            <FluentStack Orientation="Orientation.Vertical">
+                <GenSelector TOption="TaxClassificationDTO" Label="Classificação tributária:" OptionText="@(s => s.Description)" @bind-Value="Product.TaxClassification" />
+                <FluentValidationMessage For="@(() => Product.TaxClassificationId)" /> 
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Vertical">
+                <GenSelector TOption="TributacaoDTO" Label="Tributação:" OptionText="@(s => s.Descricao)" @bind-Value="Product.Tributacao" />
+                <FluentValidationMessage For="@(() => Product.TributacaoId)" /> 
+            </FluentStack>
+            <FluentStack Orientation="Orientation.Vertical">
+                <GenSelector TOption="NcmDTO" Label="NCM: " OptionText="@(e => $"{e?.NCMId} - {e?.Description.TruncateWithEllipsis(40)}")" @bind-Value="Product.NCM" />
+                <FluentValidationMessage For="@(() => Product.NCMId)" />
+            </FluentStack>
+        </FluentStack>
+    </FluentGridItem>
+    <FluentGridItem md="6" sm="12">
+        <FluentCard>
+            <FluentStack Orientation="Orientation.Vertical">
+                <FluentLabel Typo="Typography.HeroTitle">
+                    Resumo de Impostos
+                </FluentLabel>
+                <Tip>
+                    <FluentStack Gap="6" Orientation="Orientation.Vertical">
+                        <FluentLabel Typo="Typography.EmailHeader">
+                            Classificação Tributária
+                        </FluentLabel>
+                        @if (Product.TaxClassification is not null)
+                        {
+                            <FluentGrid>
+                                <FluentGridItem ColumnSpan="12">
+                                    <FluentLabel Typo="Typography.Body">Descrição</FluentLabel>
+                                    <div class="fw-semibold">
+                                        @Product.TaxClassification.Description
+                                    </div>
+                                </FluentGridItem>
+
+                                <FluentGridItem ColumnSpan="6">
+                                    <FluentLabel Typo="Typography.Body">Redução Base</FluentLabel>
+                                    <div class="fw-semibold">
+                                        @Product.TaxClassification.TaxBaseReduction %
+                                    </div>
+                                </FluentGridItem>
+
+                                <FluentGridItem ColumnSpan="6">
+                                    <FluentLabel Typo="Typography.Body">Redução Alíquota</FluentLabel>
+                                    <div class="fw-semibold">
+                                        @Product.TaxClassification.TaxRateReduction %
+                                    </div>
+                                </FluentGridItem>
+
+                                <FluentGridItem ColumnSpan="12">
+                                    <FluentLabel Typo="Typography.Body">Indicador</FluentLabel>
+                                    <div class="fw-semibold">
+                                        @Product.TaxClassification.TaxIndicator
+                                    </div>
+                                </FluentGridItem>
+
+                                <FluentGridItem ColumnSpan="12">
+                                    <FluentLabel Typo="Typography.Body">Documentos Fiscais</FluentLabel>
+                                    <div class="fw-semibold">
+                                        @string.Join(", ", Product.TaxClassification.EletronicFiscalDocument)
+                                    </div>
+                                </FluentGridItem>
+                            </FluentGrid>
+                        }
+                    </FluentStack>
+                </Tip>
+                <Tip Style="width:100%; height:100%;">
+                    <FluentStack Gap="12" Orientation="Orientation.Vertical">
+
+                        <FluentLabel Typo="Typography.PaneHeader">
+                            📦 Resumo NCM
+                        </FluentLabel>
+
+                            <FluentStack Gap="8">
+                                @if (Product.NCM is not null)
+                                {
+                                    <FluentGrid>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Código NCM</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.NCMId</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Tipo</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.Type</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Exceção</FluentLabel>
+                                            <small class="fw-semibold">
+                                                @(Product.NCM.Exeption?.ToString() ?? "-")
+                                            </small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="12">
+                                            <FluentLabel Typo="Typography.Body">Descrição</FluentLabel>
+                                            <small class="fw-semibold text-truncate" style="
+                                                word-break: break-all;
+                                                word-wrap: break-word;
+                                                overflow-wrap: break-word;
+                                                white-space: normal;
+                                            ">
+                                                @Product.NCM.Description
+                                            </small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Federal (%)</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.FederalTaxRate</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Estadual (%)</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.StateTaxRate</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="4">
+                                            <FluentLabel Typo="Typography.Body">Municipal (%)</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.CityTaxRate</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="6">
+                                            <FluentLabel Typo="Typography.Body">Vigência Início</FluentLabel>
+                                            <small class="fw-semibold">
+                                                @Product.NCM.InitialTerm?.ToString("dd/MM/yyyy")
+                                            </small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="6">
+                                            <FluentLabel Typo="Typography.Body">Vigência Fim</FluentLabel>
+                                            <small class="fw-semibold">
+                                                @Product.NCM.EndTerm?.ToString("dd/MM/yyyy")
+                                            </small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="6">
+                                            <FluentLabel Typo="Typography.Body">Versão</FluentLabel>
+                                            <small class="fw-semibold">@Product.NCM.Version</small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="6">
+                                            <FluentLabel Typo="Typography.Body">Serial</FluentLabel>
+                                            <small class="fw-semibold">
+                                                @(string.IsNullOrWhiteSpace(Product.NCM.Serial) ? "-" : Product.NCM.Serial)
+                                            </small>
+                                        </FluentGridItem>
+
+                                        <FluentGridItem ColumnSpan="12">
+                                            <FluentLabel Typo="Typography.Body">Origem</FluentLabel>
+                                            <small class="fw-semibold">
+                                                @(string.IsNullOrWhiteSpace(Product.NCM.Origin) ? "-" : Product.NCM.Origin)
+                                            </small>
+                                        </FluentGridItem>
+
+                                        @if (Product.NCM.Cests?.Any() == true)
+                                        {
+                                            <FluentGridItem ColumnSpan="12">
+                                                <FluentLabel Typo="Typography.Body">CEST Vinculados</FluentLabel>
+                                                <small class="fw-semibold text-truncate">
+                                                    @string.Join(", ", Product.NCM.Cests.Select(c => c.CestId))
+                                                </small>
+                                            </FluentGridItem>
+                                        }
+
+                                    </FluentGrid>
+                                }
+                            </FluentStack>
+
+                    </FluentStack>
+                </Tip>
+            </FluentStack>
+        </FluentCard>
+    </FluentGridItem>
+</FluentGrid>
+
+@code {
+    [Parameter, EditorRequired] public required IProduct Product { get; set; }
+    [Parameter, EditorRequired] public bool Multiple { get; set; } = false;
+}

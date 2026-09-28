@@ -720,3 +720,7 @@ fluent-tree-item::part(content-region) {
         line-height: 1.4;
     }
 }
+
+fluent-tab-panel {
+    padding: 0 !important;
+}

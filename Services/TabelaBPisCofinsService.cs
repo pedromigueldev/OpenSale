@@ -7,14 +7,14 @@ using OpenSale.Model;
 namespace OpenSale.Services;
 public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFactory, ILogger<TabelaBPisCofinsService> Logger) : IService<TabelaBPisCofinsDTO>
 {
-    public async Task<Either<TabelaBPisCofinsDTO, Error>> CreateAsync(TabelaBPisCofinsDTO dto)
+    public async Task<Either<TabelaBPisCofinsDTO, ErrorDomain>> CreateAsync(TabelaBPisCofinsDTO dto)
     {
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.TabelaBPisCofins.AnyAsync(e => e.Codigo == dto.Codigo))
-                return new Error("TabelaBPisCofinsService.CreateAsync", "Essa tributação já existe");
+                return new ErrorDomain("TabelaBPisCofinsService.CreateAsync", "Essa tributação já existe");
             
             var entity = TabelaBPisCofins.DTOToModel(dto);
 
@@ -26,23 +26,23 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error creating TabelaBPisCofins: {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error creating TabelaBPisCofins: {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<bool, Error>> DeleteAsync(TabelaBPisCofinsDTO dto)
+    public async Task<Either<bool, ErrorDomain>> DeleteAsync(TabelaBPisCofinsDTO dto)
     {
         try
         {
             using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.TabelaBPisCofins.FindAsync(dto.Codigo);
             if (entity == null)
-                return new Error("TabelaBPisCofinsService.DeleteAsync", "Essa tributação já não existe");
+                return new ErrorDomain("TabelaBPisCofinsService.DeleteAsync", "Essa tributação já não existe");
 
             _context.TabelaBPisCofins.Remove(entity);
             await _context.SaveChangesAsync();
@@ -51,16 +51,16 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error deleting TabelaBPisCofins {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error deleting TabelaBPisCofins {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public async Task<Either<IEnumerable<TabelaBPisCofinsDTO>, Error>> GetAllAsync(QueryFilter filter)
+    public async Task<Either<IEnumerable<TabelaBPisCofinsDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
     {
         try
         { 
@@ -100,21 +100,21 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error listing TabelaBPisCofins.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all TabelaBPisCofins");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<TabelaBPisCofinsDTO, Error>> GetByIdAsync(int id)
+    public Task<Either<TabelaBPisCofinsDTO, ErrorDomain>> GetByIdAsync(int id)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<IQueryable<TabelaBPisCofinsDTO>, Error>> GetFilteredQueryableAsync(QueryFilter filter)
+    public async Task<Either<IQueryable<TabelaBPisCofinsDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
         try
         {
@@ -132,21 +132,21 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error returning queryable TabelaBPisCofinss.");
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error retrieving all TabelaBPisCofinss");
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 
-    public Task<Either<IQueryable<TabelaBPisCofinsDTO>, Error>> GetQueryableAsync()
+    public Task<Either<IQueryable<TabelaBPisCofinsDTO>, ErrorDomain>> GetQueryableAsync()
     {
         throw new NotImplementedException();
     }
 
-    public async Task<Either<TabelaBPisCofinsDTO, Error>> UpdateAsync(TabelaBPisCofinsDTO dto)
+    public async Task<Either<TabelaBPisCofinsDTO, ErrorDomain>> UpdateAsync(TabelaBPisCofinsDTO dto)
     {
         try
         {
@@ -155,7 +155,7 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
                 .Where( e => e.Codigo == dto.Codigo).FirstAsync();
 
             if (entity == null)
-                return new Error("TabelaBPisCofinsService.UpdateAsync", "Essa tributação já existe");
+                return new ErrorDomain("TabelaBPisCofinsService.UpdateAsync", "Essa tributação já existe");
 
             entity.SetFromDTO(dto);
 
@@ -166,12 +166,12 @@ public class TabelaBPisCofinsService (IDbContextFactory<ApiContext> ContextFacto
         catch (DbUpdateException ex)
         {
             Logger.LogError(ex, "Database error updating TabelaBPisCofins {}", dto);
-            return Error.DataBaseError;
+            return ErrorDomain.DataBaseError;
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error updating TabelaBPisCofins {}", dto);
-            return Error.UnknownError;
+            return ErrorDomain.UnknownError;
         }
     }
 }

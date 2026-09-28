@@ -60,4 +60,25 @@
             // JS reference already disposed, ignore
         }
     }
+
+    public static async Task<bool> FireWarningDialog (IDialogService dialogService, string title, string message, Action? onOkay) {
+        DialogParameters parameters = new() {
+            Title = $"title",
+            TitleTypo = Typography.H2,
+            Width = "500px",
+            TrapFocus = true,
+            Modal = true,
+            PreventScroll = true
+        };
+
+        IDialogReference dialog = await dialogService.ShowDialogAsync<StandardMessageDialog>($"{message}", parameters);    
+
+        DialogResult? result = await dialog.Result;
+        if (!result.Cancelled) {
+            onOkay?.Invoke();
+            return true;
+        }
+
+        return false;
+    }   
 }

@@ -22,7 +22,7 @@
 <FluentDialogBody>
     <FluentStack Gap="16" Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch">
         <FluentTextField @bind-Value="@Content.Description" Placeholder="Descrição do grupo similar" Required="true">Descrição:</FluentTextField>
-        <SimilarProductSelector Width="450px" Label="Selecione produtos:" OptionText="@(s => s.Description)" @bind-Value="Products" />
+        <GenSelector Multiple="true" TOption="ProductDTO" Width="450px" Label="Selecione produtos:" OptionText="@(s => s.Description)" @bind-Values="@SelectedProducts" />
 
         @* Selected Products List *@
         <FluentLabel Typo="Typography.Body" Strong>Produtos selecionados:</FluentLabel>
@@ -54,6 +54,12 @@
 
     [CascadingParameter]
     public FluentDialog Dialog { get; set; } = default!;
+
+    private IEnumerable<ProductDTO> SelectedProducts
+    {
+        get => Content.Products;
+        set => Content.Products = value.ToList();
+    }
 
     private ProductDTO? _Product { get; set; }
     private ProductDTO? Products {
