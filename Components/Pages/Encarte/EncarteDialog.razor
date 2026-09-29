@@ -239,7 +239,7 @@
 
     private async Task<IEnumerable<ProductDTO>?> GetSimilarAsync(ProductDTO dto)
     {
-        var similarSearch = await ProductService.GetAllAsync(new() { HasFK = new Model.Filter<SimilarDTO>(dto.SimilarId!.Value) });
+        var similarSearch = await ProductService.GetAllAsync(new() { HasFKs = [new Model.Filter<SimilarDTO>(dto.SimilarId!.Value)] });
 
         return await similarSearch.Match<Task<IEnumerable<ProductDTO>?>>(
             async similars => similars,

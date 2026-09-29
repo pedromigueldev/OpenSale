@@ -1,8 +1,10 @@
 
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -79,11 +81,14 @@ public class GroupService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
                 );
             }
 
-            entity = filter.HasFK is not null ? filter.HasFK switch
+            if (!filter.HasFKs.IsNullOrEmpty())
             {
-                Filter<SectionDTO>(var Id) => entity.Where(p => p.SectionId == Id),
-                _ => entity.Where((p) => false)
-            } : entity;
+                entity = entity.HasFks(filter.HasFKs, e => e switch
+                    {
+                        Filter<SectionDTO>(var Id) => ("SectionId", Id),
+                        _ => throw new InvalidCastException()
+                    });
+            }
                 
             if (!string.IsNullOrWhiteSpace(filter.SortBy))
             {

@@ -315,7 +315,7 @@
                 SalePrice3 = price.SalePrice3
             };
 
-        var similarSearch = await ViewModel.GetAllAsync(new() { HasFK = new Model.Filter<SimilarDTO>(dto.SimilarId!.Value) });
+        var similarSearch = await ViewModel.GetAllAsync(new() { HasFKs = [new Model.Filter<SimilarDTO>(dto.SimilarId!.Value)] });
 
         return await similarSearch.Match<Task<Either<ProductDTO, ErrorDomain>>>(
             async similars =>

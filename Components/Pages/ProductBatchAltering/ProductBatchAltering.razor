@@ -201,7 +201,7 @@
     {
         if (!isChecked) return;
         var similarSearch = await ProductViewModel.GetAllAsync(new() { 
-            HasFK = new Filter<SimilarDTO>(similar.Id) 
+            HasFKs = [new Filter<SimilarDTO>(similar.Id)]
         });
         
         if (isChecked) {

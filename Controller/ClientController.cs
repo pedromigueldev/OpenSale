@@ -65,5 +65,22 @@ namespace OpenSale.Controller
                 }
             );
         }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteClient (Guid id)
+        {
+            await clientService.DeleteAsync(new ClientDTO() { Id = id });
+            return Ok();
+        }
+
+        [HttpPut]
+        public async Task<ActionResult> DeleteClient (ClientDTO clientDTO)
+        {
+            var res = await clientService.UpdateAsync(clientDTO);
+            return res.Match<ActionResult>(
+                val => Ok(),
+                err => BadRequest(err.Description)
+            );
+        }
     }
 }

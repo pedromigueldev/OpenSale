@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -86,10 +88,14 @@ public class CurrentAccountService(IDbContextFactory<ApiContext> ContextFactory,
                 );
             }
 
-            query = filter.HasFK switch {
-                Filter<StoreDTO>(var Id) => query.Where(p => p.StoreId == Id),
-                _ => query
-            };
+            if (!filter.HasFKs.IsNullOrEmpty())
+            {
+                query = query.HasFks(filter.HasFKs, e => e switch
+                    {
+                        Filter<StoreDTO>(var Id) => ("StoreId", Id),
+                        _ => throw new InvalidCastException()
+                    });
+            }
 
             var registers = query
                 .Include(a => a.Bank)

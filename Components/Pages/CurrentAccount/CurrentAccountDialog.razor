@@ -134,7 +134,7 @@
             return false;
 
         var existingAccounts = await Service.GetAllAsync(new QueryFilter {
-            HasFK = new Filter<StoreDTO>(store.Id)
+            HasFKs = [new Filter<StoreDTO>(store.Id)]
         });
 
         return existingAccounts.Match(
