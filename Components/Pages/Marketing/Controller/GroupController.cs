@@ -9,7 +9,7 @@ namespace OpenSale.Controller
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class GroupController(IService<GroupDTO> Service) : ControllerBase
+    public class GroupsController(IService<GroupDTO> Service) : ControllerBase
     {
         [HttpGet]
         public async Task<ActionResult<List<GroupApiDTO>>> GetAll([FromQuery] QueryFilter filter)
