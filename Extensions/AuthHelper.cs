@@ -58,7 +58,7 @@ public class SubsystemAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
             {
                 context.HttpContext.Items["Subsystem"] = res;
                 context.HttpContext.Items["SubsystemId"] = res.Id;
-                context.HttpContext.Items["StoreId"] = res.StoreId;        
+                context.HttpContext.Items["StoreShortId"] = res.StoreShortId;        
             },
             err =>
             {

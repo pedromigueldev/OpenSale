@@ -1,9 +1,11 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.Context;
 using OpenSale.DTO;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.Services;
@@ -71,12 +73,14 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
                 query = (IQueryable<Subsystem>)method.Invoke(null, [query, selector])!;
             }
 
-            // Foreign key filtering
-            query = filter.HasFK switch
+            if (!filter.HasFKs.IsNullOrEmpty())
             {
-                Filter<StoreDTO>(var storeId) => query.Include(e => e.Store).Where(s => s.Store!.Id == storeId),
-                _ => query
-            };
+                query = query.HasFks(filter.HasFKs, e => e switch
+                    {
+                        Filter<StoreDTO>(var Id) => ("StoreId", Id),
+                        _ => throw new InvalidCastException()
+                    });
+            }
 
             var result = await query
                 .Skip((filter.Page - 1) * filter.PageSize)
@@ -193,7 +197,7 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
-            var store = await _context.Store.FirstOrDefaultAsync(e => e.ShortId == dto.StoreId);
+            var store = await _context.Store.FirstOrDefaultAsync(e => e.ShortId == dto.StoreShortId);
             if (store is null)
                 return SubsystemError.StoreNotFound;
 
@@ -236,18 +240,18 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
             if (entity is null)
                 return SubsystemError.NotFound;
 
-            if (dto.StoreId != entity.StoreId)
+            if (dto.StoreShortId != entity.StoreShortId)
             {
-                var store = await _context.Store.FindAsync(dto.StoreId);
+                var store = await _context.Store.FindAsync(dto.StoreShortId);
                 if (store is null)
                     return SubsystemError.StoreNotFound;
             }
 
-            if (dto.MachineName != entity.MachineName || dto.StoreId != entity.StoreId)
+            if (dto.MachineName != entity.MachineName || dto.StoreShortId != entity.StoreShortId)
             {
                 var existingByPos = await _context.Subsystems
                     .FirstOrDefaultAsync(s => 
-                        s.StoreId == dto.StoreId && 
+                        s.StoreShortId == dto.StoreShortId && 
                         s.MachineName == dto.MachineName && 
                         s.Id != entity.Id);
                 
@@ -265,7 +269,7 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
             }
 
             // Update entity
-            entity.StoreId = dto.StoreId;
+            entity.StoreShortId = dto.StoreShortId;
             entity.Description = dto.Description;
             entity.MachineName = dto.MachineName;
             entity.Version = dto.Version;
@@ -365,7 +369,7 @@ public class SubsystemService(IDbContextFactory<ApiContext> ContextFactory, ILog
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entities = await _context.Subsystems
-                .Where(s => s.StoreId == storeId)
+                .Where(s => s.StoreShortId == storeId)
                 .AsNoTracking()
                 .ToListAsync();
 
