@@ -85,30 +85,35 @@ public class DebtDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        return Validation(this);
+    }
+
+    public static IEnumerable<ValidationResult> Validation (DebtDTO dto)
+    {
         // Cross-field validation
-        if (IssueDate != default && DueDate != default && DueDate < IssueDate)
+        if ( dto.IssueDate != default &&  dto.DueDate != default &&  dto.DueDate < dto.IssueDate)
         {
             yield return new ValidationResult(
                 "Data de vencimento não pode ser anterior à data de emissão.",
-                [nameof(DueDate), nameof(IssueDate)]
+                [nameof( dto.DueDate), nameof(dto.IssueDate)]
             );
         }
 
         // Validate that RemainingBalance doesn't exceed Amount when Situation is ABERTO
-        if (Situation == DebtSituation.ABERTO && RemainingBalance > Amount)
+        if (dto.Situation == DebtSituation.ABERTO && dto.RemainingBalance > dto.Amount)
         {
             yield return new ValidationResult(
                 "Saldo restante não pode ser maior que o valor total para dívidas em aberto.",
-                [nameof(RemainingBalance), nameof(Amount)]
+                [nameof(dto.RemainingBalance), nameof(dto.Amount)]
             );
         }
 
         // Validate that RemainingBalance is zero when Situation is PAGO
-        if (Situation == DebtSituation.LIQUIDADO && RemainingBalance != 0)
+        if (dto.Situation == DebtSituation.LIQUIDADO && dto.RemainingBalance != 0)
         {
             yield return new ValidationResult(
                 "Saldo restante deve ser zero para dívidas pagas.",
-                [nameof(RemainingBalance), nameof(Situation)]
+                [nameof(dto.RemainingBalance), nameof(Situation)]
             );
         }
 
