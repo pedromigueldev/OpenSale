@@ -7,14 +7,6 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public static class BrandError
-{
-    public static readonly ErrorDomain BrandExists = new ErrorDomain(
-        "BrandError.SameEntity", "Marca já cadastrada.");
-
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "BrandError.NotFound", "Entidade inexistente");
-}
 public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<BrandDTO>
 {
     public async Task<Either<BrandDTO, ErrorDomain>> CreateAsync(BrandDTO dto)
@@ -24,7 +16,7 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Brand.AnyAsync(e => e.Description.Trim().ToLower().Equals(dto.Description.Trim().ToLower())))
-                return BrandError.BrandExists;
+                return ErrorDomain.Exists;
 
             var entity = Brand.DTOToModel(dto);
 
@@ -169,7 +161,7 @@ public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Brand.FindAsync(dto.Id);
             if (entity == null)
-                return BrandError.NotFound;
+                return ErrorDomain.NotFound;
 
             entity.SetFromDTO(dto);
             await _context.SaveChangesAsync();
