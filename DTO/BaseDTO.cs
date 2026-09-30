@@ -1,4 +1,5 @@
 
+using System.ComponentModel.DataAnnotations;
 using OpenSale.Interfaces;
 
 namespace OpenSale.DTO;
@@ -9,3 +10,9 @@ public class BaseDTO : IEntity
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
+
+public interface IBaseAPIDTO
+{
+    [Required]
+    public Guid Id { get; init; }
+};
