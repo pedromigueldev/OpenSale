@@ -26,9 +26,9 @@ public record EncarteItemApiDTO(
             yield break;
         }
 
-        if (dbContext.Product.Any(e => e.Id == ProductId))
+        if (!dbContext.Product.Any(e => e.Id == ProductId))
         {
-            yield return new ("Product id {} does not exists.".FormatWith(ProductId), [nameof(ProductId)]); 
+            yield return new ($"Product {ProductId} does not exists.", [nameof(ProductId)]); 
         }
     }
 }

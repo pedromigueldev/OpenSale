@@ -31,8 +31,8 @@ namespace OpenSale.Controller
                 error => error switch
                 {
                     var e when e == ErrorDomain.NotFound => NotFound(),
-                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Description),
-                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e.Description),
+                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
+                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e.Code),
                     _ => StatusCode(500)
                 }
             );
@@ -47,9 +47,9 @@ namespace OpenSale.Controller
                 client => CreatedAtAction(nameof(Create), new { id = client.ShortId }, client),
                 error => error switch
                 {
-                    var e when e == ErrorDomain.Exists => Conflict(e.Description),
-                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Description),
-                    var e when e == ErrorDomain.UnknownError => StatusCode(500, $"Erro ao criar recurso: {e.Description}"),
+                    var e when e == ErrorDomain.Exists => Conflict(e.Code),
+                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
+                    var e when e == ErrorDomain.UnknownError => StatusCode(500, $"Erro ao criar recurso: {e.Code}"),
                     _ => StatusCode(500)
                 }
             );

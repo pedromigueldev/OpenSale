@@ -6,15 +6,6 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public static class EncarteError
-{
-    public static readonly ErrorDomain SameDateRange = new ErrorDomain(
-        "EncarteError.SameDateRange", "Já existe um encarte com o mesmo período de datas.");
-
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "EncarteError.NotFound", "Encarte inexistente");
-}
-
 public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogger<EncarteService> Logger) : IService<EncarteDTO>
 {
     public async Task<Either<IEnumerable<EncarteDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)
@@ -156,7 +147,7 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                 .FirstOrDefaultAsync();
 
             if (encarte is null)
-                return EncarteError.NotFound;
+                return ErrorDomain.NotFound;
 
             return Encarte.ModelToDTO(encarte);
         }
@@ -246,13 +237,13 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
                 .FirstOrDefaultAsync();
 
             if (encarte == null)
-                return EncarteError.NotFound;
+                return ErrorDomain.NotFound;
 
             if (await _context.Encarte.AnyAsync(e =>
                 e.Id != dto.Id &&
                 e.StartDate <= dto.EndDate && e.EndDate >= dto.StartDate))
             {
-                return EncarteError.SameDateRange;
+                return new ErrorDomain("ErrorDomain.SameDateRange", "Já existe um encarte com o mesmo período de datas.");
             }
 
             encarte.Items.Clear();
@@ -303,7 +294,7 @@ public class EncarteService(IDbContextFactory<ApiContext> ContextFactory, ILogge
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var encarte = await _context.Encarte.FindAsync(dto.Id);
             if (encarte == null)
-                return EncarteError.NotFound;
+                return ErrorDomain.NotFound;
 
             _context.Encarte.Remove(encarte);
             await _context.SaveChangesAsync();
