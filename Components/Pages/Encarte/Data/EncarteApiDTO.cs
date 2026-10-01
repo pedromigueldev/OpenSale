@@ -1,10 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
 public record EncarteApiDTO(
-    [Required]
+    [NotEmptyGuid]
     Guid Id,
     [Required]
     DateTime StartDate,

@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.Client.Data;
+using OpenSale.Extensions;
 
 namespace OpenSale.DTO;
 
 
 public record ClientsDTOApi (
-    [Required(ErrorMessage = "Id é necessário.")]
+    [NotEmptyGuid]
     Guid Id,
     [StringLength(100, ErrorMessage = "O campo 'Responsável' deve ter no máximo 100 caracteres.")]
     string ContactName,
