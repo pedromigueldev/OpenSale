@@ -1,17 +1,18 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 
 namespace OpenSale.DTO;
 
 public record GroupApiDTO (
-    [Required]
+    [NotEmptyGuid]
     Guid Id,
     [Required]
     Guid SectionId,
     [Required]
     [MinLength(3)]
     string Description,
-    List<SubgrouopApiDTO> Items
-) : IBaseAPIDTO;
+    List<SubgroupApiDTO> Items
+);
 
 public static partial class MaketingMapper
 {
