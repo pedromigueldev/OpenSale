@@ -113,9 +113,32 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         }
     }
 
-    public Task<Either<TaxClassificationDTO, ErrorDomain>> GetByIdAsync(int id)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.TaxClassification
+                .Include(e => e.TableA)
+                .Include(e => e.TableB)
+                .Where(e => e.ShortId == id)
+                .FirstOrDefaultAsync();
+
+            if (entity is null)
+                return ErrorDomain.NotFound;
+
+            return TaxClassification.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Error retrieving supplier of id {id} due to DB.", id);
+            return ErrorDomain.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving supplier of id {id}", id);
+            return ErrorDomain.UnknownError;
+        }
     }
 
     public async Task<Either<IQueryable<TaxClassificationDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
