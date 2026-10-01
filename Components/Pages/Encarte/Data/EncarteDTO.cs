@@ -37,6 +37,26 @@ public class EncarteDTO : BaseDTO, IValidatableObject
         
     }
 
+    public static IEnumerable<ValidationResult> IsValid (EncarteDTO dto)
+    {
+        if (dto.EndDate < dto.StartDate)
+        {
+            yield return new ValidationResult(
+                "A data fim deve ser maior ou igual que a data início.",
+                [nameof(dto.StartDate), nameof(dto.EndDate)]
+            );
+        }
+
+        if (dto.EncarteStores.Count <= 0)
+            yield return new ("É necessário ao menos uma loja", [nameof(dto.EncarteStores)]);
+
+        if (dto.Items.Count <= 1)
+            yield return new ("É necessário ao menos 2 item de encarte.", [nameof(dto.Items)]);
+
+        if (dto.Items.Any(i => i.Price <= 0))
+            yield return new ("Todos os itens devem ter preço diferente de 0.", [nameof(dto.Items)]);
+    }
+
     public void SetFromDTO(EncarteDTO dto)
     {
         Id = dto.Id;
