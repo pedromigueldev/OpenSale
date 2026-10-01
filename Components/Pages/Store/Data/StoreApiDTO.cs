@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.Store.Data;
+using OpenSale.Extensions;
 using OpenSale.Model;
 
 namespace OpenSale.DTO;
 
 public record StoreApiDTO(
-    [Required]
+    [NotEmptyGuid]
     Guid Id,
     [Required]
     [Range(1, 3)]
@@ -25,7 +26,7 @@ public static partial class ApiMapper
                 Id = api.Id,
                 CRT = api.CRT,
              
-                City = api.Person.City,
+                City = new CityDTO() { CityName = api.Person.City },
                 Country = api.Person.Country,
                 Document = api.Person.Document,
                 Email = api.Person.Email,
@@ -36,7 +37,7 @@ public static partial class ApiMapper
                 PersonType = api.Person.PersonType,
                 Phone = api.Person.Phone,
                 ShortName = api.Person.ShortName,
-                State = api.Person.State,
+                State = new Model.State() { UnityShortName = api.Person.State },
                 StreetName = api.Person.StreetName,
                 Whatsapp = api.Person.Whatsapp,
                 ZipCode = api.Person.ZipCode
@@ -50,7 +51,7 @@ public static partial class ApiMapper
             Id: dto.Id,
             CRT: dto.CRT,
             Person: new (
-                City: dto.City,
+                City: dto.City?.CityName ?? "",
                 Country: dto.Country,
                 Document: dto.Document,
                 Email: dto.Email,
@@ -61,7 +62,7 @@ public static partial class ApiMapper
                 PersonType: dto.PersonType,
                 Phone: dto.Phone,
                 ShortName: dto.ShortName,
-                State: dto.State,
+                State: dto.State?.UnityShortName ?? "",
                 StreetName: dto.StreetName,
                 Whatsapp: dto.Whatsapp,
                 ZipCode: dto.ZipCode
