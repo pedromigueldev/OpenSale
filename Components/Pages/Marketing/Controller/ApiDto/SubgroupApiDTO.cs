@@ -1,19 +1,20 @@
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 
 namespace OpenSale.DTO;
 
-public record SubgrouopApiDTO (
-    [Required]
+public record SubgroupApiDTO (
+    [NotEmptyGuid]
     Guid Id,
     [Required]
     Guid GroupId,
     [Required]
     [MinLength(3)]
     string Description
-) : IBaseAPIDTO;
+);
 public static partial class MaketingMapper
 {
-    extension (SubgrouopApiDTO section)
+    extension (SubgroupApiDTO section)
     {
         public SubgroupDTO ToDomainDTO()
         {
@@ -28,7 +29,7 @@ public static partial class MaketingMapper
 
     extension (SubgroupDTO dto)
     {
-        public SubgrouopApiDTO ToApiDTO() => new (
+        public SubgroupApiDTO ToApiDTO() => new (
             Id: dto.Id,
             Description: dto.Description,
             GroupId: dto.GroupId

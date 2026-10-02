@@ -39,12 +39,12 @@ namespace OpenSale.Controller
         }
 
         [HttpPost]
-        public async Task<ActionResult<SupplierDTO>> Create(SectionApiDTO dto)
+        public async Task<ActionResult<SectionApiDTO>> Create(SectionApiDTO dto)
         {
             var result = await Service.CreateAsync(dto.ToDomainDTO());
 
-            return result.Match<ActionResult<SupplierDTO>>(
-                client => CreatedAtAction(nameof(Create), new { id = client.ShortId }, client),
+            return result.Match<ActionResult<SectionApiDTO>>(
+                client => CreatedAtAction(nameof(Create), new { id = client.ShortId }, client.ToApiDTO()),
                 error => error switch
                 {
                     var e when e == ErrorDomain.Exists => Conflict(e.Description),

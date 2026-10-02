@@ -1,13 +1,15 @@
 
 
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Extensions;
 
 namespace OpenSale.DTO;
 
 public record BrandApiDto (
+    [NotEmptyGuid]
     Guid Id,
-    [StringLength(100, MinimumLength = 3, ErrorMessage = "O campo 'Descrição' deve ter no máximo 100 caracteres.")]
-    [Required(ErrorMessage = "O campo 'Descrição' é obrigatório.", AllowEmptyStrings = false)]
+    [StringLength(100, MinimumLength = 3)]
+    [Required]
     string Description
 );
 

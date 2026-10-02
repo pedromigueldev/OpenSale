@@ -5,7 +5,7 @@ using OpenSale.Model;
 namespace OpenSale.DTO;
 
 public record DebtDTOApi(
-    [Required]
+    [NotEmptyGuid]
     Guid Id,
     [Required] [StringLength(200)]
     string Description,

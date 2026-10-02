@@ -12,21 +12,21 @@ namespace OpenSale.Controller
     public class SubgroupsController(IService<SubgroupDTO> Service) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<List<SubgrouopApiDTO>>> GetAll([FromQuery] QueryFilter filter)
+        public async Task<ActionResult<List<SubgroupApiDTO>>> GetAll([FromQuery] QueryFilter filter)
         {
             var clients = await Service.GetAllAsync(filter);
 
-            return clients.Match<ActionResult<List<SubgrouopApiDTO>>>(
+            return clients.Match<ActionResult<List<SubgroupApiDTO>>>(
                 clients => Ok(clients.Select(e => e.ToApiDTO())),
-                error => Ok(new List<SubgrouopApiDTO>())
+                error => Ok(new List<SubgroupApiDTO>())
             );
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<SubgrouopApiDTO>> GetById(int id)
+        public async Task<ActionResult<SubgroupApiDTO>> GetById(int id)
         {
             var domain = await Service.GetByIdAsync(id);
-            return domain.Match<ActionResult<SubgrouopApiDTO>>(
+            return domain.Match<ActionResult<SubgroupApiDTO>>(
                 dto => Ok(dto.ToApiDTO()),
                 error => error switch
                 {
@@ -39,12 +39,12 @@ namespace OpenSale.Controller
         }
 
         [HttpPost]
-        public async Task<ActionResult<SupplierDTO>> Create(SubgrouopApiDTO dto)
+        public async Task<ActionResult<SubgroupApiDTO>> Create(SubgroupApiDTO dto)
         {
             var result = await Service.CreateAsync(dto.ToDomainDTO());
 
-            return result.Match<ActionResult<SupplierDTO>>(
-                client => CreatedAtAction(nameof(Create), new { id = client.ShortId }, client),
+            return result.Match<ActionResult<SubgroupApiDTO>>(
+                client => CreatedAtAction(nameof(Create), new { id = client.ShortId }, client.ToApiDTO()),
                 error => error switch
                 {
                     var e when e == ErrorDomain.Exists => Conflict(e.Description),
@@ -63,7 +63,7 @@ namespace OpenSale.Controller
         }
 
         [HttpPut]
-        public async Task<ActionResult> Update (SubgrouopApiDTO dto)
+        public async Task<ActionResult> Update (SubgroupApiDTO dto)
         {
             var res = await Service.UpdateAsync(dto.ToDomainDTO());
             return res.Match<ActionResult>(

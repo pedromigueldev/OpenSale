@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Components.Pages.Client.Data;
+using OpenSale.Extensions;
 
 namespace OpenSale.DTO;
 
 
 public record ClientsDTOApi (
-    [Required(ErrorMessage = "Id é necessário.")]
+    [NotEmptyGuid]
     Guid Id,
     [StringLength(100, ErrorMessage = "O campo 'Responsável' deve ter no máximo 100 caracteres.")]
     string ContactName,
@@ -28,7 +29,7 @@ public static class ClientsApiMapper {
                 ContactName = api.ContactName,
                 CreditLimit = api.CreditLimit,
 
-                City = api.Person.City,
+                City = new CityDTO() { CityName = api.Person.City },
                 Country = api.Person.Country,
                 Document = api.Person.Document,
                 Email = api.Person.Email,
@@ -39,7 +40,7 @@ public static class ClientsApiMapper {
                 PersonType = api.Person.PersonType,
                 Phone = api.Person.Phone,
                 ShortName = api.Person.ShortName,
-                State = api.Person.State,
+                State = new Model.State() { UnityShortName = api.Person.State },
                 StreetName = api.Person.StreetName,
                 Whatsapp = api.Person.Whatsapp,
                 ZipCode = api.Person.ZipCode
@@ -54,7 +55,7 @@ public static class ClientsApiMapper {
                 ContactName: SupplierDTO.ContactName,
                 CreditLimit: SupplierDTO.CreditLimit,
                 Person: new (
-                    City: SupplierDTO.City,
+                    City: SupplierDTO.City?.CityName ?? "",
                     Country: SupplierDTO.Country,
                     Document: SupplierDTO.Document,
                     Email: SupplierDTO.Email,
@@ -65,7 +66,7 @@ public static class ClientsApiMapper {
                     PersonType: SupplierDTO.PersonType,
                     Phone: SupplierDTO.Phone,
                     ShortName: SupplierDTO.ShortName,
-                    State: SupplierDTO.State,
+                    State: SupplierDTO.State?.UnityShortName ?? "",
                     StreetName: SupplierDTO.StreetName,
                     Whatsapp: SupplierDTO.Whatsapp,
                     ZipCode: SupplierDTO.ZipCode
