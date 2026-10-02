@@ -44,6 +44,9 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
             if (entity == null)
                 return new ErrorDomain("TributacaoService.DeleteAsync", "Essa tributação já não existe");
 
+            if (await _context.Product.AnyAsync(e => e.TributacaoId == entity.Id))
+                return new ErrorDomain("TributacaoService.DeleteAsync", "Tributação ainda tem produtos relacionados");
+
             _context.Tributacao.Remove(entity);
             await _context.SaveChangesAsync();
             return true;
@@ -109,10 +112,31 @@ public class TributacaoService (IDbContextFactory<ApiContext> ContextFactory, IL
         }
     }
 
-    public Task<Either<TributacaoDTO, ErrorDomain>> GetByIdAsync(int id)
+    public async Task<Either<TributacaoDTO, ErrorDomain>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
-    }
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.Tributacao
+                .Where(e => e.ShortId == id)
+                .FirstOrDefaultAsync();
+
+            if (entity is null)
+                return ErrorDomain.NotFound;
+
+            return entity.ModelToDTO();
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Error retrieving id {id} due to DB.", id);
+            return ErrorDomain.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving id {id}", id);
+            return ErrorDomain.UnknownError;
+        }
+    }   
 
     public async Task<Either<IQueryable<TributacaoDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
     {
