@@ -89,29 +89,34 @@ public class TributacaoDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        return Validation (this);
+    }
+
+    public static IEnumerable<ValidationResult> Validation (TributacaoDTO dto)
+    {
         // Validação adicional para garantir que pelo menos um tipo de tributação está configurado
-        if (AliquotaSaida == 0 && string.IsNullOrEmpty(CsosnSaida))
+        if (dto.AliquotaSaida == 0 && string.IsNullOrEmpty(dto.CsosnSaida))
         {
             yield return new ValidationResult(
                 "É necessário configurar alíquota ou CSOSN para saída", 
-                [nameof(AliquotaSaida), nameof(CsosnSaida)]
+                [nameof(dto.AliquotaSaida), nameof(dto.CsosnSaida)]
             );
         }
 
-        if (AliquotaEntrada == 0 && string.IsNullOrEmpty(CsosnEntrada))
+        if (dto.AliquotaEntrada == 0 && string.IsNullOrEmpty(dto.CsosnEntrada))
         {
             yield return new ValidationResult(
                 "É necessário configurar alíquota ou CSOSN para entrada", 
-                [nameof(AliquotaEntrada), nameof(CsosnEntrada)]
+                [nameof(dto.AliquotaEntrada), nameof(dto.CsosnEntrada)]
             );
         }
 
         // Validação de consistência entre saída e entrada
-        if (CfopSaidaId == CfopEntradaId && !string.IsNullOrEmpty(CfopSaidaId))
+        if (dto.CfopSaidaId == dto.CfopEntradaId && !string.IsNullOrEmpty(dto.CfopSaidaId))
         {
             yield return new ValidationResult(
                 "CFOP de saída e entrada não podem ser iguais", 
-                [nameof(CfopSaida), nameof(CfopEntrada)]
+                [nameof(dto.CfopSaida), nameof(dto.CfopEntrada)]
             );
         }
     }
