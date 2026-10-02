@@ -6,15 +6,6 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public static class TaxClassificationError
-{
-    public static readonly ErrorDomain TCExists = new ErrorDomain(
-        "TaxClassificationError.SameEntity", "Classificação já cadastrada.");
-    
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "TaxClassificationError.NotFound", "Entidade inexistente");
-}
-
 public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFactory, ILogger<TaxClassificationService> Logger) : IService<TaxClassificationDTO>
 {
     public async Task<Either<TaxClassificationDTO, ErrorDomain>> CreateAsync(TaxClassificationDTO dto)
@@ -24,7 +15,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.TaxClassification.AnyAsync(e => e.Id == dto.Id))
-                return TaxClassificationError.TCExists;
+                return ErrorDomain.Exists;
             
             var entity = TaxClassification.DTOToModel(dto);
 
@@ -52,7 +43,7 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
             using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.TaxClassification.FindAsync(dto.Id);
             if (entity == null)
-                return TaxClassificationError.NotFound;
+                return ErrorDomain.NotFound;
 
             _context.TaxClassification.Remove(entity);
             await _context.SaveChangesAsync();
@@ -122,9 +113,32 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         }
     }
 
-    public Task<Either<TaxClassificationDTO, ErrorDomain>> GetByIdAsync(int id)
+    public async Task<Either<TaxClassificationDTO, ErrorDomain>> GetByIdAsync(int id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            await using var _context = await ContextFactory.CreateDbContextAsync();
+            var entity = await _context.TaxClassification
+                .Include(e => e.TableA)
+                .Include(e => e.TableB)
+                .Where(e => e.ShortId == id)
+                .FirstOrDefaultAsync();
+
+            if (entity is null)
+                return ErrorDomain.NotFound;
+
+            return TaxClassification.ModelToDTO(entity);
+        }
+        catch (DbUpdateException ex)
+        {
+            Logger.LogError(ex, "Error retrieving supplier of id {id} due to DB.", id);
+            return ErrorDomain.DataBaseError;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error retrieving supplier of id {id}", id);
+            return ErrorDomain.UnknownError;
+        }
     }
 
     public async Task<Either<IQueryable<TaxClassificationDTO>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter filter)
@@ -171,30 +185,15 @@ public class TaxClassificationService (IDbContextFactory<ApiContext> ContextFact
         try
         {
             await using var _context = await ContextFactory.CreateDbContextAsync();
-            var entity = await _context.TaxClassification.Where( e => e.Id == dto.Id).FirstAsync();
-            // var entity = await _context.TaxClassification.Include(e => e.Cests).Where( e => e.Id == dto.Id).FirstAsync();
+            var entity = await _context.TaxClassification
+                .Include(e => e.TableA)
+                .Include(e => e.TableB)
+                .Where( e => e.Id == dto.Id).FirstAsync();
+
             if (entity == null)
-                return TaxClassificationError.NotFound;
+                return ErrorDomain.NotFound;
 
             entity.SetFromDTO(dto);
-
-            // var toRemove = entity.Cests
-            //     .Where(e => !dto.Cests.Any(d => d.Id == e.Id))
-            //     .ToList();
-
-            // foreach (var cest in toRemove)
-            //     entity.Cests.Remove(cest);
-
-            // foreach (var child in dto.Cests)
-            // {
-            //     if (!entity.Cests.Any(e => e.Id == child.Id))
-            //     {
-            //         var TaxClassification = await _context.CEST.FindAsync(child.Id)
-            //                 ?? CEST.DTOToModel(child);
-
-            //         entity.Cests.Add(TaxClassification);
-            //     }
-            // }
 
             await _context.SaveChangesAsync();
 
