@@ -50,12 +50,15 @@ public record ProductApiCreateDTO(
     Guid TributacaoId,
     [NotEmptyGuid]
     Guid StoreId,
+    Guid SimilarId,
 
     ProductFlags ProductFlags,
-    List<ProductSupplierDTO> Suppliers,
-    List<EANDTO> EANs,
-    List<ProductPriceDTO> Prices,
-    byte[] Image,
+    
+    List<string> EANs,
+    [MinLength(1)] List<ProductApiPriceDTO> Prices,
+
+    IFormFile? Image,
+    // List<ProductSupplierDTO> Suppliers, will not create Suppliers <-> Product relationship in here. Moving to Suppliers
 
     [StringLength(80)] string Description = "",
     [StringLength(20)] string DescriptionReduced = ""
@@ -91,6 +94,35 @@ public record ProductApiCreateDTO(
         if (!context.ProductUnit.Any(e => e.Id == SaleUnitId)) 
             yield return new ($"SaleUnitId {PurchaseUnitId} does not exists", [nameof (SaleUnitId)]);
 
+        foreach (var ean in EANs)
+        {
+            if (!string.IsNullOrEmpty(ean))
+            {
+                if (ean.Length != 8 && ean.Length != 13 && ean.Length != 14)
+                {
+                    yield return new ValidationResult(
+                        "EAN has to be 8 (EAN-8), 13 (EAN-13) or 14 characters long.",
+                        [nameof(EANs)]
+                    );
+                }
+
+                if (ean.Length == 13 && !EANDTO.IsValidEAN13Checksum(ean))
+                {
+                    yield return new ValidationResult(
+                        "Invalid EAN-13 verification digit.",
+                        [nameof(EANs)]
+                    );
+                }
+
+                if (ean.Length == 8 && !EANDTO.IsValidEAN8Checksum(ean))
+                {
+                    yield return new ValidationResult(
+                        "Invalid EAN-8 verification digit.",
+                        [nameof(EANs)]
+                    );
+                }
+            }
+        }
         yield break;
     }
 }
@@ -101,10 +133,48 @@ public partial class ApiMapper {
     {
         public ProductDTO ToDomainDTO ()
         {
-            return new ()
+            using var stream = new MemoryStream();
+
+            var domain = new ProductDTO()
             {
-                
+
+                Description = api.Description,
+                DescriptionReduced = api.DescriptionReduced,
+                SaleQuantity = api.SaleQuantity,
+                PurchaseQuantity = api.PurchaseQuantity,
+                HasStock = api.ProductFlags.HasStock,
+                IsFractioned = api.ProductFlags.IsFractioned,
+                HasScaleIntegration = api.ProductFlags.HasScaleIntegration,
+                HasPDVIntegration = api.ProductFlags.HasPDVIntegration,
+                MaxDiscount = api.MaxDiscount,
+
+                MinStock = api.MinStock,
+                MaxStock = api.MaxStock,
+                NetWeight = api.NetWeight,
+                GrossWeight = api.GrossWeight,
+
+                EANs = [.. api.EANs.Select(e => new EANDTO () { EANString = e })],
+                Prices = [.. api.Prices.Select(e => e.ToDomainDTO())],
+
+                BrandId = api.BrandId,
+                SectionId = api.SectionId,
+                GroupId = api.GroupId,
+                SubgroupId = api.SubgroupId,
+                TaxClassificationId = api.TaxClassificationId,
+                NCMId = api.NCMId,
+                CestId = api.CestId,
+                SaleUnitId = api.SaleUnitId,
+                PurchaseUnitId = api.PurchaseUnitId,
+                // Suppliers = api.Suppliers,
+                SimilarId = api.SimilarId,
+                TributacaoId = api.TributacaoId,
+                ImpostoFederalId = api.ImpostoFederalId
             };
+
+            api.Image?.CopyTo(stream);
+            domain.Image = stream.ToArray();
+
+            return domain;
         }
     }
 }

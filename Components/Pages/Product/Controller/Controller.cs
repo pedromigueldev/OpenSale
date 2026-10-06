@@ -37,7 +37,7 @@ namespace OpenSale.Controller
         // }
 
         [HttpPost]
-        public async Task<ActionResult<ProductApiCreateDTO>> Create(ProductApiCreateDTO dto)
+        public async Task<ActionResult<ProductApiCreateDTO>> Create([FromBody] ProductApiCreateDTO dto)
         {
             var result = await Service.CreateAsync(dto.ToDomainDTO());
 

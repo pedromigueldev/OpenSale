@@ -92,27 +92,32 @@ public class ProductPriceDTO : BaseDTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (SalePrice > 0 && SalePrice < Cost)
+       return Validation(this);
+    }
+
+    public static IEnumerable<ValidationResult> Validation (ProductPriceDTO dto)
+    {
+        if (dto.SalePrice > 0 && dto.SalePrice < dto.Cost)
         {
             yield return new ValidationResult(
                 "O preço de venda não pode ser menor que o custo.",
-                [nameof(SalePrice)]
+                [nameof(dto.SalePrice)]
             );
         }
 
-        if (MinQuantitySale2 > 0 && SalePrice2 <= 0)
+        if (dto.MinQuantitySale2 > 0 && dto.SalePrice2 <= 0)
         {
             yield return new ValidationResult(
                 "Informe o preço de venda 2 quando houver quantidade mínima 2.",
-                [nameof(SalePrice2)]
+                [nameof(dto.SalePrice2)]
             );
         }
 
-        if (MinQuantitySale3 > 0 && SalePrice3 <= 0)
+        if (dto.MinQuantitySale3 > 0 && dto.SalePrice3 <= 0)
         {
             yield return new ValidationResult(
                 "Informe o preço de venda 3 quando houver quantidade mínima 3.",
-                [nameof(SalePrice3)]
+                [nameof(dto.SalePrice3)]
             );
         }
     }
