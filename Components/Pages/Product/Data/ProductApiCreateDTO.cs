@@ -48,8 +48,6 @@ public record ProductApiCreateDTO(
     Guid SubgroupId,
     [NotEmptyGuid]
     Guid TributacaoId,
-    [NotEmptyGuid]
-    Guid StoreId,
     Guid SimilarId,
 
     ProductFlags ProductFlags,
@@ -57,7 +55,7 @@ public record ProductApiCreateDTO(
     List<string> EANs,
     [MinLength(1)] List<ProductApiPriceDTO> Prices,
 
-    IFormFile? Image,
+    byte[]? Image,
     // List<ProductSupplierDTO> Suppliers, will not create Suppliers <-> Product relationship in here. Moving to Suppliers
 
     [StringLength(80)] string Description = "",
@@ -69,8 +67,6 @@ public record ProductApiCreateDTO(
         var context = validationContext.GetRequiredService<ApiContext>() 
             ?? throw new Exception("Cannot run validation without required service ApiContext.");
             
-        if (!context.Store.Any(e => e.Id == StoreId)) 
-            yield return new ($"Store {StoreId} does not exists", [nameof (StoreId)]);
         if (!context.Tributacao.Any(e => e.Id == TributacaoId)) 
             yield return new ($"Tributacao {TributacaoId} does not exists", [nameof (TributacaoId)]);
         if (!context.Subgroup.Any(e => e.Id == SubgroupId)) 
@@ -133,8 +129,6 @@ public partial class ApiMapper {
     {
         public ProductDTO ToDomainDTO ()
         {
-            using var stream = new MemoryStream();
-
             var domain = new ProductDTO()
             {
 
@@ -155,6 +149,7 @@ public partial class ApiMapper {
 
                 EANs = [.. api.EANs.Select(e => new EANDTO () { EANString = e })],
                 Prices = [.. api.Prices.Select(e => e.ToDomainDTO())],
+                Image = api.Image ?? [],
 
                 BrandId = api.BrandId,
                 SectionId = api.SectionId,
@@ -170,9 +165,6 @@ public partial class ApiMapper {
                 TributacaoId = api.TributacaoId,
                 ImpostoFederalId = api.ImpostoFederalId
             };
-
-            api.Image?.CopyTo(stream);
-            domain.Image = stream.ToArray();
 
             return domain;
         }
