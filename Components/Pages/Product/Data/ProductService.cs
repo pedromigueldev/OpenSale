@@ -70,10 +70,10 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                             $"EAN {c.EANString} → Produto {c.ProductCode}")
                     );
 
-                    return new ErrorDomain(
-                        "ProductError.EANExists",
-                        $"EAN já cadastrado em outro produto: \n{message}"
-                    );
+                    return ErrorDomain.Exists with
+                    {
+                        Description = $"EAN já cadastrado em outro produto: \n{message}"
+                    };
                 }
             }
 

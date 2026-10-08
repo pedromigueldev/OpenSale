@@ -12,6 +12,8 @@ public sealed record ProductFlags (
     bool HasPDVIntegration
 );
 
+public sealed record EANAPICreateDTO(string Ean, decimal Mult);
+
 public record ProductApiCreateDTO(
     [Range(0, double.MaxValue)]
     decimal MinStock,
@@ -33,26 +35,24 @@ public record ProductApiCreateDTO(
     decimal MaxDiscount,
     [NotEmptyGuid]
     Guid TaxClassificationId,
-    Guid ImpostoFederalId,
     [NotEmptyGuid]
     Guid NCMId,
     [NotEmptyGuid]
-    Guid CestId,
-    [NotEmptyGuid]
-    Guid BrandId,
-    [NotEmptyGuid]
     Guid SectionId,
     [NotEmptyGuid]
-    Guid GroupId,
-    [NotEmptyGuid]
-    Guid SubgroupId,
+    Guid ImpostoFederalId,
     [NotEmptyGuid]
     Guid TributacaoId,
+
+    Guid BrandId,
+    Guid CestId,
     Guid SimilarId,
+    Guid GroupId,
+    Guid SubgroupId,
 
     ProductFlags ProductFlags,
     
-    List<string> EANs,
+    List<EANAPICreateDTO> EANs,
     [MinLength(1)] List<ProductApiPriceDTO> Prices,
 
     byte[]? Image,
@@ -68,21 +68,13 @@ public record ProductApiCreateDTO(
             ?? throw new Exception("Cannot run validation without required service ApiContext.");
             
         if (!context.Tributacao.Any(e => e.Id == TributacaoId)) 
-            yield return new ($"Tributacao {TributacaoId} does not exists", [nameof (TributacaoId)]);
-        if (!context.Subgroup.Any(e => e.Id == SubgroupId)) 
-            yield return new ($"Subgroup {SubgroupId} does not exists", [nameof (SubgroupId)]);
-        if (!context.Group.Any(e => e.Id == GroupId)) 
-            yield return new ($"Group {GroupId} does not exists", [nameof (GroupId)]);
+            yield return new ($"Section {TributacaoId} does not exists", [nameof (TributacaoId)]);
+        if (!context.ImpostoFederal.Any(e => e.Id == ImpostoFederalId)) 
+            yield return new ($"Section {ImpostoFederalId} does not exists", [nameof (ImpostoFederalId)]);
         if (!context.Section.Any(e => e.Id == SectionId)) 
             yield return new ($"Section {SectionId} does not exists", [nameof (SectionId)]);
-        if (!context.Brand.Any(e => e.Id == BrandId)) 
-            yield return new ($"Brand {BrandId} does not exists", [nameof (BrandId)]);
-        if (!context.Cest.Any(e => e.Id == CestId)) 
-            yield return new ($"Cest {CestId} does not exists", [nameof (CestId)]);
         if (!context.NCM.Any(e => e.Id == NCMId)) 
             yield return new ($"NCM {NCMId} does not exists", [nameof (NCMId)]);
-        if (!context.ImpostoFederal.Any(e => e.Id == ImpostoFederalId)) 
-            yield return new ($"ImpostoFederal {ImpostoFederalId} does not exists", [nameof (ImpostoFederalId)]);
         if (!context.TaxClassification.Any(e => e.Id == TaxClassificationId)) 
             yield return new ($"TaxClassification {TaxClassificationId} does not exists", [nameof (TaxClassificationId)]);
         if (!context.ProductUnit.Any(e => e.Id == PurchaseUnitId)) 
@@ -92,9 +84,9 @@ public record ProductApiCreateDTO(
 
         foreach (var ean in EANs)
         {
-            if (!string.IsNullOrEmpty(ean))
+            if (!string.IsNullOrEmpty(ean.Ean))
             {
-                if (ean.Length != 8 && ean.Length != 13 && ean.Length != 14)
+                if (ean.Ean.Length != 8 && ean.Ean.Length != 13 && ean.Ean.Length != 14)
                 {
                     yield return new ValidationResult(
                         "EAN has to be 8 (EAN-8), 13 (EAN-13) or 14 characters long.",
@@ -102,7 +94,7 @@ public record ProductApiCreateDTO(
                     );
                 }
 
-                if (ean.Length == 13 && !EANDTO.IsValidEAN13Checksum(ean))
+                if (ean.Ean.Length == 13 && !EANDTO.IsValidEAN13Checksum(ean.Ean))
                 {
                     yield return new ValidationResult(
                         "Invalid EAN-13 verification digit.",
@@ -110,7 +102,7 @@ public record ProductApiCreateDTO(
                     );
                 }
 
-                if (ean.Length == 8 && !EANDTO.IsValidEAN8Checksum(ean))
+                if (ean.Ean.Length == 8 && !EANDTO.IsValidEAN8Checksum(ean.Ean))
                 {
                     yield return new ValidationResult(
                         "Invalid EAN-8 verification digit.",
@@ -119,7 +111,6 @@ public record ProductApiCreateDTO(
                 }
             }
         }
-        yield break;
     }
 }
 
@@ -147,7 +138,7 @@ public partial class ApiMapper {
                 NetWeight = api.NetWeight,
                 GrossWeight = api.GrossWeight,
 
-                EANs = [.. api.EANs.Select(e => new EANDTO () { EANString = e })],
+                EANs = [.. api.EANs.Select(e => new EANDTO () { EANString = e.Ean, Factor = e.Mult })],
                 Prices = [.. api.Prices.Select(e => e.ToDomainDTO())],
                 Image = api.Image ?? [],
 

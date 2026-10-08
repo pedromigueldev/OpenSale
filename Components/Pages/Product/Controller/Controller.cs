@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc;
 using OpenSale.Components.Pages.Store.Data;
 using OpenSale.DTO;
@@ -10,16 +11,16 @@ namespace OpenSale.Controller
     [Route("api/v1/[controller]")]
     public class ProductController(IService<ProductDTO> Service) : ControllerBase
     {
-        // [HttpGet]
-        // public async Task<ActionResult<List<StoreApiDTO>>> GetAll([FromQuery] QueryFilter filter)
-        // {
-        //     var clients = await Service.GetAllAsync(filter);
+        [HttpGet]
+        public async Task<ActionResult<List<ProductApiGetDTO>>> GetAll([FromQuery] QueryFilter filter)
+        {
+            var clients = await Service.GetAllAsync(filter);
 
-        //     return clients.Match<ActionResult<List<StoreApiDTO>>>(
-        //         clients => Ok(clients.Select(e => e.ToApiDTO())),
-        //         error => Ok(new List<StoreApiDTO>())
-        //     );
-        // }
+            return clients.Match<ActionResult<List<ProductApiGetDTO>>>(
+                clients => Ok(clients.Select(e => e.ToApiDTO())),
+                error => Ok(new List<ProductApiGetDTO>())
+            );
+        }
 
         // [HttpGet("{id}")]
         // public async Task<ActionResult<StoreApiDTO>> GetById(int id)
@@ -37,18 +38,22 @@ namespace OpenSale.Controller
         // }
 
         [HttpPost]
-        public async Task<ActionResult<ProductApiCreateDTO>> Create([FromBody] ProductApiCreateDTO dto)
+        public async Task<ActionResult> Create([FromBody] ProductApiCreateDTO dto)
         {
             var result = await Service.CreateAsync(dto.ToDomainDTO());
 
             return result.Match<ActionResult>(
-                model => CreatedAtAction(nameof(Create), new { id = model.ShortId }),
+                model =>
+                {
+                    Request.Headers.Location = $"/api/v1/Product/{model.ShortId}";
+                    return CreatedAtAction(nameof(Create), new { id = model.ShortId });
+                },
                 error => error switch
                 {
                     var e when e == ErrorDomain.Exists => Conflict(e.Code),
                     var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
                     var e when e == ErrorDomain.UnknownError => StatusCode(500, $"Erro ao criar recurso: {e.Code}"),
-                    _ => StatusCode(500)
+                    var e => Conflict(e.Description)
                 }
             );
         }
