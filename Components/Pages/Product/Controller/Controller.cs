@@ -22,20 +22,20 @@ namespace OpenSale.Controller
             );
         }
 
-        // [HttpGet("{id}")]
-        // public async Task<ActionResult<StoreApiDTO>> GetById(int id)
-        // {
-        //     var domain = await Service.GetByIdAsync(id);
-        //     return domain.Match<ActionResult<StoreApiDTO>>(
-        //         dto => Ok(dto.ToApiDTO()),
-        //         error => error switch
-        //         {
-        //             var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
-        //             var e when e == ErrorDomain.UnknownError => StatusCode(500, e.Code),
-        //             _ => StatusCode(500)
-        //         }
-        //     );
-        // }
+        [HttpGet("{id}")]
+        public async Task<ActionResult<ProductApiGetDTO>> GetById(int id)
+        {
+            var domain = await Service.GetByIdAsync(id);
+            return domain.Match<ActionResult<ProductApiGetDTO>>(
+                dto => Ok(dto.ToApiDTO()),
+                error => error switch
+                {
+                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
+                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e.Code),
+                    _ => StatusCode(500)
+                }
+            );
+        }
 
         [HttpPost]
         public async Task<ActionResult> Create([FromBody] ProductApiCreateDTO dto)
