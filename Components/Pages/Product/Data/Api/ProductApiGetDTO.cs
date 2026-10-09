@@ -7,6 +7,7 @@ namespace OpenSale.DTO;
 public sealed record EANAPIGetDTO(Guid Id, string Ean, decimal Mult);
 public record ProductApiGetDTO(
     Guid Id,
+    int ShortId,
     decimal MinStock,
     decimal MaxStock,
     Guid? SaleUnitId,
@@ -44,6 +45,7 @@ public partial class ApiMapper {
 
             var product = new ProductApiGetDTO(
                 Id: domain.Id,
+                ShortId: domain.ShortId,
                 Description: domain.Description,
                 DescriptionReduced: domain.DescriptionReduced,
                 SaleQuantity: domain.SaleQuantity,

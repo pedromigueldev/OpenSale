@@ -30,8 +30,9 @@ namespace OpenSale.Controller
                 dto => Ok(dto.ToApiDTO()),
                 error => error switch
                 {
-                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
-                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e.Code),
+                    var e when e == ErrorDomain.NotFound => NotFound(e),
+                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e),
+                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e),
                     _ => StatusCode(500)
                 }
             );
@@ -50,20 +51,25 @@ namespace OpenSale.Controller
                 },
                 error => error switch
                 {
-                    var e when e == ErrorDomain.Exists => Conflict(e.Code),
-                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e.Code),
-                    var e when e == ErrorDomain.UnknownError => StatusCode(500, $"Erro ao criar recurso: {e.Code}"),
+                    var e when e == ErrorDomain.Exists => Conflict(e),
+                    var e when e == ErrorDomain.DataBaseError => StatusCode(503, e),
+                    var e when e == ErrorDomain.UnknownError => StatusCode(500, e),
                     var e => Conflict(e.Description)
                 }
             );
         }
 
-        // [HttpDelete("{id}")]
-        // public async Task<ActionResult> Delete (Guid id)
-        // {
-        //     await Service.DeleteAsync(new () { Id = id });
-        //     return Ok();
-        // }
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete (int id)
+        {
+            var res = await Service.GetByIdAsync(id);
+            await res.Match(
+                Service.DeleteAsync,
+                e => Task.CompletedTask
+            );
+            
+            return Ok();
+        }
 
         // [HttpPut]
         // public async Task<ActionResult> Update (StoreApiDTO dto)
