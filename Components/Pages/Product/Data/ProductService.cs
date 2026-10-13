@@ -145,6 +145,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -231,6 +232,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
             .FirstOrDefaultAsync();
 
             if (entity is null)
@@ -264,6 +266,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.TaxClassification)
                     .ThenInclude(p => p!.TableB)
                 .Include(p => p.Tributacao)
+                .Include(p => p.ImpostoFederal)
                 .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -326,6 +329,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
                 .FirstOrDefaultAsync(p => p.ShortId == dto.ShortId);
 
             if (entity == null)

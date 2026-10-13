@@ -71,14 +71,14 @@ namespace OpenSale.Controller
             return Ok();
         }
 
-        // [HttpPut]
-        // public async Task<ActionResult> Update (StoreApiDTO dto)
-        // {
-        //     var res = await Service.UpdateAsync(dto.ToDomainDTO());
-        //     return res.Match<ActionResult>(
-        //         val => Ok(),
-        //         err => BadRequest(err.Description)
-        //     );
-        // }
+        [HttpPut]
+        public async Task<ActionResult> Update (ProductApiPutDTO dto)
+        {
+            var res = await Service.UpdateAsync(dto.ToDomainDTO());
+            return res.Match<ActionResult>(
+                val => Ok(),
+                err => BadRequest(err.Description)
+            );
+        }
     }
 }
