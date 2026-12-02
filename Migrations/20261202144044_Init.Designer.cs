@@ -4,15 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using OpenSale.Context;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using OpenSale.Context;
 
 #nullable disable
 
 namespace OpenSale.Migrations
 {
     [DbContext(typeof(ApiContext))]
-    [Migration("20260908173133_Init")]
+    [Migration("20261202144044_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -2678,11 +2678,11 @@ namespace OpenSale.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<int>("StoreId")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid?>("StoreId1")
+                    b.Property<Guid>("StoreId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("StoreShortId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -2695,7 +2695,7 @@ namespace OpenSale.Migrations
                     b.HasIndex("ShortId")
                         .IsUnique();
 
-                    b.HasIndex("StoreId1");
+                    b.HasIndex("StoreId");
 
                     b.HasIndex("Status", "CreatedAt");
 
@@ -3112,6 +3112,8 @@ namespace OpenSale.Migrations
                     b.OwnsOne("Microsoft.AspNetCore.Identity.IdentityPasskeyData", "Data", b1 =>
                         {
                             b1.Property<byte[]>("IdentityUserPasskeyCredentialId");
+
+                            b1.Property<byte[]>("Aaguid");
 
                             b1.Property<byte[]>("AttestationObject")
                                 .IsRequired();
@@ -3619,7 +3621,9 @@ namespace OpenSale.Migrations
                 {
                     b.HasOne("OpenSale.Components.Pages.Store.Data.Store", "Store")
                         .WithMany()
-                        .HasForeignKey("StoreId1");
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Store");
                 });

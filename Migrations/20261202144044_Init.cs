@@ -923,10 +923,10 @@ namespace OpenSale.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     MachineName = table.Column<string>(type: "text", nullable: false),
-                    StoreId = table.Column<int>(type: "integer", nullable: false),
+                    StoreShortId = table.Column<int>(type: "integer", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
                     Version = table.Column<string>(type: "text", nullable: true),
-                    StoreId1 = table.Column<Guid>(type: "uuid", nullable: true),
+                    StoreId = table.Column<Guid>(type: "uuid", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     APIKey = table.Column<Guid>(type: "uuid", nullable: false),
                     ShortId = table.Column<int>(type: "integer", nullable: false)
@@ -939,10 +939,11 @@ namespace OpenSale.Migrations
                 {
                     table.PrimaryKey("PK_Subsystems", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Subsystems_Store_StoreId1",
-                        column: x => x.StoreId1,
+                        name: "FK_Subsystems_Store_StoreId",
+                        column: x => x.StoreId,
                         principalTable: "Store",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -2433,9 +2434,9 @@ namespace OpenSale.Migrations
                 columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Subsystems_StoreId1",
+                name: "IX_Subsystems_StoreId",
                 table: "Subsystems",
-                column: "StoreId1");
+                column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Supplier_ShortId",
