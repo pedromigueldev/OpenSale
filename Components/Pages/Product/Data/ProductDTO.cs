@@ -73,6 +73,8 @@ public class ProductDTO : BaseDTO, IProduct, IValidatableObject
     public Guid TributacaoId { get; set; }
     public DateTime InactivationDate { get; set; }
     public List<ProductSupplierDTO> Suppliers { get; set; } = [];
+    public List<EANDTO> EANs { get; set; } = [];
+    public List<ProductPriceDTO> Prices { get; set; } = [];
 
     public ProductUnitDTO? SaleUnit 
     { 
@@ -96,7 +98,6 @@ public class ProductDTO : BaseDTO, IProduct, IValidatableObject
         }
     }
     
-    public List<EANDTO> EANs { get; set; } = [];
     
     public BrandDTO? Brand
     {
@@ -220,7 +221,6 @@ public class ProductDTO : BaseDTO, IProduct, IValidatableObject
         }
     }
     
-    public List<ProductPriceDTO> Prices { get; set; } = [];
     public ProductPriceDTO? FirstPrice => Prices.FirstOrDefault();
     public decimal? Price1 => FirstPrice?.SalePrice;
     public decimal? Price2 => FirstPrice?.SalePrice2;

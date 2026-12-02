@@ -44,7 +44,7 @@ public class EANDTO : BaseDTO, IValidatableObject
         }
     }
 
-    private static bool IsValidEAN13Checksum(string ean)
+    public static bool IsValidEAN13Checksum(string ean)
     {
         if (ean.Length != 13 || !ean.All(char.IsDigit))
             return false;
@@ -60,7 +60,7 @@ public class EANDTO : BaseDTO, IValidatableObject
         return checksum == (ean[12] - '0');
     }
 
-    private static bool IsValidEAN8Checksum(string ean)
+    public static bool IsValidEAN8Checksum(string ean)
     {
         if (ean.Length != 8 || !ean.All(char.IsDigit))
             return false;

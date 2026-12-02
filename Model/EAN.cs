@@ -20,7 +20,7 @@ public class EAN : BaseModel, IBaseModel<EANDTO, EAN>
             CreatedAt = dto.CreatedAt,
             UpdatedAt = dto.UpdatedAt,
             EANString = dto.EANString,
-            Factor = dto.Factor,
+            Factor = dto.Factor <= 0 ? 1 : dto.Factor,
             IsTaxValid = dto.IsTaxValid
         };
     }

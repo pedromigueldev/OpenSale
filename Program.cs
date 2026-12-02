@@ -32,7 +32,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(opt =>
 {
-    opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "MyAPI", Version = "v1" });
+    opt.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "OpenSaleApi", Version = "v1" });
 });
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();

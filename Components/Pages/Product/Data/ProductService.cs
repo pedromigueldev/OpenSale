@@ -9,14 +9,6 @@ using OpenSale.Model;
 
 namespace OpenSale.Services;
 
-public static class ProductError
-{
-    public static readonly ErrorDomain SameEntity = new ErrorDomain(
-        "ProductError.SameEntity", "Produto já cadastrado.");
-
-    public static readonly ErrorDomain NotFound = new ErrorDomain(
-        "ProductError.NotFound", "Entidade inexistente");
-}
 public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductService> Logger) : IService<ProductDTO>
 {
     public async Task<Either<ProductDTO, ErrorDomain>> CreateAsync(ProductDTO dto)
@@ -26,13 +18,13 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
 
             if (await _context.Product.AnyAsync(e => e.Id == dto.Id))
-                return ProductError.SameEntity;
+                return ErrorDomain.Exists;
 
             if (await _context.Product.AnyAsync(e => e.Description == dto.Description))
-                return ProductError.SameEntity;
+                return ErrorDomain.Exists;
 
             if (await _context.Product.AnyAsync(e => e.DescriptionReduced == dto.DescriptionReduced))
-                return ProductError.SameEntity;
+                return ErrorDomain.Exists;
             
             var entity = Product.DTOToModel(dto);
             var entity_prices = await _context.Store
@@ -70,10 +62,10 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                             $"EAN {c.EANString} → Produto {c.ProductCode}")
                     );
 
-                    return new ErrorDomain(
-                        "ProductError.EANExists",
-                        $"EAN já cadastrado em outro produto: \n{message}"
-                    );
+                    return ErrorDomain.Exists with
+                    {
+                        Description = $"EAN já cadastrado em outro produto: \n{message}"
+                    };
                 }
             }
 
@@ -101,7 +93,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
             await using var _context = await ContextFactory.CreateDbContextAsync();
             var entity = await _context.Product.FindAsync(dto.Id);
             if (entity == null)
-                return ProductError.NotFound;
+                return ErrorDomain.NotFound;
             if (entity.SimilarId != Guid.Empty)
             {
                 var similar = await _context.Similar.Include(e => e.Products).FirstOrDefaultAsync(e => e.Id == entity.SimilarId);
@@ -153,6 +145,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
                 .AsNoTracking()
                 .AsQueryable();
 
@@ -239,10 +232,11 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
             .FirstOrDefaultAsync();
 
             if (entity is null)
-                return ProductError.NotFound;
+                return ErrorDomain.NotFound;
 
             return Product.ModelToDTO(entity);
         }
@@ -272,6 +266,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                 .Include(p => p.TaxClassification)
                     .ThenInclude(p => p!.TableB)
                 .Include(p => p.Tributacao)
+                .Include(p => p.ImpostoFederal)
                 .AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
@@ -334,10 +329,11 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     .ThenInclude(p => p.Supplier)
                 .Include(p => p.Suppliers)
                     .ThenInclude(p => p.SupplierSaleUnit)
+                .Include(p => p.ImpostoFederal)
                 .FirstOrDefaultAsync(p => p.ShortId == dto.ShortId);
 
             if (entity == null)
-                return ProductError.NotFound;
+                return ErrorDomain.NotFound;
 
             var eanStrings = dto.EANs
                 .Select(e => e.EANString)
@@ -366,7 +362,7 @@ public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogg
                     );
 
                     return new ErrorDomain(
-                        "ProductError.EANExists",
+                        "ErrorDomain.EANExists",
                         $"EAN já cadastrado em outro produto: {message}"
                     );
                 }
