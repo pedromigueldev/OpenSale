@@ -1,5 +1,12 @@
 <Solution>
+  <Folder Name="/OpenSale.Vendor/" />
+  <Folder Name="/OpenSale.Vendor/SmartCtor/">
+    <Project Path="OpenSale.Vendor/SmartCtor/SmartCtor.CtorGenerator/SmartCtor.CtorGenerator.csproj" />
+    <Project Path="OpenSale.Vendor/SmartCtor/SmartCtor.Monadics/SmartCtor.Monadics.csproj" />
+  </Folder>
   <Folder Name="/OpenSale.Web/">
     <Project Path="OpenSale.Web/OpenSale.csproj" />
   </Folder>
+  <Project Path="OpenSale.Domain/OpenSale.Domain.csproj" />
+  <Project Path="OpenSale.ERP/OpenSale.ERP.csproj" />
 </Solution>
