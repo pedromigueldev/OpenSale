@@ -1,95 +1,29 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
-using OpenSale.Domain.Dto;
+using OpenSale.Domain.Attributes;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[Index(nameof(Status), nameof(CreatedAt))]
-[PrimaryKey(nameof(ProductId), nameof(StockLocationId))]
-public class Stock
-{
-    [ForeignKey("Product")]
-    public Guid ProductId { get; set; }
-    [ForeignKey("StockLocation")]
-    public Guid StockLocationId { get; set; }
-    public decimal CurrentQuantity { get; set; }
-    public decimal MinStock { get; set; }
-    public decimal MaxStock { get; set; }
-    public DateTime LastFlowDate { get; set; }
-    public virtual Product Product
-    {
-        get => field!;
-        set
-        {
-            field = value;
-            if (value is not null)
-            {
-                ProductId = value.Id;
-                MinStock = value.MinStock;
-                MaxStock = value.MaxStock;
-            }
-        }
-    }
+[SmartCtor]
+public partial record Stock(
+    [property: Key]
+    int StockId,
 
-    private StockLocation? _stockLocation;
-    public virtual StockLocation StockLocation
-    {
-        get => _stockLocation!;
-        set
-        {
-            _stockLocation = value;
-            if (value is not null)
-                StockLocationId = value.Id;
-        }
-    }
+    [Range(1, int.MaxValue, ErrorMessage = "O campo 'Produto' é obrigatório.")]
+    int ProductId,
 
-    public static Stock DTOToModel(StockDTO dto)
-    {
-        return new Stock
-        {
-            ProductId = dto.ProductId,
-            StockLocationId = dto.StockLocationId,
-            CurrentQuantity = dto.CurrentQuantity,
-            MinStock = dto.MinStock,
-            MaxStock = dto.MaxStock,
-            LastFlowDate = dto.LastFlowDate,
-            CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt
-        };
-    }
+    [Range(1, int.MaxValue, ErrorMessage = "O campo 'Local de Estoque' é obrigatório.")]
+    int StockLocationId,
 
-    public static StockDTO ModelToDTO(Stock model)
-    {
-        if (model is null)
-            return new();
+    [Range(0, double.MaxValue, ErrorMessage = "A quantidade atual não pode ser negativa.")]
+    decimal CurrentQuantity,
 
-        return new StockDTO
-        {
-            Product = Product.ShallowModelToDTO(model.Product),
-            StockLocation = StockLocation.ModelToDTO(model.StockLocation ?? new()),
-            ProductId = model.ProductId,
-            StockLocationId = model.StockLocationId,
-            CurrentQuantity = model.CurrentQuantity,
-            MinStock = model.MinStock,
-            MaxStock = model.MaxStock,
-            LastFlowDate = model.LastFlowDate,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-        };
-    }
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque mínimo não pode ser negativo.")]
+    decimal MinStock,
 
-    public void SetFromDTO(StockDTO dto)
-    {
-        CurrentQuantity = dto.CurrentQuantity;
-        MinStock = dto.MinStock;
-        MaxStock = dto.MaxStock;
-        LastFlowDate = dto.LastFlowDate;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Range(0, double.MaxValue, ErrorMessage = "O estoque máximo não pode ser negativo.")]
+    [GreaterThanOrEqualTo(nameof(MinStock), ErrorMessage = "O estoque máximo não pode ser menor que o estoque mínimo.")]
+    decimal MaxStock,
 
-    public int ShortId { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime UpdatedAt { get; set; }
-    public Status Status { get; set; }
-}
+    DateTime LastFlowDate
+) : BaseModel;

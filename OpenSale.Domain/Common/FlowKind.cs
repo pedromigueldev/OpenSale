@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace OpenSale.Domain.Model;
+namespace OpenSale.Domain.Common;
 
 public enum FlowKind
 {

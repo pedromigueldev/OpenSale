@@ -1,5 +1,5 @@
 
-namespace OpenSale.Domain.Model;
+namespace OpenSale.Domain.Common;
 
 public class CepResponse
 {

@@ -1,8 +1,9 @@
-using OpenSale.Domain.Dto;
+using OpenSale.Domain.Model;
 
-namespace OpenSale.Domain.Model;
-public abstract record Base(Guid Id);
-public record Filter<T>(Guid Id) : Base(Id) where T : BaseDTO;
+namespace OpenSale.Domain.Common;
+
+public abstract record Base(int Id);
+public record Filter<T>(int Id) : Base(Id) where T : BaseModel;
 
 public class QueryFilter
 {

@@ -7,5 +7,9 @@
     <WarningsAsErrors>Nullable</WarningsAsErrors>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+  </ItemGroup>
+
   <Import Project="../OpenSale.Vendor/SmartCtor/SmartCtor.props" />
 </Project>

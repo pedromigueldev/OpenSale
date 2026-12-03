@@ -1,48 +1,22 @@
-using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.Domain.Dto;
+using System.ComponentModel.DataAnnotations;
+using OpenSale.Domain.Attributes;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class EAN : BaseModel, IBaseModel<EANDTO, EAN>
-{
-    public string EANString { get; set; } = string.Empty;
-    [ForeignKey("Product")]
-    public Guid ProductId { get; set; }
-    public virtual Product Product { get; set; } = null!;
-    public decimal Factor { get; set; }
-    public bool IsTaxValid { get; set; }
+[SmartCtor]
+public partial record EAN(
+    [property: Key]
+    int EANId,
 
-    public static EAN DTOToModel(EANDTO dto)
-    {
-        return new EAN
-        {
-            Id = dto.Id,
-            CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt,
-            EANString = dto.EANString,
-            Factor = dto.Factor <= 0 ? 1 : dto.Factor,
-            IsTaxValid = dto.IsTaxValid
-        };
-    }
+    int ProductId,
 
-    public static EANDTO ModelToDTO(EAN model)
-    {
-        return new EANDTO
-        {
-            Id = model.Id,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-            ShortId = model.ShortId,
-            EANString = model.EANString,
-            Factor = model.Factor,
-            IsTaxValid = model.IsTaxValid
-        };
-    }
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código EAN' é obrigatório.")]
+    [Ean]
+    string EANString,
 
-    public void SetFromDTO(EANDTO dto)
-    {
-        EANString = dto.EANString;
-        Factor = dto.Factor;
-        IsTaxValid = dto.IsTaxValid;
-    }
-}
+    [Range(0, double.MaxValue, ErrorMessage = "O fator deve ser maior ou igual a 0.")]
+    decimal Factor,
+
+    bool IsTaxValid
+) : BaseModel;

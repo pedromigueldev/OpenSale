@@ -1,91 +1,31 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Domain.Dto;
+using OpenSale.Domain.Common;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class StockFlows : BaseModel, IBaseModel<StockFlowsDTO, StockFlows>
-{
-    public Guid? StockProductId { get; set; }
-    public Guid? StockLocationId { get; set; }
-    [ForeignKey(nameof(StockProductId) + "," + nameof(StockLocationId))]
-    public virtual Stock? Stock { get; set; }
-    public DateTime FlowDate { get; set; }
-    [Column(TypeName = "decimal(18,4)")]
-    public decimal Quantity { get; set; }
-    public FlowKind FlowKind { get; set; }
-    public string UserId { get; set; } = string.Empty;
-    [StringLength(200)]
-    public string Doc { get; set; } = string.Empty;
-    public static StockFlows DTOToModel(StockFlowsDTO dto)
-    {
-        return new StockFlows
-        {
-            StockProductId = dto.StockProductId,
-            StockLocationId = dto.StockLocationId,
-            FlowDate = dto.FlowDate ?? DateTime.Now,
-            Quantity = dto.Quantity,
-            FlowKind = dto.FlowKind,
-            UserId = dto.UserId,
-            Doc = dto.Doc ?? string.Empty
-        };
-    }
+[SmartCtor]
+public partial record StockFlows(
+    [property: Key]
+    int StockFlowsId,
 
-    public static StockFlowsDTO ShallowModelToDTO(StockFlows? model)
-    {
-        if (model is null)
-            return new();
+    [Range(1, int.MaxValue, ErrorMessage = "O campo 'Estoque' é obrigatório.")]
+    int StockId,
 
-        return new StockFlowsDTO
-        {
-            Id = model.Id,
-            ShortId = model.ShortId,
-            StockDTO = model.StockProductId.HasValue && model.StockLocationId.HasValue
-                ? new StockDTO { ProductId = model.StockProductId.Value, StockLocationId = model.StockLocationId.Value }
-                : null,
-            FlowDate = model.FlowDate,
-            Quantity = model.Quantity,
-            FlowKind = model.FlowKind,
-            UserId = model.UserId,
-            Doc = model.Doc,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-        };
-    }
+    DateTime FlowDate,
 
-    public static StockFlowsDTO ModelToDTO(StockFlows model)
-    {
-        if (model is null)
-            return new ();
+    [property: Column(TypeName = "decimal(18,4)")]
+    decimal Quantity,
 
-        var someStock = model.Stock ?? new Stock { ProductId = model.StockProductId ?? Guid.Empty, StockLocationId = model.StockLocationId ?? Guid.Empty };
+    [EnumDataType(typeof(FlowKind), ErrorMessage = "O campo 'Tipo de Movimento' é inválido.")]
+    FlowKind FlowKind,
 
-        var newSF = new StockFlowsDTO
-        {
-            FlowDate = model.FlowDate,
-            Quantity = model.Quantity,
-            FlowKind = model.FlowKind,
-            UserId = model.UserId,
-            Doc = model.Doc,
-            Id = model.Id,
-            ShortId = model.ShortId,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-            StockDTO = Stock.ModelToDTO(someStock)
-        };
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Usuário' é obrigatório.")]
+    string UserId,
 
-        return newSF;
-    }
+    [StringLength(200, ErrorMessage = "O campo 'Documento' deve ter no máximo 200 caracteres.")]
+    string Doc,
 
-    public void SetFromDTO(StockFlowsDTO dto)
-    {
-        StockProductId = dto.StockDTO?.ProductId;
-        StockLocationId = dto.StockDTO?.StockLocationId;
-        FlowDate = dto.FlowDate ?? DateTime.Now;
-        Quantity = dto.Quantity;
-        FlowKind = dto.FlowKind;
-        UserId = dto.UserId;
-        Doc = dto.Doc ?? string.Empty;
-        UpdatedAt = DateTime.UtcNow;
-    }
-}
+    string? Observation
+) : BaseModel;

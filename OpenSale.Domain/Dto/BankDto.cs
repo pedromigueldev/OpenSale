@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Domain.Model;
 using SmartCtor.Attribute;
@@ -8,31 +7,36 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record BankDto(
+    int BankId,
+
     ICollection<CurrentAccountDTO> CurrentAccounts,
-    [Required(AllowEmptyStrings = false), StringLength(50, MinimumLength = 5)] string Name = "",
-    [Required(AllowEmptyStrings = false)] string Code = ""
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "Nome do banco é obrigatório")]
+    [StringLength(50, MinimumLength = 5)]
+    string Name = "",
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "Código do banco é obrigatório")]
+    string Code = ""
 );
 
 public static partial class ModelMapper
 {
     public static Result<Bank, List<ValidationResult>> ToDomain(this BankDto self)
     {
-        var pbase = self.CurrentAccounts.Select(ToDomain).ToList();
-        
-        foreach (var item in pbase)
-        {
-            if (item is List<ValidationResult> results) return results;
-        }
+        var errors = new List<ValidationResult>();
+        var failed = new HashSet<string>();
+        ICollection<CurrentAccount> currentAccountsDomain = [.. self.CurrentAccounts.Select(e => e.ToDomain().Collect(errors, failed, "CurrentAccounts")!)];
 
-        return Bank.Create(new (), [.. pbase.Select(e => e.Unwrap())], self.Name, self.Code);
-    }
-
-    public static BankDto ToDto(this Bank self)
-    {
-        return new BankDto(
-            [.. self.CurrentAccounts.Select(ToDto)],
+        return Combine(Bank.Create(
+            self.BankId,
+            currentAccountsDomain,
             self.Name,
-            self.Code
-        );
+            self.Code), errors, failed);
     }
+
+    public static BankDto ToDto(this Bank self) => new(
+        self.BankId,
+        [.. self.CurrentAccounts.Select(e => e.ToDto())],
+        self.Name,
+        self.Code);
 }

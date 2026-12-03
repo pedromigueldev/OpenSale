@@ -1,48 +1,20 @@
-
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using CsvHelper.Configuration.Attributes;
-using OpenSale.Domain.Dto;
+using System.ComponentModel.DataAnnotations;
+using OpenSale.Domain.Common;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public enum TabelaBPisCofinsTipo {
-    Entrada,
-    Saida
-}
+[SmartCtor]
+public partial record TabelaBPisCofins(
+    [property: Key, Column(TypeName = "varchar(2)")]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código' é obrigatório.")]
+    [RegularExpression(@"^\d{2}$", ErrorMessage = "O campo 'Código' deve ter 2 dígitos.")]
+    string TabelaBPisCofinsId,
 
-public class TabelaBPisCofins
-{
-    [Key]
-    [Column(TypeName = "varchar(2)")]
-    public string Codigo { get; set; } = string.Empty;
-    [StringLength(200)]
-    public string Descricao { get; set; } = string.Empty;
-    public TabelaBPisCofinsTipo Tipo { get; set; }
-    
-    public static TabelaBPisCofins DTOToModel(TabelaBPisCofinsDTO dto)
-    {
-        return new () {
-            Codigo = dto.Codigo,
-            Descricao = dto.Descricao,
-            Tipo = dto.Tipo
-        };
-    }
+    [StringLength(200, ErrorMessage = "O campo 'Descrição' deve ter no máximo 200 caracteres.")]
+    string Descricao,
 
-    public static TabelaBPisCofinsDTO ModelToDTO(TabelaBPisCofins model)
-    {
-        return new ()
-        {
-            Codigo = model.Codigo.PadLeft(2, '0'),
-            Descricao = model.Descricao,
-            Tipo = model.Tipo
-        };
-    }
-
-    public void SetFromDTO(TabelaBPisCofinsDTO dto)
-    {
-        Codigo = dto.Codigo.PadLeft(2, '0');
-        Descricao = dto.Descricao;
-        Tipo = dto.Tipo;
-    }
-}
+    [EnumDataType(typeof(TabelaBPisCofinsTipo))]
+    TabelaBPisCofinsTipo Tipo
+) : BaseModel;

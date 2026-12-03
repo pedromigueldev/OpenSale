@@ -1,23 +1,40 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Context;
-using OpenSale.Domain.Model;
+using OpenSale.Domain.Attributes;
+using SmartCtor.Attribute;
 
-namespace OpenSale.Domain.Model.SaleUpload;
+namespace OpenSale.Domain.Model;
 
-public class SalePaymentUpload : BaseModel
-{
-    public int PaymentSequential { get; set; }
-    public int PaymentMethod { get; set; }
-    public decimal AmountReceived { get; set; }
-    public decimal Change { get; set; }
-    public string Nsu { get; set; } = string.Empty;
-    public string AuthorizationCode { get; set; } = string.Empty;
-    public string CardBrand { get; set; } = string.Empty;
-    public int? Installments { get; set; }
-    
-    public string TxId { get; set; } = string.Empty;
-    public string E2EId { get; set; } = string.Empty;
-    public string AcquirerCnpj { get; set; } = string.Empty;
+[SmartCtor]
+public partial record SalePaymentUpload(
+    [property: Key]
+    int SalePaymentUploadId,
 
-    public int? TefTransactionId { get; set; }
-}
+    [Range(1, int.MaxValue, ErrorMessage = "Sequencial do pagamento deve ser maior que zero.")]
+    int PaymentSequential,
+
+    int PaymentMethod,
+
+    [Range(0.01, double.MaxValue, ErrorMessage = "Valor recebido deve ser maior que zero.")]
+    [GreaterThanOrEqualTo(nameof(Change), ErrorMessage = "Troco não pode ser maior que o valor recebido.")]
+    decimal AmountReceived,
+
+    [Range(0, double.MaxValue, ErrorMessage = "Troco deve ser maior ou igual a zero.")]
+    decimal Change,
+
+    string Nsu,
+
+    string AuthorizationCode,
+
+    string CardBrand,
+
+    [Range(0, 24, ErrorMessage = "Parcelas deve ser entre 0 e 24.")]
+    int? Installments,
+
+    string TxId,
+
+    string E2EId,
+
+    string AcquirerCnpj,
+
+    int? TefTransactionId
+) : BaseModel;

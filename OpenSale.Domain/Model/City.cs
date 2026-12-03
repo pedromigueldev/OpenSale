@@ -1,55 +1,31 @@
-using OpenSale.Domain.Dto;
+using System.ComponentModel.DataAnnotations;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class City : BaseModel, IBaseModel<CityDTO, City>
-{   
-    public int FederalUnityCode {get;set;}
-    public string UnityName { get; set; } = string.Empty;
-    public int CityCode { get; set; }
-    public string CityName { get; set; } = string.Empty;
-    public virtual State State { get; set; } = null!;
+[SmartCtor]
+public partial record City(
+    [property: Key]
+    int CityId,
 
-    public static City DTOToModel(CityDTO dto)
-    {
-        return new ()
-        {
-            Id = dto.Id,
-            ShortId = dto.ShortId,
-            CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt,
+    [Range(1, int.MaxValue, ErrorMessage = "O estado é obrigatório.")]
+    int StateId,
 
-            CityCode = dto.CityCode,
-            CityName = dto.CityName,
-            FederalUnityCode = dto.FederalUnityCode,
-            UnityName = dto.UnityName,
-        };
-    }
+    [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
+    int FederalUnityCode,
 
-    public static CityDTO ModelToDTO(City model)
-    {
-        return new ()
-        {
-            Id = model.Id,
-            ShortId = model.ShortId,
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da unidade federativa é obrigatório.")]
+    [StringLength(100, ErrorMessage = "O nome da unidade federativa não pode exceder 100 caracteres.")]
+    string UnityName,
 
-            CityCode = model.CityCode,
-            CityName = model.CityName,
-            FederalUnityCode = model.FederalUnityCode,
-            UnityName = model.UnityName,
-        };
-    }
+    [Range(1, 9999999, ErrorMessage = "O código da cidade deve ser um número positivo.")]
+    int CityCode,
 
-    public void SetFromDTO(CityDTO dto)
-    {
-        Id = dto.Id;
-        ShortId = dto.ShortId;
-
-        CityCode = dto.CityCode;
-        CityName = dto.CityName;
-        FederalUnityCode = dto.FederalUnityCode;
-        UnityName = dto.UnityName;
-    }
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
+    [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]
+    string CityName
+) : BaseModel
+{
+    public string FullCode => $"{FederalUnityCode:D2}{CityCode:D7}";
+    public string CityStateDisplay => $"{CityName}/{UnityName}";
 }

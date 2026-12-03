@@ -1,16 +1,27 @@
-using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
+using OpenSale.Domain.Common;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class CurrentAccountMovement : BaseModel
-{
-    [ForeignKey(nameof(CurrentAccount))]
-    public Guid CurrentAccountId { get; set; }
-    public virtual CurrentAccount? CurrentAccount { get; set; }
-    public decimal Amount { get; set; }
-    public AccountChartDirection MovementType { get; set; } = AccountChartDirection.Outflow;
-    public AccountChartFlow? PaymentReason { get; set; } = AccountChartFlow.AccountsPayableSettlement;
-    public DateTime Date { get; set; }
-    public string Description { get; set; } = string.Empty;
-    public string? CreatedByUser { get; set; }
-}
+[SmartCtor]
+public partial record CurrentAccountMovement(
+    [property: Key]
+    int CurrentAccountMovementId,
+
+    [Range(1, int.MaxValue, ErrorMessage = "Conta corrente é obrigatória.")]
+    int CurrentAccountId,
+
+    decimal Amount,
+
+    [EnumDataType(typeof(AccountChartDirection))]
+    AccountChartDirection MovementType,
+
+    AccountChartFlow? PaymentReason,
+
+    DateTime Date,
+
+    string Description,
+
+    string? CreatedByUser
+) : BaseModel;

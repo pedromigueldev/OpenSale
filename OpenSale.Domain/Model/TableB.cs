@@ -1,44 +1,16 @@
-
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.Domain.Dto;
+using System.ComponentModel.DataAnnotations;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class TableB : BaseModel, IBaseModel<TableBDTO, TableB>
-{
-    [Column(TypeName = "varchar(2)")]
-    public new string Id { get; set; } = string.Empty;
-    [StringLength(200)]
-    public string Description { get; set; } = string.Empty;
-    
-    public static TableB DTOToModel(TableBDTO dto)
-    {
-        if (dto.Code is null) throw new InvalidCastException("Cannot have table B without ID");
+[SmartCtor]
+public partial record TableB(
+    [property: Key, Column(TypeName = "varchar(2)")]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código' é obrigatório.")]
+    [StringLength(2, ErrorMessage = "O campo 'Código' deve ter no máximo 2 caracteres.")]
+    string TableBId,
 
-        return new () {
-            CreatedAt = dto.CreatedAt,
-            UpdatedAt = dto.UpdatedAt,
-            ShortId = dto.ShortId,
-            Id = dto.Code,
-            Description = dto.Description
-        };
-    }
-
-    public static TableBDTO ModelToDTO(TableB model)
-    {
-        return new ()
-        {
-            CreatedAt = model.CreatedAt,
-            UpdatedAt = model.UpdatedAt,
-            ShortId = model.ShortId,
-            Code = model.Id.PadLeft(2, '0'),
-            Description = model.Description
-        };
-    }
-
-    public void SetFromDTO(TableBDTO dto)
-    {
-        Description = dto.Description;
-    }
-}
+    [StringLength(200, ErrorMessage = "O campo 'Descrição' deve ter no máximo 200 caracteres.")]
+    string Description
+) : BaseModel;

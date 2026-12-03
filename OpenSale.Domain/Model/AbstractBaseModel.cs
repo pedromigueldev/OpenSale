@@ -1,10 +1,8 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using OpenSale.Domain.Common;
 
 namespace OpenSale.Domain.Model;
 
-public record BaseModel
+public abstract record BaseModel
 {
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

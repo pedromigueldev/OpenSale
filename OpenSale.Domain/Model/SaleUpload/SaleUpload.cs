@@ -1,10 +1,21 @@
-namespace OpenSale.Domain.Model.SaleUpload;
+using System.ComponentModel.DataAnnotations;
+using SmartCtor.Attribute;
 
-public class SaleUpload : BaseModel
-{
-    public virtual required SaleHeaderUpload Header { get; set; }
-    public virtual ICollection<SaleItemUpload> Items { get; set; } = [];
-    public virtual SalePaymentUpload? Payment { get; set; }
-    public virtual FiscalDataUpload? FiscalData { get; set; } = new();
-    public virtual TefTransactionUpload? TefTransaction { get; set; }
-}
+namespace OpenSale.Domain.Model;
+
+[SmartCtor]
+public partial record SaleUpload(
+    [property: Key]
+    int SaleUploadId,
+
+    [Required(ErrorMessage = "Cabeçalho da venda é obrigatório.")]
+    SaleHeaderUpload Header,
+
+    ICollection<SaleItemUpload> Items,
+
+    SalePaymentUpload? Payment,
+
+    FiscalDataUpload? FiscalData,
+
+    TefTransactionUpload? TefTransaction
+) : BaseModel;

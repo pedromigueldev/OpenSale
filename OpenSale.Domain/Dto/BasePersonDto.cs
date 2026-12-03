@@ -1,12 +1,13 @@
-using OpenSale.Domain.Model;
 using System.ComponentModel.DataAnnotations;
+using OpenSale.Domain.Common;
+using OpenSale.Domain.Model;
 using SmartCtor.Attribute;
 using SmartCtor.Monadics;
 
 namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
-public partial record PersonBaseDto (
+public partial record PersonBaseDto(
     [EnumDataType(typeof(PersonType))]
     PersonType PersonType,
 
@@ -64,10 +65,10 @@ public partial record PersonBaseDto (
 
 public static partial class ModelMapper
 {
-    public static Result<PersonBase, List<ValidationResult>> ToModel(this PersonBaseDto self)
+    public static Result<PersonBase, List<ValidationResult>> ToDomain(this PersonBaseDto self)
     {
         return PersonBase.Create(
-            self.PersonType, 
+            self.PersonType,
             self.Whatsapp,
             self.Email,
             self.Document,
@@ -85,23 +86,21 @@ public static partial class ModelMapper
             self.Phone);
     }
 
-    public static PersonBaseDto ToDto(this PersonBase self)
-    {
-        return new (self.PersonType, 
-            self.Whatsapp,
-            self.Email,
-            self.Document,
-            self.IERG,
-            self.Name,
-            self.ShortName,
-            self.ZipCode,
-            self.StreetName,
-            self.Number,
-            self.Neighborhood,
-            self.State,
-            self.City,
-            self.Country,
-            self.IbgeId,
-            self.Phone);
-    }
+    public static PersonBaseDto ToDto(this PersonBase self) => new(
+        self.PersonType,
+        self.Whatsapp,
+        self.Email,
+        self.Document,
+        self.IERG,
+        self.Name,
+        self.ShortName,
+        self.ZipCode,
+        self.StreetName,
+        self.Number,
+        self.Neighborhood,
+        self.State,
+        self.City,
+        self.Country,
+        self.IbgeId,
+        self.Phone);
 }

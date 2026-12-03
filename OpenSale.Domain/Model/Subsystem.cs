@@ -1,16 +1,30 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
+using OpenSale.Domain.Attributes;
+using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-public class Subsystem : BaseModel
-{
-    public string MachineName { get; set; } = string.Empty;
-    public int StoreShortId { get; set; }
-    public string? Description { get; set; }
-    public string? Version { get; set; }
-    public virtual Store? Store { get; set; } 
-    public Guid StoreId { get; set; }
-    public bool IsActive { get; set; } = false;
-    public required Guid APIKey { get; set; }
-}
+[SmartCtor]
+public partial record Subsystem(
+    [property: Key]
+    int SubsystemId,
+
+    [Range(1, int.MaxValue, ErrorMessage = "Loja é obrigatória.")]
+    int StoreId,
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "MachineName é obrigatório.")]
+    [StringLength(100, ErrorMessage = "Nome da máquina deve possuir no máximo 100 caracteres.")]
+    string MachineName,
+
+    [NotEmptyGuid(ErrorMessage = "API Key é obrigatória.")]
+    Guid APIKey,
+
+    [StringLength(500, ErrorMessage = "Descrição deve possuir no máximo 500 caracteres.")]
+    string? Description,
+
+    [StringLength(50, ErrorMessage = "Versão deve possuir no máximo 50 caracteres.")]
+    [RegularExpression(@"^\d+\.\d+\.\d+$", ErrorMessage = "Versão deve estar no formato 0.0.0.")]
+    string? Version,
+
+    bool IsActive
+) : BaseModel;
