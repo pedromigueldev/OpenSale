@@ -19,6 +19,8 @@ Sistema web de retaguarda para varejo: cadastros, tributação, preços, estoque
 Ajuste a connection string `ApiContext` em `appsettings.json` (ou crie um `appsettings.Development.json`) e rode:
 
 ```bash
+git clone --recurse-submodules <repo-url>
+cd ./OpenSale.Web #legacy
 dotnet ef database update
 dotnet run
 ```
