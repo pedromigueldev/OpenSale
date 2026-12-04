@@ -1,0 +1,3 @@
+[submodule "OpenSale.Vendor/SmartCtor"]
+	path = OpenSale.Vendor/SmartCtor
+	url = https://github.com/pedromigueldev/SmartCtor

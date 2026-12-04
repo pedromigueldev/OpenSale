@@ -1,0 +1,193 @@
+@page "/Account/Login"
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Log in</PageTitle>
+
+<FluentCard Height="min-content" Style="max-width: 900px; margin: auto">
+    <FluentStack Orientation="Orientation.Horizontal">
+        <FluentGrid>
+            <FluentGridItem sm=5 xs=12>
+                <EditForm Model="@Input" method="post" OnSubmit="LoginUser" FormName="login">
+                    <DataAnnotationsValidator />
+                    <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+
+                        @if (errorMessage is not null)
+                        {
+                            <FluentText Color="Color.Error">
+                                @errorMessage
+                            </FluentText>
+                        }
+
+                        <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween">
+                            <div>
+                                <FluentText As="TextTag.H2" Color="Color.Primary" Weight="TextWeight.Semibold">
+                                    OpenSale
+                                </FluentText>
+
+                                Entre com sua conta para continuar.
+                            </div>
+
+                            <img src="favicon.ico" alt="Logo" width="48" height="48" class="ms-3 mb-2" />
+                        </FluentStack>
+
+                        <FluentValidationSummary />
+
+                        <FluentStack Orientation="Orientation.Vertical" Width="100%">
+                            <FluentTextInput Label="Email" @bind-Value="Input.Email" Id="Input.Email" Name="Input.Email"
+                                            autocomplete="username webauthn" aria-required="true" placeholder="nome@exemplo.com"
+                                            Width="100%" />
+
+                            <ValidationMessage For="() => Input.Email" />
+                            <FluentTextInput Label="Senha" @bind-Value="Input.Password" Id="Input.Password"
+                                            Name="Input.Password" TextFieldType="TextFieldType.Password"
+                                            autocomplete="current-password" aria-required="true" placeholder="Digite sua senha"
+                                            Width="100%" />
+
+                            <ValidationMessage For="() => Input.Password" />
+                        </FluentStack>
+
+                        <FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center">
+                            <FluentCheckbox Id="Input.RememberMe" Name="Input.RememberMe" @bind-Value="Input.RememberMe" Label="Lembrar de mim" />
+                            <FluentLink href="Account/ForgotPassword">
+                                Esqueci minha senha
+                            </FluentLink>
+                        </FluentStack>
+
+                        <FluentStack Orientation="Orientation.Vertical">
+                            <FluentButton type="ButtonType.Submit" Appearance="ButtonAppearance.Primary" Style="width: 100%;">
+                                Entrar
+                            </FluentButton>
+
+                            <FluentStack VerticalAlignment="VerticalAlignment.Center"
+                                         HorizontalAlignment="HorizontalAlignment.Center">
+                                <hr Width="100" />
+                                <FluentText Typo="Typography.Subject" Color="Color.Info">
+                                    ou
+                                </FluentText>
+                                <hr Width="100" />
+                            </FluentStack>
+
+                            <PasskeySubmit  Operation="PasskeyOperation.Request" Name="Input.Passkey" EmailName="Input.Email" Style="width: 100%;">
+                                Entrar com passkey
+                            </PasskeySubmit>
+                        </FluentStack>
+
+                    </FluentStack>
+                </EditForm>
+            </FluentGridItem>
+            <FluentGridItem sm=7 HiddenWhen="GridItemHidden.Xs">
+                <section>
+                </section>
+            </FluentGridItem>
+        </FluentGrid>
+    </FluentStack>
+</FluentCard>
+
+@code {
+    private string? errorMessage;
+    private EditContext editContext = default!;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        errorMessage = IdentityStatusMessage;
+        IdentityStatusMessage = null;
+        Input ??= new();
+
+        editContext = new EditContext(Input);
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            // Clear the existing external cookie to ensure a clean login process
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        if (!string.IsNullOrEmpty(Input.Passkey?.Error))
+        {
+            errorMessage = $"Error: {Input.Passkey.Error}";
+            return;
+        }
+
+        SignInResult result;
+        if (!string.IsNullOrEmpty(Input.Passkey?.CredentialJson))
+        {
+            // When performing passkey sign-in, don't perform form validation.
+            result = await SignInManager.PasskeySignInAsync(Input.Passkey.CredentialJson);
+        }
+        else
+        {
+            // If doing a password sign-in, validate the form.
+            if (!await editContext.ValidateAsync())
+            {
+                return;
+            }
+
+            // This doesn't count login failures towards account lockout
+            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+            result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure:
+false);
+        }
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            RedirectManager.RedirectTo(
+                "Account/LoginWith2fa",
+                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: Invalid login attempt.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+
+        public PasskeyInputModel? Passkey { get; set; }
+    }
+}
