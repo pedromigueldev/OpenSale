@@ -3,6 +3,7 @@
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
@@ -42,14 +43,16 @@
                         <FluentValidationSummary />
 
                         <FluentStack Orientation="Orientation.Vertical" Width="100%">
-                            <FluentTextInput Label="Email" @bind-Value="Input.Email" Id="Input.Email" Name="Input.Email"
-                                            autocomplete="username webauthn" aria-required="true" placeholder="nome@exemplo.com"
+                            <FluentTextInput Label="Nome de usuário" @bind-Value="Input.UserName" Id="Input.UserName" Name="Input.UserName"
+                                            autocomplete="username webauthn" aria-required="true" placeholder="Fulano de tal"
+                                            TextInputType="TextInputType.Text"
                                             Width="100%" />
 
-                            <ValidationMessage For="() => Input.Email" />
+                            <ValidationMessage For="() => Input.UserName" />
                             <FluentTextInput Label="Senha" @bind-Value="Input.Password" Id="Input.Password"
                                             Name="Input.Password" TextFieldType="TextFieldType.Password"
                                             autocomplete="current-password" aria-required="true" placeholder="Digite sua senha"
+                                            TextInputType="TextInputType.Password"
                                             Width="100%" />
 
                             <ValidationMessage For="() => Input.Password" />
@@ -110,11 +113,18 @@
 
     protected override async Task OnInitializedAsync()
     {
+
         errorMessage = IdentityStatusMessage;
         IdentityStatusMessage = null;
         Input ??= new();
 
         editContext = new EditContext(Input);
+
+        if (!await UserManager.Users.AnyAsync())
+        {
+            NavigationManager.NavigateTo($"Account/Register?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}", forceLoad: true);
+            return;
+        }
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
         {
@@ -147,8 +157,7 @@
 
             // This doesn't count login failures towards account lockout
             // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure:
-false);
+            result = await SignInManager.PasswordSignInAsync(Input.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: false);
         }
 
         if (result.Succeeded)
@@ -175,10 +184,9 @@ false);
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
-        [Display(Name = "Email")]
-        public string Email { get; set; } = "";
+        [Required(AllowEmptyStrings = false)]
+        [StringLength(20, MinimumLength = 3)]
+        public string UserName { get; set; } = "";
 
         [Required]
         [DataType(DataType.Password)]
