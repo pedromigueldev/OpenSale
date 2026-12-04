@@ -1,11 +1,17 @@
 
-using System.Reflection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Domain.Model;
 
 namespace OpenSale.ERP;
 
-public class ApiContext(DbContextOptions<ApiContext> options) : DbContext(options)
+public class ApplicationUser : IdentityUser
+{
+    public bool IsActive { get; set; } = true;
+}
+
+
+public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
