@@ -1,5 +1,5 @@
 
-namespace OpenSale.Domain.Model.CSV;
+namespace OpenSale.Domain.CSV;
 
 public class Bank
 {

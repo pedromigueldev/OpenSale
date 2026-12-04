@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
@@ -6,8 +7,7 @@ namespace OpenSale.Domain.Model;
 [SmartCtor]
 public partial record State(
     [property: Key]
-    int StateId,
-
+    [property: DatabaseGenerated(DatabaseGeneratedOption.None)]
     [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
     int FederalUnityCode,
 

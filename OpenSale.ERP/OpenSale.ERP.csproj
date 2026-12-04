@@ -29,4 +29,8 @@
   <ItemGroup>
     <ProjectReference Include="..\OpenSale.Domain\OpenSale.Domain.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Seed\*.csv" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -7,11 +7,6 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record CityDto(
-    int CityId,
-
-    [Range(1, int.MaxValue, ErrorMessage = "O estado é obrigatório.")]
-    int StateId,
-
     [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
     int FederalUnityCode,
 
@@ -32,17 +27,13 @@ public static partial class ModelMapper
     public static Result<City, List<ValidationResult>> ToDomain(this CityDto self)
     {
         return City.Create(
-            self.CityId,
-            self.StateId,
+            self.CityCode,
             self.FederalUnityCode,
             self.UnityName,
-            self.CityCode,
             self.CityName);
     }
 
     public static CityDto ToDto(this City self) => new(
-        self.CityId,
-        self.StateId,
         self.FederalUnityCode,
         self.UnityName,
         self.CityCode,
