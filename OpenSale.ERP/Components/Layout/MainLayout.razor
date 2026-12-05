@@ -19,14 +19,13 @@
     <AuthorizeView>
         <FluentLayoutItem Area="LayoutArea.Footer">
             <div style="display: flex">
-                <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank"
+                @* <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank"
                             IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
                     Documentation and demos
-                </FluentLink>
+                </FluentLink> *@
                 <FluentSpacer />
-                <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank"
-                            IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-                    About Blazor
+                <FluentLink Href="logout" Target="LinkTarget.Self" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+                    Sair da conta
                 </FluentLink>
             </div>
         </FluentLayoutItem>
