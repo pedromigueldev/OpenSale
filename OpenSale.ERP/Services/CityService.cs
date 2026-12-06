@@ -35,23 +35,32 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
         return Option<ErrorDomain>.None;
     }
 
-    public async Task<Result<IEnumerable<CityDto>, ErrorDomain>> GetAllAsync(QueryFilter<City> filter, CancellationToken cancellationToken)
+    public async Task<Result<(IEnumerable<CityDto>, int), ErrorDomain>> GetAllAsync(QueryFilter<City> filter, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
         var entity = db.Cities
-            .AsNoTracking()
-            .AsQueryable()
-            .Where(e => new List<string>(){$"{e.CityCode}", $"{e.CityName}", $"{e.FederalUnityCode}"}.Any(e => e == filter.Search));
+            .AsNoTracking();
+        
+        var search = filter.Search?.Trim();
+        
+        entity = !string.IsNullOrWhiteSpace(search) 
+                ? entity.Where(e =>
+                    e.CityCode.ToString() == search ||
+                    e.FederalUnityCode.ToString() == search ||
+                    e.CityName == search)
+                : entity;
 
         entity = filter.IsDesc 
             ? entity.OrderByDescending(filter.SortBy)
             : entity.OrderBy(filter.SortBy);
         
-        return entity
+        var total = await entity.CountAsync(cancellationToken);
+        return (await entity
+            .Skip(filter.Page)
+            .Take(filter.PageSize)
             .Select(e => e.ToDto())
-            .Skip(filter.Page - 1)
-            .Take(filter.PageSize);
+            .ToListAsync(cancellationToken: cancellationToken), total);
     }
 
     public async Task<Result<CityDto, ErrorDomain>> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -62,31 +71,6 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
         if (model is not City result) return new ErrorDomain("City.DeleteAsync", $"City of code {id} was not found");
 
         return result.ToDto();
-    }
-
-    public async Task<Result<IQueryable<City>, ErrorDomain>> GetFilteredQueryableAsync(QueryFilter<City> filter, CancellationToken cancellationToken)
-    {
-        var db = await Database(cancellationToken);
-
-        var entity = db.Cities
-            .AsNoTracking()
-            .AsQueryable();
-
-        entity = filter.IsDesc 
-            ? entity.OrderByDescending(filter.SortBy)
-            : entity.OrderBy(filter.SortBy);
-        
-        return entity
-            .Skip(filter.Page)
-            .Take(filter.PageSize);
-    }
-
-    public async Task<Result<IQueryable<City>, ErrorDomain>> GetQueryableAsync(CancellationToken cancellationToken)
-    {
-        var db = await Database(cancellationToken);
-        return db.Cities
-            .AsNoTracking()
-            .AsQueryable();
     }
 
     public Task<Result<CityDto, ErrorDomain>> UpdateAsync(CityOptional dto, CancellationToken cancellationToken)

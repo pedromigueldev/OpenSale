@@ -1,37 +1,33 @@
 @typeparam TItem
 
-<FluentMenuButton
-                  Appearance="ButtonAppearance.Subtle"
-                  IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+<FluentMenu>
+    <FluentMenuButton Appearance="ButtonAppearance.Transparent" IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+        Ações
+    </FluentMenuButton>
 
-    @if (OnEdit.HasDelegate)
-    {
-        <FluentMenuItem OnClick="@OnEditClick">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Edit())"
-                        Slot="start"
-                        Color="Color.Primary" />
-            Editar
-        </FluentMenuItem>
-        <FluentDivider />
-    }
+    <FluentMenuList>
 
-    @if (ChildContent is not null)
-    {
-        @ChildContent(Item)
-        <FluentDivider />
-    }
+        @if (OnEdit.HasDelegate)
+        {
+            <FluentMenuItem OnClick="@OnEditClick" IconStart="@(new Icons.Regular.Size16.Edit())">
+                Editar
+            </FluentMenuItem>
+        }
 
-    @if (OnDelete.HasDelegate)
-    {
-        <FluentMenuItem OnClick="@OnDeleteClick">
-            <FluentIcon Value="@(new Icons.Regular.Size16.Delete())"
-                        Slot="start"
-                        Color="Color.Error" />
-            Excluir
-        </FluentMenuItem>
-    }
+        @if (ChildContent is not null)
+        {
+            @ChildContent(Item)
+            <FluentDivider />
+        }
 
-</FluentMenuButton>
+        @if (OnDelete.HasDelegate)
+        {
+            <FluentMenuItem OnClick="@OnDeleteClick" IconStart="@(new Icons.Regular.Size16.Delete())">
+                Excluir
+            </FluentMenuItem>
+        }
+    </FluentMenuList>
+</FluentMenu>
 
 @code {
 

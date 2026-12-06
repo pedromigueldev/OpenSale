@@ -1,48 +1,28 @@
 @page "/Cities"
-@using System.Linq.Expressions
-@using Microsoft.EntityFrameworkCore
 @using OpenSale.Domain.Common
 @using OpenSale.Domain.Dto
 @using OpenSale.Domain.Model
-@using SQLitePCL
 @rendermode InteractiveServer
 
-<HeaderBar Title="Produtos"  >
-    <Actions>
-        <SearchDebounced
-            @bind-Value="SearchString"
-            OnDeboundEnd="@(() => DataGrid.RefreshDataAsync())"
-            Placeholder="Pesquisar Produtos..."
-        />
-        <NavLink Href="product/create">
-            <FluentButton Appearance="ButtonAppearance.Primary">Novo Produto</FluentButton>
-        </NavLink> 
-    </Actions>
-    <BottomContent>
-        <p>Listando produtos cadastrados.</p>
-    </BottomContent>
-</HeaderBar>
+<FluentStack Orientation="Orientation.Vertical" Width="100%">
+    <FluentDataGrid 
+        @ref="DataGrid" 
+        DisplayMode="DataGridDisplayMode.Table" 
+        ItemsProvider="@GetDataAsync" 
+        TGridItem="CityDto" 
+        EmptyContent="EmptyLabel" 
+        Pagination="@Pagination"
+    >
+        <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
+        <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
+        <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
+        <TemplateColumn Title="" Align="DataGridCellAlignment.End">
+            <ActionColumn TItem="CityDto" Item="context" OnEdit="ActionEdit" OnDelete="@(() => {})" />
+        </TemplateColumn>
+    </FluentDataGrid>
+    <FluentPaginator State="@Pagination" />
+</FluentStack>
 
-<FluentMenu>
-    
-</FluentMenu>
-<FluentDataGrid 
-    @ref="DataGrid" 
-    DisplayMode="DataGridDisplayMode.Table" 
-    ItemsProvider="@GetDataAsync" 
-    TGridItem="CityDto" 
-    EmptyContent="EmptyLabel" 
-    Pagination="@Pagination"
->
-    <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
-    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
-    <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
-    <TemplateColumn Title="Ações" Align="DataGridCellAlignment.End">
-        <ActionColumn TItem="CityDto" Item="context" OnEdit="ActionEdit" OnDelete="@(() => {})" />
-    </TemplateColumn>
-</FluentDataGrid>
-
-<FluentPaginator State="@Pagination" />
 
 @code {
     [Inject] public IService<City, CityDto, CityOptional> Service { get; init; } = default!;
@@ -63,17 +43,16 @@
         var propertyCol = request.GetSortByProperties().FirstOrDefault().PropertyName;
         var IsDesc = request.GetSortByProperties().FirstOrDefault().Direction == DataGridSortDirection.Ascending;
         Filter<City> filter = string.IsNullOrWhiteSpace(propertyCol) ? new Filter<City>((e) => e.CityName) : propertyCol;
-        var queryFilter = new QueryFilter<City>(SearchString, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc);
 
-        var result = await Service.GetFilteredQueryableAsync(queryFilter);
+        var result = await Service.GetAllAsync(new (SearchString, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc));
 
-        return await result.Match(
-            async iQueryable =>
+        return result.Match(
+            iQueryable =>
             {
-                return GridItemsProviderResult.From(iQueryable.Select(e => e.ToDto()).ToList(), await iQueryable.CountAsync());
+                (var iq, var total) = iQueryable;
+                return GridItemsProviderResult.From(iq.ToList(), total);
             },
-            error => Task.FromResult(
-                GridItemsProviderResult.From<CityDto>([], 0))
+            error => GridItemsProviderResult.From<CityDto>([], 0)
         );
     }
 }
