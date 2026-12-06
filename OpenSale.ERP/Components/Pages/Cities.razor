@@ -1,58 +1,24 @@
 @page "/Cities"
-@using OpenSale.Domain.Common
 @using OpenSale.Domain.Dto
 @using OpenSale.Domain.Model
 @rendermode InteractiveServer
 
-<FluentStack Orientation="Orientation.Vertical" Width="100%">
-    <FluentDataGrid 
-        @ref="DataGrid" 
-        DisplayMode="DataGridDisplayMode.Table" 
-        ItemsProvider="@GetDataAsync" 
-        TGridItem="CityDto" 
-        EmptyContent="EmptyLabel" 
-        Pagination="@Pagination"
-    >
-        <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
-        <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
-        <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
-        <TemplateColumn Title="" Align="DataGridCellAlignment.End">
-            <ActionColumn TItem="CityDto" Item="context" OnEdit="ActionEdit" OnDelete="@(() => {})" />
-        </TemplateColumn>
-    </FluentDataGrid>
-    <FluentPaginator State="@Pagination" />
-</FluentStack>
-
+<BaseDomainTable TDomain=City TGridItem=CityDto TOptional=CityOptional 
+    Service="CityService" EmptyLabel="Nenhuma cidade"
+    SearchString="@SearchString">
+    <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
+    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
+    <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
+    <TemplateColumn Title="" Align="DataGridCellAlignment.End">
+        <ActionColumn TItem="CityDto" Item="context" OnEdit="ActionEdit" OnDelete="@(() => {})" />
+    </TemplateColumn>
+</BaseDomainTable>
 
 @code {
-    [Inject] public IService<City, CityDto, CityOptional> Service { get; init; } = default!;
+    [Inject] public IService<City, CityDto, CityOptional> CityService { get; init; } = default!;
     [Inject] NavigationManager Navigation { get; init; } = default!;
-
     public string SearchString { get; set; } = "";
-    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
-
-    private RenderFragment EmptyLabel => @<h5>Não há produtos cadastrados...</h5>;
-    private FluentDataGrid<CityDto> DataGrid { get; set; } = default!;
-    
     private async void ActionEdit (CityDto dto) {
         Navigation.NavigateTo($"product/edit/{dto.CityCode}");
-    }
-
-    public async ValueTask<GridItemsProviderResult<CityDto>> GetDataAsync(GridItemsProviderRequest<CityDto> request)
-    {
-        var propertyCol = request.GetSortByProperties().FirstOrDefault().PropertyName;
-        var IsDesc = request.GetSortByProperties().FirstOrDefault().Direction == DataGridSortDirection.Ascending;
-        Filter<City> filter = string.IsNullOrWhiteSpace(propertyCol) ? new Filter<City>((e) => e.CityName) : propertyCol;
-
-        var result = await Service.GetAllAsync(new (SearchString, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc));
-
-        return result.Match(
-            iQueryable =>
-            {
-                (var iq, var total) = iQueryable;
-                return GridItemsProviderResult.From(iq.ToList(), total);
-            },
-            error => GridItemsProviderResult.From<CityDto>([], 0)
-        );
     }
 }
