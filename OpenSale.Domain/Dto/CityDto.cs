@@ -20,7 +20,12 @@ public partial record CityDto(
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
     [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]
     string CityName
-);
+)
+{
+    // CityCode already is the full 7-digit IBGE code (UF + municipality + check digit).
+    public string FullCode => $"{CityCode:D7}";
+    public string CityStateDisplay => $"{CityName}/{UnityName}";
+};
 
 public static partial class ModelMapper
 {

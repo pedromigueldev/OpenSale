@@ -7,7 +7,10 @@ using Microsoft.AspNetCore.Identity;
 using OpenSale.ERP.Components.Account;
 using System.Diagnostics;
 using OpenSale.ERP.Services.Seeding;
-using System.ComponentModel.DataAnnotations;
+using OpenSale.ERP.Services;
+using OpenSale.ERP.Interfaces;
+using OpenSale.Domain.Dto;
+using OpenSale.Domain.Model;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +49,8 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+
+builder.Services.AddScoped<IService<City, CityDto, CityOptional>, CityService>();
 
 var app = builder.Build();
 
