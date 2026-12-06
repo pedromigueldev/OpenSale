@@ -32,10 +32,6 @@ table thead, .fluent-paginator {
         display: contents !important;
     }
 
-    table thead tr:first-child {
-        padding-top: 20px;
-    }
-
     table thead tr, table tbody tr {
         display: flex !important;
         flex-wrap: wrap;

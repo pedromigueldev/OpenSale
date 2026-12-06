@@ -1,0 +1,38 @@
+
+<CascadingValue Value="this">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public RenderFragment? SearchContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? HeadingContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    public void SetSearchContent(RenderFragment? content)
+    {
+        SearchContent = content;
+        StateHasChanged();
+    }
+
+    public class PageSearch : ComponentBase
+    {
+        [CascadingParameter]
+        public required PageActions PageActions { get; init; }
+
+        [Parameter]
+        public RenderFragment? ChildContent { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            if (!ReferenceEquals(PageActions?.SearchContent, ChildContent))
+                PageActions?.SetSearchContent(ChildContent);
+        }
+
+        public void Dispose() => PageActions.SetSearchContent(null);
+    }
+}

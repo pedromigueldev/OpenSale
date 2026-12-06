@@ -1,11 +1,17 @@
 @page "/Cities"
 @using OpenSale.Domain.Dto
 @using OpenSale.Domain.Model
-@rendermode InteractiveServer
+
+<PageSearch>
+    <FluentTextInput @bind-Value="@SearchString" 
+                    Immediate="true"
+                    ImmediateDelay="300"
+                    Placeholder="Pesquisar cidades" />
+</PageSearch>
 
 <BaseDomainTable TDomain=City TGridItem=CityDto TOptional=CityOptional 
     Service="CityService" EmptyLabel="Nenhuma cidade"
-    SearchString="@SearchString">
+    @bind-SearchString="@SearchString">
     <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
     <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />

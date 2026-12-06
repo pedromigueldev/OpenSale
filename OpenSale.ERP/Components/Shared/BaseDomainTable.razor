@@ -40,16 +40,25 @@
 
     [Parameter]
     public string SearchString { get; set; } = "";
+    
+    [Parameter]
+    public EventCallback<string?> SearchStringChanged { get; set; }
 
     private string? _lastSearch;
 
+    protected override void OnInitialized() => Console.WriteLine("BaseDomainTable init");
     protected override async Task OnParametersSetAsync()
     {
+        Console.WriteLine($"{_lastSearch} {SearchString}");
+
         if (_lastSearch != SearchString)
         {
             _lastSearch = SearchString;
             if (DataGrid is not null)
+            {
+                await Pagination.SetCurrentPageIndexAsync(1);
                 await DataGrid.RefreshDataAsync();
+            }
         }
     }
 
@@ -59,7 +68,7 @@
         var IsDesc = request.GetSortByProperties().FirstOrDefault().Direction == DataGridSortDirection.Descending;
         Filter<TDomain> filter = string.IsNullOrWhiteSpace(propertyCol) ? new Filter<TDomain>((e) => e.UpdatedAt) : propertyCol;
 
-        var result = await Service.GetAllAsync(new (SearchString, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc));
+        var result = await Service.GetAllAsync(new (_lastSearch, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc));
 
         return result.Match(
             iQueryable =>
