@@ -1,0 +1,42 @@
+<FluentStack Orientation="Orientation.Horizontal"
+             VerticalAlignment="VerticalAlignment.Bottom"
+             Wrap
+             HorizontalGap="12"
+             VerticalGap="12"
+             Padding="@Padding"
+             @attributes="AdditionalAttributes"
+             Class="page-header">
+    <FluentText Size="@TitleSize">@Title</FluentText>
+    <FluentSpacer />
+    @ChildContent
+</FluentStack>
+
+<style>
+    @@media (max-width: 900px) {
+        .page-header > * {
+            width: 100% !important; /* !important so it overrides inline Width="300px" */
+        }
+    }
+</style>
+
+@code {
+    /// <summary>Text shown on the left.</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>Size of the title text.</summary>
+    [Parameter]
+    public TextSize TitleSize { get; set; } = TextSize.Size900;
+
+    /// <summary>Outer padding of the header.</summary>
+    [Parameter]
+    public string Padding { get; set; } = "0 0 1.5rem 0";
+
+    /// <summary>Trailing content (search boxes, buttons, etc.), aligned to the right.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Any extra attributes (class, style, id...) are forwarded to the stack.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

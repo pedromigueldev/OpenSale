@@ -1,30 +1,28 @@
 @page "/Cities"
 @using OpenSale.Domain.Dto
 @using OpenSale.Domain.Model
+@rendermode InteractiveServer
 
-<PageSearch>
-    <FluentTextInput @bind-Value="@SearchString" 
-                    Immediate="true"
-                    ImmediateDelay="300"
-                    Placeholder="Pesquisar cidades" />
-</PageSearch>
-
-<BaseDomainTable TDomain=City TGridItem=CityDto TOptional=CityOptional 
-    Service="CityService" EmptyLabel="Nenhuma cidade"
-    @bind-SearchString="@SearchString">
+<PageHeader Title="Cidades">
+    <FluentTextInput Width="300px"
+                     @bind-Value="@SearchString"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Pesquise por codigo, nome ou uf" />
+    <FluentButton Appearance="ButtonAppearance.Primary">Nova cidade</FluentButton>
+</PageHeader>
+    
+<BaseDomainTable TDomain=City TGridItem=CityDto TOptional=CityOptional EmptyLabel="Nenhuma cidade"
+                 @bind-SearchString="@SearchString">
     <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
     <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
     <TemplateColumn Title="" Align="DataGridCellAlignment.End">
-        <ActionColumn TItem="CityDto" Item="context" OnEdit="ActionEdit" OnDelete="@(() => {})" />
+        <ActionColumn TItem="CityDto" Item="context" />
     </TemplateColumn>
 </BaseDomainTable>
 
 @code {
-    [Inject] public IService<City, CityDto, CityOptional> CityService { get; init; } = default!;
     [Inject] NavigationManager Navigation { get; init; } = default!;
     public string SearchString { get; set; } = "";
-    private async void ActionEdit (CityDto dto) {
-        Navigation.NavigateTo($"product/edit/{dto.CityCode}");
-    }
 }

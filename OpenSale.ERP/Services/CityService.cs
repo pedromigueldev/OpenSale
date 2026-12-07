@@ -43,13 +43,13 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
             .AsNoTracking();
         
         var search = filter.Search?.Trim();
-        
-        entity = !string.IsNullOrWhiteSpace(search) 
-                ? entity.Where(e =>
-                    e.CityCode.ToString() == search ||
-                    e.FederalUnityCode.ToString() == search ||
-                    e.CityName == search)
-                : entity;
+        int? code = int.TryParse(search, out var c) ? c : null;
+
+        entity = !string.IsNullOrWhiteSpace(search)
+            ? entity.Where(e =>
+                (code.HasValue && (e.CityCode == code.Value || e.FederalUnityCode == code.Value)) ||
+                EF.Functions.Like(e.CityName, $"%{search}%"))
+            : entity;
 
         entity = filter.IsDesc 
             ? entity.OrderByDescending(filter.SortBy)

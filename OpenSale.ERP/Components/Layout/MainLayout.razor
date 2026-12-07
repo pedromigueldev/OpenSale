@@ -1,24 +1,23 @@
 ﻿@inherits LayoutComponentBase
+@inject IThemeService themeService
 
 <FluentLayout>
-    <PageActions @ref=pageActions>
-        <AuthorizeView>
-            <FluentLayoutItem Area="LayoutArea.Header">
-                <FluentLayoutHamburger />
-                <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">OpenSale.ERP</FluentText>
-                <FluentSpacer />
-                @pageActions.SearchContent
-            </FluentLayoutItem>
-            <FluentLayoutItem Width="260px" Area="LayoutArea.Navigation">
-                <NavMenu />
-            </FluentLayoutItem>
-        </AuthorizeView>
-        <FluentLayoutItem Area="LayoutArea.Content" Class="main">
-            <div class="content">
-                @Body
-            </div>
+    <AuthorizeView>
+        <FluentLayoutItem Area="LayoutArea.Header" Height="min-content">
+            <FluentLayoutHamburger />
+            <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">OpenSale.ERP</FluentText>
+            <FluentSpacer />
+            <FluentAvatar Color="AvatarColor.Colorful" name="Katri Athokas" Size="AvatarSize.Size40" />
         </FluentLayoutItem>
-    </PageActions>
+        <FluentLayoutItem Width="260px" Area="LayoutArea.Navigation">
+            <NavMenu />
+        </FluentLayoutItem>
+    </AuthorizeView>
+    <FluentLayoutItem Area="LayoutArea.Content" Class="main">
+        <div class="content">
+            @Body
+        </div>
+    </FluentLayoutItem>
 
     <AuthorizeView>
         <FluentLayoutItem Area="LayoutArea.Footer">
@@ -44,7 +43,3 @@
 
 <FluentToastProvider @rendermode="RenderMode.InteractiveServer" RemoveToastsOnNavigation="false" />
 <FluentDialogProvider @rendermode="RenderMode.InteractiveServer" />
-
-@code {
-    public required PageActions pageActions { get; set; }
-}

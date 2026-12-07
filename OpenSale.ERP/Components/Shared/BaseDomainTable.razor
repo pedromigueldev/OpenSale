@@ -1,4 +1,3 @@
-@using System.ComponentModel
 @using OpenSale.Domain.Common
 @using OpenSale.Domain.Model
 @typeparam TDomain where TDomain : notnull, BaseModel
@@ -16,19 +15,16 @@
         ChildContent="ChildContent"
     >
         <EmptyContent>
-            @EmptyLabel
+                <h5>@EmptyLabel</h5>
         </EmptyContent>
     </FluentDataGrid>
     <FluentPaginator State="@Pagination" />
 </FluentStack>
 
 @code  {
-
+    [Inject] public required IService<TDomain, TGridItem, TOptional> Service { get; set; }
     public FluentDataGrid<TGridItem> DataGrid { get; set; } = default!;
 
-    [EditorRequired, Parameter]
-    public required IService<TDomain, TGridItem, TOptional> Service { get; init; }
-    
     [EditorRequired, Parameter]
     public required string EmptyLabel { get; init; }
     
