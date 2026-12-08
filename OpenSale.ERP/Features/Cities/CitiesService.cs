@@ -18,18 +18,41 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         var model = dto.ToDomain();
         if (model is not City result) return new ErrorDomain("City.CreateAsync", string.Join("\n", model.UnwrapErr().Select(e => e.ErrorMessage)));
 
+        if (result.FederalUnityCode != result.State.FederalUnityCode)
+            return new ErrorDomain("City.CreateAsync", $"FederalUnityCode {result.FederalUnityCode} does not match the state's code {result.State.FederalUnityCode}");
+
+        db.States.Attach(result.State);
         await db.Cities.AddAsync(result, cancellationToken);
-        return dto;
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("City.CreateAsync", e.InnerException?.Message ?? e.Message);
+        }
+
+        return result.ToDto();
     }
 
-    public async Task<Option<ErrorDomain>> DeleteAsync(CityDto dto, CancellationToken cancellationToken)
+    public async Task<Option<ErrorDomain>> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
-        var found = await db.Cities.FindAsync([dto.CityCode], cancellationToken);
-        if (found is not City result) return new ErrorDomain("City.DeleteAsync", $"City of code {dto.CityCode} was not found");
+        var found = await db.Cities.FindAsync([id], cancellationToken);
+        if (found is not City result) return new ErrorDomain("City.DeleteAsync", $"City of code {id} was not found");
 
         db.Cities.Remove(result);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("City.DeleteAsync", e.InnerException?.Message ?? e.Message);
+        }
 
         return Option<ErrorDomain>.None;
     }
@@ -55,7 +78,7 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         var sort = filter.SortBy;
         if (sort is string error) return new ErrorDomain("City.GetAllAsync", error);
 
-        entity = filter.IsDesc 
+        entity = filter.IsDesc
             ? entity.OrderByDescending(sort.Unwrap())
             : entity.OrderBy(sort.Unwrap());
         
@@ -71,8 +94,11 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
     {
         using var db = await Database(cancellationToken);
 
-        var model = await db.Cities.FindAsync([id], cancellationToken);
-        if (model is not City result) return new ErrorDomain("City.DeleteAsync", $"City of code {id} was not found");
+        var model = await db.Cities
+            .Include(c => c.State)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.CityCode == id, cancellationToken);
+        if (model is not City result) return new ErrorDomain("City.GetByIdAsync", $"City of code {id} was not found");
 
         return result.ToDto();
     }

@@ -11,6 +11,6 @@ public interface IService<TDomain, TDto, TPatch> where TDomain : notnull where T
     Task<Result<TDto, ErrorDomain>> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<Result<TDto, ErrorDomain>> CreateAsync(TDto dto, CancellationToken cancellationToken = default);
     Task<Result<TDto, ErrorDomain>> UpdateAsync(TPatch dto, CancellationToken cancellationToken = default);
-    Task<Option<ErrorDomain>> DeleteAsync(TDto dto, CancellationToken cancellationToken = default);
+    Task<Option<ErrorDomain>> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }   
 

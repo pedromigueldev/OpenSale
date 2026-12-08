@@ -22,14 +22,23 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         return dto;
     }
 
-    public async Task<Option<ErrorDomain>> DeleteAsync(StateDto dto, CancellationToken cancellationToken)
+    public async Task<Option<ErrorDomain>> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
-        var found = await db.States.FindAsync([dto.FederalUnityCode], cancellationToken);
-        if (found is not State result) return new ErrorDomain("State.DeleteAsync", $"State of code {dto.FederalUnityCode} was not found");
+        var found = await db.States.FindAsync([id], cancellationToken);
+        if (found is not State result) return new ErrorDomain("State.DeleteAsync", $"State of code {id} was not found");
 
         db.States.Remove(result);
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("State.DeleteAsync", e.InnerException?.Message ?? e.Message);
+        }
 
         return Option<ErrorDomain>.None;
     }
@@ -54,7 +63,7 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         var sort = filter.SortBy;
         if (sort is string error) return new ErrorDomain("State.GetAllAsync", error);
 
-        entity = filter.IsDesc 
+        entity = filter.IsDesc
             ? entity.OrderByDescending(sort.Unwrap())
             : entity.OrderBy(sort.Unwrap());
         
