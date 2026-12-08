@@ -17,9 +17,9 @@
     <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
     <PropertyColumn Sortable Title="UF" Property="@(c => c.State.UnityShortName)" />
-    <TemplateColumn Title="" Align="DataGridCellAlignment.End">
+    @* <TemplateColumn Title="" Align="DataGridCellAlignment.End">
         <ActionColumn TItem="CityDto" Item="context" />
-    </TemplateColumn>
+    </TemplateColumn> *@
 </BaseDomainTable>
 
 @code {
