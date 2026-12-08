@@ -1,0 +1,80 @@
+
+using Microsoft.EntityFrameworkCore;
+using OpenSale.Domain.Common;
+using OpenSale.Domain.Dto;
+using OpenSale.Domain.Model;
+using OpenSale.ERP.Interfaces;
+using SmartCtor.Monadics;
+
+namespace OpenSale.ERP.Components.Features.States;
+
+public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<State, StateDto, StateOptional>
+{
+    private Task<ApiContext> Database (CancellationToken cancellationToken) => dbContextFactory.CreateDbContextAsync(cancellationToken);
+    public async Task<Result<StateDto, ErrorDomain>> CreateAsync(StateDto dto, CancellationToken cancellationToken)
+    {
+        using var db = await Database(cancellationToken);
+        
+        var model = dto.ToDomain();
+        if (model is not State result) return new ErrorDomain("State.CreateAsync", string.Join("\n", model.UnwrapErr().Select(e => e.ErrorMessage)));
+
+        await db.States.AddAsync(result, cancellationToken);
+        return dto;
+    }
+
+    public async Task<Option<ErrorDomain>> DeleteAsync(StateDto dto, CancellationToken cancellationToken)
+    {
+        using var db = await Database(cancellationToken);
+
+        var found = await db.States.FindAsync([dto.FederalUnityCode], cancellationToken);
+        if (found is not State result) return new ErrorDomain("State.DeleteAsync", $"State of code {dto.FederalUnityCode} was not found");
+
+        db.States.Remove(result);
+
+        return Option<ErrorDomain>.None;
+    }
+
+    public async Task<Result<(IEnumerable<StateDto>, int), ErrorDomain>> GetAllAsync(QueryFilter<State> filter, CancellationToken cancellationToken)
+    {
+        using var db = await Database(cancellationToken);
+
+        var entity = db.States
+            .AsNoTracking();
+        
+        var search = filter.Search?.Trim();
+        int? code = int.TryParse(search, out var c) ? c : null;
+
+        entity = !string.IsNullOrWhiteSpace(search)
+            ? entity.Where(e =>
+                (code.HasValue && (e.FederalUnityCode == code.Value || e.FederalUnityCode == code.Value)) ||
+                EF.Functions.ILike(e.UnityName, $"%{search}%") ||
+                EF.Functions.ILike(e.UnityShortName, $"%{search}%"))
+            : entity;
+
+        entity = filter.IsDesc 
+            ? entity.OrderByDescending(filter.SortBy)
+            : entity.OrderBy(filter.SortBy);
+        
+        var total = await entity.CountAsync(cancellationToken);
+        return (await entity
+            .Skip(filter.Page)
+            .Take(filter.PageSize)
+            .Select(e => e.ToDto())
+            .ToListAsync(cancellationToken: cancellationToken), total);
+    }
+
+    public async Task<Result<StateDto, ErrorDomain>> GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        using var db = await Database(cancellationToken);
+
+        var model = await db.States.FindAsync([id], cancellationToken);
+        if (model is not State result) return new ErrorDomain("State.DeleteAsync", $"State of code {id} was not found");
+
+        return result.ToDto();
+    }
+
+    public Task<Result<StateDto, ErrorDomain>> UpdateAsync(StateOptional dto, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+}

@@ -48,8 +48,8 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
                 (code.HasValue && (e.CityCode == code.Value || e.FederalUnityCode == code.Value)) ||
-                EF.Functions.Like(e.CityName, $"%{search}%") ||
-                EF.Functions.Like(e.State.UnityShortName, $"%{search}%"))
+                EF.Functions.ILike(e.CityName, $"%{search}%") ||
+                EF.Functions.ILike(e.State.UnityShortName, $"%{search}%"))
             : entity;
 
         entity = filter.IsDesc 

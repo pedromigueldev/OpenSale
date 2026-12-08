@@ -8,6 +8,7 @@ using OpenSale.ERP.Components.Features.Account;
 using System.Diagnostics;
 using OpenSale.ERP.Services.Seeding;
 using OpenSale.ERP.Components.Features.Cities;
+using OpenSale.ERP.Components.Features.States;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 builder.Services.AddCitiesFeature();
+builder.Services.AddStatesFeature();
 
 var app = builder.Build();
 
