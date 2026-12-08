@@ -15,6 +15,7 @@ table thead {
 
 .fluent-paginator {
     bottom: 0 !important;
+    padding-block: 12px !important;
 }
 
 table thead, table tbody, .fluent-paginator {
@@ -23,8 +24,34 @@ table thead, table tbody, .fluent-paginator {
 table thead, .fluent-paginator {
     position: sticky !important;
     background-color: var(--colorNeutralBackground1);
-    padding-block: 12px !important;
     z-index: 100 !important;
+}
+
+/* Header em alto contraste: fundo na cor primária, texto/ícones na cor "on brand".
+   Os tokens são redefinidos no thead para chegarem ao shadow DOM do botão de ordenação. */
+table thead {
+    --colorNeutralForeground1: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground1Hover: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground1Pressed: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2Hover: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2Pressed: var(--colorNeutralForegroundOnBrand);
+    --colorSubtleBackgroundHover: var(--colorBrandBackgroundHover);
+    --colorSubtleBackgroundPressed: var(--colorBrandBackgroundPressed);
+    --colorTransparentBackgroundHover: var(--colorBrandBackgroundHover);
+    --colorTransparentBackgroundPressed: var(--colorBrandBackgroundPressed);
+    background-color: var(--colorBrandBackground) !important;
+    color: var(--colorNeutralForegroundOnBrand);
+}
+
+table thead tr th {
+    background-color: var(--colorBrandBackground) !important;
+    color: var(--colorNeutralForegroundOnBrand) !important;
+    border-bottom-color: var(--colorBrandBackgroundPressed) !important;
+}
+
+table thead svg {
+    fill: currentColor;
 }
 
 @media (max-width: 900px) {
@@ -32,19 +59,45 @@ table thead, .fluent-paginator {
         display: contents !important;
     }
 
+    table thead {
+        border-top: 1.5rem solid white;
+    }
+
     table thead tr, table tbody tr {
         display: flex !important;
         flex-wrap: wrap;
         background-color: var(--colorNeutralBackground1);
     }
-    
+
+    table thead tr {
+        background-color: var(--colorBrandBackground);
+    }
+
     table thead tr th, table tbody tr td {
         width: 100%;
+    }
+
+    table thead tr th {
+        border-bottom-color: white !important;
     }
 
     table tbody tr {
         border-bottom: var(--strokeWidthThin) dotted var(--colorNeutralStroke2) !important;
     }
+
+    table tbody tr td {
+        --cell-tint: 4%;
+        background-color: color-mix(in srgb, var(--colorBrandBackground) var(--cell-tint), var(--colorNeutralBackground1)) !important;
+    }
+
+    table tbody tr td:nth-child(1) { --cell-tint: 32%; }
+    table tbody tr td:nth-child(2) { --cell-tint: 27%; }
+    table tbody tr td:nth-child(3) { --cell-tint: 22%; }
+    table tbody tr td:nth-child(4) { --cell-tint: 18%; }
+    table tbody tr td:nth-child(5) { --cell-tint: 14%; }
+    table tbody tr td:nth-child(6) { --cell-tint: 10%; }
+    table tbody tr td:nth-child(7) { --cell-tint: 7%; }
+    table tbody tr td:nth-child(8) { --cell-tint: 4%; }
 }
 
 @media (max-width: 900px) {
