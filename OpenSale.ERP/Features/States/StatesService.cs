@@ -6,7 +6,7 @@ using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 using SmartCtor.Monadics;
 
-namespace OpenSale.ERP.Components.Features.States;
+namespace OpenSale.ERP.Features.States;
 
 public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<State, StateDto, StateOptional>
 {

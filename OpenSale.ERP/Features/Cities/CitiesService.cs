@@ -6,7 +6,7 @@ using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 using SmartCtor.Monadics;
 
-namespace OpenSale.ERP.Components.Features.Cities;
+namespace OpenSale.ERP.Features.Cities;
 
 public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<City, CityDto, CityOptional>
 {

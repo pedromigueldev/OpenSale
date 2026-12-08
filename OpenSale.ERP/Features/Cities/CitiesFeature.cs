@@ -2,7 +2,7 @@ using OpenSale.Domain.Dto;
 using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 
-namespace OpenSale.ERP.Components.Features.Cities;
+namespace OpenSale.ERP.Features.Cities;
 
 public static class CitiesFeature
 {

@@ -7,15 +7,15 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using OpenSale.ERP.Components.Features.Account.Pages;
-using OpenSale.ERP.Components.Features.Account.Pages.Manage;
+using OpenSale.ERP.Features.Account.Pages;
+using OpenSale.ERP.Features.Account.Pages.Manage;
 using OpenSale.ERP;
 
 namespace Microsoft.AspNetCore.Routing;
 
 internal static class IdentityComponentsEndpointRouteBuilderExtensions
 {
-    // These endpoints are required by the Identity Razor components defined in the /Components/Features/Account/Pages directory of this project.
+    // These endpoints are required by the Identity Razor components defined in the /Features/Account/Pages directory of this project.
     public static IEndpointConventionBuilder MapAdditionalIdentityEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);

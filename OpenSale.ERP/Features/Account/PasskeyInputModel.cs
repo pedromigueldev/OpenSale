@@ -1,4 +1,4 @@
-namespace OpenSale.ERP.Components.Features.Account;
+namespace OpenSale.ERP.Features.Account;
 
 public class PasskeyInputModel
 {

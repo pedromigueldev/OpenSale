@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.ERP;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.ERP.Components.Features.Account;
+using OpenSale.ERP.Features.Account;
 using System.Diagnostics;
 using OpenSale.ERP.Services.Seeding;
-using OpenSale.ERP.Components.Features.Cities;
-using OpenSale.ERP.Components.Features.States;
+using OpenSale.ERP.Features.Cities;
+using OpenSale.ERP.Features.States;
 
 var builder = WebApplication.CreateBuilder(args);
 
