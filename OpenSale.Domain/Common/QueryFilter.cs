@@ -1,32 +1,38 @@
 
 using System.Linq.Expressions;
+using SmartCtor.Monadics;
 
 namespace OpenSale.Domain.Common;
 
 public readonly union Filter<TSource>(Expression<Func<TSource, object>>, string);
 public record  QueryFilter<TSource>(string? Search, int Page, int PageSize, Filter<TSource> Filter, bool IsDesc = false)
 {
-    public Expression<Func<TSource, object>> SortBy
+    public Result<Expression<Func<TSource, object>>, string> SortBy
     {
         get
         {
             if (Filter is Expression<Func<TSource, object>> some)
                 return some;
 
-            var column = ((string)Filter.Value).Split(".", StringSplitOptions.RemoveEmptyEntries);
+            var path = (string)Filter.Value;
+            var column = path.Split(".", StringSplitOptions.RemoveEmptyEntries);
 
             if (column.Length == 0)
-                throw new InvalidDataException("Column needs to be defined");
+                return "Column needs to be defined";
 
-            var param = Expression.Parameter(typeof(TSource), "param");
-            
-            Expression body = column.Aggregate(
-                (Expression)param,
-                (acc, next) => Expression.PropertyOrField(acc, next)
-            );
+            try
+            {
+                var param = Expression.Parameter(typeof(TSource), "param");
 
-            var convertedBody = Expression.Convert(body, typeof(object));
-            return Expression.Lambda<Func<TSource, object>>(convertedBody, param);
+                Expression body = column.Aggregate((Expression)param, Expression.PropertyOrField);
+
+                var convertedBody = Expression.Convert(body, typeof(object));
+                return Expression.Lambda<Func<TSource, object>>(convertedBody, param);
+            }
+            catch (ArgumentException)
+            {
+                return $"Column '{path}' does not exist on {typeof(TSource).Name}";
+            }
         }
     }
 }

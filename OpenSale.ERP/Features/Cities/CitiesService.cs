@@ -52,9 +52,12 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
                 EF.Functions.ILike(e.State.UnityShortName, $"%{search}%"))
             : entity;
 
+        var sort = filter.SortBy;
+        if (sort is string error) return new ErrorDomain("City.GetAllAsync", error);
+
         entity = filter.IsDesc 
-            ? entity.OrderByDescending(filter.SortBy)
-            : entity.OrderBy(filter.SortBy);
+            ? entity.OrderByDescending(sort.Unwrap())
+            : entity.OrderBy(sort.Unwrap());
         
         var total = await entity.CountAsync(cancellationToken);
         return (await entity
