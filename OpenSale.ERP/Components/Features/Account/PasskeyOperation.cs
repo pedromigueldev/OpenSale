@@ -1,4 +1,4 @@
-namespace OpenSale.ERP.Components.Account;
+namespace OpenSale.ERP.Components.Features.Account;
 
 public enum PasskeyOperation
 {

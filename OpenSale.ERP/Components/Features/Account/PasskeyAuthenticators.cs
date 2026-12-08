@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 
-namespace OpenSale.ERP.Components.Account;
+namespace OpenSale.ERP.Components.Features.Account;
 
 // Maps passkey AAGUIDs to authenticator names.
 // The AAGUID data is sourced from the community-maintained list at

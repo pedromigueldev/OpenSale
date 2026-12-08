@@ -1,5 +1,4 @@
 
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using OpenSale.Domain.Common;
 using OpenSale.Domain.Dto;
@@ -7,9 +6,9 @@ using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 using SmartCtor.Monadics;
 
-namespace OpenSale.ERP.Services;
+namespace OpenSale.ERP.Components.Features.Cities;
 
-public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IService<City, CityDto, CityOptional>
+public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<City, CityDto, CityOptional>
 {
     private Task<ApiContext> Database (CancellationToken cancellationToken) => dbContextFactory.CreateDbContextAsync(cancellationToken);
     public async Task<Result<CityDto, ErrorDomain>> CreateAsync(CityDto dto, CancellationToken cancellationToken)
@@ -50,7 +49,7 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
             ? entity.Where(e =>
                 (code.HasValue && (e.CityCode == code.Value || e.FederalUnityCode == code.Value)) ||
                 EF.Functions.Like(e.CityName, $"%{search}%") ||
-                e.State.UnityShortName == $"%{search}%")
+                EF.Functions.Like(e.State.UnityShortName, $"%{search}%"))
             : entity;
 
         entity = filter.IsDesc 
