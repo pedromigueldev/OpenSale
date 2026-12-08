@@ -1,0 +1,3 @@
+namespace OpenSale.ERP.Interfaces;
+
+public record PagedResponse<T>(IEnumerable<T> Items, int Total, int Page, int PageSize);
