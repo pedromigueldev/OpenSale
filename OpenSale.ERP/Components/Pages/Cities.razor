@@ -16,7 +16,7 @@
                  @bind-SearchString="@SearchString">
     <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
-    <PropertyColumn Title="UF" Property="@(c => c.FederalUnityCode)" />
+    <PropertyColumn Sortable Title="UF" Property="@(c => c.State.UnityShortName)" />
     <TemplateColumn Title="" Align="DataGridCellAlignment.End">
         <ActionColumn TItem="CityDto" Item="context" />
     </TemplateColumn>

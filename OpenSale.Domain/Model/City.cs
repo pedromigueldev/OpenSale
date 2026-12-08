@@ -12,6 +12,7 @@ public partial record City(
     [Range(1, 9999999, ErrorMessage = "O código da cidade deve ser um número positivo.")]
     int CityCode,
 
+    [property: ForeignKey(nameof(State))]
     [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
     int FederalUnityCode,
 
@@ -21,10 +22,7 @@ public partial record City(
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
     [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]
-    string CityName
-) : BaseModel
-{
-    // CityCode already is the full 7-digit IBGE code (UF + municipality + check digit).
-    public string FullCode => $"{CityCode:D7}";
-    public string CityStateDisplay => $"{CityName}/{UnityName}";
-}
+    string CityName,
+
+    State State
+) : BaseModel;

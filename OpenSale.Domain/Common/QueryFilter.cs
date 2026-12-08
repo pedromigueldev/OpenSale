@@ -13,17 +13,20 @@ public record  QueryFilter<TSource>(string? Search, int Page, int PageSize, Filt
             if (Filter is Expression<Func<TSource, object>> some)
                 return some;
 
-            var column = (string)Filter.Value;
+            var column = ((string)Filter.Value).Split(".", StringSplitOptions.RemoveEmptyEntries);
 
-            if (string.IsNullOrWhiteSpace(column))
+            if (column.Length == 0)
                 throw new InvalidDataException("Column needs to be defined");
 
             var param = Expression.Parameter(typeof(TSource), "param");
-            var property = Expression.PropertyOrField(param, column);
-            var lambda = Expression.Lambda(property, param);
+            
+            Expression body = column.Aggregate(
+                (Expression)param,
+                (acc, next) => Expression.PropertyOrField(acc, next)
+            );
 
-            var convertedBody = Expression.Convert(lambda.Body, typeof(object));
-            return Expression.Lambda<Func<TSource, object>>(convertedBody, lambda.Parameters);
+            var convertedBody = Expression.Convert(body, typeof(object));
+            return Expression.Lambda<Func<TSource, object>>(convertedBody, param);
         }
     }
 }

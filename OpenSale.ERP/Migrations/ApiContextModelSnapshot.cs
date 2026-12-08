@@ -17,7 +17,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204205906_StatesAndCities";
+    public override string LastMigrationId => "20261208181110_StatesAndCitiesNewFk";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -404,11 +404,13 @@ partial class ApiContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
             {
-                b.HasOne("OpenSale.Domain.Model.State", null)
+                b.HasOne("OpenSale.Domain.Model.State", "State")
                     .WithMany()
                     .HasForeignKey("FederalUnityCode")
-                    .OnDelete(DeleteBehavior.Restrict)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("State");
             });
 #pragma warning restore 612, 618
     }

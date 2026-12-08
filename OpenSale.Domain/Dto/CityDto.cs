@@ -19,7 +19,8 @@ public partial record CityDto(
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
     [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]
-    string CityName
+    string CityName,
+    StateDto State
 )
 {
     // CityCode already is the full 7-digit IBGE code (UF + municipality + check digit).
@@ -31,16 +32,22 @@ public static partial class ModelMapper
 {
     public static Result<City, List<ValidationResult>> ToDomain(this CityDto self)
     {
+        var res = self.State.ToDomain();
+
+        if (res is not State state) return res.UnwrapErr();
+
         return City.Create(
             self.CityCode,
             self.FederalUnityCode,
             self.UnityName,
-            self.CityName);
+            self.CityName,
+            state);
     }
 
     public static CityDto ToDto(this City self) => new(
         self.FederalUnityCode,
         self.UnityName,
         self.CityCode,
-        self.CityName);
+        self.CityName,
+        self.State.ToDto());
 }

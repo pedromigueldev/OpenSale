@@ -40,6 +40,7 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
         using var db = await Database(cancellationToken);
 
         var entity = db.Cities
+            .Include(c => c.State)
             .AsNoTracking();
         
         var search = filter.Search?.Trim();
@@ -48,7 +49,8 @@ public class CityService(IDbContextFactory<ApiContext> dbContextFactory) : IServ
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
                 (code.HasValue && (e.CityCode == code.Value || e.FederalUnityCode == code.Value)) ||
-                EF.Functions.Like(e.CityName, $"%{search}%"))
+                EF.Functions.Like(e.CityName, $"%{search}%") ||
+                e.State.UnityShortName == $"%{search}%")
             : entity;
 
         entity = filter.IsDesc 

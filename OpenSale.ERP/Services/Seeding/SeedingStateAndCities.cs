@@ -53,7 +53,8 @@ public static partial class SeedService
                 CityCode: row.FederalUnityCode * 100000 + row.CityCode,
                 FederalUnityCode: row.FederalUnityCode,
                 UnityName: row.UnityName,
-                CityName: row.CityName))
+                CityName: row.CityName,
+                State: default!))
             .ToList();
 
         var errors = results
