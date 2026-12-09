@@ -10,7 +10,7 @@ using ICitiesService = IService<City, CityDto, CityOptional>;
 public class CitiesController(ICitiesService service) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResponse<CityDto>>> GetAll([FromQuery] PageQuery<City> query, CancellationToken ct)
+    public async Task<ActionResult<PagedResponse<CityDto>>> GetAll([FromQuery] PageQuery<City> query, CancellationToken ct = default)
     {
         var res = await service.GetAllAsync(query.ToFilter(), ct);
         if (res is ErrorDomain error) return Problem(error.Message);
@@ -21,7 +21,7 @@ public class CitiesController(ICitiesService service) : ApiControllerBase
 
     [HttpGet("{code:int}")]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CityDto>> GetById(int code, CancellationToken ct)
+    public async Task<ActionResult<CityDto>> GetById(int code, CancellationToken ct = default)
     {
         var res = await service.GetByIdAsync(code, ct);
         if (res is ErrorDomain error) return NotFound(error.Message);
@@ -32,7 +32,7 @@ public class CitiesController(ICitiesService service) : ApiControllerBase
     [HttpPost]
     [ProducesResponseType<CityDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<string>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<CityDto>> Create(CityDto dto, CancellationToken ct)
+    public async Task<ActionResult<CityDto>> Create(CityDto dto, CancellationToken ct = default)
     {
         var res = await service.CreateAsync(dto, ct);
         if (res is ErrorDomain error) return BadRequest(error.Message);
@@ -41,11 +41,11 @@ public class CitiesController(ICitiesService service) : ApiControllerBase
         return CreatedAtAction(nameof(GetById), new { code = city.CityCode }, city);
     }
 
-    [HttpDelete("{code:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<NoContentResult> Delete(int code, CancellationToken ct)
-    {
-        await service.DeleteAsync(code, ct);
-        return NoContent();
-    }
+    // [HttpDelete("{code:int}")]
+    // [ProducesResponseType(StatusCodes.Status204NoContent)]
+    // public async Task<NoContentResult> Delete(int code, CancellationToken ct = default)
+    // {
+    //     await service.DeleteAsync(code, ct);
+    //     return NoContent();
+    // }
 }

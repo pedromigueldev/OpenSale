@@ -37,7 +37,7 @@ public static partial class ModelMapper
         if (res is not State state) return res.UnwrapErr();
 
         return City.Create(
-            self.CityCode,
+            CityCode: self.FederalUnityCode * 100000 + self.CityCode,
             self.FederalUnityCode,
             self.UnityName,
             self.CityName,
