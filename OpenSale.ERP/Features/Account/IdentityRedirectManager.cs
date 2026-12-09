@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 
-namespace OpenSale.ERP.Components.Account;
+namespace OpenSale.ERP.Features.Account;
 
 internal sealed class IdentityRedirectManager(NavigationManager navigationManager)
 {

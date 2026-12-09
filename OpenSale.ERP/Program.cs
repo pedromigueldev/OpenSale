@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using OpenSale.ERP;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.ERP.Components.Account;
+using OpenSale.ERP.Features.Account;
+using System.Diagnostics;
+using OpenSale.ERP.Services.Seeding;
+using OpenSale.ERP.Features.Cities;
+using OpenSale.ERP.Features.States;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +19,8 @@ builder.Services.AddFluentUIComponents();
 
 var connectionString = builder.Configuration.GetConnectionString("ApiContext");
 
-builder.Services.AddDbContext<ApiContext>(options => options.UseNpgsql(connectionString));
+// Registers IDbContextFactory<ApiContext> (singleton) and ApiContext (scoped, used by Identity).
+builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -43,7 +48,37 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
+builder.Services.AddControllers();
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
+
+builder.Services.AddCitiesFeature();
+builder.Services.AddStatesFeature();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var timer = new Stopwatch();
+    timer.Start();
+    var services = scope.ServiceProvider;
+    try
+    {
+        var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
+
+        if (await SeedService.SeedingStateAndCities(dbContextFactory) is false)
+        {
+            timer.Stop();
+            Console.WriteLine($"Database seed failed and was rolled back, took {timer.ElapsedMilliseconds} ms.");
+        }
+
+        timer.Stop();
+        Console.WriteLine($"Database context has been successfully warmed up, took {timer.ElapsedMilliseconds} ms.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"An error occurred while warming up the database context (rolled back): {ex.Message}");
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -64,5 +99,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapAdditionalIdentityEndpoints();
+
+app.MapControllers();
 
 app.Run();

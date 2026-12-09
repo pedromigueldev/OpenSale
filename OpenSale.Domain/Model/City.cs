@@ -1,16 +1,18 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[SmartCtor]
+
+[SmartCtor(GenerateOptional = true)]
 public partial record City(
     [property: Key]
-    int CityId,
+    [property: DatabaseGenerated(DatabaseGeneratedOption.None)]
+    [Range(1, 9999999, ErrorMessage = "O código da cidade deve ser um número positivo.")]
+    int CityCode,
 
-    [Range(1, int.MaxValue, ErrorMessage = "O estado é obrigatório.")]
-    int StateId,
-
+    [property: ForeignKey(nameof(State))]
     [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
     int FederalUnityCode,
 
@@ -18,14 +20,9 @@ public partial record City(
     [StringLength(100, ErrorMessage = "O nome da unidade federativa não pode exceder 100 caracteres.")]
     string UnityName,
 
-    [Range(1, 9999999, ErrorMessage = "O código da cidade deve ser um número positivo.")]
-    int CityCode,
-
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
     [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]
-    string CityName
-) : BaseModel
-{
-    public string FullCode => $"{FederalUnityCode:D2}{CityCode:D7}";
-    public string CityStateDisplay => $"{CityName}/{UnityName}";
-}
+    string CityName,
+
+    State State
+) : BaseModel;

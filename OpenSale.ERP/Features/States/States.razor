@@ -1,0 +1,23 @@
+@page "/States"
+@using OpenSale.Domain.Dto
+@using OpenSale.Domain.Model
+@rendermode InteractiveServer
+
+<PageHeader Title="Estados">
+    <FluentTextInput Width="300px"
+                     @bind-Value="@SearchString"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Pesquise por codigo, nome ou uf" />
+</PageHeader>
+    
+<BaseDomainTable TDomain=State TGridItem=StateDto TOptional=StateOptional EmptyLabel="Nenhuma cidade"@bind-SearchString="@SearchString">
+    <PropertyColumn Sortable Title="Cod.UF" Property="@(c => c.FederalUnityCode)" />
+    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.UnityName)" />
+    <PropertyColumn Sortable Title="UF" Property="@(c => c.UnityShortName)" />
+</BaseDomainTable>
+
+@code {
+    [Inject] NavigationManager Navigation { get; init; } = default!;
+    public string SearchString { get; set; } = "";
+}

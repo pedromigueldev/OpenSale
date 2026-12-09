@@ -54,6 +54,7 @@
     private async void ActionEdit (ProductDTO dto) {
         Navigation.NavigateTo($"product/edit/{dto.ShortId}");
     }
+    
     private async void ActionDelete(ProductDTO dto) {
         DialogParameters parameters = new() {
             Title = $"Exclusão de registro",

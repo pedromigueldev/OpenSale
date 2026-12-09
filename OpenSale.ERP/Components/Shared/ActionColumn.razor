@@ -1,0 +1,51 @@
+@typeparam TItem
+
+<FluentMenu>
+    <FluentMenuButton Appearance="ButtonAppearance.Transparent" IconEnd="@(new Icons.Regular.Size16.ChevronDown())">
+        Ações
+    </FluentMenuButton>
+
+    <FluentMenuList>
+
+        @if (OnEdit.HasDelegate)
+        {
+            <FluentMenuItem OnClick="@OnEditClick" IconStart="@(new Icons.Regular.Size16.Edit())">
+                Editar
+            </FluentMenuItem>
+        }
+
+        @if (ChildContent is not null)
+        {
+            @ChildContent(Item)
+            <FluentDivider />
+        }
+
+        @if (OnDelete.HasDelegate)
+        {
+            <FluentMenuItem OnClick="@OnDeleteClick" IconStart="@(new Icons.Regular.Size16.Delete())">
+                Excluir
+            </FluentMenuItem>
+        }
+    </FluentMenuList>
+</FluentMenu>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public TItem Item { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<TItem> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem> OnDelete { get; set; }
+
+    [Parameter]
+    public RenderFragment<TItem>? ChildContent { get; set; }
+
+    private Task OnEditClick()
+        => OnEdit.InvokeAsync(Item);
+
+    private Task OnDeleteClick()
+        => OnDelete.InvokeAsync(Item);
+}

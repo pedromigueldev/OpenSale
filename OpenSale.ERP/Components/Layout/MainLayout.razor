@@ -1,10 +1,13 @@
 ﻿@inherits LayoutComponentBase
+@inject IThemeService themeService
 
 <FluentLayout>
     <AuthorizeView>
-        <FluentLayoutItem Area="LayoutArea.Header">
+        <FluentLayoutItem Area="LayoutArea.Header" Height="min-content">
             <FluentLayoutHamburger />
             <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">OpenSale.ERP</FluentText>
+            <FluentSpacer />
+            <FluentAvatar Color="AvatarColor.Colorful" name="Katri Athokas" Size="AvatarSize.Size40" />
         </FluentLayoutItem>
         <FluentLayoutItem Width="260px" Area="LayoutArea.Navigation">
             <NavMenu />
@@ -19,14 +22,13 @@
     <AuthorizeView>
         <FluentLayoutItem Area="LayoutArea.Footer">
             <div style="display: flex">
-                <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank"
+                @* <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank"
                             IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
                     Documentation and demos
-                </FluentLink>
+                </FluentLink> *@
                 <FluentSpacer />
-                <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank"
-                            IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-                    About Blazor
+                <FluentLink Href="logout" Target="LinkTarget.Self" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+                    Sair da conta
                 </FluentLink>
             </div>
         </FluentLayoutItem>

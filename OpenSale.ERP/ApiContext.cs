@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Net.Http.Headers;
 
 namespace OpenSale.ERP;
 
@@ -17,4 +18,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     {
         base.OnModelCreating(modelBuilder);
     }
+
+    public DbSet<Domain.Model.State> States => Set<Domain.Model.State>();
+    public DbSet<Domain.Model.City> Cities => Set<Domain.Model.City>();
 } 

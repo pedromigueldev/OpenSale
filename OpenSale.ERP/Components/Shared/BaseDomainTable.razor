@@ -1,0 +1,79 @@
+@using OpenSale.Domain.Common
+@using OpenSale.Domain.Model
+@typeparam TDomain where TDomain : notnull, BaseModel
+@typeparam TGridItem where TGridItem : notnull
+@typeparam TOptional
+@attribute [CascadingTypeParameter(nameof(TGridItem))]
+
+<FluentStack Orientation="Orientation.Vertical" Width="100%">
+    <FluentDataGrid 
+        @ref="DataGrid"
+        DisplayMode="DataGridDisplayMode.Table" 
+        ItemsProvider="@Provider" 
+        TGridItem="TGridItem"
+        Pagination="@Pagination"
+        ChildContent="ChildContent" 
+    >
+        <EmptyContent>
+                <h5>@EmptyLabel</h5>
+        </EmptyContent>
+    </FluentDataGrid>
+    <FluentPaginator State="@Pagination" />
+</FluentStack>
+
+@code  {
+    [Inject] public required IService<TDomain, TGridItem, TOptional> Service { get; set; }
+    public FluentDataGrid<TGridItem> DataGrid { get; set; } = default!;
+
+    [EditorRequired, Parameter]
+    public required string EmptyLabel { get; init; }
+    
+    [Parameter]
+    public PaginationState Pagination { get; set; } = new () { ItemsPerPage = 10 };
+    
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public string SearchString { get; set; } = "";
+    
+    [Parameter]
+    public EventCallback<string?> SearchStringChanged { get; set; }
+
+    private string? _lastSearch;
+
+    protected override void OnInitialized() => Console.WriteLine("BaseDomainTable init");
+    protected override async Task OnParametersSetAsync()
+    {
+        Console.WriteLine($"{_lastSearch} {SearchString}");
+
+        if (_lastSearch != SearchString)
+        {
+            _lastSearch = SearchString;
+            if (DataGrid is not null)
+            {
+                await Pagination.SetCurrentPageIndexAsync(1);
+                await DataGrid.RefreshDataAsync();
+            }
+        }
+    }
+
+    public async ValueTask<GridItemsProviderResult<TGridItem>> Provider(GridItemsProviderRequest<TGridItem> request)
+    {
+        var propertyCol = request.GetSortByProperties().FirstOrDefault().PropertyName;
+        var IsDesc = request.GetSortByProperties().FirstOrDefault().Direction == DataGridSortDirection.Descending;
+        Filter<TDomain> filter = string.IsNullOrWhiteSpace(propertyCol) ? new Filter<TDomain>((e) => e.UpdatedAt) : propertyCol;
+
+        var result = await Service.GetAllAsync(new (_lastSearch, request.StartIndex, Pagination.ItemsPerPage, filter, IsDesc));
+
+        return result.Match(
+            iQueryable =>
+            {
+                (var iq, var total) = iQueryable;
+                return GridItemsProviderResult.From(iq.ToList(), total);
+            },
+            error => GridItemsProviderResult.From<TGridItem>([], 0)
+        );
+    }
+}
+

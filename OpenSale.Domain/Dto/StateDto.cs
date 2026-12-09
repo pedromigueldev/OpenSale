@@ -7,8 +7,6 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record StateDto(
-    int StateId,
-
     [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
     int FederalUnityCode,
 
@@ -26,14 +24,12 @@ public static partial class ModelMapper
     public static Result<State, List<ValidationResult>> ToDomain(this StateDto self)
     {
         return State.Create(
-            self.StateId,
             self.FederalUnityCode,
             self.UnityName,
             self.UnityShortName);
     }
 
     public static StateDto ToDto(this State self) => new(
-        self.StateId,
         self.FederalUnityCode,
         self.UnityName,
         self.UnityShortName);

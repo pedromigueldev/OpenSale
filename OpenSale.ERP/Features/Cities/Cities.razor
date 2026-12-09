@@ -1,0 +1,28 @@
+@page "/Cities"
+@using OpenSale.Domain.Dto
+@using OpenSale.Domain.Model
+@rendermode InteractiveServer
+
+<PageHeader Title="Cidades">
+    <FluentTextInput Width="300px"
+                     @bind-Value="@SearchString"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Pesquise por codigo, nome ou uf" />
+    <FluentButton Appearance="ButtonAppearance.Primary">Nova cidade</FluentButton>
+</PageHeader>
+    
+<BaseDomainTable TDomain=City TGridItem=CityDto TOptional=CityOptional EmptyLabel="Nenhuma cidade"
+                 @bind-SearchString="@SearchString">
+    <PropertyColumn Sortable Title="Codigo IBGE" Property="@(c => c!.CityCode)" Format="" />
+    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.CityName)" />
+    <PropertyColumn Sortable Title="UF" Property="@(c => c.State.UnityShortName)" />
+    @* <TemplateColumn Title="" Align="DataGridCellAlignment.End">
+        <ActionColumn TItem="CityDto" Item="context" />
+    </TemplateColumn> *@
+</BaseDomainTable>
+
+@code {
+    [Inject] NavigationManager Navigation { get; init; } = default!;
+    public string SearchString { get; set; } = "";
+}

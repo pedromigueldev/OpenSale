@@ -17,7 +17,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204002007_Init";
+    public override string LastMigrationId => "20261208181110_StatesAndCitiesNewFk";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -215,6 +215,65 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
+            {
+                b.Property<int>("CityCode")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CityName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("FederalUnityCode")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("UnityName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("CityCode");
+
+                b.HasIndex("FederalUnityCode");
+
+                b.ToTable("Cities");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
+            {
+                b.Property<int>("FederalUnityCode")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("UnityName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("UnityShortName")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("FederalUnityCode");
+
+                b.ToTable("States");
+            });
+
         modelBuilder.Entity("OpenSale.ERP.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
@@ -341,6 +400,17 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.State", "State")
+                    .WithMany()
+                    .HasForeignKey("FederalUnityCode")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("State");
             });
 #pragma warning restore 612, 618
     }

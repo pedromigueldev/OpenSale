@@ -2,139 +2,102 @@
     display: flex;
     flex-direction: column;
     min-height: 100svh;
-    padding-inline: 1.5rem;
+    padding: 1.5rem;
 }
 
 .fluent-layout-item[area=nav] > .fluent-nav {
     height: 100%;
 }
 
-/* Mobile styles for data grid */
+table thead {
+    top: 0 !important;
+}
+
+.fluent-paginator {
+    bottom: 0 !important;
+    padding-block: 12px !important;
+}
+
+table thead, table tbody, .fluent-paginator {
+    width: 100%;
+}
+table thead, .fluent-paginator {
+    position: sticky !important;
+    background-color: var(--colorNeutralBackground1);
+    z-index: 100 !important;
+}
+
+/* Header em alto contraste: fundo na cor primária, texto/ícones na cor "on brand".
+   Os tokens são redefinidos no thead para chegarem ao shadow DOM do botão de ordenação. */
+table thead {
+    --colorNeutralForeground1: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground1Hover: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground1Pressed: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2Hover: var(--colorNeutralForegroundOnBrand);
+    --colorNeutralForeground2Pressed: var(--colorNeutralForegroundOnBrand);
+    --colorSubtleBackgroundHover: var(--colorBrandBackgroundHover);
+    --colorSubtleBackgroundPressed: var(--colorBrandBackgroundPressed);
+    --colorTransparentBackgroundHover: var(--colorBrandBackgroundHover);
+    --colorTransparentBackgroundPressed: var(--colorBrandBackgroundPressed);
+    background-color: var(--colorBrandBackground) !important;
+    color: var(--colorNeutralForegroundOnBrand);
+}
+
+table thead tr th {
+    background-color: var(--colorBrandBackground) !important;
+    color: var(--colorNeutralForegroundOnBrand) !important;
+    border-bottom-color: var(--colorBrandBackgroundPressed) !important;
+}
+
+table thead svg {
+    fill: currentColor;
+}
+
 @media (max-width: 900px) {
     table {
-        overflow: unset;
-    }
-    .buttonHover {
-        opacity: 1 !important;
-    }
-    
-    fluent-search, fluent-button, a, .header-actions, .fluent-autocomplete-multiselect {
-        width: 100%;
+        display: contents !important;
     }
 
-    .fluent-data-grid {
-        display: block !important;
-        font-size: smaller;
+    table thead {
+        border-top: 1.5rem solid white;
     }
 
-    .fluent-data-grid thead {
-        position: sticky !important;
-        top: 0 !important;
-        z-index: 100 !important;
-        display: block !important;
-    }
-
-    .fluent-data-grid tbody {
-        display: block;
-        width: 100%;
-    }
-    
-    .fluent-data-grid thead tr {
-        background: var(--fg-on-brand);
-    }
-
-    fluent-card .fluent-data-grid thead tr {
-        background-color: var(--fill-color);
-    }
-
-    .fluent-data-grid thead th > div { width: 100%; }
-    .fluent-data-grid thead th {
-        display: flex;
-        align-items: center;
-    }
-    
-    .fluent-data-grid .fluent-data-grid-row {
+    table thead tr, table tbody tr {
         display: flex !important;
-        flex-wrap: wrap !important;
-        flex-direction: column !important;
-        height: auto !important;
-        min-height: 60px !important;
-        margin-bottom: 20px !important;
-        overflow: auto;
+        flex-wrap: wrap;
+        background-color: var(--colorNeutralBackground1);
     }
 
-    .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) {
-        border: 3px dotted var(--accent-fill-rest);
-        border-bottom: none;
-        text-align: justify;
-        transition: all var(--duration-normal) var(--ease-standard);
-    }
-    
-    .fluent-data-grid tbody .fluent-data-grid-row:nth-child(odd) td {
-        border-bottom: 3px dotted var(--brand-300);
-    }
-    
-    .fluent-data-grid .fluent-data-grid-row td {
-        word-break: break-word !important;
-        white-space: normal !important;
-        overflow-wrap: break-word !important;
-        max-width: 100% !important;
-        height: unset !important;
-    }    
-
-    .fluent-data-grid .fluent-data-grid-cell::before {
-        content: attr(data-label) !important;
-        font-weight: bold !important;
-        min-width: 120px !important;
-        color: #333 !important;
+    table thead tr {
+        background-color: var(--colorBrandBackground);
     }
 
-    .paginator .pagination-text {
-        display: contents;
-    }
-    .paginator .paginator-nav {
-        margin-inline: 0 !important;
-    }
-    .paginator {
-        position: sticky;
-        bottom: 0;
-        padding-block: 15px !important;
-        background: var(--bg-surface);
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-    }
-    fluent-card .paginator {
-        background-color: var(--fill-color);
+    table thead tr th, table tbody tr td {
+        width: 100%;
     }
 
-    :root {
-        --dialog-height: 100dvh;
+    table thead tr th {
+        border-bottom-color: white !important;
     }
 
-    fluent-dialog > .positioning-region {
-        overflow: hidden !important;
+    table tbody tr {
+        border-bottom: var(--strokeWidthThin) dotted var(--colorNeutralStroke2) !important;
     }
 
-    fluent-dialog #dialog_close {
-        width: unset;
+    table tbody tr td {
+        --cell-tint: 4%;
+        background-color: color-mix(in srgb, var(--colorBrandBackground) var(--cell-tint), var(--colorNeutralBackground1)) !important;
     }
 
-    fluent-dialog form {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        position: relative;
-        overflow: auto;
-        overflow-x: hidden;
-    }
-
-    fluent-dialog .fluent-dialog-footer {
-        position: sticky;
-        bottom: 0;
-        left: 0;
-        right: 0;
-    }
+    table tbody tr td:nth-child(1) { --cell-tint: 32%; }
+    table tbody tr td:nth-child(2) { --cell-tint: 27%; }
+    table tbody tr td:nth-child(3) { --cell-tint: 22%; }
+    table tbody tr td:nth-child(4) { --cell-tint: 18%; }
+    table tbody tr td:nth-child(5) { --cell-tint: 14%; }
+    table tbody tr td:nth-child(6) { --cell-tint: 10%; }
+    table tbody tr td:nth-child(7) { --cell-tint: 7%; }
+    table tbody tr td:nth-child(8) { --cell-tint: 4%; }
 }
 
 @media (max-width: 900px) {
