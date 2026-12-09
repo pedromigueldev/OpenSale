@@ -8,7 +8,7 @@ using SmartCtor.Monadics;
 
 namespace OpenSale.ERP.Features.Cities;
 
-public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<City, CityDto, CityOptional>
+public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<City, CityDto, CityOptional, CityId>
 {
     private Task<ApiContext> Database (CancellationToken cancellationToken) => dbContextFactory.CreateDbContextAsync(cancellationToken);
     public async Task<Result<CityDto, ErrorDomain>> CreateAsync(CityDto dto, CancellationToken cancellationToken)
@@ -36,7 +36,7 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         return result.ToDto();
     }
 
-    public async Task<Option<ErrorDomain>> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<Option<ErrorDomain>> DeleteAsync(CityId id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
@@ -66,11 +66,14 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
             .AsNoTracking();
         
         var search = filter.Search?.Trim();
-        int? code = int.TryParse(search, out var c) ? c : null;
+        // Compare whole strong ids: EF cannot translate member access (.Key) on a value-converted property.
+        var isCode = int.TryParse(search, out var c);
+        var cityCode = new CityId(c);
+        var stateCode = new StateId(c);
 
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
-                (code.HasValue && (e.CityCode == code.Value || e.FederalUnityCode == code.Value)) ||
+                (isCode && (e.CityCode == cityCode || e.FederalUnityCode == stateCode)) ||
                 EF.Functions.ILike(e.CityName, $"%{search}%") ||
                 EF.Functions.ILike(e.State.UnityShortName, $"%{search}%"))
             : entity;
@@ -90,7 +93,7 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
             .ToListAsync(cancellationToken: cancellationToken), total);
     }
 
-    public async Task<Result<CityDto, ErrorDomain>> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<CityDto, ErrorDomain>> GetByIdAsync(CityId id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 

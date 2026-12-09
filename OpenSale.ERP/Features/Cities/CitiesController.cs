@@ -5,7 +5,7 @@ using OpenSale.ERP.Interfaces;
 
 namespace OpenSale.ERP.Features.Cities;
 
-using ICitiesService = IService<City, CityDto, CityOptional>;
+using ICitiesService = IService<City, CityDto, CityOptional, CityId>;
 
 public class CitiesController(ICitiesService service) : ApiControllerBase
 {
@@ -20,10 +20,14 @@ public class CitiesController(ICitiesService service) : ApiControllerBase
     }
 
     [HttpGet("{code:int}")]
+    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CityDto>> GetById(int code, CancellationToken ct = default)
     {
-        var res = await service.GetByIdAsync(code, ct);
+        var id = CityId.Create(code);
+        if (id is not CityId cityId) return BadRequest(string.Join("\n", id.UnwrapErr().Select(e => e.ErrorMessage)));
+
+        var res = await service.GetByIdAsync(cityId, ct);
         if (res is ErrorDomain error) return NotFound(error.Message);
 
         return res.Unwrap();
@@ -38,7 +42,7 @@ public class CitiesController(ICitiesService service) : ApiControllerBase
         if (res is ErrorDomain error) return BadRequest(error.Message);
 
         var city = res.Unwrap();
-        return CreatedAtAction(nameof(GetById), new { code = city.CityCode }, city);
+        return CreatedAtAction(nameof(GetById), new { code = city.CityCode.Key }, city);
     }
 
     // [HttpDelete("{code:int}")]

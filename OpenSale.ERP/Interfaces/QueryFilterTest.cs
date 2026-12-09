@@ -7,7 +7,7 @@ namespace OpenSale.ERP.Tests;
 
 public class QueryFilterTest
 {
-    private static readonly City SampleCity = new(1234567, 35, "São Paulo", "Campinas", new State(35, "São Paulo", "SP"));
+    private static readonly City SampleCity = new(new CityId(1234567), new StateId(35), "São Paulo", "Campinas", new State(new StateId(35), "São Paulo", "SP"));
 
     private static QueryFilter<City> Create(Filter<City> filter) => new(null, 0, 10, filter);
 
@@ -38,10 +38,17 @@ public class QueryFilterTest
     }
 
     [Fact]
-    public void SortBy_WithStringProperty_BuildsSelectorForValueType_Boxed()
+    public void SortBy_WithStringProperty_BuildsSelectorForStrongId()
     {
         var filter = Create("CityCode");
-        Assert.Equal(1234567, Select(filter, SampleCity));
+        Assert.Equal(new CityId(1234567), Select(filter, SampleCity));
+    }
+
+    [Fact]
+    public void SortBy_WithStringProperty_BuildsSelectorForStateStrongId()
+    {
+        var filter = Create("FederalUnityCode");
+        Assert.Equal(new StateId(35), Select(filter, SampleCity));
     }
 
     [Fact]

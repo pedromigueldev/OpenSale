@@ -10,7 +10,7 @@ using Xunit;
 
 namespace OpenSale.ERP.Features.Cities;
 
-using ICitiesService = IService<City, CityDto, CityOptional>;
+using ICitiesService = IService<City, CityDto, CityOptional, CityId>;
 
 public class CitiesTest
 {
@@ -26,11 +26,11 @@ public class CitiesTest
     [Fact]
     public async Task GetCitiesOkay()
     {
-        var fake_states = Enumerable.Range(1, 100)
-            .Select(e => new State(e, $"State number {e:D2}", $"{e:D2}"));
+        var fake_states = Enumerable.Range(1, 99)
+            .Select(e => new State(new StateId(e), $"State number {e:D2}", $"{e:D2}"));
 
         var fake_cities = fake_states
-            .Select((e, i) => new CityDto(i, e.UnityShortName, e.FederalUnityCode * 100000 + i, $"C {i}", e.ToDto()))
+            .Select((e, i) => new CityDto(e.FederalUnityCode, e.UnityShortName, new CityId(e.FederalUnityCode.Key * 100000 + i), $"C {i}", e.ToDto()))
             .ToList();
 
         Result<(IEnumerable<CityDto>, int), ErrorDomain> serviceResponse = (fake_cities.Take(10), fake_cities.Count);
@@ -44,9 +44,9 @@ public class CitiesTest
         var okResult = Assert.IsType<PagedResponse<CityDto>>(result.Value);
         var firstCity = okResult.Items.First();
 
-        Assert.Equal(100000, firstCity.CityCode);
+        Assert.Equal(new CityId(100000), firstCity.CityCode);
         Assert.Equal(10, okResult.PageSize);
-        Assert.Equal(100, okResult.Total);
+        Assert.Equal(99, okResult.Total);
     }
 
     [Fact]
