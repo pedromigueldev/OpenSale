@@ -3,6 +3,7 @@
 @typeparam TDomain where TDomain : notnull, BaseModel
 @typeparam TGridItem where TGridItem : notnull
 @typeparam TOptional
+@typeparam TId
 @attribute [CascadingTypeParameter(nameof(TGridItem))]
 
 <FluentStack Orientation="Orientation.Vertical" Width="100%">
@@ -22,7 +23,7 @@
 </FluentStack>
 
 @code  {
-    [Inject] public required IService<TDomain, TGridItem, TOptional> Service { get; set; }
+    [Inject] public required IService<TDomain, TGridItem, TOptional, TId> Service { get; set; }
     public FluentDataGrid<TGridItem> DataGrid { get; set; } = default!;
 
     [EditorRequired, Parameter]
