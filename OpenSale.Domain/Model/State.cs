@@ -4,12 +4,20 @@ using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
+[SmartCtor]
+public partial record StateId(
+    [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
+    int Key
+)
+{
+    public override string ToString() => Key.ToString();
+}
+
 [SmartCtor(GenerateOptional = true)]
 public partial record State(
     [property: Key]
     [property: DatabaseGenerated(DatabaseGeneratedOption.None)]
-    [Range(1, 99, ErrorMessage = "O código da UF deve estar entre 1 e 99.")]
-    int FederalUnityCode,
+    StateId FederalUnityCode,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome completo do estado é obrigatório.")]
     [StringLength(100, ErrorMessage = "O nome completo não pode exceder 100 caracteres.")]

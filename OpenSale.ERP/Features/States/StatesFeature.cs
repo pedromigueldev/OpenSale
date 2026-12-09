@@ -7,5 +7,5 @@ namespace OpenSale.ERP.Features.States;
 public static class StatesFeature
 {
     public static IServiceCollection AddStatesFeature(this IServiceCollection services) =>
-        services.AddScoped<IService<State, StateDto, StateOptional>, StatesService>();
+        services.AddScoped<IService<State, StateDto, StateOptional, StateId>, StatesService>();
 }

@@ -5,7 +5,7 @@ using OpenSale.ERP.Interfaces;
 
 namespace OpenSale.ERP.Features.States;
 
-using IStatesService = IService<State, StateDto, StateOptional>;
+using IStatesService = IService<State, StateDto, StateOptional, StateId>;
 
 public class StatesController(IStatesService service) : ApiControllerBase
 {
@@ -20,10 +20,14 @@ public class StatesController(IStatesService service) : ApiControllerBase
     }
 
     [HttpGet("{code:int}")]
+    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StateDto>> GetById(int code, CancellationToken ct = default)
     {
-        var res = await service.GetByIdAsync(code, ct);
+        var id = StateId.Create(code);
+        if (id is not StateId stateId) return BadRequest(string.Join("\n", id.UnwrapErr().Select(e => e.ErrorMessage)));
+
+        var res = await service.GetByIdAsync(stateId, ct);
         if (res is ErrorDomain error) return NotFound(error.Message);
         return res.Unwrap();
     }

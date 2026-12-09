@@ -10,7 +10,7 @@ using Xunit;
 
 namespace OpenSale.ERP.Features.States;
 
-using IStatesService = IService<State, StateDto, StateOptional>;
+using IStatesService = IService<State, StateDto, StateOptional, StateId>;
 
 public class StatesTest
 {
@@ -26,8 +26,8 @@ public class StatesTest
     [Fact]
     public async Task GetStatesOkay()
     {
-        var fake_states = Enumerable.Range(1, 100)
-            .Select(e => new State(e, $"State number {e:D2}", $"{e:D2}"))
+        var fake_states = Enumerable.Range(1, 99)
+            .Select(e => new State(new StateId(e), $"State number {e:D2}", $"{e:D2}"))
             .Select(ModelMapper.ToDto)
             .ToList();
 
@@ -42,9 +42,9 @@ public class StatesTest
         var okResult = Assert.IsType<PagedResponse<StateDto>>(result.Value);
         var firstState = okResult.Items.First();
 
-        Assert.Equal(1, firstState.FederalUnityCode);
+        Assert.Equal(new StateId(1), firstState.FederalUnityCode);
         Assert.Equal(10, okResult.PageSize);
-        Assert.Equal(100, okResult.Total);
+        Assert.Equal(99, okResult.Total);
     }
 
     [Fact]
@@ -61,5 +61,47 @@ public class StatesTest
         var objectResult = Assert.IsType<ObjectResult>(result.Result);
         var problemDetails = Assert.IsType<ProblemDetails>(objectResult.Value);
         Assert.Equal("Database error", problemDetails.Detail);
+    }
+
+    [Fact]
+    public async Task GetStateById_PassesStrongIdToService()
+    {
+        var state = new StateDto(new StateId(35), "São Paulo", "SP");
+        Result<StateDto, ErrorDomain> serviceResponse = state;
+
+        _mock_states_service
+            .Setup(e => e.GetByIdAsync(new StateId(35), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(serviceResponse);
+
+        var result = await _controller.GetById(35);
+
+        Assert.Equal(state, result.Value);
+        _mock_states_service.Verify(e => e.GetByIdAsync(new StateId(35), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetStateById_WhenServiceReturnsError_ReturnsNotFound()
+    {
+        Result<StateDto, ErrorDomain> errorResponse = new ErrorDomain("State.GetByIdAsync", "State of code 50 was not found");
+
+        _mock_states_service
+            .Setup(e => e.GetByIdAsync(It.IsAny<StateId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(errorResponse);
+
+        var result = await _controller.GetById(50);
+
+        var notFound = Assert.IsType<NotFoundObjectResult>(result.Result);
+        Assert.Equal("State of code 50 was not found", notFound.Value);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    public async Task GetStateById_WithInvalidCode_ReturnsBadRequestWithoutCallingService(int code)
+    {
+        var result = await _controller.GetById(code);
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        _mock_states_service.Verify(e => e.GetByIdAsync(It.IsAny<StateId>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

@@ -8,21 +8,31 @@ using SmartCtor.Monadics;
 
 namespace OpenSale.ERP.Features.States;
 
-public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<State, StateDto, StateOptional>
+public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : IService<State, StateDto, StateOptional, StateId>
 {
     private Task<ApiContext> Database (CancellationToken cancellationToken) => dbContextFactory.CreateDbContextAsync(cancellationToken);
     public async Task<Result<StateDto, ErrorDomain>> CreateAsync(StateDto dto, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
-        
+
         var model = dto.ToDomain();
         if (model is not State result) return new ErrorDomain("State.CreateAsync", string.Join("\n", model.UnwrapErr().Select(e => e.ErrorMessage)));
 
         await db.States.AddAsync(result, cancellationToken);
-        return dto;
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("State.CreateAsync", e.InnerException?.Message ?? e.Message);
+        }
+
+        return result.ToDto();
     }
 
-    public async Task<Option<ErrorDomain>> DeleteAsync(int id, CancellationToken cancellationToken)
+    public async Task<Option<ErrorDomain>> DeleteAsync(StateId id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
@@ -49,13 +59,14 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
 
         var entity = db.States
             .AsNoTracking();
-        
+
         var search = filter.Search?.Trim();
-        int? code = int.TryParse(search, out var c) ? c : null;
+        // Compare the whole StateId: EF cannot translate member access (.Key) on a value-converted property.
+        StateId? code = int.TryParse(search, out var c) ? new StateId(c) : null;
 
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
-                (code.HasValue && (e.FederalUnityCode == code.Value || e.FederalUnityCode == code.Value)) ||
+                (code != null && e.FederalUnityCode == code) ||
                 EF.Functions.ILike(e.UnityName, $"%{search}%") ||
                 EF.Functions.ILike(e.UnityShortName, $"%{search}%"))
             : entity;
@@ -66,7 +77,7 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         entity = filter.IsDesc
             ? entity.OrderByDescending(sort.Unwrap())
             : entity.OrderBy(sort.Unwrap());
-        
+
         var total = await entity.CountAsync(cancellationToken);
         return (await entity
             .Skip(filter.Page)
@@ -75,12 +86,12 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
             .ToListAsync(cancellationToken: cancellationToken), total);
     }
 
-    public async Task<Result<StateDto, ErrorDomain>> GetByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<StateDto, ErrorDomain>> GetByIdAsync(StateId id, CancellationToken cancellationToken)
     {
         using var db = await Database(cancellationToken);
 
         var model = await db.States.FindAsync([id], cancellationToken);
-        if (model is not State result) return new ErrorDomain("State.DeleteAsync", $"State of code {id} was not found");
+        if (model is not State result) return new ErrorDomain("State.GetByIdAsync", $"State of code {id} was not found");
 
         return result.ToDto();
     }

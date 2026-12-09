@@ -11,7 +11,8 @@
                      Placeholder="Pesquise por codigo, nome ou uf" />
 </PageHeader>
     
-<BaseDomainTable TDomain=State TGridItem=StateDto TOptional=StateOptional EmptyLabel="Nenhuma cidade"@bind-SearchString="@SearchString">
+<BaseDomainTable TDomain=State TGridItem=StateDto TOptional=StateOptional TId=StateId EmptyLabel="Nenhum estado"
+                 @bind-SearchString="@SearchString">
     <PropertyColumn Sortable Title="Cod.UF" Property="@(c => c.FederalUnityCode)" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.UnityName)" />
     <PropertyColumn Sortable Title="UF" Property="@(c => c.UnityShortName)" />
