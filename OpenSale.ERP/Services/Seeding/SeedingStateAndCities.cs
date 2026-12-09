@@ -48,13 +48,16 @@ public static partial class SeedService
         using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false });
 
         var results = csv.GetRecords<Domain.CSV.City>()
-            .Select(static row => City.Create(
+            .Select(static row =>
                 // The CSV code is only unique within a state: UF + code = 7-digit IBGE code (e.g. 11 + 00015 = 1100015).
-                CityCode: row.FederalUnityCode * 100000 + row.CityCode,
-                FederalUnityCode: row.FederalUnityCode,
-                UnityName: row.UnityName,
-                CityName: row.CityName,
-                State: default!))
+                CityId.Create(row.FederalUnityCode * 100000 + row.CityCode).AndThen(cityCode =>
+                StateId.Create(row.FederalUnityCode).AndThen(stateCode =>
+                City.Create(
+                    CityCode: cityCode,
+                    FederalUnityCode: stateCode,
+                    UnityName: row.UnityName,
+                    CityName: row.CityName,
+                    State: default!))))
             .ToList();
 
         var errors = results
@@ -95,10 +98,11 @@ public static partial class SeedService
         using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false });
 
         var results = csv.GetRecords<Domain.CSV.State>()
-            .Select(static row => State.Create(
-                FederalUnityCode: row.FederalUnityCode,
-                UnityName: row.UnityName,
-                UnityShortName: row.UnityShortName))
+            .Select(static row => StateId.Create(row.FederalUnityCode).AndThen(stateCode =>
+                State.Create(
+                    FederalUnityCode: stateCode,
+                    UnityName: row.UnityName,
+                    UnityShortName: row.UnityShortName)))
             .ToList();
 
         var errors = results
