@@ -3,14 +3,14 @@ using OpenSale.Domain.Dto;
 using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 
-namespace OpenSale.ERP.Features.Cities;
+namespace OpenSale.ERP.Features.States;
 
 using IStatesService = IService<State, StateDto, StateOptional>;
 
 public class StatesController(IStatesService service) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<PagedResponse<StateDto>>> GetAll([FromQuery] PageQuery<State> query, CancellationToken ct)
+    public async Task<ActionResult<PagedResponse<StateDto>>> GetAll([FromQuery] PageQuery<State> query, CancellationToken ct = default)
     {
         var res = await service.GetAllAsync(query.ToFilter(), ct);
         if (res is ErrorDomain error) return Problem(error.Message);
@@ -21,7 +21,7 @@ public class StatesController(IStatesService service) : ApiControllerBase
 
     [HttpGet("{code:int}")]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<StateDto>> GetById(int code, CancellationToken ct)
+    public async Task<ActionResult<StateDto>> GetById(int code, CancellationToken ct = default)
     {
         var res = await service.GetByIdAsync(code, ct);
         if (res is ErrorDomain error) return NotFound(error.Message);

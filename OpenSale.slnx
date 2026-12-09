@@ -1,4 +1,5 @@
 <Solution>
+  <Folder Name="/OpenSale.ERP/" />
   <Folder Name="/OpenSale.Vendor/" />
   <Folder Name="/OpenSale.Vendor/SmartCtor/">
     <Project Path="OpenSale.Vendor/SmartCtor/SmartCtor.CtorGenerator/SmartCtor.CtorGenerator.csproj" />
