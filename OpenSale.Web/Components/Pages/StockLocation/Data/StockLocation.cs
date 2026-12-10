@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class StockLocation : BaseModel, IBaseModel<StockLocationDTO, StockLocation>
 {

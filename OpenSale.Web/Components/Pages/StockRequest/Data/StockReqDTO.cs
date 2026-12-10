@@ -2,10 +2,10 @@
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Components.Pages.StockRequisition.DTO;
+namespace OpenSale.Web.Components.Pages.StockRequisition.DTO;
 public record class StockReqDTO(string UserId) : IValidatableObject
 {
     public StoreDTO? Store

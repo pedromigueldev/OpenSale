@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.IdentityModel.Tokens;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Product : BaseModel, IBaseModel<ProductDTO, Product>
 {

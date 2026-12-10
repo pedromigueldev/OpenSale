@@ -1,6 +1,6 @@
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.Store.Data;
+namespace OpenSale.Web.Components.Pages.Store.Data;
 
 public class Store : PersonBaseModel, IBaseModel<StoreDTO, Store>
 {

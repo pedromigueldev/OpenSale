@@ -1,7 +1,7 @@
 
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 public sealed class NotEmptyGuidAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)

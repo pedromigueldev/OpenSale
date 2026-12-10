@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using Humanizer;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record EncarteStoreApiDTO(
     [Required]

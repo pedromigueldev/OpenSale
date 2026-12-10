@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.DTO;
-using OpenSale.Interfaces;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public enum CfopType
 {

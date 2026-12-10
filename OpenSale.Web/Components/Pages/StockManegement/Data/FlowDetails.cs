@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.StockManegement.DTO;
+namespace OpenSale.Web.Components.Pages.StockManegement.DTO;
 public sealed record class FlowDetailsDTO : IValidatableObject {
     public int Id { get; set; }
     [Required(ErrorMessage = "Loja é obrigatória para continuar")]

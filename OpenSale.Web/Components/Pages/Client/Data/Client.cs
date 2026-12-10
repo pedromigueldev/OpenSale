@@ -1,6 +1,6 @@
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.Client.Data;
+namespace OpenSale.Web.Components.Pages.Client.Data;
 public class Client : PersonBaseModel
 {
     public string ContactName { get; set; } = string.Empty;

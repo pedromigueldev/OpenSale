@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 public class CfopService (IDbContextFactory<ApiContext> ContextFactory, ILogger<CfopService> Logger) : IService<CfopDTO>
 {
     public async Task<Either<CfopDTO, ErrorDomain>> CreateAsync(CfopDTO dto)

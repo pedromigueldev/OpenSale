@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.DTO;
-using OpenSale.Extensions;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.Components.Pages.CEST.Data;
+namespace OpenSale.Web.Components.Pages.CEST.Data;
 public class CestDto : BaseDTO
 {
     [Required(ErrorMessage = "O campo 'Código CEST' é obrigatório.")]

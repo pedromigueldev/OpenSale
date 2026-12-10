@@ -1,8 +1,8 @@
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Context;
+using OpenSale.Web.Context;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public sealed record EANAPIGetDTO(Guid Id, string Ean, decimal Mult);
 public record ProductApiGetDTO(

@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Extensions;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record TributacaoApiDTO(
     [NotEmptyGuid]

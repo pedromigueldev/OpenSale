@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Extensions;
-using OpenSale.Services;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Services;
 
-namespace OpenSale.Controller;
+namespace OpenSale.Web.Controller;
 
 [ApiController]
 [Route("api/v1/[controller]")]

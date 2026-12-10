@@ -1,5 +1,5 @@
 
-namespace OpenSale.Interfaces;
+namespace OpenSale.Web.Interfaces;
 
 public interface IMarketing
 {

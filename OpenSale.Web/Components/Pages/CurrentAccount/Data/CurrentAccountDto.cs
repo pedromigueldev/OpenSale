@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 public class CurrentAccountDTO : BaseDTO, IValidatableObject
 {
     [StringLength(200, MinimumLength = 5, ErrorMessage = "Necessário um nome maior que 5 carácteres.")]

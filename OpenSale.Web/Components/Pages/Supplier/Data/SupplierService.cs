@@ -1,11 +1,11 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Model;
-using OpenSale.Services;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
+using OpenSale.Web.Services;
 
-namespace OpenSale.Components.Pages.Supplier.Data;
+namespace OpenSale.Web.Components.Pages.Supplier.Data;
 public class SupplierService(IDbContextFactory<ApiContext> ContextFactory, ILogger<SupplierService> Logger) : IService<SupplierDTO>
 {
     public async Task<Either<IEnumerable<SupplierDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)

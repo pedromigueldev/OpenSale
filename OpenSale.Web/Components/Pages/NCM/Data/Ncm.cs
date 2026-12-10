@@ -1,6 +1,6 @@
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.NCM.Data;
+namespace OpenSale.Web.Components.Pages.NCM.Data;
 
 public class NCM : BaseModel, IBaseModel<NcmDTO, NCM>
 {

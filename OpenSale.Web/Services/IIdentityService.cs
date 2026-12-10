@@ -1,8 +1,8 @@
 using LanguageExt;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public interface IUserService
 {

@@ -1,12 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 public static class StockError
 {
     public static readonly ErrorDomain StockExists = new ErrorDomain(

@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using OpenSale.Components.Account.Pages;
-using OpenSale.Components.Account.Pages.Manage;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Components.Account.Pages;
+using OpenSale.Web.Components.Account.Pages.Manage;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
 namespace Microsoft.AspNetCore.Routing
 {

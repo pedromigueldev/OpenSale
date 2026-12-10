@@ -1,4 +1,4 @@
-namespace OpenSale.Model.SaleUpload;
+namespace OpenSale.Web.Model.SaleUpload;
 
 public class SaleUpload : BaseModel
 {

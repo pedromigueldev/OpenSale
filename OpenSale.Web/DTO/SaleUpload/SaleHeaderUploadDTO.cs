@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public enum SaleHeaderStatus
 {

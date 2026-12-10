@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Components.Pages.Supplier.Data;
-using OpenSale.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Components.Pages.Supplier.Data;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class DebtDTO : BaseDTO, IValidatableObject
 {

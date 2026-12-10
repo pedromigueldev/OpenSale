@@ -1,7 +1,7 @@
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.CEST.Data;
+namespace OpenSale.Web.Components.Pages.CEST.Data;
 
 public class Cest : BaseModel, IBaseModel<CestDto, Cest>
 {

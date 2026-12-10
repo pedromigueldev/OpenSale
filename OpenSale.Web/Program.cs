@@ -1,23 +1,23 @@
 ﻿global using LanguageExt;
 global using static LanguageExt.Prelude;
-using OpenSale.Components;
+using OpenSale.Web.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.Context;
+using OpenSale.Web.Context;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Services;
-using OpenSale.DTO;
-using OpenSale.ViewModel;
-using OpenSale.Model;
+using OpenSale.Web.Services;
+using OpenSale.Web.DTO;
+using OpenSale.Web.ViewModel;
+using OpenSale.Web.Model;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.Components.Account;
+using OpenSale.Web.Components.Account;
 using Coravel;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.Components.Pages.Client.Data;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Components.Pages.Supplier.Data;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.Components.Pages.Client.Data;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Components.Pages.Supplier.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);

@@ -1,8 +1,8 @@
 using Coravel.Invocable;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
+using OpenSale.Web.Context;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class EncarteInvocable(IDbContextFactory<ApiContext> dbContextFactory, ILogger<EncarteInvocable> logger) : IInvocable
 {

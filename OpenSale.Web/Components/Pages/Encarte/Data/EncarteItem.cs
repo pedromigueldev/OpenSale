@@ -1,7 +1,7 @@
 
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class EncarteItem : BaseModel, IBaseModel<EncarteItemDTO, EncarteItem>
 {

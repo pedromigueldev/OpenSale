@@ -1,17 +1,17 @@
 
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.Model.SaleUpload;
-using OpenSale.Components.Pages.Client.Data;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Components.Pages.Supplier.Data;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.Model.SaleUpload;
+using OpenSale.Web.Components.Pages.Client.Data;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Components.Pages.Supplier.Data;
 
-namespace OpenSale.Context;
+namespace OpenSale.Web.Context;
 
 public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContext<User>(options)
 {

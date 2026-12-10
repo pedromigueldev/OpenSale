@@ -1,9 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.Model;
-using OpenSale.Services;
-namespace OpenSale.Components.Pages.Client.Data;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
+using OpenSale.Web.Services;
+namespace OpenSale.Web.Components.Pages.Client.Data;
 public class ClientService(IDbContextFactory<ApiContext> ContextFactory, ILogger<ClientService> Logger) : IService<ClientDTO>
 {
     public async Task<Either<IEnumerable<ClientDTO>, ErrorDomain>> GetAllAsync(QueryFilter filter)

@@ -1,12 +1,12 @@
-// OpenSale.Services/PaymentLiquidationService.cs
+// OpenSale.Web.Services/PaymentLiquidationService.cs
 using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class PaymentLiquidationService
 (IDbContextFactory<ApiContext> ContextFactory,

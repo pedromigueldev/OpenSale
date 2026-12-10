@@ -2,7 +2,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public enum Status
 {

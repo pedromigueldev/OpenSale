@@ -1,6 +1,6 @@
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 public abstract record Base(Guid Id);
 public record Filter<T>(Guid Id) : Base(Id) where T : BaseDTO;
 

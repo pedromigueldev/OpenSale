@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.Components.Pages.Client.Data;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.Client.Data;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Payment : BaseModel
 {

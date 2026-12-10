@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Account;
+namespace OpenSale.Web.Components.Account;
 
 internal sealed class IdentityRedirectManager(NavigationManager navigationManager)
 {

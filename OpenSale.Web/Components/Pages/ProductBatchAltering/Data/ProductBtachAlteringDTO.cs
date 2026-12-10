@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.Interfaces;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class ProductBatchAlteringDTO : BaseDTO, IProduct, IValidatableObject
 {

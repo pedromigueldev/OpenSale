@@ -1,8 +1,8 @@
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Interfaces;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 public class BaseDTO : IEntity
 {
     public Guid Id { get; set; }

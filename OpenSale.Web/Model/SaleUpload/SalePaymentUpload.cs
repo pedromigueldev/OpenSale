@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Model.SaleUpload;
+namespace OpenSale.Web.Model.SaleUpload;
 
 public class SalePaymentUpload : BaseModel
 {

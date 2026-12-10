@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class ProductUnitDTO : BaseDTO
 { 

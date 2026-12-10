@@ -1,11 +1,11 @@
 
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class BrandService(IDbContextFactory<ApiContext> ContextFactory, ILogger<BrandService> Logger) : IService<BrandDTO>
 {

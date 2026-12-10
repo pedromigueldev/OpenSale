@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class SaleItemUploadDTO : IValidatableObject
 {

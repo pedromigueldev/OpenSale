@@ -3,14 +3,14 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using System.Globalization;
 using System.Reflection;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 using EFCore.BulkExtensions;
 using Microsoft.AspNetCore.Identity;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 using ExcelDataReader;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 public class Seed
 {
     public static async Task InitializeCityFromCsvAsync(ApiContext db)

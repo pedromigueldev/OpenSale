@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 public class PasswordValidatorAttribute : ValidationAttribute
 {
     public static bool IsValidPassword(string password)

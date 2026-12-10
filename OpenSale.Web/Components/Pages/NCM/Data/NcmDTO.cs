@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Components.Pages.NCM.Data;
+namespace OpenSale.Web.Components.Pages.NCM.Data;
 
 public class NcmDTO : BaseDTO, IValidatableObject
 {

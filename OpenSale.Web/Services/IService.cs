@@ -1,9 +1,9 @@
 using LanguageExt;
-using OpenSale.DTO;
-using OpenSale.Interfaces;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public sealed record ErrorDomain(string Code, string Description){
     public static readonly ErrorDomain None = new(string.Empty, string.Empty);

@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using LanguageExt;
 using LanguageExt.UnsafeValueAccess;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class BankDTO : BaseDTO, IValidatableObject
 {

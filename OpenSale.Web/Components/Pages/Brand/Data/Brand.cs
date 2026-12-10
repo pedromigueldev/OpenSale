@@ -1,8 +1,8 @@
 using System.ComponentModel;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Brand : BaseModel, IBaseModel<BrandDTO, Brand>
 {

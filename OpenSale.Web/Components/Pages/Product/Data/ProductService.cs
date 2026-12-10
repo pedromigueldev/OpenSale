@@ -1,13 +1,13 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class ProductService (IDbContextFactory<ApiContext> ContextFactory, ILogger<ProductService> Logger) : IService<ProductDTO>
 {

@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using OpenSale.DTO;
-using OpenSale.Interfaces;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Section : BaseModel, IBaseModel<SectionDTO, Section>,  IMarketing
 {

@@ -1,8 +1,8 @@
 
 using System.ComponentModel;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public enum PersonType
 {

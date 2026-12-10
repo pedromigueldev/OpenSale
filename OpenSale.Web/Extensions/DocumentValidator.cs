@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 
 public class DocumentValidatorAttribute : ValidationAttribute
 {

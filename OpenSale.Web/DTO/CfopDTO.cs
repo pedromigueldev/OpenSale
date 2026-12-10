@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.FluentUI.AspNetCore.Components.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class CfopDTO : BaseDTO, IValidatableObject
 {

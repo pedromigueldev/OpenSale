@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.CEST.Data;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.CEST.Data;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Interfaces;
+namespace OpenSale.Web.Interfaces;
 
 public interface IProduct : IEntity
 {

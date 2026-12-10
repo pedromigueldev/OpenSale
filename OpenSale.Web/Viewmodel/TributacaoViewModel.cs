@@ -1,10 +1,10 @@
 using System.ComponentModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.DTO;
-using OpenSale.Services;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Services;
 
-namespace OpenSale.ViewModel;
+namespace OpenSale.Web.ViewModel;
 
 public interface IDataTableGetDataAsync<T> where T : BaseDTO
 {

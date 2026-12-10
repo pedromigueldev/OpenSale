@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using OpenSale.Model;
-using OpenSale.Services;
+using OpenSale.Web.Model;
+using OpenSale.Web.Services;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 
 [ApiController]
 public abstract class AuthenticatedSubsystemControllerBase : ControllerBase

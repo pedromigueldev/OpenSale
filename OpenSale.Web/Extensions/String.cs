@@ -1,5 +1,5 @@
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 
 public static class StringExt
 {

@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public enum FlowDirection
 {

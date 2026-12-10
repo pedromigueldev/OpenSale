@@ -2,7 +2,7 @@
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 public sealed class NonEmptyArrayAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)

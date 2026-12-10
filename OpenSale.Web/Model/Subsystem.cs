@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
+using OpenSale.Web.Components.Pages.Store.Data;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Subsystem : BaseModel
 {

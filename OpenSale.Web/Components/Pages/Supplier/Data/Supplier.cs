@@ -1,7 +1,7 @@
 using System.ComponentModel;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.Supplier.Data;
+namespace OpenSale.Web.Components.Pages.Supplier.Data;
 
 public enum TaxType
 {

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Components.Pages.Store.Data;
+namespace OpenSale.Web.Components.Pages.Store.Data;
 public class StoreDTO : PersonBaseModelDTO
 {
     [Required(ErrorMessage = "O campo 'CRT' é obrigatório.")]

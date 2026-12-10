@@ -1,7 +1,7 @@
 
 using Microsoft.FluentUI.AspNetCore.Components;
 
-namespace OpenSale.ViewModel;
+namespace OpenSale.Web.ViewModel;
 
 public interface IBatchAlter<A, B, C>
 {

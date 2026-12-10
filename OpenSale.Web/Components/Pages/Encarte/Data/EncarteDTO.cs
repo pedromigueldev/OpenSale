@@ -1,9 +1,9 @@
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class EncarteDTO : BaseDTO, IValidatableObject
 {

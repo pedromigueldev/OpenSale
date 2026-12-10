@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class User : IdentityUser
 {

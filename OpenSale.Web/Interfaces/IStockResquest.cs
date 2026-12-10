@@ -1,7 +1,7 @@
-using OpenSale.DTO;
-using OpenSale.Services;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Services;
 
-namespace OpenSale.Interfaces;
+namespace OpenSale.Web.Interfaces;
 
 public interface IStockResquest
 {

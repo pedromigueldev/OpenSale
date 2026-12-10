@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public interface ISubsystemAuthService
 {

@@ -1,9 +1,9 @@
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Context;
-using OpenSale.Extensions;
+using OpenSale.Web.Context;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public sealed record EANAPIPutDTO([NotEmptyGuid] Guid Id, string Ean, decimal Mult);
 

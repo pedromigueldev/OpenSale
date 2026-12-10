@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class FileProcessingRequest
 {   

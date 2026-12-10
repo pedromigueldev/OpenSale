@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 public static class ObjectExtensions
 {
     public static T ToObject<T>(this IDictionary<string, object> source)

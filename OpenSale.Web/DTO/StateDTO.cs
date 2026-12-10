@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 public class StateDTO : BaseDTO
 {
     [Required(ErrorMessage = "O código da unidade federativa é obrigatório.")]

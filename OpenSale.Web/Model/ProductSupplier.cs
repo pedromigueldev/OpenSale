@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.Components.Pages.Supplier.Data;
-using OpenSale.DTO;
+using OpenSale.Web.Components.Pages.Supplier.Data;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class ProductSupplier : BaseModel, IBaseModel<ProductSupplierDTO, ProductSupplier>
 {

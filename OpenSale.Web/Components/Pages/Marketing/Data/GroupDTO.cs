@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Interfaces;
-using OpenSale.Model;
+using OpenSale.Web.Interfaces;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class GroupDTO : BaseDTO, IMarketing
 {

@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model.SaleUpload;
+namespace OpenSale.Web.Model.SaleUpload;
 
 public class FiscalDataUpload : BaseModel
 {

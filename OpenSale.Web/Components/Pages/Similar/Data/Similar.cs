@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Similar : BaseModel, IBaseModel<SimilarDTO, Similar>
 {

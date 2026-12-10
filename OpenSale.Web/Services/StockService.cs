@@ -1,12 +1,12 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Extensions;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Extensions;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public class StockService(IDbContextFactory<ApiContext> ContextFactory, ILogger<StockService> Logger) : IService<StockDTO>
 {

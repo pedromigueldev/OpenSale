@@ -1,12 +1,12 @@
-﻿using OpenSale.Context;
-using OpenSale.Model;
+﻿using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using System.Security.Claims;
 
-namespace OpenSale.Components.Account
+namespace OpenSale.Web.Components.Account
 {
     // This is a server-side AuthenticationStateProvider that revalidates the security stamp for the connected user
     // every 30 minutes an interactive circuit is connected.

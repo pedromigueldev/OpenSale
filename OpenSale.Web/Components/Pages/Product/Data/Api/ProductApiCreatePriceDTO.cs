@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record ProductApiPriceDTO(
     [Required(ErrorMessage = "O campo 'Loja' é obrigatório.")]

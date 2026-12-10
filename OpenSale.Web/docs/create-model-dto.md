@@ -62,9 +62,9 @@ Special rules:
 ```csharp
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class [EntityName] : BaseModel
 {
@@ -95,9 +95,9 @@ public class [EntityName] : BaseModel
 ### DTO Template
 ```csharp
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class [EntityName]DTO : BaseDTO, IValidatableObject
 {
@@ -123,9 +123,9 @@ public class [EntityName]DTO : BaseDTO, IValidatableObject
 ### Mapper Template
 ```csharp
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public static class [EntityName]Mapper
 {

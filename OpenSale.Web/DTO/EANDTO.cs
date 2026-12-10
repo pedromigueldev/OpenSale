@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 public class EANDTO : BaseDTO, IValidatableObject
 {
     [StringLength(14, MinimumLength = 8, ErrorMessage = "O campo 'Código EAN' deve ter entre 8 e 14 caracteres.")]

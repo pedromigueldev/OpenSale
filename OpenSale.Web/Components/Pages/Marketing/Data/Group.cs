@@ -1,7 +1,7 @@
-using OpenSale.DTO;
-using OpenSale.Interfaces;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class Group : BaseModel, IBaseModel<GroupDTO, Group>, IMarketing
 {

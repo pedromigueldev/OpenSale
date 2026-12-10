@@ -1,8 +1,8 @@
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record PersonApiBaseModel (
     [Required(ErrorMessage = "O campo 'Tipo de Pessoa' é obrigatório.")]

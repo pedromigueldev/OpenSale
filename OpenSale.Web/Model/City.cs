@@ -1,6 +1,6 @@
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class City : BaseModel, IBaseModel<CityDTO, City>
 {   

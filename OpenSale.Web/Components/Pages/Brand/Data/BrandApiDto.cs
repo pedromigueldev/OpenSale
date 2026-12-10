@@ -1,9 +1,9 @@
 
 
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Extensions;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record BrandApiDto (
     [NotEmptyGuid]

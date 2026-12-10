@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
+using OpenSale.Web.Components.Pages.Store.Data;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class EncarteStoreDTO : BaseDTO, IValidatableObject
 {

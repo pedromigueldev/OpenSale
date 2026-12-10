@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using OpenSale.DTO;
+using OpenSale.Web.DTO;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class StockRequestItem : BaseModel
 {

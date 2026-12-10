@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Context;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class SalePaymentUploadDTO : IValidatableObject
 {

@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.FluentUI.AspNetCore.Components;
-using OpenSale.DTO;
-using OpenSale.Model;
-using OpenSale.Services;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
+using OpenSale.Web.Services;
 
-namespace OpenSale.ViewModel;
+namespace OpenSale.Web.ViewModel;
 
 public class DebtViewModel (IService<DebtDTO> service, IDebtLiquidationService DebtLiquidationService) : IViewModel<DebtDTO>, IBatchAlter<DebtDTO, Debt, DebtFilter>
 {

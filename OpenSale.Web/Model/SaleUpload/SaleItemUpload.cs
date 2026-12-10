@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace OpenSale.Model.SaleUpload;
+namespace OpenSale.Web.Model.SaleUpload;
 
 public class SaleItemUpload : BaseModel
 {

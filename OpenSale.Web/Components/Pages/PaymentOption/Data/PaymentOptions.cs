@@ -1,5 +1,5 @@
 
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
 public class PaymentOptions : BaseModel
 {

@@ -1,12 +1,12 @@
 
 using Microsoft.AspNetCore.Mvc;
-using OpenSale.Components.Pages.Client.Data;
-using OpenSale.Components.Pages.Supplier.Data;
-using OpenSale.DTO;
-using OpenSale.Model;
-using OpenSale.Services;
+using OpenSale.Web.Components.Pages.Client.Data;
+using OpenSale.Web.Components.Pages.Supplier.Data;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
+using OpenSale.Web.Services;
 
-namespace OpenSale.Controller
+namespace OpenSale.Web.Controller
 {
     [ApiController]
     [Route("api/v1/[controller]")]

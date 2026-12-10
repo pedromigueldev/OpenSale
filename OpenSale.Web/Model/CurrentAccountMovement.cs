@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 public class CurrentAccountMovement : BaseModel
 {

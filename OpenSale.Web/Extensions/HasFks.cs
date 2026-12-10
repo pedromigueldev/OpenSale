@@ -1,9 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Extensions;
+namespace OpenSale.Web.Extensions;
 
 public static class HasFksExtension
 {

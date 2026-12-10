@@ -1,4 +1,4 @@
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class PasskeyDTO
 {

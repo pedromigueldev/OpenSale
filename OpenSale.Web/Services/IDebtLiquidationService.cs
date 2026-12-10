@@ -1,8 +1,8 @@
-// OpenSale.Services/IDebtLiquidationService.cs
-using OpenSale.DTO;
-using OpenSale.Model;
+// OpenSale.Web.Services/IDebtLiquidationService.cs
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public interface IDebtLiquidationService
 {

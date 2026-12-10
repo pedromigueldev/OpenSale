@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Store.Data;
-using OpenSale.Interfaces;
+using OpenSale.Web.Components.Pages.Store.Data;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public class ProductPriceDTO : BaseDTO, IValidatableObject
 {

@@ -1,6 +1,6 @@
 @page "/client/create"
 @attribute [Authorize]
-@using OpenSale.Components.Pages.Client.Data
+@using OpenSale.Web.Components.Pages.Client.Data
 @using LanguageExt
 @using LanguageExt.Traits
 @using Microsoft.EntityFrameworkCore
@@ -8,7 +8,7 @@
 @using Microsoft.FluentUI.AspNetCore.Components.Extensions
 @using System.Reflection.Metadata
 @using System.ComponentModel
-@using OpenSale.Services
+@using OpenSale.Web.Services
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation

@@ -1,4 +1,4 @@
-﻿namespace OpenSale.Components.Account;
+﻿namespace OpenSale.Web.Components.Account;
 
 public enum PasskeyOperation
 {

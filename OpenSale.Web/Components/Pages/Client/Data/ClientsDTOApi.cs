@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Client.Data;
-using OpenSale.Extensions;
+using OpenSale.Web.Components.Pages.Client.Data;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 
 public record ClientsDTOApi (

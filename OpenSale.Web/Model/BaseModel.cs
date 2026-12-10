@@ -2,10 +2,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.DTO;
-using OpenSale.Interfaces;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
 
-namespace OpenSale.Model;
+namespace OpenSale.Web.Model;
 
 [Index(nameof(ShortId), IsUnique = true)]
 [Index(nameof(Status), nameof(CreatedAt))]

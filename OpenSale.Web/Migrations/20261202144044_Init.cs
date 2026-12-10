@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace OpenSale.Migrations
+namespace OpenSale.Web.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration

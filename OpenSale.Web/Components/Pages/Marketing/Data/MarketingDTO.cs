@@ -1,8 +1,8 @@
 
 using System.ComponentModel;
-using OpenSale.Model;
+using OpenSale.Web.Model;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public enum EntityType
 {

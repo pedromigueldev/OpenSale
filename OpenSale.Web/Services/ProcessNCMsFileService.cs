@@ -6,11 +6,11 @@ using CsvHelper;
 using CsvHelper.Configuration;
 using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Components.Pages.NCM.Data;
-using OpenSale.Context;
-using OpenSale.Model.CSV;
+using OpenSale.Web.Components.Pages.NCM.Data;
+using OpenSale.Web.Context;
+using OpenSale.Web.Model.CSV;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 public sealed class NcmTaxMap : ClassMap<NcmTax>
 {

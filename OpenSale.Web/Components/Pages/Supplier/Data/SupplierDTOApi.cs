@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.Components.Pages.Supplier.Data;
-using OpenSale.Extensions;
+using OpenSale.Web.Components.Pages.Supplier.Data;
+using OpenSale.Web.Extensions;
 
-namespace OpenSale.DTO;
+namespace OpenSale.Web.DTO;
 
 public record SupplierDTOApi (
     [NotEmptyGuid]

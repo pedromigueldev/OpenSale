@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using OpenSale.DTO;
-using OpenSale.Model;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Components.Pages.Supplier.Data;
+namespace OpenSale.Web.Components.Pages.Supplier.Data;
 
 public class SupplierDTO : PersonBaseModelDTO
 {

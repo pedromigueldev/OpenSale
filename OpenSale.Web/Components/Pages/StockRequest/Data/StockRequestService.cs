@@ -1,12 +1,12 @@
 using System.Collections.Immutable;
 using Humanizer;
 using Microsoft.EntityFrameworkCore;
-using OpenSale.Context;
-using OpenSale.DTO;
-using OpenSale.Interfaces;
-using OpenSale.Model;
+using OpenSale.Web.Context;
+using OpenSale.Web.DTO;
+using OpenSale.Web.Interfaces;
+using OpenSale.Web.Model;
 
-namespace OpenSale.Services;
+namespace OpenSale.Web.Services;
 
 /// <summary>
 /// Specific errors for Stock Requisition operations
