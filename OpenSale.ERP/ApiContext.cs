@@ -29,6 +29,8 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
         configurationBuilder.Properties<StateId>().HaveConversion<StateIdConverter>();
     }
 
-    public DbSet<Domain.Model.State> States => Set<Domain.Model.State>();
-    public DbSet<Domain.Model.City> Cities => Set<Domain.Model.City>();
+    public DbSet<State> States => Set<State>();
+    public DbSet<City> Cities => Set<City>();
+    public DbSet<Bank> Banks => Set<Bank>();
+    public DbSet<CurrentAccount> CurrentAccounts => Set<CurrentAccount>();
 } 

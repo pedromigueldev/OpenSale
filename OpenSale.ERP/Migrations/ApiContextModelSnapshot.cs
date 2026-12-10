@@ -17,7 +17,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208181110_StatesAndCitiesNewFk";
+    public override string LastMigrationId => "20261210185743_Banks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -215,6 +215,29 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
+            {
+                b.Property<string>("Code")
+                    .HasColumnType("text");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Code");
+
+                b.ToTable("Banks");
+            });
+
         modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
             {
                 b.Property<int>("CityCode")
@@ -245,6 +268,58 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.HasIndex("FederalUnityCode");
 
                 b.ToTable("Cities");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.CurrentAccount", b =>
+            {
+                var currentAccountId = b.Property<int>("CurrentAccountId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(currentAccountId);
+
+                b.Property<string>("Account")
+                    .HasColumnType("text");
+
+                b.Property<string>("Agency")
+                    .HasColumnType("text");
+
+                b.Property<string>("BankCode")
+                    .HasColumnType("text");
+
+                b.Property<int?>("BankId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("CurrentAccountType")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("InitialBalance")
+                    .HasColumnType("numeric");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Operation")
+                    .HasColumnType("text");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("StoreId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("CurrentAccountId");
+
+                b.HasIndex("BankCode");
+
+                b.ToTable("CurrentAccounts");
             });
 
         modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
@@ -411,6 +486,18 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("State");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.CurrentAccount", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.Bank", null)
+                    .WithMany("CurrentAccounts")
+                    .HasForeignKey("BankCode");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
+            {
+                b.Navigation("CurrentAccounts");
             });
 #pragma warning restore 612, 618
     }

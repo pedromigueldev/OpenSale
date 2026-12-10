@@ -1,0 +1,25 @@
+@page "/Banks"
+@using OpenSale.Domain.Dto
+@using OpenSale.Domain.Model
+@rendermode InteractiveServer
+
+<PageHeader Title="Bancos">
+    <FluentTextInput Width="300px"
+                     @bind-Value="@SearchString"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Pesquise por codigo ou nome" />
+    <FluentButton Appearance="ButtonAppearance.Primary">Novo banco</FluentButton>
+</PageHeader>
+    
+<BaseDomainTable TDomain=Bank TGridItem=BankDto TOptional=BankOptional TId=string EmptyLabel="Nenhuma cidade"
+                 @bind-SearchString="@SearchString">
+    <PropertyColumn Sortable Title="Codigo" Property="@(c => c!.Code)" />
+    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.Name)" />
+    <PropertyColumn Title="Contas vinculadas" Property="@(c => c.CurrentAccounts.Count)" />
+</BaseDomainTable>
+
+@code {
+    [Inject] NavigationManager Navigation { get; init; } = default!;
+    public string SearchString { get; set; } = "";
+}
