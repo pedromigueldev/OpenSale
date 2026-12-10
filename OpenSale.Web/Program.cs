@@ -1,4 +1,6 @@
-﻿using OpenSale.Components;
+﻿global using LanguageExt;
+global using static LanguageExt.Prelude;
+using OpenSale.Components;
 using Microsoft.FluentUI.AspNetCore.Components;
 using OpenSale.Context;
 using Microsoft.EntityFrameworkCore;
