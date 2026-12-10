@@ -10,7 +10,6 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject IService<StockFlowsDTO> StockFlowsService
-@inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
 <FluentMenuProvider />
 
@@ -99,6 +98,8 @@
 </FluentDataGrid>
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
     private static List<FlowDetailsDTO> internalFlowList { get; set; } = [];
     private FlowDetailsDTO flowDetails { get; set; } = new ();
     private IQueryable<FlowDetailsDTO> DataTableItemQueryable => internalFlowList.AsQueryable();
@@ -141,7 +142,7 @@
         IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(flowDetails, parameters);
         DialogResult? result = await dialog.Result;
         if (!result.Cancelled) {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var authState = await AuthState;
             var user = authState.User;
 
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -165,7 +166,7 @@
         IDialogReference dialog = await DialogService.ShowDialogAsync<StockManagementDialog>(edited, parameters);
         DialogResult? result = await dialog.Result;
         if (!result.Cancelled) {
-            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var authState = await AuthState;
             var user = authState.User;
 
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -203,7 +204,7 @@
         return false;
     }
     public async Task ActionSave() {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) {

@@ -39,27 +39,42 @@
 
     private async Task HandleFocusOut(FocusEventArgs e)
     {
-        var rawValue = await JSRuntime.InvokeAsync<string>("getUnmaskedValue", guid.ToString());
-        CurrentValue = rawValue ?? string.Empty;
+        try
+        {
+            var rawValue = await JSRuntime.InvokeAsync<string>("getUnmaskedValue", guid.ToString());
+            CurrentValue = rawValue ?? string.Empty;
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+        catch (JSException)
+        {
+            // Mantém o valor atual se o script da máscara falhar.
+        }
 
         await OnBlur.InvokeAsync(e);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        try
         {
-            if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("data-mask", out var mask) && mask != null)
+            if (firstRender)
             {
-                await JSRuntime.InvokeVoidAsync("mask", guid.ToString(), mask.ToString());
+                if (AdditionalAttributes != null && AdditionalAttributes.TryGetValue("data-mask", out var mask) && mask != null)
+                {
+                    await JSRuntime.InvokeVoidAsync("mask", guid.ToString(), mask.ToString());
+                }
+            }
+            if (CurrentValue != _lastKnownValue)
+            {
+                await JSRuntime.InvokeVoidAsync("updateMaskValue", guid.ToString(), CurrentValue ?? string.Empty);
+
+                _lastKnownValue = CurrentValue ?? string.Empty;
             }
         }
-        if (CurrentValue != _lastKnownValue)
-        {
-            await JSRuntime.InvokeVoidAsync("updateMaskValue", guid.ToString(), CurrentValue ?? string.Empty);
-            
-            _lastKnownValue = CurrentValue ?? string.Empty;
-        }
+        catch (Exception) {}
     }
 
     protected override bool TryParseValueFromString(string? value, out string result, out string validationErrorMessage)

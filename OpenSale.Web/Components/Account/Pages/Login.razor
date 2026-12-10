@@ -170,7 +170,7 @@
         {
             // If doing a password sign-in, validate the form.
             var editContext = new EditContext(Input);
-            if (!editContext.Validate())
+            if (!await editContext.ValidateAsync())
             {
                 return;
             }

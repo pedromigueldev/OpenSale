@@ -9,7 +9,6 @@
 @inject IToastService ToastService
 @inject IDialogService DialogService
 @inject NavigationManager Navigation
-@inject AuthenticationStateProvider AuthenticationStateProvider
 @rendermode InteractiveServer
 
 <EditForm Model="@Content" OnValidSubmit="@OnValidSubmit" OnInvalidSubmit="@OnInvalidSubmit">
@@ -159,6 +158,8 @@
 </EditForm>
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
     [Inject] public required IService<StockRequestDTO> Service { get; set; }
     private ApiContext _context => ContextFactory.CreateDbContext();
     private StockReqDTO Content { get; set; } = new ("");
@@ -183,7 +184,7 @@
     }
 
     private async Task OnValidSubmit() {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return;
@@ -273,7 +274,6 @@
                 Content.Items = arr.Add(selectedProduct with {});
             }
         }
-        StateHasChanged();
     }
 
     private async Task HandleQuantityKeyPress(KeyboardEventArgs e)

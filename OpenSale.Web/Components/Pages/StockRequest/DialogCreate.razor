@@ -12,7 +12,7 @@
     [Inject] public required IToastService ToastService { get; set; }
     [Inject] public required IDialogService DialogService { get; set; }
     [Inject] public required NavigationManager Navigation { get; set; }
-    [Inject] public required AuthenticationStateProvider AuthenticationStateProvider { get; set; }
+    [CascadingParameter] public required Task<AuthenticationState> AuthState { get; set; }
     [Inject] public required IDbContextFactory<ApiContext> ContextFactory { get; set; }
     public required GenDependentSelector<StockLocationDTO, StoreDTO> originSelector { get; set; }
     public required GenDependentSelector<StockLocationDTO, StoreDTO> destinationSelector { get; set; }
@@ -240,7 +240,7 @@
         return stock?.CurrentQuantity;
     }
     async Task OnValidSubmit() {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userId)) return;
@@ -295,7 +295,6 @@
                 Content.Items = arr.Add(selectedProduct with {});
             }
         }
-        StateHasChanged();
     }
 
 

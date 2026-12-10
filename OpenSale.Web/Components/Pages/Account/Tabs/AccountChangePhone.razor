@@ -1,7 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Web.ViewModel
 @inject OpenSale.Web.ViewModel.IUserViewModel UserViewModel
-@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -31,12 +30,14 @@
 </AuthorizeView>
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
     private string? currentPhone;
     private InputModel Model { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
 
         Either<UserDTO, Services.ErrorDomain>? userResult = await UserViewModel.GetByUserNameAsync(user.Identity?.Name ?? string.Empty);
@@ -47,7 +48,7 @@
     }
     private async Task OnValidSubmit()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
 
         if (string.IsNullOrWhiteSpace(Model.Phone) || string.IsNullOrEmpty(user.Identity?.Name)) return;

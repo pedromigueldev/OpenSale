@@ -1,7 +1,6 @@
 @using System.ComponentModel.DataAnnotations
 @using OpenSale.Web.ViewModel
 @inject OpenSale.Web.ViewModel.IUserViewModel UserViewModel
-@inject Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider AuthenticationStateProvider
 @inject IToastService ToastService
 @rendermode InteractiveServer
 
@@ -50,12 +49,14 @@
 <FluentToastProvider />
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
     private Guid currentUserId;
     private InputModel Input { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var authState = await AuthState;
         var user = authState.User;
 
         if (!string.IsNullOrWhiteSpace(user.Identity?.Name))
