@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using OpenSale.ERP;
 
 #nullable disable
@@ -17,33 +16,29 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210185743_Banks";
+    public override string LastMigrationId => "20261211163034_InitSqlite";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.1")
-            .HasAnnotation("Relational:MaxIdentifierLength", 63);
-
-        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -56,21 +51,19 @@ partial class ApiContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("RoleId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -81,21 +74,19 @@ partial class ApiContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -108,18 +99,18 @@ partial class ApiContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ProviderKey")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ProviderDisplayName")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("LoginProvider", "ProviderKey");
 
@@ -132,17 +123,17 @@ partial class ApiContextModelSnapshot : ModelSnapshot
             {
                 b.Property<byte[]>("CredentialId")
                     .HasMaxLength(1024)
-                    .HasColumnType("bytea");
+                    .HasColumnType("BLOB");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>.Data#IdentityPasskeyData", b1 =>
                     {
                         b1.IsRequired();
 
-                        b1.Property<byte[]>("Aaguid");
+                        b1.Property<string>("Aaguid");
 
                         b1.Property<byte[]>("AttestationObject")
                             .IsRequired();
@@ -160,16 +151,16 @@ partial class ApiContextModelSnapshot : ModelSnapshot
 
                         b1.Property<string>("Name");
 
-                        b1.Property<byte[]>("PublicKey")
+                        b1.Property<string>("PublicKey")
                             .IsRequired();
 
-                        b1.Property<long>("SignCount");
+                        b1.Property<uint>("SignCount");
 
                         b1.PrimitiveCollection<string>("Transports");
 
                         b1
                             .ToJson("Data")
-                            .HasColumnType("jsonb");
+                            .HasColumnType("TEXT");
                     });
 
                 b.HasKey("CredentialId");
@@ -182,10 +173,10 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("RoleId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("UserId", "RoleId");
 
@@ -197,18 +188,18 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Value")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("UserId", "LoginProvider", "Name");
 
@@ -218,20 +209,20 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
             {
                 b.Property<string>("Code")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Code");
 
@@ -241,27 +232,27 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
             {
                 b.Property<int>("CityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("CityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("FederalUnityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UnityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("CityCode");
 
@@ -272,48 +263,46 @@ partial class ApiContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("OpenSale.Domain.Model.CurrentAccount", b =>
             {
-                var currentAccountId = b.Property<int>("CurrentAccountId")
+                b.Property<int>("CurrentAccountId")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(currentAccountId);
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("Account")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Agency")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("BankCode")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<int?>("BankId")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("CurrentAccountType")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<decimal>("InitialBalance")
-                    .HasColumnType("numeric");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Operation")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<int?>("StoreId")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("CurrentAccountId");
 
@@ -325,24 +314,24 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
             {
                 b.Property<int>("FederalUnityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UnityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UnityShortName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("FederalUnityCode");
 
@@ -352,58 +341,58 @@ partial class ApiContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("OpenSale.ERP.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("AccessFailedCount")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Email")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("EmailConfirmed")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<bool>("IsActive")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<bool>("LockoutEnabled")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTimeOffset?>("LockoutEnd")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedUserName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("PasswordHash")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("PhoneNumberConfirmed")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("SecurityStamp")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("TwoFactorEnabled")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UserName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 

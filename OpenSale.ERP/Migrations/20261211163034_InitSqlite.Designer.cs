@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using OpenSale.ERP;
 
 #nullable disable
@@ -13,35 +12,31 @@ using OpenSale.ERP;
 namespace OpenSale.ERP.Migrations;
 
 [DbContext(typeof(ApiContext))]
-[Migration("20261204205906_StatesAndCities")]
-partial class _20261204205906_StatesAndCities
+[Migration("20261211163034_InitSqlite")]
+partial class _20261211163034_InitSqlite
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 63);
-
-        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -54,21 +49,19 @@ partial class _20261204205906_StatesAndCities
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("RoleId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -79,21 +72,19 @@ partial class _20261204205906_StatesAndCities
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                var id = b.Property<int>("Id")
+                b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("integer");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -106,18 +97,18 @@ partial class _20261204205906_StatesAndCities
             {
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ProviderKey")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("ProviderDisplayName")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("LoginProvider", "ProviderKey");
 
@@ -130,17 +121,17 @@ partial class _20261204205906_StatesAndCities
             {
                 b.Property<byte[]>("CredentialId")
                     .HasMaxLength(1024)
-                    .HasColumnType("bytea");
+                    .HasColumnType("BLOB");
 
                 b.Property<string>("UserId")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Data", "Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>.Data#IdentityPasskeyData", b1 =>
                     {
                         b1.IsRequired();
 
-                        b1.Property<byte[]>("Aaguid");
+                        b1.Property<string>("Aaguid");
 
                         b1.Property<byte[]>("AttestationObject")
                             .IsRequired();
@@ -158,16 +149,16 @@ partial class _20261204205906_StatesAndCities
 
                         b1.Property<string>("Name");
 
-                        b1.Property<byte[]>("PublicKey")
+                        b1.Property<string>("PublicKey")
                             .IsRequired();
 
-                        b1.Property<long>("SignCount");
+                        b1.Property<uint>("SignCount");
 
                         b1.PrimitiveCollection<string>("Transports");
 
                         b1
                             .ToJson("Data")
-                            .HasColumnType("jsonb");
+                            .HasColumnType("TEXT");
                     });
 
                 b.HasKey("CredentialId");
@@ -180,10 +171,10 @@ partial class _20261204205906_StatesAndCities
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("RoleId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("UserId", "RoleId");
 
@@ -195,48 +186,71 @@ partial class _20261204205906_StatesAndCities
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
                 b.Property<string>("UserId")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("LoginProvider")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Name")
                     .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Value")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("UserId", "LoginProvider", "Name");
 
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
+            {
+                b.Property<string>("Code")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Code");
+
+                b.ToTable("Banks");
+            });
+
         modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
             {
                 b.Property<int>("CityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("CityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("FederalUnityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UnityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("CityCode");
 
@@ -245,27 +259,77 @@ partial class _20261204205906_StatesAndCities
                 b.ToTable("Cities");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.CurrentAccount", b =>
+            {
+                b.Property<int>("CurrentAccountId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Account")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Agency")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("BankCode")
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("BankId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("CurrentAccountType")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("InitialBalance")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Operation")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("StoreId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("CurrentAccountId");
+
+                b.HasIndex("BankCode");
+
+                b.ToTable("CurrentAccounts");
+            });
+
         modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
             {
                 b.Property<int>("FederalUnityCode")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTime>("CreatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UnityName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("UnityShortName")
                     .IsRequired()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdatedAt")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("FederalUnityCode");
 
@@ -275,58 +339,58 @@ partial class _20261204205906_StatesAndCities
         modelBuilder.Entity("OpenSale.ERP.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("AccessFailedCount")
-                    .HasColumnType("integer");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Email")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("EmailConfirmed")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<bool>("IsActive")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<bool>("LockoutEnabled")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<DateTimeOffset?>("LockoutEnd")
-                    .HasColumnType("timestamp with time zone");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("NormalizedUserName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("PasswordHash")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("PhoneNumberConfirmed")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("SecurityStamp")
-                    .HasColumnType("text");
+                    .HasColumnType("TEXT");
 
                 b.Property<bool>("TwoFactorEnabled")
-                    .HasColumnType("boolean");
+                    .HasColumnType("INTEGER");
 
                 b.Property<string>("UserName")
                     .HasMaxLength(256)
-                    .HasColumnType("character varying(256)");
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -402,11 +466,25 @@ partial class _20261204205906_StatesAndCities
 
         modelBuilder.Entity("OpenSale.Domain.Model.City", b =>
             {
-                b.HasOne("OpenSale.Domain.Model.State", null)
+                b.HasOne("OpenSale.Domain.Model.State", "State")
                     .WithMany()
                     .HasForeignKey("FederalUnityCode")
-                    .OnDelete(DeleteBehavior.Restrict)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("State");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.CurrentAccount", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.Bank", null)
+                    .WithMany("CurrentAccounts")
+                    .HasForeignKey("BankCode");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
+            {
+                b.Navigation("CurrentAccounts");
             });
 #pragma warning restore 612, 618
     }

@@ -16,10 +16,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
-var connectionString = builder.Configuration.GetConnectionString("ApiContext");
-
-// Registers IDbContextFactory<ApiContext> (singleton) and ApiContext (scoped, used by Identity).
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContextFactory<ApiContext>(static options => options.UseSqlite("DataSource=OpenSale.db"));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
