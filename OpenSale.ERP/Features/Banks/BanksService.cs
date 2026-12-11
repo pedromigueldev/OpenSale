@@ -48,8 +48,17 @@ public class BanksService(IDbContextFactory<ApiContext> dbContextFactory) : ISer
             .ToListAsync(cancellationToken: cancellationToken), total);
     }
 
-    public Task<Result<BankDto, ErrorDomain>> GetByIdAsync(string id, CancellationToken cancellationToken = default) {
-        throw new NotImplementedException();
+    public async Task<Result<BankDto, ErrorDomain>> GetByIdAsync(string id, CancellationToken cancellationToken = default) {
+        using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var model = await db.Banks
+            .Include(c => c.CurrentAccounts)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Code == id, cancellationToken);
+
+        if (model is not Bank result) return new ErrorDomain("Bank.GetByIdAsync", $"Bank of code {id} was not found");
+
+        return result.ToDto();
     }
 
     public Task<Result<BankDto, ErrorDomain>> UpdateAsync(BankOptional dto, CancellationToken cancellationToken = default) {
