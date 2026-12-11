@@ -20,7 +20,6 @@ public class BanksController(IBanksService service) : ApiControllerBase
     }
 
     [HttpGet("{code:string}")]
-    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BankDto>> GetById(string code, CancellationToken ct = default)
     {
@@ -40,5 +39,13 @@ public class BanksController(IBanksService service) : ApiControllerBase
 
         var Bank = res.Unwrap();
         return CreatedAtAction(nameof(GetById), new { code = Bank.Code }, Bank);
+    }
+
+    [HttpPost("{id}")]
+    [ProducesResponseType<BankDto>(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> Delete(string id, CancellationToken ct = default)
+    {
+        _ = await service.DeleteAsync(id, ct);
+        return NoContent();
     }
 }

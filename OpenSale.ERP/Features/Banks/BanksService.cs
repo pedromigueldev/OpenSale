@@ -10,12 +10,46 @@ using SmartCtor.Monadics;
 namespace OpenSale.ERP.Features.Banks;
 
 public class BanksService(IDbContextFactory<ApiContext> dbContextFactory) : IService<Bank, BankDto, BankOptional, string> {
-    public Task<Result<BankDto, ErrorDomain>> CreateAsync(BankDto dto, CancellationToken cancellationToken = default) {
-        throw new NotImplementedException();
+    public async Task<Result<BankDto, ErrorDomain>> CreateAsync(BankDto dto, CancellationToken cancellationToken = default) {
+        using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var model = dto.ToDomain();
+        if (model is not Bank result) 
+            return new ErrorDomain("Bank.CreateAsync", string.Join("\n", model.UnwrapErr().Select(e => e.ErrorMessage)));
+
+        if (db.Banks.Any(e => e.Code == result.Code))
+            return new ErrorDomain("Bank.CreateAsync", $"Bank of code {result.Code} already exists...");
+
+        await db.Banks.AddAsync(result, cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);   
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("Bank.CreateAsync", e.InnerException?.Message ?? e.Message);
+        }
+
+        return result.ToDto();
     }
 
-    public Task<Option<ErrorDomain>> DeleteAsync(string id, CancellationToken cancellationToken = default) {
-        throw new NotImplementedException();
+    public async Task<Option<ErrorDomain>> DeleteAsync(string id, CancellationToken cancellationToken = default) {
+        using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var test = await db.Banks.FindAsync([id], cancellationToken);
+
+        if (test is not Bank found) return new ErrorDomain("Banks.Delete", $"Bank of code {id} was not found");
+
+        db.Banks.Remove(found);
+        try 
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("Bank.DeleteAsync", e.InnerException?.Message ?? e.Message);
+        }
+
+        return Option<ErrorDomain>.None;
     }
 
     public async Task<Result<(IEnumerable<BankDto>, int), ErrorDomain>> GetAllAsync(QueryFilter<Bank> filter, CancellationToken cancellationToken = default) {

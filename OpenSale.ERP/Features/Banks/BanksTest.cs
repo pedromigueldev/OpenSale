@@ -53,10 +53,36 @@ public class BanksTest
     [Fact]
     public async Task GetBankById() {
         
-        var result = await _controller.GetById("3");
-        
-        var okResult = Assert.IsType<BankDto>(result.Value);
+        var stub = BankDto.Create([], "Banco do Brasil", "001");
 
-        Assert.Equal("3", okResult.Code);
+        Assert.True(stub is BankDto);
+        var bank = stub.Unwrap();
+        
+        var result = await _controller.Create(bank);
+        var created_res = Assert.IsType<CreatedAtActionResult>(result.Result);
+        var created = Assert.IsType<BankDto>(created_res.Value);
+        
+        var result1 = await _controller.GetById(created.Code);
+        var got_res = Assert.IsType<ActionResult<BankDto>>(result1);
+        var got = Assert.IsType<BankDto>(got_res.Value);
+
+        Assert.Equal(bank, got);
+    }
+
+    [Fact]
+    public async Task DeleteBank() {
+        var stub = BankDto.Create([], "Banco do Brasil", "001");
+
+        Assert.True(stub is BankDto);
+        var bank = stub.Unwrap();
+        
+        var result = await _controller.Create(bank);
+        var created_res = Assert.IsType<CreatedAtActionResult>(result.Result);
+        var created = Assert.IsType<BankDto>(created_res.Value);
+
+        _ = await _controller.Delete(created.Code);
+        
+        var result2 = await _controller.GetById(created.Code);
+        Assert.IsType<NotFoundObjectResult>(result2.Result);
     }
 }

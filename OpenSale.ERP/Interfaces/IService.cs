@@ -3,7 +3,7 @@ using SmartCtor.Monadics;
 
 namespace OpenSale.ERP.Interfaces;
 
-public readonly record struct ErrorDomain(string Res, string Message);
+public record ErrorDomain(string Res, string Message);
 
 public interface IService<TDomain, TDto, TPatch, TId> where TDomain : notnull where TDto : notnull 
 {

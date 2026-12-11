@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using OpenSale.Domain.Model;
 using SmartCtor.Attribute;
@@ -7,7 +8,7 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record BankDto(
-    ICollection<CurrentAccountDTO> CurrentAccounts,
+    ImmutableList<CurrentAccountDTO> CurrentAccounts,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "Nome do banco é obrigatório")]
     [StringLength(50, MinimumLength = 5)]
