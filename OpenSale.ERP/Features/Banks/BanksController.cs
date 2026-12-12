@@ -19,7 +19,7 @@ public class BanksController(IBanksService service) : ApiControllerBase
         return new PagedResponse<BankDto>(items, total, query.Page, query.PageSize);
     }
 
-    [HttpGet("{code:string}")]
+    [HttpGet("{code}")]
     [ProducesResponseType<string>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BankDto>> GetById(string code, CancellationToken ct = default)
     {

@@ -12,11 +12,11 @@
     <FluentButton Appearance="ButtonAppearance.Primary">Novo banco</FluentButton>
 </PageHeader>
     
-<BaseDomainTable TDomain=Bank TGridItem=BankDto TOptional=BankOptional TId=string EmptyLabel="Nenhuma cidade"
+<BaseDomainTable TDomain=Bank TGridItem=BankDto TOptional=BankOptional TId=string EmptyLabel="Nenhuma banco"
                  @bind-SearchString="@SearchString">
     <PropertyColumn Sortable Title="Codigo" Property="@(c => c!.Code)" />
     <PropertyColumn Sortable Title="Nome" Property="@(c => c!.Name)" />
-    <PropertyColumn Title="Contas vinculadas" Property="@(c => c.CurrentAccounts.Count)" />
+    <PropertyColumn Title="Contas vinculadas" Property="@(c => $"{c.CurrentAccounts.Count} contas")" />
 </BaseDomainTable>
 
 @code {
