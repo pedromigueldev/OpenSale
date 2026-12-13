@@ -85,4 +85,28 @@ public class BanksTest
         var result2 = await _controller.GetById(created.Code);
         Assert.IsType<NotFoundObjectResult>(result2.Result);
     }
+
+    [Fact]
+    public async Task BankPartialUpdate() {
+        var stub = BankDto.Create([], "Banco do Brasil", "001");
+
+        Assert.True(stub is BankDto);
+        var bank = stub.Unwrap();
+        
+        var result = await _controller.Create(bank);
+        var created_res = Assert.IsType<CreatedAtActionResult>(result.Result);
+        var created = Assert.IsType<BankDto>(created_res.Value);
+
+        var stub_optional = new BankOptional()
+        {
+            Name = new SmartCtor.Monadics.Option<SmartCtor.Monadics.Option<string>>("Banco 999")
+        };
+
+        var result1 = await _controller.Update("001", stub_optional);
+        var patched_res = Assert.IsType<OkObjectResult>(result1);
+        var patched = Assert.IsType<BankDto>(patched_res.Value);
+
+        Assert.NotEqual(bank.Name, patched.Name);
+        Assert.Equal(bank, patched with { Name = bank.Name } );
+    }
 }

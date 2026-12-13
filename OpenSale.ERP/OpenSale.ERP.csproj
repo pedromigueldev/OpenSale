@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OpenSale.Domain\OpenSale.Domain.csproj" />
+    <ProjectReference Include="..\OpenSale.Vendor\immutable-domain-tools\ImmutableDomain.EntityFrameworkCore\ImmutableDomain.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

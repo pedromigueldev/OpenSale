@@ -6,6 +6,7 @@ using OpenSale.Domain.Dto;
 using OpenSale.Domain.Model;
 using OpenSale.ERP.Interfaces;
 using SmartCtor.Monadics;
+using ImmutableDomain.EntityFrameworkCore.Implementation;
 
 namespace OpenSale.ERP.Features.Banks;
 
@@ -95,7 +96,25 @@ public class BanksService(IDbContextFactory<ApiContext> dbContextFactory) : ISer
         return result.ToDto();
     }
 
-    public Task<Result<BankDto, ErrorDomain>> UpdateAsync(BankOptional dto, CancellationToken cancellationToken = default) {
-        throw new NotImplementedException();
+    public async Task<Result<BankDto, ErrorDomain>> UpdateAsync(string Id, BankOptional dto, CancellationToken cancellationToken = default) {
+        using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var theory = await db.Banks.Include(e => e.CurrentAccounts).Where(e => e.Code == Id).FirstOrDefaultAsync(cancellationToken);
+        if (theory is null) return new ErrorDomain("Bank.Update", $"Entity of code {Id} was not found");
+
+        var patched = theory.CreatePathced(dto);
+        if (patched is not Bank edited) return new ErrorDomain("Bank.Update", string.Join(", ", patched.UnwrapErr().Select(e => e.ErrorMessage)));
+
+        db.UpdateImmutable(edited);
+        try 
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e)
+        {
+            return new ErrorDomain("Bank.Update", e.InnerException?.Message ?? e.Message);
+        }
+
+        return edited.ToDto();
     }
 }

@@ -96,7 +96,7 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         return result.ToDto();
     }
 
-    public Task<Result<StateDto, ErrorDomain>> UpdateAsync(StateOptional dto, CancellationToken cancellationToken)
+    public Task<Result<StateDto, ErrorDomain>> UpdateAsync(StateId Id, StateOptional dto, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

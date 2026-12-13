@@ -106,7 +106,7 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         return result.ToDto();
     }
 
-    public Task<Result<CityDto, ErrorDomain>> UpdateAsync(CityOptional dto, CancellationToken cancellationToken)
+    public Task<Result<CityDto, ErrorDomain>> UpdateAsync(CityId Id, CityOptional dto, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

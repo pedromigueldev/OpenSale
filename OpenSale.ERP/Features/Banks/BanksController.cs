@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using OpenSale.Domain.Dto;
 using OpenSale.Domain.Model;
@@ -47,5 +48,14 @@ public class BanksController(IBanksService service) : ApiControllerBase
     {
         _ = await service.DeleteAsync(id, ct);
         return NoContent();
+    }
+
+    [HttpPatch("{code}")]
+    [ProducesResponseType<BankDto>(StatusCodes.Status204NoContent)]
+    public async Task<ActionResult> Update(string code, BankOptional bankOptional, CancellationToken ct = default)
+    {
+        var res = await service.UpdateAsync(code, bankOptional, ct);
+        if (res is not BankDto some) return Problem(res.UnwrapErr().Message);
+        return Ok(some);
     }
 }
