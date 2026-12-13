@@ -8,6 +8,7 @@ using OpenSale.ERP.Features.Account;
 using System.Diagnostics;
 using OpenSale.ERP.Services.Seeding;
 using OpenSale.ERP.Features;
+using OpenSale.ERP.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,7 +45,12 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new OptionalJsonConverterFactory());
+    });;
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
 builder.Services.AddFeatures();
