@@ -95,7 +95,7 @@ public class BanksTest
         
         var result = await _controller.Create(bank);
         var created_res = Assert.IsType<CreatedAtActionResult>(result.Result);
-        var created = Assert.IsType<BankDto>(created_res.Value);
+        Assert.IsType<BankDto>(created_res.Value);
 
         var stub_optional = new BankOptional()
         {

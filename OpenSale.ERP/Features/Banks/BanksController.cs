@@ -51,7 +51,7 @@ public class BanksController(IBanksService service) : ApiControllerBase
     }
 
     [HttpPatch("{code}")]
-    [ProducesResponseType<BankDto>(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<BankDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult> Update(string code, BankOptional bankOptional, CancellationToken ct = default)
     {
         var res = await service.UpdateAsync(code, bankOptional, ct);
