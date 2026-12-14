@@ -1,0 +1,106 @@
+@using System.Linq.Expressions
+@using OpenSale.Domain.Common
+@using OpenSale.Domain.Model
+@typeparam TDomain where TDomain : notnull, BaseModel
+@typeparam TGridItem where TGridItem : notnull
+@typeparam TGridItemal
+@typeparam TId
+@inject INotificationService ToastService
+@inject IService<TDomain, TGridItem, TGridItemal, TId> Service
+
+<FluentAutocomplete 
+    Class="multiline-label"
+    @ref="autocomplete"
+    TOption="TGridItem"
+    TValue="string"
+    Label="@Label"
+    Multiple="@Multiple"
+    Width="@Width"
+    Height="@Height"
+    Placeholder="@Placeholder"
+    OptionText="@OptionText"
+    OnOptionsSearch="@OnSearchAsync"
+    SelectedItem="Value"
+    SelectedItemChanged="OnSelectedChanged"
+    SelectedItems="Values"
+    SelectedItemsChanged="OnMultipleSelectedChanged"
+    Autofocus=@Autofocus
+    AdditionalAttributes="@AdditionalAttributes"
+    Style="@Style"    
+/>
+
+@code {
+    private FluentAutocomplete<TGridItem, string>? autocomplete;
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<TGridItem, string?> OptionText { get; set; } = default!;
+
+    [Parameter] public string Placeholder { get; set; } = "Selecione...";
+    [Parameter] public string Width { get; set; } = "100%";
+    [Parameter] public string Height { get; set; } = string.Empty;
+    [Parameter] public bool Multiple { get; set; } = false;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public virtual string? Style { get; set; }
+    [Parameter] public Expression<Func<TDomain, object>>? Filter { get; set; }
+    [Parameter] public TGridItem? Value { get; set; }
+    [Parameter] public EventCallback<TGridItem?> ValueChanged { get; set; }
+    [Parameter] public IEnumerable<TGridItem>? Values { get; set; }
+    [Parameter] public EventCallback<IEnumerable<TGridItem>?> ValuesChanged { get; set; }
+    [Parameter] public Func<TGridItem?, Task<bool>>? BeforeBind { get; set; }
+    [Parameter] public Func<IEnumerable<TGridItem>?, Task<bool>>? BeforeBindMultiple { get; set; }
+    [Parameter] public Func<Task>? AfterBind { get; set; }
+    [Parameter] public bool Autofocus { get; set; } = false;
+    public async Task FocusAsync()
+    {
+        autocomplete?.FocusAsync();
+    }
+
+    private async Task OnSelectedChanged(TGridItem value)
+    {
+        var userReturn = BeforeBind is not null && await BeforeBind(value);
+        if (userReturn || BeforeBind is null) { Value = value; }
+        await ValueChanged.InvokeAsync(Value);
+
+        if (AfterBind is not null) await AfterBind();
+    }
+
+    private async Task OnMultipleSelectedChanged(IEnumerable<TGridItem> value)
+    {
+        var userReturn = BeforeBindMultiple is not null && await BeforeBindMultiple(value);
+        if (userReturn || BeforeBindMultiple is null) { Values = value; }
+        await ValuesChanged.InvokeAsync(Values);
+
+        if (AfterBind is not null) await AfterBind();
+    }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object> AdditionalAttributes { get; set; } = new();
+
+    private TGridItem? _selected
+    {
+        get => field;
+        set
+        {
+            if (!EqualityComparer<TGridItem?>.Default.Equals(field, value))
+            {
+                field = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<TGridItem> e)
+    {
+        var result = await Service.GetAllAsync(new QueryFilter<TDomain>(e.Text.ToUpper(), 1, PageSize, Filter ?? new Filter<TDomain>("CreatedAt"))
+        {
+            PageSize = PageSize,
+            Search = e.Text?.ToUpperInvariant()
+        });
+
+        if (result is ErrorDomain errorDomain) await ToastService.ShowErrorToastAsync(errorDomain.Message);
+        else e.Items = result.Unwrap().Item1;
+    }
+}
