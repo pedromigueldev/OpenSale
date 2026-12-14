@@ -12,11 +12,11 @@ public partial record TaxClassificationDto(
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo de tabela A é obrigatório.")]
     [StringLength(1, ErrorMessage = "Tabela A deve ter 1 caractere.")]
-    string TableAId,
+    string IcmsOriginId,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo de tabela B é obrigatório.")]
     [StringLength(2, ErrorMessage = "Tabela B deve ter no máximo 2 caracteres.")]
-    string TableBId,
+    string IcmsCstId,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Descrição' é obrigatório.")]
     [StringLength(200, MinimumLength = 5, ErrorMessage = "A descrição deve ter entre 5 e 200 caracteres.")]
@@ -41,8 +41,8 @@ public static partial class ModelMapper
     {
         return TaxClassification.Create(
             self.TaxClassificationId,
-            self.TableAId,
-            self.TableBId,
+            self.IcmsOriginId,
+            self.IcmsCstId,
             self.Description,
             self.TaxBaseReduction,
             self.TaxRateReduction,
@@ -52,8 +52,8 @@ public static partial class ModelMapper
 
     public static TaxClassificationDto ToDto(this TaxClassification self) => new(
         self.TaxClassificationId,
-        self.TableAId,
-        self.TableBId,
+        self.IcmsOriginId,
+        self.IcmsCstId,
         self.Description,
         self.TaxBaseReduction,
         self.TaxRateReduction,

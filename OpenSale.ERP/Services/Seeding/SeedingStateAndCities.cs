@@ -52,8 +52,8 @@ public static partial class SeedService
                 StateId.Create(row.FederalUnityCode).AndThen(stateCode =>
                 City.Create(
                     CityCode: cityCode,
-                    FederalUnityCode: stateCode,
-                    UnityName: row.UnityName,
+                    StateCode: stateCode,
+                    StateName: row.UnityName,
                     CityName: row.CityName,
                     State: default!))))
             .ToList();
@@ -98,9 +98,9 @@ public static partial class SeedService
         var results = csv.GetRecords<Domain.CSV.State>()
             .Select(static row => StateId.Create(row.FederalUnityCode).AndThen(stateCode =>
                 State.Create(
-                    FederalUnityCode: stateCode,
-                    UnityName: row.UnityName,
-                    UnityShortName: row.UnityShortName)))
+                    StateCode: stateCode,
+                    Name: row.UnityName,
+                    Abbreviation: row.UnityShortName)))
             .ToList();
 
         var errors = results

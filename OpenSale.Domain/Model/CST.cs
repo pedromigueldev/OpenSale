@@ -17,10 +17,10 @@ public partial record CST(
     [StringLength(200, MinimumLength = 5, ErrorMessage = "A descrição deve ter entre 5 e 200 caracteres.")]
     string Description,
 
-    string? TableAId,
+    string? IcmsOriginId,
 
-    string? TableBId
+    string? IcmsCstId
 ) : BaseModel
 {
-    public string Code => $"{TableAId}{TableBId}";
+    public string Code => $"{IcmsOriginId}{IcmsCstId}";
 }

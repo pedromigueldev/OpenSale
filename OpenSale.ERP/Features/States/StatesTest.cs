@@ -42,7 +42,7 @@ public class StatesTest
         var okResult = Assert.IsType<PagedResponse<StateDto>>(result.Value);
         var firstState = okResult.Items.First();
 
-        Assert.Equal(new StateId(1), firstState.FederalUnityCode);
+        Assert.Equal(new StateId(1), firstState.StateCode);
         Assert.Equal(10, okResult.PageSize);
         Assert.Equal(99, okResult.Total);
     }

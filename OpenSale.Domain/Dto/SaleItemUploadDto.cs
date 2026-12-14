@@ -60,13 +60,13 @@ public partial record SaleItemUploadDto(
     string TaxClassification,
 
     [Range(0, 100, ErrorMessage = "Alíquota PIS deve estar entre 0 e 100.")]
-    decimal PisAliquot,
+    decimal PisRate,
 
     [Range(0, 100, ErrorMessage = "Alíquota COFINS deve estar entre 0 e 100.")]
-    decimal CofinsAliquot,
+    decimal CofinsRate,
 
     [Range(0, 100, ErrorMessage = "Alíquota ICMS deve estar entre 0 e 100.")]
-    decimal IcmsAliquot
+    decimal IcmsRate
 );
 
 public static partial class ModelMapper
@@ -92,9 +92,9 @@ public static partial class ModelMapper
             self.Cst,
             self.Csosn,
             self.TaxClassification,
-            self.PisAliquot,
-            self.CofinsAliquot,
-            self.IcmsAliquot);
+            self.PisRate,
+            self.CofinsRate,
+            self.IcmsRate);
     }
 
     public static SaleItemUploadDto ToDto(this SaleItemUpload self) => new(
@@ -116,7 +116,7 @@ public static partial class ModelMapper
         self.Cst,
         self.Csosn,
         self.TaxClassification,
-        self.PisAliquot,
-        self.CofinsAliquot,
-        self.IcmsAliquot);
+        self.PisRate,
+        self.CofinsRate,
+        self.IcmsRate);
 }

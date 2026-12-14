@@ -17,10 +17,10 @@ public partial record CfopDTO(
 
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(300, ErrorMessage = "Descrição deve ter no máximo 300 caracteres.")]
-    string Descricao = ""
+    string Description = ""
 )
 {
-    public CfopType TipoDescricao => Cfop.GetTipo(Id);
+    public CfopType Type => Cfop.GetCfopType(Id);
 }
 
 public static partial class ModelMapper
@@ -29,10 +29,10 @@ public static partial class ModelMapper
     {
         return Cfop.Create(
             self.Id,
-            self.Descricao);
+            self.Description);
     }
 
     public static CfopDTO ToDto(this Cfop self) => new(
         self.Id,
-        self.Descricao);
+        self.Description);
 }

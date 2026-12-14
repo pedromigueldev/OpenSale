@@ -21,7 +21,7 @@ public partial record PersonBase(
     string Document = "",
 
     [StringLength(20)]
-    string IERG = "",
+    string SecondaryDocument = "",
 
     [Required]
     [StringLength(150, MinimumLength = 2)]

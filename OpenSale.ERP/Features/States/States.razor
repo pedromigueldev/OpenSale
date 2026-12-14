@@ -13,9 +13,9 @@
     
 <BaseDomainTable TDomain=State TGridItem=StateDto TOptional=StateOptional TId=StateId EmptyLabel="Nenhum estado"
                  @bind-SearchString="@SearchString">
-    <PropertyColumn Sortable Title="Cod.UF" Property="@(c => c.FederalUnityCode)" />
-    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.UnityName)" />
-    <PropertyColumn Sortable Title="UF" Property="@(c => c.UnityShortName)" />
+    <PropertyColumn Sortable Title="Cod.UF" Property="@(c => c.StateCode)" />
+    <PropertyColumn Sortable Title="Nome" Property="@(c => c!.Name)" />
+    <PropertyColumn Sortable Title="UF" Property="@(c => c.Abbreviation)" />
 </BaseDomainTable>
 
 @code {

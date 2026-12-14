@@ -5,10 +5,10 @@ using OpenSale.Domain.Dto;
 using OpenSale.ERP.Interfaces;
 using SmartCtor.Monadics;
 
-namespace OpenSale.ERP.Features.TableB;
+namespace OpenSale.ERP.Features.IcmsOrigins;
 
-public class TableBService(IDbContextFactory<ApiContext> dbContextFactory) : IService<Domain.Model.TableB, TableBDto, Domain.Model.TableBOptional, string> {
-    public async Task<Result<TableBDto, ErrorDomain>> CreateAsync(TableBDto dto, CancellationToken cancellationToken = default) {
+public class IcmsOriginsService(IDbContextFactory<ApiContext> dbContextFactory) : IService<Domain.Model.IcmsOrigin, IcmsOriginDto, Domain.Model.IcmsOriginOptional, string> {
+    public async Task<Result<IcmsOriginDto, ErrorDomain>> CreateAsync(IcmsOriginDto dto, CancellationToken cancellationToken = default) {
         throw new NotImplementedException();
     }
 
@@ -16,22 +16,22 @@ public class TableBService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         throw new NotImplementedException();
     }
 
-    public async Task<Result<(IEnumerable<TableBDto>, int), ErrorDomain>> GetAllAsync(QueryFilter<Domain.Model.TableB> filter, CancellationToken cancellationToken = default) {
+    public async Task<Result<(IEnumerable<IcmsOriginDto>, int), ErrorDomain>> GetAllAsync(QueryFilter<Domain.Model.IcmsOrigin> filter, CancellationToken cancellationToken = default) {
          using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        var entity = db.TableBs
+        var entity = db.IcmsOrigins
             .AsNoTracking();
 
         var search = filter.Search?.Trim();
 
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
-                EF.Functions.ILike(e.TableBId, $"%{search}%") ||
+                EF.Functions.ILike(e.IcmsOriginId, $"%{search}%") ||
                 EF.Functions.ILike(e.Description, $"%{search}%"))
             : entity;
 
         var sort = filter.SortBy;
-        if (sort is not Expression<Func<Domain.Model.TableB, object>> expression) return new ErrorDomain("TableB.GetAllAsync", sort.UnwrapErr());
+        if (sort is not Expression<Func<Domain.Model.IcmsOrigin, object>> expression) return new ErrorDomain("IcmsOrigin.GetAllAsync", sort.UnwrapErr());
 
         entity = filter.IsDesc
             ? entity.OrderByDescending(expression)
@@ -45,19 +45,19 @@ public class TableBService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
             .ToListAsync(cancellationToken: cancellationToken), total);
     }
 
-    public async Task<Result<TableBDto, ErrorDomain>> GetByIdAsync(string id, CancellationToken cancellationToken = default) {
+    public async Task<Result<IcmsOriginDto, ErrorDomain>> GetByIdAsync(string id, CancellationToken cancellationToken = default) {
         using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        var model = await db.TableBs
+        var model = await db.IcmsOrigins
             .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.TableBId == id, cancellationToken);
+            .FirstOrDefaultAsync(e => e.IcmsOriginId == id, cancellationToken);
 
-        if (model is not Domain.Model.TableB result) return new ErrorDomain("TableB.GetByIdAsync", $"TableB of code {id} was not found");
+        if (model is not Domain.Model.IcmsOrigin result) return new ErrorDomain("IcmsOrigin.GetByIdAsync", $"IcmsOrigin of code {id} was not found");
 
         return result.ToDto();
     }
 
-    public Task<Result<TableBDto, ErrorDomain>> UpdateAsync(string id, Domain.Model.TableBOptional dto, CancellationToken cancellationToken = default) {
+    public Task<Result<IcmsOriginDto, ErrorDomain>> UpdateAsync(string id, Domain.Model.IcmsOriginOptional dto, CancellationToken cancellationToken = default) {
         throw new NotImplementedException();
     }
 }

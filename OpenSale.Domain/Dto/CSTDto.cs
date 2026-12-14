@@ -18,9 +18,9 @@ public partial record CSTDto(
     [StringLength(200, MinimumLength = 5, ErrorMessage = "A descrição deve ter entre 5 e 200 caracteres.")]
     string Description,
 
-    string? TableAId,
+    string? IcmsOriginId,
 
-    string? TableBId
+    string? IcmsCstId
 );
 
 public static partial class ModelMapper
@@ -31,14 +31,14 @@ public static partial class ModelMapper
             self.CSTId,
             self.CSTCode,
             self.Description,
-            self.TableAId,
-            self.TableBId);
+            self.IcmsOriginId,
+            self.IcmsCstId);
     }
 
     public static CSTDto ToDto(this CST self) => new(
         self.CSTId,
         self.CSTCode,
         self.Description,
-        self.TableAId,
-        self.TableBId);
+        self.IcmsOriginId,
+        self.IcmsCstId);
 }

@@ -23,7 +23,7 @@ public partial record PersonBaseDto(
     string Document = "",
 
     [StringLength(20)]
-    string IERG = "",
+    string SecondaryDocument = "",
 
     [Required]
     [StringLength(150, MinimumLength = 2)]
@@ -72,7 +72,7 @@ public static partial class ModelMapper
             self.Whatsapp,
             self.Email,
             self.Document,
-            self.IERG,
+            self.SecondaryDocument,
             self.Name,
             self.ShortName,
             self.ZipCode,
@@ -91,7 +91,7 @@ public static partial class ModelMapper
         self.Whatsapp,
         self.Email,
         self.Document,
-        self.IERG,
+        self.SecondaryDocument,
         self.Name,
         self.ShortName,
         self.ZipCode,

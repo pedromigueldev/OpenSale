@@ -10,37 +10,37 @@ namespace OpenSale.ERP.Services.Seeding;
 
 public static partial class SeedService
 {
-    public static async Task<List<ValidationResult>> SeedingTableA(IDbContextFactory<ApiContext> dbContextFactory)
+    public static async Task<List<ValidationResult>> SeedingIcmsCst(IDbContextFactory<ApiContext> dbContextFactory)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        if (await db.TableAs.AsNoTracking().AnyAsync())
+        if (await db.IcmsCsts.AsNoTracking().AnyAsync())
         {
-            Console.WriteLine("tableA table already populated. Skipping seed.");
+            Console.WriteLine("tableB table already populated. Skipping seed.");
             return [];
         }
 
-        var path = Path.Combine(AppContext.BaseDirectory, "Seed", "TableA.csv");
+        var path = Path.Combine(AppContext.BaseDirectory, "Seed", "TableB.csv");
         if (!File.Exists(path))
-            return [new ("CSV TableA.csv não encontrado...")];
+            return [new ("CSV TableB.csv não encontrado...")];
 
         using var reader = new StreamReader(path);
-        using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false, Delimiter = "," });
+        using var csv = new CsvReader(reader, new CsvConfiguration(CultureInfo.InvariantCulture) { HasHeaderRecord = false, Delimiter = ";" });
 
         var results = csv.GetRecords<Domain.CSV.Table>()
             .Select(static row =>
             {
-                return new TableA(row.Code, row.Description);
+                return new IcmsCst(row.Code, row.Description);
             })
             .ToList();
 
         Console.WriteLine($"Inserting {results.Count}...");
 
-        await db.TableAs.AddRangeAsync(results);
+        await db.IcmsCsts.AddRangeAsync(results);
         await db.SaveChangesAsync();
 
-        Console.WriteLine("tableAs seed completed.");
+        Console.WriteLine("tableBs seed completed.");
 
         await transaction.CommitAsync();
         return [];

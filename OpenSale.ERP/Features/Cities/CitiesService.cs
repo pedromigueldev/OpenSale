@@ -18,8 +18,8 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
         var model = dto.ToDomain();
         if (model is not City result) return new ErrorDomain("City.CreateAsync", string.Join("\n", model.UnwrapErr().Select(e => e.ErrorMessage)));
 
-        if (result.FederalUnityCode != result.State.FederalUnityCode)
-            return new ErrorDomain("City.CreateAsync", $"FederalUnityCode {result.FederalUnityCode} does not match the state's code {result.State.FederalUnityCode}");
+        if (result.StateCode != result.State.StateCode)
+            return new ErrorDomain("City.CreateAsync", $"StateCode {result.StateCode} does not match the state's code {result.State.StateCode}");
 
         db.States.Attach(result.State);
         await db.Cities.AddAsync(result, cancellationToken);
@@ -73,9 +73,9 @@ public class CitiesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
 
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
-                (isCode && (e.CityCode == cityCode || e.FederalUnityCode == stateCode)) ||
+                (isCode && (e.CityCode == cityCode || e.StateCode == stateCode)) ||
                 EF.Functions.ILike(e.CityName, $"%{search}%") ||
-                EF.Functions.ILike(e.State.UnityShortName, $"%{search}%"))
+                EF.Functions.ILike(e.State.Abbreviation, $"%{search}%"))
             : entity;
 
         var sort = filter.SortBy;

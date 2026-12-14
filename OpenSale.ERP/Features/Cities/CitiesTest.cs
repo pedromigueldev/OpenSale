@@ -30,7 +30,7 @@ public class CitiesTest
             .Select(e => new State(new StateId(e), $"State number {e:D2}", $"{e:D2}"));
 
         var fake_cities = fake_states
-            .Select((e, i) => new CityDto(e.FederalUnityCode, e.UnityShortName, new CityId(e.FederalUnityCode.Key * 100000 + i), $"C {i}", e.ToDto()))
+            .Select((e, i) => new CityDto(e.StateCode, e.Abbreviation, new CityId(e.StateCode.Key * 100000 + i), $"C {i}", e.ToDto()))
             .ToList();
 
         Result<(IEnumerable<CityDto>, int), ErrorDomain> serviceResponse = (fake_cities.Take(10), fake_cities.Count);

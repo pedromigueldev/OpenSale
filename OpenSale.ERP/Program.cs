@@ -71,8 +71,8 @@ using (var scope = app.Services.CreateScope())
         var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
         var results = await Task.WhenAll(
             SeedService.SeedingBanks(dbContextFactory),
-            SeedService.SeedingTableA(dbContextFactory),
-            SeedService.SeedingTableB(dbContextFactory),
+            SeedService.SeedingIcmsOrigin(dbContextFactory),
+            SeedService.SeedingIcmsCst(dbContextFactory),
             SeedService.SeedingStateAndCities(dbContextFactory)
         );
         timer.Stop();

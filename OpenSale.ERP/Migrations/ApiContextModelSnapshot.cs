@@ -16,7 +16,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214190848_TableBsTable";
+    public override string LastMigrationId => "20261214202939_EnglishDomainNames";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -241,22 +241,22 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT");
 
-                b.Property<int>("FederalUnityCode")
+                b.Property<int>("StateCode")
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("StateName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
                     .HasColumnType("INTEGER");
-
-                b.Property<string>("UnityName")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
                 b.HasKey("CityCode");
 
-                b.HasIndex("FederalUnityCode");
+                b.HasIndex("StateCode");
 
                 b.ToTable("Cities");
             });
@@ -311,36 +311,32 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.ToTable("CurrentAccounts");
             });
 
-        modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
+        modelBuilder.Entity("OpenSale.Domain.Model.IcmsCst", b =>
             {
-                b.Property<int>("FederalUnityCode")
-                    .HasColumnType("INTEGER");
+                b.Property<string>("IcmsCstId")
+                    .HasColumnType("varchar(2)");
 
                 b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.Property<int>("Status")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("UnityName")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("UnityShortName")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
-                b.HasKey("FederalUnityCode");
+                b.HasKey("IcmsCstId");
 
-                b.ToTable("States");
+                b.ToTable("IcmsCsts");
             });
 
-        modelBuilder.Entity("OpenSale.Domain.Model.TableA", b =>
+        modelBuilder.Entity("OpenSale.Domain.Model.IcmsOrigin", b =>
             {
-                b.Property<string>("TableAId")
+                b.Property<string>("IcmsOriginId")
                     .HasColumnType("varchar(1)")
                     .HasColumnName("Code");
 
@@ -357,20 +353,24 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
-                b.HasKey("TableAId");
+                b.HasKey("IcmsOriginId");
 
-                b.ToTable("TableAs");
+                b.ToTable("IcmsOrigins");
             });
 
-        modelBuilder.Entity("OpenSale.Domain.Model.TableB", b =>
+        modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
             {
-                b.Property<string>("TableBId")
-                    .HasColumnType("varchar(2)");
+                b.Property<int>("StateCode")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Abbreviation")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT");
 
-                b.Property<string>("Description")
+                b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
@@ -380,9 +380,9 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT");
 
-                b.HasKey("TableBId");
+                b.HasKey("StateCode");
 
-                b.ToTable("TableBs");
+                b.ToTable("States");
             });
 
         modelBuilder.Entity("OpenSale.ERP.ApplicationUser", b =>
@@ -517,7 +517,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("OpenSale.Domain.Model.State", "State")
                     .WithMany()
-                    .HasForeignKey("FederalUnityCode")
+                    .HasForeignKey("StateCode")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 

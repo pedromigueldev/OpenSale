@@ -47,21 +47,21 @@ public class QueryFilterTest
     [Fact]
     public void SortBy_WithStringProperty_BuildsSelectorForStateStrongId()
     {
-        var filter = Create("FederalUnityCode");
+        var filter = Create("StateCode");
         Assert.Equal(new StateId(35), Select(filter, SampleCity));
     }
 
     [Fact]
     public void SortBy_WithNestedPath_BuildsSelectorThroughNavigation()
     {
-        var filter = Create("State.UnityShortName");
+        var filter = Create("State.Abbreviation");
         Assert.Equal("SP", Select(filter, SampleCity));
     }
 
     [Fact]
     public void SortBy_IgnoresEmptySegments()
     {
-        var filter = Create("State..UnityShortName");
+        var filter = Create("State..Abbreviation");
         Assert.Equal("SP", Select(filter, SampleCity));
     }
 
