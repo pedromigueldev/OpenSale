@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Identity;
 using OpenSale.ERP.Features.Account;
 using System.Diagnostics;
 using OpenSale.ERP.Services.Seeding;
-using OpenSale.ERP.Features.Cities;
-using OpenSale.ERP.Features.States;
+using OpenSale.ERP.Features;
+using OpenSale.ERP.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,10 +17,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddFluentUIComponents();
 
-var connectionString = builder.Configuration.GetConnectionString("ApiContext");
-
-// Registers IDbContextFactory<ApiContext> (singleton) and ApiContext (scoped, used by Identity).
-builder.Services.AddDbContextFactory<ApiContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContextFactory<ApiContext>(static options => options.UseSqlite("DataSource=OpenSale.db"));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -48,11 +45,15 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new OptionalJsonConverterFactory());
+    });;
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-builder.Services.AddCitiesFeature();
-builder.Services.AddStatesFeature();
+builder.Services.AddFeatures();
 
 var app = builder.Build();
 
@@ -65,10 +66,15 @@ using (var scope = app.Services.CreateScope())
     {
         var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
 
-        if (await SeedService.SeedingStateAndCities(dbContextFactory) is false)
-        {
-            timer.Stop();
-            Console.WriteLine($"Database seed failed and was rolled back, took {timer.ElapsedMilliseconds} ms.");
+        var results = await Task.WhenAll(
+            SeedService.SeedingStateAndCities(dbContextFactory),
+            SeedService.SeedingBanks(dbContextFactory)
+        );
+        timer.Stop();
+
+        if (results.Any(e => e.Count > 0)) {
+            results.ToList().ForEach(Err => Err.ForEach(Console.WriteLine));
+            return;
         }
 
         timer.Stop();
@@ -77,10 +83,10 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         Console.WriteLine($"An error occurred while warming up the database context (rolled back): {ex.Message}");
+        return;
     }
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();

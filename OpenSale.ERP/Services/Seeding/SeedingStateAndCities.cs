@@ -10,7 +10,7 @@ namespace OpenSale.ERP.Services.Seeding;
 
 public static partial class SeedService
 {
-    public static async Task<bool> SeedingStateAndCities(IDbContextFactory<ApiContext> dbContextFactory)
+    public static async Task<List<ValidationResult>> SeedingStateAndCities(IDbContextFactory<ApiContext> dbContextFactory)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -18,18 +18,16 @@ public static partial class SeedService
         if (await StateSeedingService(db) is List<ValidationResult> statesResults)
         {
             await transaction.RollbackAsync();
-            statesResults.ForEach(Console.WriteLine);
-            return false;
+            return statesResults;
         }
         if (await CitySeedingService(db) is List<ValidationResult> cityResults)
         {
             await transaction.RollbackAsync();
-            cityResults.ForEach(Console.WriteLine);
-            return false;
+            return cityResults;
         }
 
         await transaction.CommitAsync();
-        return true;
+        return [];
     }
 
     public static async Task<Result<List<City>, List<ValidationResult>>> CitySeedingService(ApiContext db)
