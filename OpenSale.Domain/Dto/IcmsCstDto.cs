@@ -6,10 +6,10 @@ using SmartCtor.Monadics;
 namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
-public partial record TableBDto(
+public partial record IcmsCstDto(
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código' é obrigatório.")]
     [StringLength(2, ErrorMessage = "O campo 'Código' deve ter no máximo 2 caracteres.")]
-    string TableBId,
+    string IcmsCstId,
 
     [StringLength(200, ErrorMessage = "O campo 'Descrição' deve ter no máximo 200 caracteres.")]
     string Description
@@ -17,14 +17,14 @@ public partial record TableBDto(
 
 public static partial class ModelMapper
 {
-    public static Result<TableB, List<ValidationResult>> ToDomain(this TableBDto self)
+    public static Result<IcmsCst, List<ValidationResult>> ToDomain(this IcmsCstDto self)
     {
-        return TableB.Create(
-            self.TableBId,
+        return IcmsCst.Create(
+            self.IcmsCstId,
             self.Description);
     }
 
-    public static TableBDto ToDto(this TableB self) => new(
-        self.TableBId,
+    public static IcmsCstDto ToDto(this IcmsCst self) => new(
+        self.IcmsCstId,
         self.Description);
 }

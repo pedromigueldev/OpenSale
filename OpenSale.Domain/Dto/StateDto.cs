@@ -7,25 +7,25 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record StateDto(
-    StateId FederalUnityCode,
+    StateId StateCode,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome completo do estado é obrigatório.")]
     [StringLength(100, ErrorMessage = "O nome completo não pode exceder 100 caracteres.")]
-    string UnityName,
+    string Name,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "A sigla do estado é obrigatória.")]
     [RegularExpression(@"^[A-Z]{2}$", ErrorMessage = "A sigla deve conter exatamente 2 letras maiúsculas.")]
-    string UnityShortName
+    string Abbreviation
 );
 
 public static partial class ModelMapper
 {
     public static Result<State, List<ValidationResult>> ToDomain(this StateDto self) =>
-        StateId.Create(self.FederalUnityCode.Key)
-            .AndThen(id => State.Create(id, self.UnityName, self.UnityShortName));
+        StateId.Create(self.StateCode.Key)
+            .AndThen(id => State.Create(id, self.Name, self.Abbreviation));
 
     public static StateDto ToDto(this State self) => new(
-        self.FederalUnityCode,
-        self.UnityName,
-        self.UnityShortName);
+        self.StateCode,
+        self.Name,
+        self.Abbreviation);
 }

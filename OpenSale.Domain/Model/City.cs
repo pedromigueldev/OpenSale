@@ -20,11 +20,11 @@ public partial record City(
     CityId CityCode,
 
     [property: ForeignKey(nameof(State))]
-    StateId FederalUnityCode,
+    StateId StateCode,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da unidade federativa é obrigatório.")]
     [StringLength(100, ErrorMessage = "O nome da unidade federativa não pode exceder 100 caracteres.")]
-    string UnityName,
+    string StateName,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da cidade é obrigatório.")]
     [StringLength(200, ErrorMessage = "O nome da cidade não pode exceder 200 caracteres.")]

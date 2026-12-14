@@ -5,9 +5,9 @@ namespace OpenSale.Domain.Common;
 public enum CfopType
 {
     [Description("Entrada")]
-    Entrada,
+    Inbound,
     [Description("Saída")]
-    Saida,
+    Outbound,
     [Description("Desconhecido")]
-    Desconhecido
+    Unknown
 }

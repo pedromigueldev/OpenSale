@@ -59,11 +59,11 @@ public partial record SaleItemUpload(
     string TaxClassification,
 
     [Range(0, 100, ErrorMessage = "Alíquota PIS deve estar entre 0 e 100.")]
-    decimal PisAliquot,
+    decimal PisRate,
 
     [Range(0, 100, ErrorMessage = "Alíquota COFINS deve estar entre 0 e 100.")]
-    decimal CofinsAliquot,
+    decimal CofinsRate,
 
     [Range(0, 100, ErrorMessage = "Alíquota ICMS deve estar entre 0 e 100.")]
-    decimal IcmsAliquot
+    decimal IcmsRate
 ) : BaseModel;

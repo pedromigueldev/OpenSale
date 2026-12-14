@@ -7,11 +7,11 @@ namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
 public partial record CityDto(
-    StateId FederalUnityCode,
+    StateId StateCode,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome da unidade federativa é obrigatório.")]
     [StringLength(100, ErrorMessage = "O nome da unidade federativa não pode exceder 100 caracteres.")]
-    string UnityName,
+    string StateName,
 
     CityId CityCode,
 
@@ -26,22 +26,22 @@ public static partial class ModelMapper
     public static Result<City, List<ValidationResult>> ToDomain(this CityDto self)
     {
         var res = self.State.ToDomain();
-        var stateId = StateId.Create(self.FederalUnityCode.Key);
+        var stateId = StateId.Create(self.StateCode.Key);
 
         if (res is not State state) return res.UnwrapErr();
-        if (stateId is not StateId federalUnityCode) return stateId.UnwrapErr();
+        if (stateId is not StateId stateCode) return stateId.UnwrapErr();
 
         return City.Create(
             CityCode: self.CityCode,
-            federalUnityCode,
-            self.UnityName,
+            stateCode,
+            self.StateName,
             self.CityName,
             state);
     }
 
     public static CityDto ToDto(this City self) => new(
-        self.FederalUnityCode,
-        self.UnityName,
+        self.StateCode,
+        self.StateName,
         self.CityCode,
         self.CityName,
         self.State.ToDto());

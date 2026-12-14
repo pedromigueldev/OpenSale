@@ -66,9 +66,9 @@ public class StatesService(IDbContextFactory<ApiContext> dbContextFactory) : ISe
 
         entity = !string.IsNullOrWhiteSpace(search)
             ? entity.Where(e =>
-                (code != null && e.FederalUnityCode == code) ||
-                EF.Functions.ILike(e.UnityName, $"%{search}%") ||
-                EF.Functions.ILike(e.UnityShortName, $"%{search}%"))
+                (code != null && e.StateCode == code) ||
+                EF.Functions.ILike(e.Name, $"%{search}%") ||
+                EF.Functions.ILike(e.Abbreviation, $"%{search}%"))
             : entity;
 
         var sort = filter.SortBy;

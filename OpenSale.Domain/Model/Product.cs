@@ -68,7 +68,7 @@ public partial record Product(
     [Range(1, int.MaxValue, ErrorMessage = "O campo 'Classificação Tributária' é obrigatório.")]
     int TaxClassificationId,
 
-    int? ImpostoFederalId,
+    int? PisCofinsTaxRuleId,
 
     [Range(1, int.MaxValue, ErrorMessage = "O campo 'NCM' é obrigatório.")]
     int NCMId,
@@ -83,7 +83,7 @@ public partial record Product(
     int PurchaseUnitId,
 
     [Range(1, int.MaxValue, ErrorMessage = "O campo 'Tributação' é obrigatório.")]
-    int TributacaoId,
+    int TaxRuleId,
 
     int? SimilarId,
 

@@ -15,7 +15,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddFluentUIComponents();
+builder.Services.AddFluentUIComponents(config =>
+{
+    config.Toast.AllowDismiss = false;
+    config.Toast.Position = ToastPosition.TopEnd;   
+});
 
 builder.Services.AddDbContextFactory<ApiContext>(static options => options.UseSqlite("DataSource=OpenSale.db"));
 
@@ -65,15 +69,16 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var dbContextFactory = services.GetRequiredService<IDbContextFactory<ApiContext>>();
-
         var results = await Task.WhenAll(
-            SeedService.SeedingStateAndCities(dbContextFactory),
-            SeedService.SeedingBanks(dbContextFactory)
+            SeedService.SeedingBanks(dbContextFactory),
+            SeedService.SeedingIcmsOrigin(dbContextFactory),
+            SeedService.SeedingIcmsCst(dbContextFactory),
+            SeedService.SeedingStateAndCities(dbContextFactory)
         );
         timer.Stop();
 
-        if (results.Any(e => e.Count > 0)) {
-            results.ToList().ForEach(Err => Err.ForEach(Console.WriteLine));
+        if (results.Any(static e => e.Count > 0)) {
+            results.ToList().ForEach(static Err => Err.ForEach(Console.WriteLine));
             return;
         }
 

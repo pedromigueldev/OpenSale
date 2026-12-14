@@ -17,13 +17,13 @@ public partial record StateId(
 public partial record State(
     [property: Key]
     [property: DatabaseGenerated(DatabaseGeneratedOption.None)]
-    StateId FederalUnityCode,
+    StateId StateCode,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "O nome completo do estado é obrigatório.")]
     [StringLength(100, ErrorMessage = "O nome completo não pode exceder 100 caracteres.")]
-    string UnityName,
+    string Name,
 
     [Required(AllowEmptyStrings = false, ErrorMessage = "A sigla do estado é obrigatória.")]
     [RegularExpression(@"^[A-Z]{2}$", ErrorMessage = "A sigla deve conter exatamente 2 letras maiúsculas.")]
-    string UnityShortName
+    string Abbreviation
 ) : BaseModel;

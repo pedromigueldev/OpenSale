@@ -2,6 +2,8 @@ using OpenSale.Domain.Dto;
 using OpenSale.Domain.Model;
 using OpenSale.ERP.Features.Banks;
 using OpenSale.ERP.Features.Cities;
+using OpenSale.ERP.Features.IcmsCsts;
+using OpenSale.ERP.Features.IcmsOrigins;
 using OpenSale.ERP.Features.States;
 using OpenSale.ERP.Interfaces;
 
@@ -14,6 +16,8 @@ public static class FeaturesExtensions
         services.AddScoped<IService<Bank, BankDto, BankOptional, string>, BanksService>();
         services.AddScoped<IService<City, CityDto, CityOptional, CityId>, CitiesService>();
         services.AddScoped<IService<State, StateDto, StateOptional, StateId>, StatesService>();
+        services.AddScoped<IService<IcmsOrigin, IcmsOriginDto, IcmsOriginOptional, string>, IcmsOriginsService>();
+        services.AddScoped<IService<IcmsCst, IcmsCstDto, IcmsCstOptional, string>, IcmsCstsService>();
 
         return services;
     }
