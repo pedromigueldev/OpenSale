@@ -1,3 +1,7 @@
 [submodule "OpenSale.Vendor/SmartCtor"]
 	path = OpenSale.Vendor/SmartCtor
 	url = https://github.com/pedromigueldev/SmartCtor
+
+[submodule "OpenSale.Vendor/immutable-domain-tools"]
+	path = OpenSale.Vendor/immutable-domain-tools
+	url = https://github.com/zoran-horvat/immutable-domain-tools
