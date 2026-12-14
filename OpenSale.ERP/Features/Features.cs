@@ -14,6 +14,7 @@ public static class FeaturesExtensions
         services.AddScoped<IService<Bank, BankDto, BankOptional, string>, BanksService>();
         services.AddScoped<IService<City, CityDto, CityOptional, CityId>, CitiesService>();
         services.AddScoped<IService<State, StateDto, StateOptional, StateId>, StatesService>();
+        services.AddScoped<IService<Domain.Model.TableA, TableADto, TableAOptional, string>, TableA.TableAService>();
 
         return services;
     }

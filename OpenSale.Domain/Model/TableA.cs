@@ -4,7 +4,7 @@ using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[SmartCtor]
+[SmartCtor(GenerateOptional = true)]
 public partial record TableA(
     [property: Key, Column("Code", TypeName = "varchar(1)")]
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código' é obrigatório.")]

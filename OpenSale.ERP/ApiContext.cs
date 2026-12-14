@@ -33,6 +33,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<State> States => Set<State>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<Bank> Banks => Set<Bank>();
+    public DbSet<TableA> TableAs => Set<TableA>();
     public DbSet<CurrentAccount> CurrentAccounts => Set<CurrentAccount>();
 } 
 
