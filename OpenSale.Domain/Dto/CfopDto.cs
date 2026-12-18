@@ -8,7 +8,7 @@ using SmartCtor.Monadics;
 namespace OpenSale.Domain.Dto;
 
 [SmartCtor]
-public partial record CfopDTO(
+public partial record CfopDto(
     [Required(ErrorMessage = "Código CFOP é obrigatório.", AllowEmptyStrings = false)]
     [StringLength(4, MinimumLength = 4, ErrorMessage = "Código deve ter exatamente 4 dígitos.")]
     [RegularExpression(@"^\d{4}$", ErrorMessage = "Código deve conter apenas 4 dígitos numéricos.")]
@@ -25,14 +25,14 @@ public partial record CfopDTO(
 
 public static partial class ModelMapper
 {
-    public static Result<Cfop, List<ValidationResult>> ToDomain(this CfopDTO self)
+    public static Result<Cfop, List<ValidationResult>> ToDomain(this CfopDto self)
     {
         return Cfop.Create(
             self.Id,
             self.Description);
     }
 
-    public static CfopDTO ToDto(this Cfop self) => new(
+    public static CfopDto ToDto(this Cfop self) => new(
         self.Id,
         self.Description);
 }

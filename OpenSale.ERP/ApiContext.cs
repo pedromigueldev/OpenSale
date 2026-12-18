@@ -36,6 +36,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<IcmsOrigin> IcmsOrigins => Set<IcmsOrigin>();
     public DbSet<IcmsCst> IcmsCsts => Set<IcmsCst>();
     public DbSet<CurrentAccount> CurrentAccounts => Set<CurrentAccount>();
+    public DbSet<Cfop> Cfops => Set<Cfop>();
 } 
 
 public class TestDbContextFactory : IDbContextFactory<ApiContext>, IDisposable

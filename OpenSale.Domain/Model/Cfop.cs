@@ -6,7 +6,7 @@ using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[SmartCtor]
+[SmartCtor(GenerateOptional = true)]
 public partial record Cfop(
     [property: Key, Column("Codigo", TypeName = "char(4)")]
     [Required(ErrorMessage = "Código CFOP é obrigatório.", AllowEmptyStrings = false)]
