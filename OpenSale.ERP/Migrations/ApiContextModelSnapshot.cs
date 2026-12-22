@@ -16,7 +16,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218173452_CfopsTable";
+    public override string LastMigrationId => "20261222120827_PisCofinsCstsTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -380,6 +380,32 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.HasKey("IcmsOriginId");
 
                 b.ToTable("IcmsOrigins");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.PisCofinsCst", b =>
+            {
+                b.Property<string>("PisCofinsCstId")
+                    .HasColumnType("varchar(2)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Type")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PisCofinsCstId");
+
+                b.ToTable("PisCofinsCsts");
             });
 
         modelBuilder.Entity("OpenSale.Domain.Model.State", b =>

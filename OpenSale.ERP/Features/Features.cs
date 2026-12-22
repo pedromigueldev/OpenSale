@@ -5,6 +5,7 @@ using OpenSale.ERP.Features.Cfops;
 using OpenSale.ERP.Features.Cities;
 using OpenSale.ERP.Features.IcmsCsts;
 using OpenSale.ERP.Features.IcmsOrigins;
+using OpenSale.ERP.Features.PisCofinsCsts;
 using OpenSale.ERP.Features.States;
 using OpenSale.ERP.Interfaces;
 
@@ -20,6 +21,7 @@ public static class FeaturesExtensions
         services.AddScoped<IService<IcmsOrigin, IcmsOriginDto, IcmsOriginOptional, string>, IcmsOriginsService>();
         services.AddScoped<IService<IcmsCst, IcmsCstDto, IcmsCstOptional, string>, IcmsCstsService>();
         services.AddScoped<IService<Cfop, CfopDto, CfopOptional, string>, CfopsService>();
+        services.AddScoped<IService<PisCofinsCst, PisCofinsCstDto, PisCofinsCstOptional, string>, PisCofinsCstsService>();
 
         return services;
     }
