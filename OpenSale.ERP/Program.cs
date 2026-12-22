@@ -74,7 +74,8 @@ using (var scope = app.Services.CreateScope())
             SeedService.SeedingIcmsOrigin(dbContextFactory),
             SeedService.SeedingIcmsCst(dbContextFactory),
             SeedService.SeedingStateAndCities(dbContextFactory),
-            SeedService.SeedingCfops(dbContextFactory)
+            SeedService.SeedingCfops(dbContextFactory),
+            SeedService.SeedingPisCofinsCsts(dbContextFactory)
         );
         timer.Stop();
 

@@ -5,7 +5,7 @@ using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[SmartCtor]
+[SmartCtor(GenerateOptional = true)]
 public partial record PisCofinsCst(
     [property: Key, Column(TypeName = "varchar(2)")]
     [Required(AllowEmptyStrings = false, ErrorMessage = "O campo 'Código' é obrigatório.")]

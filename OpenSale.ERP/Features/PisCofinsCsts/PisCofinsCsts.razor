@@ -1,0 +1,24 @@
+@page "/PisCofinsCsts"
+@using Microsoft.FluentUI.AspNetCore.Components.Extensions
+@using OpenSale.Domain.Dto
+@using OpenSale.Domain.Model
+@rendermode InteractiveServer
+
+<PageHeader Title="CST PIS/Cofins">
+    <FluentTextInput Width="300px"
+                     @bind-Value="@SearchString"
+                     Immediate="true"
+                     ImmediateDelay="300"
+                     Placeholder="Pesquise por código ou descrição" />
+</PageHeader>
+
+<BaseDomainTable TDomain=PisCofinsCst TGridItem=PisCofinsCstDto TOptional=PisCofinsCstOptional TId=string EmptyLabel="Nenhum CST"
+                 @bind-SearchString="@SearchString">
+    <PropertyColumn Sortable Title="Código" Property="@(c => c!.PisCofinsCstId)" />
+    <PropertyColumn Sortable Title="Descrição" Property="@(c => c!.Description)" />
+    <PropertyColumn Title="Tipo" Property="@(c => c.Type.GetDescription())" />
+</BaseDomainTable>
+
+@code {
+    public string SearchString { get; set; } = "";
+}
