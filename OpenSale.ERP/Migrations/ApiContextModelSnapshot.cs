@@ -16,7 +16,7 @@ partial class ApiContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222120827_PisCofinsCstsTable";
+    public override string LastMigrationId => "20261226233012_Products";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -335,6 +335,41 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.ToTable("CurrentAccounts");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.EAN", b =>
+            {
+                b.Property<int>("EANId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("EANString")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Factor")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsTaxValid")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("EANId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("EAN");
+            });
+
         modelBuilder.Entity("OpenSale.Domain.Model.IcmsCst", b =>
             {
                 b.Property<string>("IcmsCstId")
@@ -406,6 +441,215 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                 b.HasKey("PisCofinsCstId");
 
                 b.ToTable("PisCofinsCsts");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.Product", b =>
+            {
+                b.Property<int>("ProductId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("BrandId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("CSTId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("CestId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("DescriptionReduced")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("GrossWeight")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("GroupId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("HasPDVIntegration")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("HasScaleIntegration")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("HasStock")
+                    .HasColumnType("INTEGER");
+
+                b.Property<byte[]>("Image")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
+
+                b.Property<DateTime>("InactivationDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("IsFractioned")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("MaxDiscount")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("MaxStock")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("MinStock")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("NCMId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("NetWeight")
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("PisCofinsTaxRuleId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("PurchaseQuantity")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PurchaseUnitId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("SaleQuantity")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("SaleUnitId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("SectionId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("SimilarId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("SubgroupId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TaxClassificationId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TaxRuleId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ProductId");
+
+                b.ToTable("Products");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.ProductPrice", b =>
+            {
+                b.Property<int>("ProductPriceId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("Cost")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Markup")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Markup2")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Markup3")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("MinQuantitySale2")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("MinQuantitySale3")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("OfferPrice")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("OfferPrice2")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("OfferPrice3")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<decimal>("SalePrice")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("SalePrice2")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("SalePrice3")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("StoreId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ProductPriceId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("ProductPrice");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.ProductSupplier", b =>
+            {
+                b.Property<int>("ProductSupplierId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Multiplier")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ProductSupplierRefCode")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Status")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("SupplierId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("SupplierSaleUnitId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ProductSupplierId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("ProductSupplier");
             });
 
         modelBuilder.Entity("OpenSale.Domain.Model.State", b =>
@@ -581,9 +825,45 @@ partial class ApiContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("BankCode");
             });
 
+        modelBuilder.Entity("OpenSale.Domain.Model.EAN", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.Product", null)
+                    .WithMany("EANs")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.ProductPrice", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.Product", null)
+                    .WithMany("Prices")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.ProductSupplier", b =>
+            {
+                b.HasOne("OpenSale.Domain.Model.Product", null)
+                    .WithMany("Suppliers")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("OpenSale.Domain.Model.Bank", b =>
             {
                 b.Navigation("CurrentAccounts");
+            });
+
+        modelBuilder.Entity("OpenSale.Domain.Model.Product", b =>
+            {
+                b.Navigation("EANs");
+
+                b.Navigation("Prices");
+
+                b.Navigation("Suppliers");
             });
 #pragma warning restore 612, 618
     }

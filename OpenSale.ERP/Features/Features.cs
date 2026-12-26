@@ -7,6 +7,7 @@ using OpenSale.ERP.Features.IcmsCsts;
 using OpenSale.ERP.Features.IcmsOrigins;
 using OpenSale.ERP.Features.PisCofinsCsts;
 using OpenSale.ERP.Features.States;
+using OpenSale.ERP.Features.Products;
 using OpenSale.ERP.Interfaces;
 
 namespace OpenSale.ERP.Features;
@@ -22,6 +23,7 @@ public static class FeaturesExtensions
         services.AddScoped<IService<IcmsCst, IcmsCstDto, IcmsCstOptional, string>, IcmsCstsService>();
         services.AddScoped<IService<Cfop, CfopDto, CfopOptional, string>, CfopsService>();
         services.AddScoped<IService<PisCofinsCst, PisCofinsCstDto, PisCofinsCstOptional, string>, PisCofinsCstsService>();
+        services.AddScoped<IService<Product, ProductDto, ProductOptional, int>, ProductsService>();
 
         return services;
     }

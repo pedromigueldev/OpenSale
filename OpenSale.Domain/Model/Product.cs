@@ -4,7 +4,7 @@ using SmartCtor.Attribute;
 
 namespace OpenSale.Domain.Model;
 
-[SmartCtor]
+[SmartCtor(GenerateOptional=true)]
 public partial record Product(
     [property: Key]
     int ProductId,

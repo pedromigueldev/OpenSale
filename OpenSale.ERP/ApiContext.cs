@@ -38,6 +38,7 @@ public class ApiContext(DbContextOptions<ApiContext> options) : IdentityDbContex
     public DbSet<CurrentAccount> CurrentAccounts => Set<CurrentAccount>();
     public DbSet<Cfop> Cfops => Set<Cfop>();
     public DbSet<PisCofinsCst> PisCofinsCsts => Set<PisCofinsCst>();
+    public DbSet<Product> Products => Set<Product>();
 } 
 
 public class TestDbContextFactory : IDbContextFactory<ApiContext>, IDisposable
